@@ -3,7 +3,6 @@
 플랫폼별 동작 예제, 코드, AI 구현 명세를 제공하는 컴포넌트 카탈로그.
 
 - 공개 주소: https://whitesheep-game-studio.github.io/design-components/
-- 디자인: https://www.figma.com/design/nz3Q98vTehRnIttVhNzS2a/icon?node-id=102-649
 - Mobile: 공통 셸, 드로어, 검색, 설정, 응원하기, 사용 안내, 앱 정보
 - Web / Windows / macOS: 플랫폼 규칙과 컴포넌트 등록용 페이지 틀
 
@@ -26,9 +25,11 @@ Playwright는 기본 `/usr/bin/chromium`을 사용합니다. 다른 Chromium 경
 
 `src/mobile/MobileShell.tsx`는 카탈로그에서 분리된 재사용 가능한 React 셸입니다. `appTitle`, `content`, `screen/onNavigate`, `searchProvider`, `supportProvider`, `storageKey`를 받습니다. 화면별 링크는 해시 경로를 사용해 GitHub Pages에서 직접 열기·새로고침이 가능합니다.
 
-`scripts/export.mjs`가 현재 소스와 원본 SVG, 의존성, 실행 안내를 묶어 `public/implementation/`의 JSON과 ZIP을 생성합니다. 코드 복사와 AI 명세는 같은 소스를 사용합니다. 코드 변경 후 `npm run build`를 실행하면 복사 자료도 갱신됩니다. 생성된 JSON/ZIP과 Flutter assets도 저장소에 포함합니다.
+`scripts/export.mjs`가 현재 소스와 원본 SVG, 의존성, 실행 안내를 묶어 `public/implementation/`의 JSON과 ZIP을 생성합니다. 코드 복사와 AI 명세는 같은 소스를 사용합니다. 코드 변경 후 `npm run build`를 실행하면 복사 자료도 갱신됩니다. 생성된 JSON/ZIP과 Flutter Web 실행 파일도 저장소에 포함합니다.
 
-Flutter는 `examples/flutter/`의 **참고 스타터**입니다. 이 환경에는 Flutter SDK가 없으므로 기기 실행·analyze를 검증하지 않았습니다. 실제 앱에 적용할 때 Flutter 분석·기기 테스트가 필요합니다.
+Flutter는 `examples/flutter/`의 재사용 위젯 패키지입니다. 기존 칸지결·flutter-shared의 ChangeNotifier·Navigator·컨트롤러를 주입하며, 별도 광고·결제 SDK를 도입하지 않습니다. 코드·실행 예제·테스트·실제 앱 연결 안내가 ZIP에 포함됩니다. 정확한 검증 범위는 `examples/flutter/VERIFICATION.md`를 확인하세요.
+
+미리보기 기술에서 Flutter를 선택하면 패키지의 실제 Flutter Web 빌드가 실행됩니다. Flutter 소스를 바꾸면 `FLUTTER_BIN=/path/to/flutter scripts/build-flutter.sh`로 검증·빌드를 갱신한 뒤 `npm run build`를 실행합니다. SDK는 `.fvmrc`의 3.47.8을 사용하고 lockfile을 유지합니다.
 
 ## 디자인 기준과 확장 범위
 
@@ -51,8 +52,10 @@ Flutter는 `examples/flutter/`의 **참고 스타터**입니다. 이 환경에�
 
 ## GitHub Pages
 
-현재 Pages 설정은 **main / (root)**입니다. `src/index.html`이 Vite 원본이고 루트의 `index.html`, `assets/`, `implementation/`은 배포용 생성물입니다. `npm run build` 후 `node scripts/publish-root.mjs`로 갱신합니다. 원본 SVG는 `public/assets/icons/`에서 관리합니다.
+현재 Pages 설정은 **main / (root)**입니다. `src/index.html`이 Vite 원본이고 루트의 `index.html`, `assets/`, `implementation/`, `flutter-demo/`는 배포용 생성물입니다. `npm run build` 후 `node scripts/publish-root.mjs`로 갱신합니다. 원본 SVG는 `public/assets/icons/`에서 관리합니다.
 
 `.github/workflows/pages.yml`은 main의 소스 변경 시 빌드·타입 검사·브라우저 테스트를 실행합니다. 브랜치 배포 모드에서는 생성물을 main 루트에 반영하고 Pages 빌드를 요청합니다. 나중에 설정을 GitHub Actions로 전환하면 같은 워크플로가 공식 Pages 아티팩트 배포를 사용합니다. 생성물만 바뀐 커밋은 자체 워크플로를 다시 실행하지 않습니다.
 
 제삼자 라이선스 전문은 `public/THIRD_PARTY_NOTICES.txt`를 확인하세요.
+
+카탈로그의 글꼴은 컴포넌트 미리보기를 제외하고 기존 대비 3px 확대했습니다. 스크롤바는 숨기되 스크롤 동작은 유지하며 외부 디자인 링크를 제공하지 않습니다.

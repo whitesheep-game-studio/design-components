@@ -16,4 +16,3 @@ export const components: { id:Screen; name:string; english:string; description:s
   { id:'about',name:'앱 정보',english:'About',description:'앱과 콘텐츠 버전, 연락처, 이용 안내를 한곳에. 복사 동작은 완료 알림까지 연결했습니다.',node:'115:321',behavior:['문의 이메일·개발자 홈페이지 주소를 복사합니다.','콘텐츠 오류 제보 양식을 복사하며 자동 전송하지 않습니다.','출처·라이선스·개인정보 안내는 이 데모의 내용을 설명합니다.'] },
 ];
 export function componentFor(screen: Screen) { return components.find(c => c.id === screen) ?? components.find(c => c.id === (['sources','licenses','privacy'].includes(screen) ? 'about' : 'menu'))!; }
-export const figmaLink = (node: string) => `https://www.figma.com/design/nz3Q98vTehRnIttVhNzS2a/icon?node-id=${node.replace(':','-')}`;

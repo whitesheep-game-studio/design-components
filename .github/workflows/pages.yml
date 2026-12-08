@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'examples/flutter/**'
       - 'public/**'
       - 'scripts/**'
       - 'tests/**'
@@ -27,6 +28,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Install pinned Flutter SDK
+        run: |
+          git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 737ba8f885dc774b53b442759999a312c9461e4e
+          "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
+      - name: Verify Flutter package and executable preview
+        env:
+          CHROME_EXECUTABLE: /usr/bin/google-chrome
+        run: FLUTTER_BIN="$RUNNER_TEMP/flutter/bin/flutter" scripts/build-flutter.sh
       - run: npm ci
       - run: npm run build
       - run: npm test
@@ -46,7 +56,7 @@ jobs:
           node scripts/publish-root.mjs
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html assets implementation THIRD_PARTY_NOTICES.txt .nojekyll public/implementation examples/flutter/assets
+          git add index.html assets implementation flutter-demo THIRD_PARTY_NOTICES.txt .nojekyll public/implementation public/flutter-demo
           if ! git diff --cached --quiet; then
             git commit -m 'Publish generated component catalog'
             git push origin HEAD:main

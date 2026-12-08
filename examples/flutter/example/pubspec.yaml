@@ -1,0 +1,31 @@
+name: mobile_components_example
+description: Executable integration example for WhiteSheep mobile components.
+version: 0.1.0+1
+publish_to: none
+environment:
+  sdk: ^3.13.7
+  flutter: '>=3.47.8'
+dependencies:
+  cupertino_icons: 1.0.8
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  package_info_plus: 10.2.2
+  whitesheep_mobile_components:
+    path: ..
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: NotoSansKR
+      fonts:
+        - asset: assets/fonts/NotoSansKR.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansKR.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansKR.ttf
+          weight: 700

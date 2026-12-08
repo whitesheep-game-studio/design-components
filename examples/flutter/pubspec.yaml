@@ -1,19 +1,21 @@
-name: whitesheep_mobile_starter
-description: WhiteSheep mobile shell reference starter.
+name: whitesheep_mobile_components
+description: Reusable WhiteSheep mobile components with host-owned services.
+version: 0.1.0
 publish_to: none
-version: 0.1.0+1
 environment:
-  sdk: '>=3.6.0 <4.0.0'
+  sdk: ^3.13.7
+  flutter: '>=3.47.8'
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  shared_preferences: ^2.5.3
-  flutter_svg: ^2.2.3
-  google_fonts: ^6.3.2
+  intl: 0.20.3
+  shared_preferences: 2.5.6
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
 flutter:
   uses-material-design: true
-  assets:
-    - assets/strings.json
-    - assets/icons/
+  generate: true

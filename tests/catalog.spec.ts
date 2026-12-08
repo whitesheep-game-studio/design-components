@@ -128,16 +128,16 @@ test('code and AI spec copies contain complete files, dependencies, original SVG
   await expect(page.getByRole('button',{name:'AI 구현 명세 복사'})).toBeEnabled();
   await page.getByRole('button',{name:'AI 구현 명세 복사'}).click();
   const text=await page.evaluate(()=> (window as unknown as {copiedText:string}).copiedText);
-  for(const expected of ['111-119','Search','package.json','src/mobile/MobileShell.tsx','public/assets/icons/menu.svg','AbortSignal','npm install','상호작용']) expect(text).toContain(expected);
+  for(const expected of ['Search','package.json','src/mobile/MobileShell.tsx','public/assets/icons/menu.svg','AbortSignal','npm install','상호작용']) expect(text).toContain(expected);
   await page.getByRole('button',{name:'코드 복사',exact:true}).click();
   expect(await page.evaluate(()=> (window as unknown as {copiedText:string}).copiedText)).toContain('===== FILE:');
   const download=page.waitForEvent('download'); await page.getByRole('link',{name:'ZIP 다운로드 ↓'}).click();
   expect((await download).suggestedFilename()).toBe('react-starter.zip');
   await page.getByLabel('구현 기술').selectOption('flutter');
-  await expect(page.getByText('참고 코드 · Flutter 기기 실행 검증 전',{exact:true})).toBeVisible();
+  await expect(page.getByText('Flutter 3.47.8 · 분석·테스트·브라우저 실행 검증',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'AI 구현 명세 복사'})).toBeEnabled();
   await page.getByRole('button',{name:'AI 구현 명세 복사'}).click();
-  expect(await page.evaluate(()=> (window as unknown as {copiedText:string}).copiedText)).toContain('lib/main.dart');
+  expect(await page.evaluate(()=> (window as unknown as {copiedText:string}).copiedText)).toContain('lib/whitesheep_mobile_components.dart');
 });
 test('small screen has no document overflow and all reference screens remain scrollable',async({page})=>{
   await page.setViewportSize({width:375,height:812});
@@ -171,4 +171,33 @@ test('broken storage and denied clipboard fail gracefully',async({page})=>{
   await page.getByRole('button',{name:'코드 복사',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'직접 복사'})).toBeVisible();
   await expect(page.getByRole('textbox',{name:'복사할 구현 자료'})).toHaveValue(/MobileShell/);
+});
+
+test('catalog text grows by 3px while component typography is unchanged and scroll tracks stay hidden',async({page})=>{
+  const size=(selector:string)=>page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontSize);
+  expect(await size('.detail-intro')).toBe('14px');
+  expect(await size('.component-nav a')).toBe('15px');
+  expect(await size('.mobile-app-title')).toBe('22px');
+  expect(await size('.mobile-shell')).toBe('16px');
+  await expect(page.locator('a[href*="figma.com"]')).toHaveCount(0);
+  expect(await page.locator('.mobile-body').evaluate(el=>getComputedStyle(el).scrollbarWidth)).toBe('none');
+});
+
+test('embedded release Flutter app renders and updates its real settings',async({page})=>{
+  test.setTimeout(60000);
+  const failures:string[]=[];page.on('pageerror',error=>failures.push(error.message));
+  await page.getByLabel('미리보기 기술',{exact:true}).selectOption('flutter');
+  const iframe=page.locator('iframe[title="Flutter 모바일 실행 예제"]');await expect(iframe).toBeVisible();
+  const frame=page.frameLocator('iframe[title="Flutter 모바일 실행 예제"]');
+  await frame.locator('flt-semantics-placeholder').waitFor({timeout:45000});
+  await frame.locator('flt-semantics-placeholder').evaluate(el=>el.dispatchEvent(new Event('click',{bubbles:true})));
+  await expect(frame.getByRole('button',{name:'설정',exact:true})).toBeVisible({timeout:30000});
+  await frame.getByRole('button',{name:'설정',exact:true}).click();
+  await expect(frame.getByRole('heading',{name:'설정',exact:true})).toBeVisible();
+  await frame.getByRole('radio',{name:'English',exact:true}).click();
+  await expect(frame.getByRole('heading',{name:'Settings',exact:true})).toBeVisible();
+  await frame.getByRole('radio',{name:'Dark',exact:true}).click();
+  await expect(frame.getByRole('radio',{name:'Dark',exact:true})).toBeChecked();
+  await page.screenshot({path:'/tmp/flutter-catalog.png',fullPage:true});
+  expect(failures).toEqual([]);
 });

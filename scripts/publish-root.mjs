@@ -1,7 +1,7 @@
 import { cp, writeFile, rm } from 'node:fs/promises';
 // The current Pages setting publishes main:/; only replace generated site paths.
 const root = new URL('../',import.meta.url);
-for(const path of ['assets','implementation']) await rm(new URL(path,root),{recursive:true,force:true});
-for(const path of ['assets','implementation','index.html','THIRD_PARTY_NOTICES.txt']) await cp(new URL(`dist/${path}`,root),new URL(path,root),{recursive:true});
+for(const path of ['assets','implementation','flutter-demo']) await rm(new URL(path,root),{recursive:true,force:true});
+for(const path of ['assets','implementation','flutter-demo','index.html','THIRD_PARTY_NOTICES.txt']) await cp(new URL(`dist/${path}`,root),new URL(path,root),{recursive:true});
 await writeFile(new URL('.nojekyll',root),'');
 console.log('Updated generated Pages files at repository root (main:/).');

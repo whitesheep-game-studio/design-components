@@ -1,0 +1,9 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+example/.dart_tool/
+example/.flutter-plugins-dependencies
+example/build/
+example/android/.gradle/
+example/android/local.properties
+example/android/key.properties
