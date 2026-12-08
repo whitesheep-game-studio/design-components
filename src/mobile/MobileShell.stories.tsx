@@ -1,0 +1,15 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MobileShell } from './MobileShell';
+import { createMockSearch, createMockSupport } from './services';
+const meta = { title:'Mobile/App Shell',component:MobileShell,parameters:{layout:'centered'},decorators:[Story=><div style={{width:390,maxWidth:'100vw'}}><Story/></div>],args:{storageKey:'whitesheep.storybook.preferences.v1'} } satisfies Meta<typeof MobileShell>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Default:Story = {};
+export const Menu:Story = {args:{screen:'menu'}};
+export const Search:Story = {args:{screen:'search'}};
+export const SearchError:Story = {args:{screen:'search',searchProvider:createMockSearch('error')}};
+export const Settings:Story = {args:{screen:'settings'}};
+export const Support:Story = {args:{screen:'support'}};
+export const SupportError:Story = {args:{screen:'support',supportProvider:createMockSupport('error')}};
+export const Guide:Story = {args:{screen:'guide'}};
+export const About:Story = {args:{screen:'about'}};

@@ -1,0 +1,43 @@
+{
+  "name": "design-components",
+  "version": "0.1.0",
+  "description": "design-components",
+  "scripts": {
+    "dev": "node scripts/export.mjs && vite --host 0.0.0.0",
+    "build": "node scripts/export.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whitesheep-game-studio/design-components.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/whitesheep-game-studio/design-components/issues"
+  },
+  "homepage": "https://github.com/whitesheep-game-studio/design-components#readme",
+  "dependencies": {
+    "@fontsource/noto-sans-kr": "^5.3.2",
+    "fflate": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@storybook/react-vite": "^11.0.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "storybook": "^11.0.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}

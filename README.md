@@ -1,2 +1,58 @@
-# design-components
-design-components
+# WhiteSheep Design Components
+
+플랫폼별 동작 예제, 코드, AI 구현 명세를 제공하는 컴포넌트 카탈로그.
+
+- 공개 주소: https://whitesheep-game-studio.github.io/design-components/
+- 디자인: https://www.figma.com/design/nz3Q98vTehRnIttVhNzS2a/icon?node-id=102-649
+- Mobile: 공통 셸, 드로어, 검색, 설정, 응원하기, 사용 안내, 앱 정보
+- Web / Windows / macOS: 플랫폼 규칙과 컴포넌트 등록용 페이지 틀
+
+## 실행
+
+Node.js 24 이상 권장.
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm test
+npm run storybook
+npm run build-storybook
+```
+
+Playwright는 기본 `/usr/bin/chromium`을 사용합니다. 다른 Chromium 경로는 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`로 지정하세요. 테스트는 빌드된 카탈로그를 검사하므로 `npm run build`를 먼저 실행합니다.
+
+## 구현과 복사 자료
+
+`src/mobile/MobileShell.tsx`는 카탈로그에서 분리된 재사용 가능한 React 셸입니다. `appTitle`, `content`, `screen/onNavigate`, `searchProvider`, `supportProvider`, `storageKey`를 받습니다. 화면별 링크는 해시 경로를 사용해 GitHub Pages에서 직접 열기·새로고침이 가능합니다.
+
+`scripts/export.mjs`가 현재 소스와 원본 SVG, 의존성, 실행 안내를 묶어 `public/implementation/`의 JSON과 ZIP을 생성합니다. 코드 복사와 AI 명세는 같은 소스를 사용합니다. 코드 변경 후 `npm run build`를 실행하면 복사 자료도 갱신됩니다. 생성된 JSON/ZIP과 Flutter assets도 저장소에 포함합니다.
+
+Flutter는 `examples/flutter/`의 **참고 스타터**입니다. 이 환경에는 Flutter SDK가 없으므로 기기 실행·analyze를 검증하지 않았습니다. 실제 앱에 적용할 때 Flutter 분석·기기 테스트가 필요합니다.
+
+## 디자인 기준과 확장 범위
+
+시안의 390×844, 헤더 56px, 아이콘 24px, 터치 영역 48px, 드로어 288px를 따릅니다. 원본 Material SVG 18개는 Figma 연결 도구로 기존 컴포넌트를 직접 내보냈으며 `public/assets/icons/manifest.json`에 노드와 크기를 기록했습니다. Noto Sans KR은 React 데모에 자체 호스팅됩니다.
+
+- 라이트 화면은 제공된 Figma 기준. 다크 테마와 검색 결과·오류·대화상자는 동작을 위한 확장 구현입니다.
+- 카탈로그의 24px 상하 안전 영역·제스처 인디케이터는 시안 비교용. 실제 앱은 시스템 SafeArea를 사용합니다.
+- 검색은 愛·山·人 샘플이며, 결제·광고·복원은 모의 서비스입니다. 실서비스는 provider로 교체합니다.
+- 언어·테마만 브라우저에 저장합니다. 저장소가 손상되거나 비활성화되어도 기본값으로 실행합니다.
+- 앱 정보의 출처·라이선스·개인정보 화면은 이 데모의 내용을 설명합니다. 실제 제품 정책을 대신하지 않습니다.
+- `src/mobile/tokens.json`은 디자인 값의 교환용 명세입니다. React는 의미별 CSS 변수를, Flutter는 ThemeData를 사용합니다.
+
+## 새 컴포넌트 추가
+
+1. `src/catalog.ts`에 이름, Figma 노드, 설명, 동작 규칙을 등록합니다.
+2. 재사용 코드와 `*.stories.tsx`에 상태별 예제를 추가합니다.
+3. `src/spec.ts`에 상호작용·상태·완료 조건을 기록합니다.
+4. 필요하면 export 스크립트의 제공 파일을 확장합니다.
+5. 관련 동작을 검증하고 빌드 후 main에 반영합니다.
+
+## GitHub Pages
+
+현재 Pages 설정은 **main / (root)**입니다. `src/index.html`이 Vite 원본이고 루트의 `index.html`, `assets/`, `implementation/`은 배포용 생성물입니다. `npm run build` 후 `node scripts/publish-root.mjs`로 갱신합니다. 원본 SVG는 `public/assets/icons/`에서 관리합니다.
+
+`.github/workflows/pages.yml`은 main의 소스 변경 시 빌드·타입 검사·브라우저 테스트를 실행합니다. 브랜치 배포 모드에서는 생성물을 main 루트에 반영하고 Pages 빌드를 요청합니다. 나중에 설정을 GitHub Actions로 전환하면 같은 워크플로가 공식 Pages 아티팩트 배포를 사용합니다. 생성물만 바뀐 커밋은 자체 워크플로를 다시 실행하지 않습니다.
+
+제삼자 라이선스 전문은 `public/THIRD_PARTY_NOTICES.txt`를 확인하세요.

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "109:30",
+    "name": "Mobile / Material / menu",
+    "width": 24,
+    "height": 24,
+    "path": "menu.svg"
+  },
+  {
+    "id": "109:33",
+    "name": "Mobile / Material / search",
+    "width": 24,
+    "height": 24,
+    "path": "search.svg"
+  },
+  {
+    "id": "109:36",
+    "name": "Mobile / Material / settings_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "settings_outlined.svg"
+  },
+  {
+    "id": "111:28",
+    "name": "Mobile / Material / arrow_back",
+    "width": 24,
+    "height": 24,
+    "path": "arrow_back.svg"
+  },
+  {
+    "id": "111:31",
+    "name": "Mobile / Material / bookmarks_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "bookmarks_outlined.svg"
+  },
+  {
+    "id": "111:34",
+    "name": "Mobile / Material / quiz_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "quiz_outlined.svg"
+  },
+  {
+    "id": "111:37",
+    "name": "Mobile / Material / ondemand_video_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "ondemand_video_outlined.svg"
+  },
+  {
+    "id": "111:40",
+    "name": "Mobile / Material / help_outline",
+    "width": 24,
+    "height": 24,
+    "path": "help_outline.svg"
+  },
+  {
+    "id": "111:43",
+    "name": "Mobile / Material / info_outline",
+    "width": 24,
+    "height": 24,
+    "path": "info_outline.svg"
+  },
+  {
+    "id": "111:46",
+    "name": "Mobile / Material / favorite_outline",
+    "width": 24,
+    "height": 24,
+    "path": "favorite_outline.svg"
+  },
+  {
+    "id": "111:49",
+    "name": "Mobile / Material / chevron_right",
+    "width": 24,
+    "height": 24,
+    "path": "chevron_right.svg"
+  },
+  {
+    "id": "112:167",
+    "name": "Mobile / Material / radio_button_checked",
+    "width": 24,
+    "height": 24,
+    "path": "radio_button_checked.svg"
+  },
+  {
+    "id": "112:170",
+    "name": "Mobile / Material / radio_button_unchecked",
+    "width": 24,
+    "height": 24,
+    "path": "radio_button_unchecked.svg"
+  },
+  {
+    "id": "115:225",
+    "name": "Mobile / Material / block_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "block_outlined.svg"
+  },
+  {
+    "id": "115:228",
+    "name": "Mobile / Material / coffee_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "coffee_outlined.svg"
+  },
+  {
+    "id": "115:231",
+    "name": "Mobile / Material / menu_book_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "menu_book_outlined.svg"
+  },
+  {
+    "id": "115:234",
+    "name": "Mobile / Material / copy_outlined",
+    "width": 24,
+    "height": 24,
+    "path": "copy_outlined.svg"
+  },
+  {
+    "id": "115:237",
+    "name": "Mobile / Material / restore",
+    "width": 24,
+    "height": 24,
+    "path": "restore.svg"
+  }
+]

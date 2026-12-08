@@ -1,0 +1,63 @@
+name: Build and publish component catalog
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package*.json'
+      - '*config*'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+        env:
+          CI: 'true'
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
+      - name: Read Pages publishing mode
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "type=$(gh api repos/${{ github.repository }}/pages --jq .build_type)" >> "$GITHUB_OUTPUT"
+      - name: Publish to configured main root
+        if: steps.mode.outputs.type == 'legacy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/publish-root.mjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets implementation THIRD_PARTY_NOTICES.txt .nojekyll public/implementation examples/flutter/assets
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish generated component catalog'
+            git push origin HEAD:main
+            gh api --method POST repos/${{ github.repository }}/pages/builds
+          fi
+      - uses: actions/configure-pages@v5
+        if: steps.mode.outputs.type == 'workflow'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.mode.outputs.type == 'workflow'
+        with:
+          path: dist
+      - name: Deploy GitHub Pages
+        if: steps.mode.outputs.type == 'workflow'
+        uses: actions/deploy-pages@v4
