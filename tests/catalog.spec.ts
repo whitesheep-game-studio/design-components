@@ -27,7 +27,7 @@ test('drawer traps focus, closes, and navigates to sample screens',async({page})
   const drawer=shell.getByRole('dialog',{name:'메뉴',exact:true});
   await expect(drawer).toBeVisible();
   expect(await drawer.evaluate(el=>el.getBoundingClientRect().width)).toBe(288);
-  await expect(drawer.getByRole('button',{name:'북마크',exact:true})).toBeFocused();
+  await expect(drawer.getByRole('button',{name:'용어집',exact:true})).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(drawer.getByRole('button',{name:'광고 보고 24시간 광고 제거'})).toBeFocused();
   await page.keyboard.press('Escape');
@@ -200,4 +200,20 @@ test('embedded release Flutter app renders and updates its real settings',async(
   await expect(frame.getByRole('radio',{name:'Dark',exact:true})).toBeChecked();
   await page.screenshot({path:'/tmp/flutter-catalog.png',fullPage:true});
   expect(failures).toEqual([]);
+});
+
+test('glossary is the first drawer destination and survives reload', async ({page}) => {
+  const shell = page.locator('.mobile-shell');
+  await shell.getByRole('button', {name:'메뉴', exact:true}).click();
+  const drawer = shell.getByRole('dialog', {name:'메뉴', exact:true});
+  const first = drawer.getByRole('button').first();
+  await expect(first).toHaveText('용어집');
+  await expect(first.locator('img')).toHaveAttribute('src', /menu_book_outlined\.svg$/);
+  await first.click();
+  await expect(shell).toHaveAttribute('data-screen', 'glossary');
+  await expect(shell.getByRole('heading', {name:'용어집', exact:true}).first()).toBeVisible();
+  await page.reload();
+  await expect(shell).toHaveAttribute('data-screen', 'glossary');
+  await shell.locator('header').getByRole('button', {name:'뒤로가기', exact:true}).click();
+  await expect(shell).toHaveAttribute('data-screen', 'home');
 });

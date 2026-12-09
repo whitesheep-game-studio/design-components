@@ -118,7 +118,12 @@ class _MobileShellState extends State<MobileShell> {
                   for (final item in config.menuItems)
                     ListTile(
                       key: ValueKey('menu-${item.id}'),
-                      leading: Icon(item.icon),
+                      leading: Icon(
+                        item.icon,
+                        color: item.id == 'glossary'
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
+                      ),
                       title: Text(item.label(context)),
                       onTap: () {
                         scaffold.currentState?.closeDrawer();

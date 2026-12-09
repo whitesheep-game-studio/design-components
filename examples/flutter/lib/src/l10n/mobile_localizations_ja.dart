@@ -265,4 +265,7 @@ class MobileLocalizationsJa extends MobileLocalizations {
 
   @override
   String get guide7 => '文字サイズは端末の設定に従います。読み上げを使う場合は前・次ボタンで移動できます。';
+
+  @override
+  String get glossary => '用語集';
 }

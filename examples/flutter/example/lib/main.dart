@@ -205,6 +205,16 @@ MobileShellConfig exampleConfig(MobileSettings settings) {
     },
     menuItems: [
       MobileMenuItem(
+        id: 'glossary',
+        label: (c) => MobileLocalizations.of(c).glossary,
+        icon: Icons.menu_book_outlined,
+        pageBuilder: (c) => info(
+          c,
+          MobileLocalizations.of(c).glossary,
+          MobileLocalizations.of(c).sampleHint,
+        ),
+      ),
+      MobileMenuItem(
         id: 'bookmarks',
         label: (c) => MobileLocalizations.of(c).bookmarks,
         icon: Icons.bookmarks_outlined,

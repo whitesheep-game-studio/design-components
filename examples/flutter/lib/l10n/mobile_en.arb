@@ -84,5 +84,6 @@
   "guide4": "Your position and history are stored on this device and restored next time. Clearing app data or uninstalling may erase them.",
   "guide5": "On readings use katakana and kun readings use hiragana. Text after the middle dot (・) is okurigana written outside the kanji.",
   "guide6": "Descriptions of the current shape and historical structure are distinct. Memory tips are creative associations, not actual etymology.",
-  "guide7": "Text follows the device font size. With a screen reader, use the Previous and Next buttons."
+  "guide7": "Text follows the device font size. With a screen reader, use the Previous and Next buttons.",
+  "glossary": "Glossary"
 }

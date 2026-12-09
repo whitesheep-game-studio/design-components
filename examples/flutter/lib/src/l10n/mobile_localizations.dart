@@ -609,6 +609,12 @@ abstract class MobileLocalizations {
   /// In en, this message translates to:
   /// **'Text follows the device font size. With a screen reader, use the Previous and Next buttons.'**
   String get guide7;
+
+  /// No description provided for @glossary.
+  ///
+  /// In en, this message translates to:
+  /// **'Glossary'**
+  String get glossary;
 }
 
 class _MobileLocalizationsDelegate

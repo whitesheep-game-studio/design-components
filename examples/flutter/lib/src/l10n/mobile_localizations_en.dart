@@ -279,4 +279,7 @@ class MobileLocalizationsEn extends MobileLocalizations {
   @override
   String get guide7 =>
       'Text follows the device font size. With a screen reader, use the Previous and Next buttons.';
+
+  @override
+  String get glossary => 'Glossary';
 }

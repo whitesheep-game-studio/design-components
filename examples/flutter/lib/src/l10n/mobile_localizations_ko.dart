@@ -271,4 +271,7 @@ class MobileLocalizationsKo extends MobileLocalizations {
   @override
   String get guide7 =>
       '글자 크기는 기기의 글자 크기 설정을 따릅니다. 화면 읽기를 사용할 때는 이전·다음 버튼으로 이동할 수 있습니다.';
+
+  @override
+  String get glossary => '용어집';
 }
