@@ -1,0 +1,46 @@
+.wn-dialog-layer {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.wn-dialog {
+  width: min(448px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 1px var(--wn-stroke), var(--ws-shadow-3);
+  animation: wn-dialog-in var(--ws-dur-1) var(--ws-ease) both;
+}
+@keyframes wn-dialog-in {
+  from { opacity: 0; transform: scale(1.04); }
+}
+.wn-dialog-body {
+  padding: 24px;
+  overflow-y: auto;
+}
+.wn-dialog-content {
+  margin-top: 12px;
+  color: var(--ws-on);
+}
+/* 버튼은 같은 폭으로 나란히. 주 동작이 왼쪽이다. */
+.wn-dialog-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  padding: 24px;
+  background: var(--ws-bg);
+  border-top: 1px solid var(--wn-stroke);
+}
+.wn-dialog-demo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 28px 32px;
+}
+.wn-dialog-demo .wn-btn { margin-top: 12px; }
