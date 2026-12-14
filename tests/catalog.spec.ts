@@ -134,7 +134,7 @@ test('code and AI spec copies contain complete files, dependencies, original SVG
   const download=page.waitForEvent('download'); await page.getByRole('link',{name:'ZIP 다운로드 ↓'}).click();
   expect((await download).suggestedFilename()).toBe('react-starter.zip');
   await page.getByLabel('구현 기술').selectOption('flutter');
-  await expect(page.getByText('Flutter 3.47.8 · 분석·테스트·브라우저 실행 검증',{exact:true})).toBeVisible();
+  await expect(page.getByText('Flutter 3.50.3 · 분석·테스트·브라우저 실행 검증',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'AI 구현 명세 복사'})).toBeEnabled();
   await page.getByRole('button',{name:'AI 구현 명세 복사'}).click();
   expect(await page.evaluate(()=> (window as unknown as {copiedText:string}).copiedText)).toContain('lib/whitesheep_mobile_components.dart');

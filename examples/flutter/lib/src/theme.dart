@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Optional theme. Every widget also respects the host's existing ThemeData.
 ThemeData mobileTheme(Brightness brightness) {

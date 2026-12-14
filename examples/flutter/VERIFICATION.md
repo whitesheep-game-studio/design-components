@@ -1,6 +1,17 @@
 # Flutter 검증 기록
 
-검증일: 2026-12-08 (KST)
+## 2026-12-14 툴체인 갱신 재검증 (KST)
+
+- Flutter 3.50.3, framework `493b58a7f990b9f69491a0116208c713946ece77`
+- Dart 3.14.3, engine `95122026668d749d712dbdb069255e7385e5029f`
+- 예제 Android: Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0
+- Flutter 3.50.3에서 `package:flutter/material.dart`가 지원 중단되어 `material_ui` 1.13.0으로 옮겼습니다.
+  `gen-l10n`이 만드는 `mobile_localizations.dart`는 여전히 `flutter_localizations`의 Material 델리게이트를 참조하므로 분석에서 제외합니다.
+- 통과: 패키지·예제 `flutter pub get`, `flutter gen-l10n`, `flutter analyze --no-pub`(이슈 없음), `flutter test --no-pub`,
+  `flutter build web --release --no-web-resources-cdn`, `npm run build`, Playwright 14개(Windows, Chrome)
+- 이번에 다시 하지 않은 것: Chrome 플랫폼 `flutter test`, debug APK 빌드. 아래 2026-12-08 기록은 3.47.8 기준입니다.
+
+## 2026-12-08 최초 검증 (KST)
 
 ## 고정 환경
 
