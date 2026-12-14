@@ -1,6 +1,6 @@
 # WhiteSheep Mobile Components
 
-Flutter 3.47.8 / Dart 3.13.7. 실제 앱의 Navigator, ThemeData와 컨트롤러를 유지하며 붙여 쓰는 패키지입니다. 공개 패키지는 비공개 저장소 접근이나 광고·결제 SDK에 의존하지 않습니다.
+Flutter 3.50.3 / Dart 3.14.3. 실제 앱의 Navigator, ThemeData와 컨트롤러를 유지하며 붙여 쓰는 패키지입니다. 공개 패키지는 비공개 저장소 접근이나 광고·결제 SDK에 의존하지 않습니다.
 
 ## 앱에 붙이기
 

@@ -6,7 +6,7 @@ flutter_command="${FLUTTER_BIN:-flutter}"
 python3 - <<'PY'
 import json
 v=json.load(open('/tmp/whitesheep-flutter-version.json'))
-assert v['frameworkVersion']=='3.47.8',v['frameworkVersion']
+assert v['frameworkVersion']=='3.50.3',v['frameworkVersion']
 PY
 "$flutter_command" pub get --enforce-lockfile
 "$flutter_command" gen-l10n

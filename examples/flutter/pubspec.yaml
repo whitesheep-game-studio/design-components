@@ -3,14 +3,15 @@ description: Reusable WhiteSheep mobile components with host-owned services.
 version: 0.1.0
 publish_to: none
 environment:
-  sdk: ^3.13.7
-  flutter: '>=3.47.8'
+  sdk: ^3.14.3
+  flutter: '>=3.50.3'
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
   intl: 0.20.3
+  material_ui: 1.13.0
   shared_preferences: 2.5.6
 dev_dependencies:
   flutter_test:
