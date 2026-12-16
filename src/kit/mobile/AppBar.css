@@ -1,0 +1,7 @@
+.wm-app-bar-sample {
+  justify-content: flex-start !important;
+}
+.wm-app-bar-sample nav {
+  justify-content: space-between;
+  min-height: 56px;
+}

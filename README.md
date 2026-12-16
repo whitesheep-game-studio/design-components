@@ -3,8 +3,9 @@
 플랫폼별 동작 예제, 코드, AI 구현 명세를 제공하는 컴포넌트 카탈로그.
 
 - 공개 주소: https://whitesheep-game-studio.github.io/design-components/
-- Mobile: 공통 셸, 드로어, 검색, 설정, 응원하기, 사용 안내, 앱 정보
-- Web / Windows / macOS: 플랫폼 규칙과 컴포넌트 등록용 페이지 틀
+- v0.2.0은 Web 27개, Mobile 25개, Windows 10개, macOS 10개의 React 예제를 제공합니다.
+- 모바일 앱 셸 7개 화면에서는 React와 Flutter 구현을 모두 실행할 수 있습니다.
+- [카탈로그 구조와 내보내기](docs/catalog-expansion.md)
 
 ## 실행
 
@@ -42,7 +43,7 @@ Flutter는 `examples/flutter/`의 재사용 위젯 패키지입니다. 기존 �
 - 앱 정보의 출처·라이선스·개인정보 화면은 이 데모의 내용을 설명합니다. 실제 제품 정책을 대신하지 않습니다.
 - `src/mobile/tokens.json`은 디자인 값의 교환용 명세입니다. React는 의미별 CSS 변수를, Flutter는 ThemeData를 사용합니다.
 
-## 새 컴포넌트 추가
+## 모바일 앱 셸 화면 추가
 
 1. `src/catalog.ts`에 이름, Figma 노드, 설명, 동작 규칙을 등록합니다.
 2. 재사용 코드와 `*.stories.tsx`에 상태별 예제를 추가합니다.

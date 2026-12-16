@@ -1,0 +1,8 @@
+.ww-structured-list-sample dt {
+  width: 90px;
+  font-weight: bold;
+}
+.ww-structured-list-sample dl div {
+  padding: 10px;
+  border-bottom: 1px solid var(--ws-hairline);
+}

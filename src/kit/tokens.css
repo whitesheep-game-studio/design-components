@@ -1,0 +1,201 @@
+/*
+ * WhiteSheep 디자인 토큰.
+ * 앱 루트에 class="ws" 를 붙인다. 다크 테마는 data-theme="dark".
+ * 컴포넌트는 색·모서리·간격·움직임 값을 직접 쓰지 않고 여기 변수만 쓴다.
+ */
+.ws {
+  /* 바탕 */
+  --ws-bg: #f6f5ef;
+  --ws-surface: #fffdf8;
+  --ws-surface-low: #eff5ef;
+  --ws-surface-high: #e3ebe3;
+  /* 글자 */
+  --ws-on: #171d1a;
+  --ws-on-variant: #404943;
+  --ws-on-muted: #67716a;
+  /* 선 */
+  --ws-outline: #707973;
+  --ws-outline-variant: #bfc9c1;
+  --ws-hairline: #dfe5dd;
+  /* 주 색 */
+  --ws-primary: #206a4e;
+  --ws-on-primary: #ffffff;
+  --ws-primary-container: #a8f2ce;
+  --ws-on-primary-container: #002115;
+  /* 상태 색 */
+  --ws-danger: #b3261e;
+  --ws-on-danger: #ffffff;
+  --ws-danger-container: #fcdad5;
+  --ws-on-danger-container: #410e0b;
+  --ws-warning: #7a5700;
+  --ws-warning-container: #fde4ad;
+  --ws-on-warning-container: #271900;
+  --ws-info: #26617f;
+  --ws-info-container: #cfe7f5;
+  --ws-on-info-container: #001f2b;
+  /* 뒤집힌 표면(토스트·툴팁) */
+  --ws-inverse: #2b322e;
+  --ws-on-inverse: #ecf2ec;
+  --ws-inverse-primary: #8ed6b3;
+  /* 겹침 */
+  --ws-scrim: rgba(12, 18, 15, 0.54);
+  --ws-hover: color-mix(in srgb, var(--ws-primary) 8%, transparent);
+  --ws-pressed: color-mix(in srgb, var(--ws-primary) 14%, transparent);
+  --ws-selected: color-mix(in srgb, var(--ws-primary) 12%, transparent);
+  --ws-shadow-1: 0 1px 2px rgba(23, 29, 26, 0.08), 0 1px 3px rgba(23, 29, 26, 0.05);
+  --ws-shadow-2: 0 4px 14px rgba(23, 29, 26, 0.1), 0 1px 3px rgba(23, 29, 26, 0.06);
+  --ws-shadow-3: 0 18px 44px rgba(23, 29, 26, 0.2), 0 2px 8px rgba(23, 29, 26, 0.08);
+  /* 모서리 */
+  --ws-radius-xs: 4px;
+  --ws-radius-sm: 8px;
+  --ws-radius-md: 12px;
+  --ws-radius-lg: 16px;
+  --ws-radius-xl: 20px;
+  --ws-radius-2xl: 28px;
+  --ws-radius-full: 999px;
+  /* 간격 */
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 12px;
+  --ws-space-4: 16px;
+  --ws-space-5: 20px;
+  --ws-space-6: 24px;
+  --ws-space-8: 32px;
+  /* 글꼴 */
+  --ws-font: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ws-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  /* 움직임 */
+  --ws-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ws-ease-in: cubic-bezier(0.3, 0, 1, 1);
+  --ws-dur-1: 150ms;
+  --ws-dur-2: 250ms;
+  --ws-dur-3: 400ms;
+  /* 안전 영역 */
+  --ws-safe-top: env(safe-area-inset-top, 0px);
+  --ws-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 겹침 순서 */
+  --ws-z-sticky: 10;
+  --ws-z-overlay: 40;
+  --ws-z-toast: 60;
+
+  color-scheme: light;
+  font-family: var(--ws-font);
+  color: var(--ws-on);
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  /* 폭에 따른 배치는 @container ws (...) 로 쓴다. */
+  container: ws / inline-size;
+}
+
+.ws[data-theme='dark'] {
+  --ws-bg: #101512;
+  --ws-surface: #161c18;
+  --ws-surface-low: #19211c;
+  --ws-surface-high: #252e28;
+  --ws-on: #e0e5de;
+  --ws-on-variant: #bfc9c1;
+  --ws-on-muted: #8f9992;
+  --ws-outline: #89938c;
+  --ws-outline-variant: #404943;
+  --ws-hairline: #2c342f;
+  --ws-primary: #8ed6b3;
+  --ws-on-primary: #003825;
+  --ws-primary-container: #005137;
+  --ws-on-primary-container: #a8f2ce;
+  --ws-danger: #ffb4ab;
+  --ws-on-danger: #690005;
+  --ws-danger-container: #8c1d18;
+  --ws-on-danger-container: #ffdad6;
+  --ws-warning: #f2c15a;
+  --ws-warning-container: #5b4300;
+  --ws-on-warning-container: #ffdea6;
+  --ws-info: #93cdea;
+  --ws-info-container: #0c4a64;
+  --ws-on-info-container: #c5e8f9;
+  --ws-inverse: #e0e5de;
+  --ws-on-inverse: #2b322e;
+  --ws-inverse-primary: #206a4e;
+  --ws-scrim: rgba(0, 0, 0, 0.62);
+  --ws-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ws-shadow-2: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --ws-shadow-3: 0 18px 44px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* 바탕 정리 — .ws 안에서만 적용된다. */
+.ws *,
+.ws *::before,
+.ws *::after {
+  box-sizing: border-box;
+}
+.ws :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend, blockquote, pre) {
+  margin: 0;
+  padding: 0;
+}
+.ws :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+.ws :where(ul, ol) {
+  list-style: none;
+}
+.ws :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+.ws :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws :where(button):disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.ws :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.ws :where(fieldset) {
+  border: 0;
+  min-width: 0;
+}
+.ws :where(table) {
+  border-collapse: collapse;
+}
+.ws :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ws-primary);
+  outline-offset: 2px;
+}
+.ws-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.ws-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws *,
+  .ws *::before,
+  .ws *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

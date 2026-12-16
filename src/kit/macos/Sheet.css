@@ -1,0 +1,61 @@
+.wx-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, #000 22%, transparent);
+  animation: wx-sheet-fade var(--ws-dur-1) var(--ws-ease) both;
+}
+@keyframes wx-sheet-fade {
+  from { opacity: 0; }
+}
+.wx-sheet {
+  width: min(420px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 24px 60px color-mix(in srgb, #000 32%, transparent);
+  animation: wx-sheet-in var(--ws-dur-2) var(--ws-ease) both;
+}
+@keyframes wx-sheet-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+}
+.wx-sheet-message {
+  margin-top: 6px;
+  color: var(--ws-on-variant);
+}
+.wx-sheet-content {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+/* 라벨은 오른쪽 정렬로 한 줄에 맞춘다(macOS 양식 배치). */
+.wx-sheet-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.wx-sheet-row > span {
+  text-align: right;
+  color: var(--ws-on-variant);
+}
+.wx-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.wx-sheet-demo {
+  height: 100%;
+  padding: 18px 20px;
+}
+.wx-sheet-demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}

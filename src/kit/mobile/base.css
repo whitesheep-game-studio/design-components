@@ -1,0 +1,132 @@
+/*
+ * 모바일 바탕. 루트에 class="ws wm".
+ * 기준: 390×844, 헤더 56, 아이콘 24, 터치 영역 48, 본문 여백 16.
+ */
+.wm {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* 버튼 — 알약 모양. is-filled 주 동작 · is-tonal 보조 · is-outline 테두리 · is-text 글자만 · is-danger 위험 */
+.wm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--ws-radius-full);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color var(--ws-dur-1) var(--ws-ease), box-shadow var(--ws-dur-1) var(--ws-ease);
+}
+.wm-btn.is-filled { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wm-btn.is-filled:hover { background: color-mix(in srgb, var(--ws-primary) 90%, var(--ws-on)); }
+.wm-btn.is-tonal { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.wm-btn.is-outline { box-shadow: inset 0 0 0 1px var(--ws-outline-variant); color: var(--ws-primary); }
+.wm-btn.is-text { padding: 0 12px; color: var(--ws-primary); }
+.wm-btn.is-outline:hover,
+.wm-btn.is-text:hover { background: var(--ws-hover); }
+.wm-btn.is-danger { background: var(--ws-danger); color: var(--ws-on-danger); }
+.wm-btn.is-wide { width: 100%; }
+.wm-btn.is-small { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.wm-btn:disabled { opacity: 0.38; }
+
+/* 아이콘 버튼 — 보이는 건 24, 누르는 영역은 48 */
+.wm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--ws-on);
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.wm-icon-btn:hover { background: var(--ws-hover); }
+.wm-icon-btn:active { background: var(--ws-pressed); }
+
+/* 화면 뼈대 — 헤더 + 스크롤 본문 + 바닥 고정 영역 */
+.wm-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ws-bg);
+  color: var(--ws-on);
+}
+.wm-screen-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 16px;
+}
+.wm-screen-body.is-flush { padding: 0; }
+.wm-topbar {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+.wm-topbar > h2 {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wm-topbar > h2:first-child { padding-left: 16px; font-weight: 700; }
+
+/* 목록 줄 — 최소 높이 56 */
+.wm-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--ws-on);
+}
+.wm-row > .wm-row-text { flex: 1; min-width: 0; }
+.wm-row small { display: block; font-size: 12px; line-height: 1.5; color: var(--ws-on-variant); }
+.wm-row + .wm-row { border-top: 1px solid var(--ws-hairline); }
+button.wm-row:hover { background: var(--ws-hover); }
+
+/* 카드 · 소제목 · 보조 글 */
+.wm-card {
+  background: var(--ws-surface-low);
+  border: 1px solid var(--ws-outline-variant);
+  border-radius: var(--ws-radius-md);
+  padding: 14px 16px;
+}
+.wm-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--ws-primary);
+}
+.wm-caption {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ws-on-variant);
+}
+
+/* 딤 — 겹쳐 뜨는 것 뒤 */
+.wm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  background: var(--ws-scrim);
+  animation: wm-fade var(--ws-dur-2) var(--ws-ease) both;
+}
+@keyframes wm-fade {
+  from { opacity: 0; }
+}

@@ -151,15 +151,39 @@ test('small screen has no document overflow and all reference screens remain scr
   }
   await page.screenshot({path:'/tmp/catalog-mobile.png',fullPage:true});
 });
-test('other platforms have honest placeholders and survive refresh',async({page})=>{
-  for(const platform of ['Web','Windows','macOS']) {
-    await page.getByRole('button',{name:new RegExp(platform)}).first().click();
-    await expect(page.getByText('플랫폼에 맞는 경험을 준비합니다.')).toBeVisible();
+test('platform galleries and detail routes survive refresh',async({page})=>{
+  await page.goto('#/');
+  await expect(page.locator('.collections section')).toHaveCount(4);
+  for(const [platform,count] of Object.entries({web:27,mobile:25,windows:10,macos:10})){
+    await page.goto('#/'+platform+'/overview');
+    await expect(page.locator('.shelf article.tile')).toHaveCount(count);
+    await page.locator('.tile a').first().click();
     await page.reload();
-    await expect(page.getByText('구현 예정',{exact:true})).toHaveCount(4);
+    await expect(page.locator('.stage .kit-view')).toBeVisible();
+    await page.getByLabel('다크 모드').check();
+    await expect(page.locator('.stage .kit-view')).toHaveAttribute('data-theme','dark');
   }
-  await page.getByRole('button',{name:'모바일 컴포넌트 체험하기'}).click();
-  await expect(page.locator('.mobile-shell')).toBeVisible();
+});
+test('kit exports and sidebar search',async({page})=>{
+  await page.goto('#/web/overview');
+  await page.getByLabel('컴포넌트 찾기').fill('accordion');
+  await page.locator('.component-nav a').click();
+  await page.getByLabel('구현 기술').selectOption('Vue');
+  await page.getByRole('button',{name:'AI 구현 명세 복사'}).click();
+  const text=await page.evaluate(()=> (window as unknown as {copiedText:string}).copiedText);
+  for(const value of ['Vue','ws/web/Accordion.tsx','ws/Icon.tsx','ws/tokens.css','Example.tsx']) expect(text).toContain(value);
+  expect(text).not.toContain("from './icons.generated'");
+  const download=page.waitForEvent('download');
+  await page.getByRole('link',{name:/ZIP 다운로드/}).click();
+  expect((await download).suggestedFilename()).toBe('web-accordion.zip');
+});
+test('mobile overlay supports keyboard cancellation and restores focus',async({page})=>{
+  await page.goto('#/mobile/confirm');
+  const trigger=page.locator('.stage button').first();
+  await trigger.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
 });
 test('broken storage and denied clipboard fail gracefully',async({page})=>{
   await page.evaluate(()=>localStorage.setItem('whitesheep.mobile.preferences.v1','{broken'));

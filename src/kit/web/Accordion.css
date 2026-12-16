@@ -1,0 +1,51 @@
+.ww-accordion {
+  border-top: 1px solid var(--ws-outline-variant);
+}
+.ww-accordion-item {
+  border-bottom: 1px solid var(--ws-outline-variant);
+}
+.ww-accordion-heading button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 8px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ws-on);
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.ww-accordion-heading button:hover { background: var(--ws-hover); }
+.ww-accordion-heading button:focus-visible { outline-offset: -2px; }
+.ww-accordion-heading .ws-icon {
+  color: var(--ws-on-variant);
+  transition: transform var(--ws-dur-2) var(--ws-ease);
+}
+.ww-accordion-item[data-open='true'] .ww-accordion-heading button { color: var(--ws-primary); }
+.ww-accordion-item[data-open='true'] .ww-accordion-heading .ws-icon { transform: rotate(180deg); color: var(--ws-primary); }
+/* 높이를 모르는 내용을 0fr → 1fr 로 펼친다. 접힌 동안은 보이지도 읽히지도 않게 visibility 로 숨긴다. */
+.ww-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--ws-dur-2) var(--ws-ease), visibility 0s var(--ws-dur-2);
+}
+.ww-accordion-item[data-open='true'] .ww-accordion-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.ww-accordion-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.ww-accordion-content {
+  padding: 4px 8px 20px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ws-on-variant);
+  max-width: 68ch;
+}

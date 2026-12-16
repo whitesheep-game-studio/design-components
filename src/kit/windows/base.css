@@ -1,0 +1,158 @@
+/*
+ * Windows 바탕. 루트에 class="ws wn".
+ * 기준: 본문 14/20, 컨트롤 높이 32, 모서리 4(겹쳐 뜨는 것 8), 제목 표시줄 32, 캡션 버튼 46×32.
+ * 주 버튼은 왼쪽·취소는 오른쪽, 단축키는 Ctrl, 메뉴 접근은 Alt.
+ */
+.wn {
+  --wn-font: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans KR', system-ui, sans-serif;
+  --wn-stroke: color-mix(in srgb, var(--ws-on) 12%, transparent);
+  --wn-stroke-strong: color-mix(in srgb, var(--ws-on) 38%, transparent);
+  --wn-layer: color-mix(in srgb, var(--ws-surface) 72%, transparent);
+  --wn-subtle: color-mix(in srgb, var(--ws-on) 6%, transparent);
+  --wn-subtle-pressed: color-mix(in srgb, var(--ws-on) 10%, transparent);
+  font-family: var(--wn-font);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* 버튼 — 기본(표준) · is-accent 주 동작 · is-subtle 배경 없음 */
+.wn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--ws-radius-xs);
+  background: var(--ws-surface);
+  box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.wn-btn:hover { background: color-mix(in srgb, var(--ws-surface) 80%, var(--ws-surface-high)); }
+.wn-btn:active { background: var(--ws-surface-high); color: var(--ws-on-variant); }
+.wn-btn.is-accent { background: var(--ws-primary); color: var(--ws-on-primary); box-shadow: inset 0 -1px 0 color-mix(in srgb, #000 22%, transparent); }
+.wn-btn.is-accent:hover { background: color-mix(in srgb, var(--ws-primary) 90%, var(--ws-surface)); }
+.wn-btn.is-subtle { min-width: 0; background: none; box-shadow: none; }
+.wn-btn.is-subtle:hover { background: var(--wn-subtle); }
+.wn-btn:disabled { opacity: 0.4; }
+
+/* 아이콘 버튼 — 32×32(아이콘 16) */
+.wn-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ws-radius-xs);
+  color: var(--ws-on);
+}
+.wn-icon-btn:hover { background: var(--wn-subtle); }
+.wn-icon-btn:active { background: var(--wn-subtle-pressed); }
+.wn-icon-btn[aria-pressed='true'],
+.wn-icon-btn[aria-expanded='true'] { background: var(--wn-subtle-pressed); }
+
+/* 입력 칸 — 초점은 아래 선이 주 색으로 굵어진다 */
+.wn-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ws-radius-xs);
+  background: var(--ws-surface);
+  box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke-strong);
+  font-size: 14px;
+}
+.wn-input::placeholder { color: var(--ws-on-muted); }
+.wn-input:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -2px 0 var(--ws-primary); }
+
+/* 플라이아웃 메뉴 — 줄 높이 32, 오른쪽에 단축키 */
+.wn-menu {
+  min-width: 200px;
+  padding: 4px;
+  border-radius: var(--ws-radius-sm);
+  background: color-mix(in srgb, var(--ws-surface) 96%, transparent);
+  box-shadow: 0 0 0 1px var(--wn-stroke), var(--ws-shadow-2);
+  backdrop-filter: blur(20px);
+}
+.wn-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--ws-radius-xs);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: default;
+}
+.wn-menu-item:hover,
+.wn-menu-item:focus-visible,
+.wn-menu-item.is-active { background: var(--wn-subtle); outline: 0; }
+.wn-menu-item:disabled,
+.wn-menu-item[aria-disabled='true'] { color: var(--ws-on-muted); opacity: 0.6; }
+.wn-menu-item > .wn-menu-label { flex: 1; }
+.wn-menu-sep { height: 1px; margin: 4px -4px; background: var(--wn-stroke); }
+.wn-kbd { font-size: 12px; color: var(--ws-on-muted); }
+
+/* 카드 — 설정 줄·정보 판 */
+.wn-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--wn-layer);
+  box-shadow: inset 0 0 0 1px var(--wn-stroke);
+}
+
+/* 목록 항목 — 선택되면 왼쪽에 3px 주 색 막대 */
+.wn-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ws-radius-xs);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.wn-item:hover { background: var(--wn-subtle); }
+.wn-item[aria-current='page'],
+.wn-item[aria-selected='true'] { background: var(--wn-subtle); }
+.wn-item[aria-current='page']::before,
+.wn-item[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ws-primary);
+}
+
+/* 글자 단계 */
+.wn-title { font-size: 28px; line-height: 36px; font-weight: 600; }
+.wn-subtitle { font-size: 20px; line-height: 28px; font-weight: 600; }
+.wn-body-strong { font-weight: 600; }
+.wn-caption { font-size: 12px; line-height: 16px; color: var(--ws-on-muted); }
+
+/* 딤(스모크) */
+.wn-smoke {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  background: color-mix(in srgb, #000 30%, transparent);
+  animation: wn-fade var(--ws-dur-1) var(--ws-ease) both;
+}
+@keyframes wn-fade {
+  from { opacity: 0; }
+}
