@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whitesheep_mobile_components/whitesheep_mobile_components.dart';
 import 'package:mobile_components_example/main.dart';
