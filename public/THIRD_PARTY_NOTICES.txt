@@ -1,5 +1,7 @@
 WhiteSheep Design Components - third-party notices
 
+Kit icons: Material Symbols by Google (Apache-2.0). SVG paths extracted from @material-symbols/svg-400.
+
 Original mobile SVG assets: Material Icons (Google), exported from the supplied Figma file.
 
 

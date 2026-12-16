@@ -1,0 +1,8 @@
+.ww-header-sample nav {
+  padding-bottom: 12px;
+  justify-content: flex-end;
+}
+.ww-header-sample nav button:first-child {
+  margin-right: auto;
+  font-weight: bold;
+}

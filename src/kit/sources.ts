@@ -20,7 +20,7 @@ function resolve(from: string, spec: string): string | undefined {
 
 function iconFile(used: string[]): string {
   const body = used.map(name => `  ${JSON.stringify(name)}: [${JSON.stringify(icons[name as keyof typeof icons][0])}, ${JSON.stringify(icons[name as keyof typeof icons][1])}],`).join('\n');
-  return (files.get('Icon.tsx') ?? '')
+  return (files.get('Icon.tsx')?.replaceAll('\r\n','\n') ?? '')
     .replace("import { icons } from './icons.generated';\n", `// Material Symbols (Apache-2.0). 이 컴포넌트가 쓰는 아이콘만 담았다. [외곽선, 채움]\nconst icons = {\n${body}\n} as const;\n`);
 }
 

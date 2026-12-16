@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react';
+import { strToU8, zipSync } from 'fflate';
+import { Frame } from '../kit/frames';
+import type { KitEntry } from '../kit';
+import { copyText } from '../mobile/clipboard';
+import { kitSpec, targets } from '../spec';
+import { CodePreview } from './shared';
+
+export function KitPage({ item }: { item: KitEntry }) {
+  const [dark, setDark] = useState(false);
+  const [target, setTarget] = useState('React');
+  const [bundle, setBundle] = useState({ url: '', code: '' });
+  const [notice, setNotice] = useState('');
+  const [manual, setManual] = useState('');
+  useEffect(() => {
+    let cancelled = false,
+      url = '';
+    import('../kit/sources')
+      .then(({ bundleFor }) => {
+        if (cancelled) return;
+        const files = bundleFor(item);
+        const root = { web: 'ww', mobile: 'wm', windows: 'wn', macos: 'wx' }[item.platform];
+        files.unshift(
+          {
+            path: 'Example.tsx',
+            text: `import './ws/tokens.css'
+import './ws/${item.platform}/base.css'
+import { Demo } from './ws/${item.source.replace('.tsx', '')}'
+export default function Example(){
+ return <div className="ws ${root}" style={{position:'relative',height:620,background:"var(--ws-bg)",overflow:'auto',transform:'translateZ(0)'}}><Demo/></div>
+}`,
+          },
+          {
+            path: 'README.md',
+            text: 'React 19 + TypeScript (Vite) 프로젝트의 src에 풀고 Example을 렌더링하세요. 아이콘은 Google Material Symbols (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0)입니다.',
+          },
+        );
+        const code = files.map((f) => '===== FILE: ' + f.path + ' =====\n' + f.text).join('\n\n');
+        const data = zipSync(Object.fromEntries(files.map((f) => [f.path, strToU8(f.text)])));
+        url = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: 'application/zip' }));
+        setBundle({ url, code });
+      })
+      .catch(() => setNotice('소스를 불러올 수 없습니다. 새로고침해 주세요.'));
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [item]);
+  const spec = kitSpec(item, target, bundle.code);
+  async function copy(value: string) {
+    try {
+      await copyText(value);
+      setManual('');
+      setNotice('복사했습니다.');
+    } catch {
+      setManual(value);
+      setNotice('아래 내용을 직접 복사하세요.');
+    }
+  }
+  return (
+    <>
+      <h1>{item.name}</h1>
+      <p>{item.description}</p>
+      <label>
+        <input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /> 다크 모드
+      </label>
+      <div className={'kit-layout ' + (item.platform === 'mobile' ? 'handset' : '')}>
+        <section className="stage" aria-label="동작 예제">
+          <Frame entry={item} theme={dark ? 'dark' : 'light'}>
+            <item.Demo />
+          </Frame>
+        </section>
+        <section className="guide">
+          <div className="eyebrow">{item.english}</div>
+          <h2>사용 안내</h2>
+          <ul>
+            {item.behavior.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          <p>{item.specs.map((s) => s.label + ' ' + s.value).join(' · ')}</p>
+          <h2>접근성</h2>
+          <ul>
+            {item.a11y.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          <div className="export-card">
+            <label htmlFor="target">구현 기술</label>
+            <select id="target" value={target} onChange={(e) => setTarget(e.target.value)}>
+              {targets[item.platform].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <p>
+              {target === 'React'
+                ? 'React + TypeScript'
+                : 'React 소스는 기준 구현입니다. 명세의 대상 기술만 변경됩니다.'}
+            </p>
+            <button className="primary-button" disabled={!bundle.url} onClick={() => copy(spec)}>
+              AI 구현 명세 복사
+            </button>
+            <div className="export-secondary">
+              <button disabled={!bundle.url} onClick={() => copy(bundle.code)}>
+                코드 복사
+              </button>
+              {bundle.url && (
+                <a href={bundle.url} download={item.platform + '-' + item.id + '.zip'}>
+                  ZIP 다운로드 ↓
+                </a>
+              )}
+            </div>
+            <div role="status">{notice}</div>
+            {manual && (
+              <textarea aria-label="직접 복사" readOnly value={manual} onFocus={(e) => e.target.select()} />
+            )}
+          </div>
+          <h2>React 코드</h2>
+          <CodePreview text={bundle.code} />
+          <h2>AI 구현 명세</h2>
+          <CodePreview text={spec} />
+        </section>
+      </div>
+    </>
+  );
+}

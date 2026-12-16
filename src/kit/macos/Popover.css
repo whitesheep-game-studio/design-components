@@ -1,0 +1,5 @@
+.wx-popover-sample article {
+  width: fit-content;
+  margin-top: 6px;
+  box-shadow: var(--ws-shadow-2);
+}
