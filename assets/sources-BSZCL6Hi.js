@@ -1,4 +1,4 @@
-import{t as e}from"./index-BmDPFS0J.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-CLXJJLFE.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -6479,6 +6479,7 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <TokenKit thumb={thumb} />;
 }
 `,"./macos/Toolbar.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function Toolbar() {
   const [n, set] = useState(2);
@@ -6488,10 +6489,10 @@ export function Toolbar() {
         <strong>기초 한자</strong>
         <nav>
           <button aria-label="추가" onClick={() => set(n + 1)}>
-            ＋
+            <Icon name="add" size={20} />
           </button>
           <button aria-label="제거" disabled={!n} onClick={() => set(n - 1)}>
-            −
+            <Icon name="remove" size={20} />
           </button>
         </nav>
       </header>
@@ -7092,6 +7093,7 @@ export { FilterChips as Demo };
   box-shadow: var(--ws-shadow-2);
 }
 `,"./mobile/FloatingButton.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 import './FloatingButton.css';
 export function FloatingButton() {
@@ -7103,7 +7105,7 @@ export function FloatingButton() {
         <article key={i}>단어장 {i + 1}</article>
       ))}
       <button aria-label="단어장 추가" className="primary" onClick={() => setCount(count + 1)}>
-        ＋
+        <Icon name="add" size={24} />
       </button>
     </div>
   );
@@ -8477,6 +8479,7 @@ export function Snackbar({ thumb = false }: { thumb?: boolean } = {}) {
 }
 export { Snackbar as Demo };
 `,"./mobile/Stepper.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function Stepper() {
   const [n, set] = useState(10);
@@ -8485,11 +8488,11 @@ export function Stepper() {
       <h3>하루 학습량</h3>
       <div className="row">
         <button aria-label="한 자 줄이기" disabled={n === 1} onClick={() => set(n - 1)}>
-          −
+          <Icon name="remove" size={24} />
         </button>
         <output>{n}자</output>
         <button aria-label="한 자 늘리기" disabled={n === 20} onClick={() => set(n + 1)}>
-          ＋
+          <Icon name="add" size={24} />
         </button>
       </div>
     </div>
@@ -8947,6 +8950,15 @@ button.wm-row:hover { background: var(--ws-hover); }
   padding: 24px;
   border: none;
   box-shadow: none;
+}
+.ws-pattern button:has(> .ws-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.ws-pattern button > .ws-icon {
+  display: block;
 }
 .ws-pattern button:disabled {
   opacity: 0.55;
@@ -9919,6 +9931,7 @@ export function Tabs({ onChange }: { thumb?: boolean; onChange?: (value: string)
 }
 export { Tabs as Demo };
 `,"./web/Tags.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function Tags() {
   const all = ['교육', '모바일', '한국어'];
@@ -9927,8 +9940,8 @@ export function Tags() {
     <div className="ws-pattern ww-tags-sample">
       <nav>
         {tags.map((x) => (
-          <button key={x} onClick={() => set(tags.filter((t) => t !== x))}>
-            {x} ×
+          <button key={x} aria-label={\`\${x} 태그 지우기\`} onClick={() => set(tags.filter((t) => t !== x))}>
+            {x} <Icon name="close" size={16} />
           </button>
         ))}
         <mark>{tags.length}개</mark>
@@ -10710,6 +10723,7 @@ export function Demo({ thumb }: { thumb?: boolean } = {}) {
   return <Picker thumb={thumb} />;
 }
 `,"./windows/CommandBar.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function CommandBar({ thumb = false }: { thumb?: boolean } = {}) {
   const [open, set] = useState(thumb);
@@ -10722,11 +10736,11 @@ export function CommandBar({ thumb = false }: { thumb?: boolean } = {}) {
     <div className="ws-pattern wn-command-bar-sample">
       <nav>
         <button className="primary" onClick={() => run('새 항목')}>
-          ＋ 새 항목
+          <Icon name="add" size={20} /> 새 항목
         </button>
         <button onClick={() => run('저장')}>저장</button>
         <button aria-expanded={open} onClick={() => set(!open)}>
-          ••• 더보기
+          <Icon name="more_horiz" size={20} /> 더보기
         </button>
       </nav>
       {open && (
@@ -11141,6 +11155,7 @@ export function Demo(_: { thumb?: boolean } = {}) {
   return <FormFields />;
 }
 `,"./windows/TitleBar.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function TitleBar() {
   const [mode, set] = useState('normal');
@@ -11160,13 +11175,13 @@ export function TitleBar() {
             <strong>칸지결 Studio</strong>
             <nav>
               <button aria-label="최소화" onClick={() => set(mode === 'min' ? 'normal' : 'min')}>
-                −
+                <Icon name="remove" size={16} />
               </button>
               <button aria-label="최대화" onClick={() => set(mode === 'max' ? 'normal' : 'max')}>
-                □
+                <Icon name="crop_square" size={16} />
               </button>
               <button aria-label="닫기" onClick={() => set('closed')}>
-                ×
+                <Icon name="close" size={16} />
               </button>
             </nav>
           </header>
