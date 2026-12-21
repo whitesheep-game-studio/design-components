@@ -1,4 +1,4 @@
-import{t as e}from"./index-KbNMj4Sa.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-BmDPFS0J.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -7120,8 +7120,8 @@ export { FloatingButton as Demo };
 .fd-root :focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
 .fd-caption { font-size: 13px; color: var(--ws-on-variant); text-align: center; line-height: 1.6; }
 
-.fd-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ws-surface-high, var(--ws-bg)); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
-.fd-root .fd-seg button { min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; color: var(--ws-on-variant); }
+.fd-seg { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 100%; padding: 3px; border-radius: 999px; background: var(--ws-surface-high, var(--ws-bg)); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.fd-root .fd-seg button { min-height: 36px; padding: 0 12px; white-space: nowrap; border-radius: 999px; font-size: 14px; color: var(--ws-on-variant); }
 .fd-root .fd-seg button[aria-checked='true'] { background: var(--ws-primary); color: var(--ws-on-primary); font-weight: 600; }
 
 /* 기기 */
@@ -7183,7 +7183,10 @@ export { FloatingButton as Demo };
 .duo-open .duo-main > .fd-list { flex: 0 0 38%; }
 .duo-book .duo-main > .fd-list { flex: 0 0 calc(50% - 12px); }
 .duo-book .duo-main > .fd-detail { flex: 1; }
-.duo-closed .duo-main > .fd-pane { padding-top: 8px; }
+.duo-closed .duo-main > .fd-pane, .duo-closedLand .duo-main > .fd-pane { padding-top: 8px; }
+/* 닫힘 가로(카메라 왼쪽): 레일이 카메라를 따라 왼쪽으로 */
+.duo-closedLand { flex-direction: row-reverse; }
+.duo-closedLand .duo-rail { box-shadow: inset -1px 0 0 var(--ws-hairline); }
 .duo-rail { flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 12px; background: var(--ws-surface); box-shadow: inset 1px 0 0 var(--ws-hairline); }
 .duo-island { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: 38px; height: 38px; padding-top: 12px; border-radius: 19px; background: #000; color: var(--ws-inverse-primary); font-size: 12px; transition: height var(--ws-dur-2, 240ms) cubic-bezier(0.3, 1.3, 0.5, 1); }
 .duo-island.is-live { height: 92px; }
@@ -7535,19 +7538,21 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 import { Icon } from '../Icon';
 import { DeviceStage, IconButton, KANJI, KanjiDetail, KanjiList, Segmented, TabBar } from './Foldable';
 
-type Pose = 'closed' | 'open' | 'book' | 'portrait';
+type Pose = 'closed' | 'closedLand' | 'open' | 'book' | 'portrait';
 const POSES: { value: Pose; label: string }[] = [
   { value: 'closed', label: '닫힘' },
+  { value: 'closedLand', label: '닫힘 가로' },
   { value: 'open', label: '펼침' },
   { value: 'book', label: '반쯤 접힘' },
   { value: 'portrait', label: '펼침 세로' },
 ];
 /** 논리 해상도(pt). 바깥 1398×2034px, 안쪽 2670×1878px @3x. */
-const SIZE: Record<Pose, [number, number]> = { closed: [466, 678], open: [890, 626], book: [890, 626], portrait: [626, 890] };
+const SIZE: Record<Pose, [number, number]> = { closed: [466, 678], closedLand: [678, 466], open: [890, 626], book: [890, 626], portrait: [626, 890] };
 
 /**
  * 아이폰 듀오(Apple HIG "Designing for iPhone Duo", 2026-09).
- * 바깥 화면과 안쪽 가로에서는 다이내믹 아일랜드·상태·도구 막대·탭 막대가 뒤쪽 세로 레일에 모인다. 안쪽 세로만 가로 막대.
+ * 바깥 화면과 안쪽 가로에서는 다이내믹 아일랜드·상태·도구 막대·탭 막대가 세로 레일에 모인다. 레일은 카메라를 따라간다
+ * (닫힘 가로에서 카메라가 왼쪽이면 왼쪽). 안쪽 세로만 가로 막대. 근거: Apple "Adjusting bar behavior on iPhone Duo".
  * 닫으면 한 단계(목록 또는 상세), 펴면 두 단계를 나란히. 접고 펴도 선택과 상태는 그대로.
  */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
@@ -7562,7 +7567,7 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   const k = KANJI[sel];
   const isSaved = saved.has(sel);
   const toggleSave = () => setSaved((s) => (s.has(sel) ? new Set([...s].filter((x) => x !== sel)) : new Set([...s, sel])));
-  const single = pose === 'closed';
+  const single = pose === 'closed' || pose === 'closedLand';
   const rail = pose !== 'portrait';
   const select = (i: number) => (setSel(i), setDetail(true));
 
@@ -7570,7 +7575,8 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
     <>
       {single && detail && <IconButton icon="chevron_left" label="목록으로" onClick={() => setDetail(false)} />}
       <IconButton icon="bookmark" label={isSaved ? '북마크 해제' : '북마크'} filled={isSaved} onClick={toggleSave} />
-      <IconButton icon="more_horiz" label="더 보기" onClick={() => setAlert(true)} />
+      {/* 도구 항목에 줄임표 아이콘을 쓰지 않는다(시스템 넘침 버튼과 헷갈림). */}
+      <IconButton icon="delete" label="단어장에서 빼기" onClick={() => setAlert(true)} />
     </>
   );
   const listHeader = (
@@ -7664,7 +7670,8 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
         </div>
       </DeviceStage>
       <p className="fd-caption">
-        {pose === 'closed' && '바깥 5.4″ 466×678pt · compact 폭 · 한 단계만 · 컨트롤은 카메라와 같은 뒤쪽 세로 레일'}
+        {pose === 'closed' && '바깥 5.4″ 466×678pt · compact 폭 · 한 단계만 · 컨트롤은 카메라 쪽 세로 레일'}
+        {pose === 'closedLand' && '바깥 가로 678×466pt · 카메라가 왼쪽이면 레일도 왼쪽(레일은 카메라를 따라간다)'}
         {pose === 'open' && '안쪽 7.6″ 890×626pt · regular 폭 · 목록+상세 · 목록 검색은 목록 위, 상세 동작은 레일'}
         {pose === 'book' && '반쯤 접힘 · 접힘 영역을 비우고 두 칸을 같은 폭으로 · 알림은 뒤쪽 절반으로 이동'}
         {pose === 'portrait' && '안쪽 세로 626×890pt · 세로 공간이 충분해 위·아래 가로 막대로 돌아온다'}
@@ -7764,6 +7771,182 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
         </div>
         <p className="la-note">활동이 둘이면 둘 다 최소 모양이 된다. 글자는 넣지 않고 아이콘이나 진행 고리 하나로 알아보게 한다.</p>
       </AppBackdrop>
+    </div>
+  );
+}
+`,"./mobile/LiquidGlass.css":`/* WSDS 0.3.0 semantic.material.* 값을 CSS 변수로 받는다. 라이트 4종 기준값, 불투명 테마는 1·0. */
+.lg-root {
+  --lg-op: 0.62; /* material.glass-regular-opacity */
+  --lg-clear-op: 0.14; /* material.glass-clear-opacity */
+  --lg-blur: 16px; /* material.glass-blur */
+  --lg-sat: 1.8; /* material.glass-saturation */
+  --lg-hi: 0.55; /* material.glass-highlight-opacity */
+  --lg-dim: 0.35; /* material.media-dim-opacity */
+  --lg-edge: 28px; /* material.scroll-edge-height */
+  position: relative; height: 100%; overflow: hidden; background: var(--ws-bg); color: var(--ws-on);
+}
+.lg-root *, .lg-root *::before, .lg-root *::after { box-sizing: border-box; }
+.lg-root button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+[data-theme='dark'] .lg-root { --lg-op: 0.48; --lg-blur: 20px; --lg-hi: 0.18; } /* military-dark 값 */
+/* terminal-dark·e-ink·고대비 테마는 --lg-op 1, --lg-blur 0 으로 덮어써 불투명이 된다. */
+
+.lg-glass {
+  background: color-mix(in srgb, var(--ws-surface) calc(var(--lg-op) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--lg-hi)), 0 0 0 1px var(--ws-outline-variant), 0 8px 24px rgb(0 0 0 / 0.14);
+  border-radius: 999px;
+}
+.lg-glass.is-clear { background: color-mix(in srgb, #fff calc(var(--lg-clear-op) * 100%), transparent); color: #fff; }
+.lg-glass.is-opaque { background: var(--ws-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .lg-glass { background: var(--ws-surface); } }
+@media (prefers-reduced-transparency: reduce) { .lg-glass { background: var(--ws-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .lg-glass { background: var(--ws-surface); box-shadow: 0 0 0 2px currentColor; } }
+
+.lg-top { position: absolute; top: 52px; left: 12px; right: 12px; z-index: 3; display: flex; align-items: center; gap: 8px; }
+.lg-top .lg-group { margin-left: auto; }
+.lg-circle { display: grid; place-items: center; width: 44px; height: 44px; }
+.lg-circle.is-prominent { background: var(--ws-primary); color: var(--ws-on-primary); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lg-group { display: flex; height: 44px; padding: 0 4px; }
+.lg-group button { display: grid; place-items: center; width: 40px; height: 44px; }
+/* 스크롤 가장자리 효과: 바와 맞닿은 띠만 흐리고 옅게. 한 화면에 하나. */
+.lg-edge { position: absolute; top: 0; left: 0; right: 0; height: calc(104px + var(--lg-edge)); z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--lg-edge)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--lg-edge)), transparent);
+  background: linear-gradient(color-mix(in srgb, var(--ws-bg) 70%, transparent), transparent); }
+.lg-opaque .lg-edge { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ws-bg); height: 104px; box-shadow: 0 1px 0 var(--ws-hairline); -webkit-mask-image: none; mask-image: none; }
+
+.lg-content { position: absolute; inset: 0; overflow-y: auto; padding: 112px 16px 120px; display: flex; flex-direction: column; gap: 14px; }
+.lg-content h2 { font-size: 28px; font-weight: 700; }
+.lg-modes { display: flex; gap: 6px; flex-wrap: wrap; }
+.lg-root .lg-modes button { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 14px; }
+.lg-root .lg-modes button[aria-checked='true'] { background: var(--ws-on); color: var(--ws-bg); box-shadow: none; }
+.lg-media { position: relative; height: 200px; border-radius: 24px; overflow: hidden; flex: none; }
+.lg-media-art { position: absolute; inset: 0; background: radial-gradient(circle at 30% 30%, #fff 0 8%, transparent 30%), linear-gradient(135deg, var(--a), var(--b)); }
+.lg-dim { position: absolute; inset: 0; background: rgb(0 0 0 / var(--lg-dim)); }
+.lg-player { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px; }
+.lg-player button { display: grid; place-items: center; width: 40px; height: 40px; }
+.lg-track { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 25%, transparent); }
+.lg-track i { display: block; height: 100%; border-radius: 2px; background: currentColor; }
+.lg-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lg-tiles li { aspect-ratio: 1; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: linear-gradient(150deg, var(--a), var(--b)); }
+.lg-tiles b { font-size: 44px; line-height: 1; }
+.lg-tiles span { font-size: 14px; opacity: 0.9; }
+
+.lg-bottom { position: absolute; left: 14px; right: 14px; bottom: 26px; z-index: 3; display: flex; align-items: center; gap: 10px; }
+.lg-tabs { flex: 1; display: flex; height: 62px; padding: 4px; }
+.lg-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; font-size: 10px; font-weight: 600; color: var(--ws-on-variant); }
+.lg-tabs button[aria-current='page'] { color: var(--ws-primary); background: color-mix(in srgb, var(--ws-on) 8%, transparent); }
+.lg-search { width: 62px; height: 62px; }
+.lg-root :focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+`,"./mobile/LiquidGlass.tsx":`import { useState } from 'react';
+import type { CSSProperties } from 'react';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './LiquidGlass.css';
+
+type Mode = 'regular' | 'clear' | 'opaque';
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'regular', label: 'Regular' },
+  { value: 'clear', label: 'Clear' },
+  { value: 'opaque', label: '투명도 줄이기' },
+];
+const TABS: { icon: IconName; label: string }[] = [
+  { icon: 'home', label: '홈' },
+  { icon: 'menu_book', label: '학습' },
+  { icon: 'timeline', label: '기록' },
+  { icon: 'settings', label: '설정' },
+];
+/** 사진 대신 쓰는 색면. 유리 뒤로 색이 지나가는 모습을 보여 준다. */
+const TILES = [
+  ['#f97316', '#db2777'],
+  ['#0ea5e9', '#6366f1'],
+  ['#22c55e', '#0d9488'],
+  ['#eab308', '#ef4444'],
+  ['#a855f7', '#ec4899'],
+  ['#14b8a6', '#3b82f6'],
+];
+
+/**
+ * Liquid Glass 스타일(WSDS 0.3.0 semantic.material.*). 기능 층(툴바·탭 막대)만 유리, 콘텐츠는 불투명.
+ * regular 기본, clear는 미디어 위에서만(밝으면 35% 어둡게), 투명도 줄이기·e-ink·고대비는 불투명.
+ */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  const [mode, setMode] = useState<Mode>('regular');
+  const [tab, setTab] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const [playing, setPlaying] = useState(!thumb);
+  const glass = mode === 'opaque' ? 'lg-glass is-opaque' : 'lg-glass';
+
+  return (
+    <div className={\`lg-root lg-\${mode}\`}>
+      <header className="lg-top">
+        <button type="button" className={\`\${glass} lg-circle\`} aria-label="뒤로">
+          <Icon name="chevron_left" size={24} />
+        </button>
+        <div className={\`\${glass} lg-group\`} role="group" aria-label="카드 동작">
+          <button type="button" aria-label="공유">
+            <Icon name="ios_share" size={22} />
+          </button>
+          <button type="button" aria-label={saved ? '북마크 해제' : '북마크'} aria-pressed={saved} onClick={() => setSaved((v) => !v)}>
+            <Icon name="bookmark" size={22} filled={saved} />
+          </button>
+        </div>
+        <button type="button" className={\`\${glass} lg-circle is-prominent\`} aria-label="완료">
+          <Icon name="check" size={24} />
+        </button>
+      </header>
+      <div className="lg-edge" aria-hidden="true" />
+
+      <main className="lg-content">
+        <h2>오늘의 한자</h2>
+        <div className="lg-modes" role="radiogroup" aria-label="유리 모양">
+          {MODES.map((m) => (
+            <button key={m.value} type="button" role="radio" aria-checked={mode === m.value} onClick={() => setMode(m.value)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        <section className="lg-media" aria-label="발음 영상">
+          <div className="lg-media-art" style={{ '--a': '#fde68a', '--b': '#f472b6' } as CSSProperties} />
+          {mode === 'clear' && <div className="lg-dim" aria-hidden="true" />}
+          <div className={\`\${mode === 'opaque' ? 'lg-glass is-opaque' : mode === 'clear' ? 'lg-glass is-clear' : 'lg-glass'} lg-player\`}>
+            <button type="button" aria-label={playing ? '일시 정지' : '재생'} onClick={() => setPlaying((v) => !v)}>
+              <Icon name={playing ? 'pause' : 'play_arrow'} size={26} filled />
+            </button>
+            <span className="lg-track">
+              <i style={{ width: '38%' }} />
+            </span>
+            <button type="button" aria-label="소리">
+              <Icon name="volume_up" size={22} />
+            </button>
+          </div>
+        </section>
+
+        <ul className="lg-tiles">
+          {TILES.map(([a, b], i) => (
+            <li key={i} style={{ '--a': a, '--b': b } as CSSProperties}>
+              <b>{['水', '火', '木', '金', '土', '日'][i]}</b>
+              <span>{['물 수', '불 화', '나무 목', '쇠 금', '흙 토', '날 일'][i]}</span>
+            </li>
+          ))}
+        </ul>
+      </main>
+
+      <div className="lg-bottom">
+        <nav className={\`\${glass} lg-tabs\`} aria-label="주 메뉴">
+          {TABS.map((t, i) => (
+            <button key={t.label} type="button" aria-current={tab === i ? 'page' : undefined} onClick={() => setTab(i)}>
+              <Icon name={t.icon} size={24} filled={tab === i} />
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
+        <button type="button" className={\`\${glass} lg-circle lg-search\`} aria-label="검색">
+          <Icon name="search" size={24} />
+        </button>
+      </div>
     </div>
   );
 }
