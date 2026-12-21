@@ -1,4 +1,5 @@
 import type { KitGroup } from '../types';
+import { Demo as TableOfContentsDemo } from './TableOfContents';
 import { Demo as FormFieldsDemo } from './FormFields';
 import { Demo as ExpansionDemo } from './Expansion';
 import { Demo as TagInputDemo } from './TagInput';
@@ -106,6 +107,33 @@ export default {
       board: '페이지네이션',
       source: 'mobile/LoadPager.tsx',
       Demo: LoadPagerDemo,
+    },
+    {
+      id: 'table-of-contents',
+      name: '목차',
+      english: 'Table of contents',
+      description:
+        '긴 화면 안 제목·카드로 바로 이동하고 지금 위치를 보인다. 모든 플랫폼이 같은 목차를 쓰고, 넓은 화면은 본문 옆 side, 좁은 화면은 오른쪽 아래 버튼으로 여는 sheet다.',
+      behavior: [
+        '누르면 그 제목으로 스크롤하고 초점을 제목으로 옮긴다.',
+        '스크롤 위치의 제목을 현재 항목으로 강조하고, 목차 상자 안에서만 따라 스크롤한다.',
+        '항목이 12개 이상이면 sheet에 검색 칸을 둔다.',
+        '2단계 제목까지만 넣는다.',
+      ],
+      specs: [
+        { value: '840', label: 'side ↔ sheet 경계' },
+        { value: '40', label: '항목 높이' },
+        { value: '56', label: '열기 버튼 높이' },
+      ],
+      a11y: [
+        'nav "목차" + 현재 항목 aria-current="location".',
+        'sheet는 모달: 열면 검색 칸에 초점, Esc로 닫고 열기 버튼으로 초점 복귀.',
+        '현재 위치는 색과 왼쪽 막대·굵기로 함께 보인다.',
+      ],
+      prompt: '긴 안내 화면에 목차: 넓으면 본문 오른쪽 side(현재 제목 강조), 좁으면 오른쪽 아래 "목차" 버튼 → 검색 가능한 아래 시트, 누르면 그 제목으로 이동.',
+      board: '목차',
+      source: 'mobile/TableOfContents.tsx',
+      Demo: TableOfContentsDemo,
     },
   ],
 } satisfies KitGroup;
