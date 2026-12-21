@@ -2210,3 +2210,121 @@
 .wc .wc-slide-card > .ws-icon {
   color: var(--ws-primary);
 }
+
+/* WSDS 0.1.8 설정 템플릿 (common/Settings.tsx) — 칸지결 MobileSettingsPage 구성 */
+.wc-setpage {
+  gap: 12px;
+}
+.wc-setpage > * {
+  flex: none;
+}
+.wc .wc-set-head {
+  padding: 16px var(--wc-pad) 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ws-primary);
+}
+.wn .wc .wc-set-head,
+.wx .wc .wc-set-head {
+  color: var(--ws-on);
+  font-weight: 600;
+}
+.wc label.wc-choice {
+  cursor: pointer;
+}
+.wc label.wc-choice:hover {
+  background: var(--ws-hover);
+}
+.wc .wc-set-row {
+  justify-content: space-between;
+}
+.wc .wc-set-row > select {
+  width: auto;
+  min-width: 160px;
+}
+.wc-set-more {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
+}
+.wc .wc-set-preview {
+  margin: 4px var(--wc-pad) 0;
+  padding: 12px;
+  border-radius: var(--wc-field-r);
+  background: var(--ws-bg);
+  font-size: 1.25em;
+}
+.wc-set-note {
+  padding: 8px var(--wc-pad) var(--wc-pad);
+}
+.wc-set-dialog {
+  width: min(340px, calc(100% - 32px));
+  padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  font: inherit;
+}
+.wn .wc-set-dialog,
+.wx .wc-set-dialog {
+  border-radius: 10px;
+}
+.wc-set-dialog::backdrop {
+  background: color-mix(in srgb, #000 45%, transparent);
+}
+.wc-set-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 1.125em;
+}
+.wc-set-dialog hr {
+  border: 0;
+  border-top: 1px solid var(--ws-hairline);
+  margin: 8px 0 12px;
+}
+.wc-set-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.wc-set-switch input {
+  width: 40px;
+  height: 22px;
+  accent-color: var(--ws-primary);
+}
+.wc-set-dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.wc-set-dialog fieldset:disabled .wc-swatches {
+  opacity: 0.38;
+}
+.wc-set-dialog legend {
+  padding: 0 0 8px;
+  font-weight: 600;
+}
+.wc-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.wc-swatch {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+.wc-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--ws-surface),
+    0 0 0 4px var(--ws-on);
+}
+.wc-set-actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}

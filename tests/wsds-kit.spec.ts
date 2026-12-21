@@ -179,3 +179,21 @@ test('tag input adds with Enter and removes with Backspace', async ({ page }) =>
   await input.press('Backspace');
   await expect(stage.getByRole('button', { name: '리뷰 태그 지우기' })).toHaveCount(0);
 });
+
+test('settings template switches language control by count and keeps font fallback', async ({ page }) => {
+  await page.goto('#/mobile/settings-template');
+  const stage = page.locator('.stage');
+  await expect(stage.getByRole('radio', { name: '日本語' })).toBeVisible();
+  await stage.getByRole('radio', { name: '日本語' }).check();
+  await expect(stage.getByText('Pretendard JP 사용 중')).toBeVisible();
+  await stage.getByLabel(/지원 언어 6개/).check();
+  await expect(stage.getByRole('combobox')).toHaveValue('ja');
+  await stage.getByRole('radio', { name: '시스템 서체' }).check();
+  await expect(stage.locator('.wc-setpage')).toHaveCSS('font-family', /system-ui/);
+  await stage.getByRole('button', { name: '옵션 더보기' }).click();
+  const dialog = stage.locator('dialog[open]');
+  await dialog.getByRole('switch', { name: 'e-ink' }).check();
+  await expect(dialog.getByText('라이트 모드에만 적용됩니다.', { exact: false })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(stage.getByRole('radio', { name: '라이트' })).toBeChecked();
+});
