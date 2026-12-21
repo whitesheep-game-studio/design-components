@@ -70,3 +70,23 @@ test('search reports result count and offers a way out of no results', async ({ 
   await page.keyboard.press('Enter');
   await expect(stage.getByText(/맞는 주문이 없어요/)).toBeVisible();
 });
+
+test('dynamic island expands from compact and collapses from outside', async ({ page }) => {
+  await page.goto('#/mobile/island-compact');
+  const stage = page.locator('.stage');
+  await stage.getByRole('button', { name: '집중 학습 펼치기' }).click();
+  const group = stage.getByRole('group', { name: /집중 학습 타이머/ });
+  await expect(group).toBeVisible();
+  await stage.getByRole('button', { name: '확장 닫기' }).click();
+  await expect(stage.getByRole('button', { name: '집중 학습 펼치기' })).toBeVisible();
+});
+
+test('iPhone Duo keeps the selected kanji when the device opens', async ({ page }) => {
+  await page.goto('#/mobile/iphone-duo');
+  const stage = page.locator('.stage');
+  await stage.getByRole('option', { name: /빌 공/ }).click();
+  await expect(stage.getByRole('heading', { name: '빌 공' })).toBeVisible();
+  await stage.getByRole('radio', { name: '펼침', exact: true }).click();
+  await expect(stage.getByRole('option', { name: /빌 공/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(stage.getByRole('heading', { name: '빌 공' })).toBeVisible();
+});
