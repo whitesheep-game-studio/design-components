@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function Toolbar() {
   const [n, set] = useState(2);
@@ -8,10 +9,10 @@ export function Toolbar() {
         <strong>기초 한자</strong>
         <nav>
           <button aria-label="추가" onClick={() => set(n + 1)}>
-            ＋
+            <Icon name="add" size={20} />
           </button>
           <button aria-label="제거" disabled={!n} onClick={() => set(n - 1)}>
-            −
+            <Icon name="remove" size={20} />
           </button>
         </nav>
       </header>

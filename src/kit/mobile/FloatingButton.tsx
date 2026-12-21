@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 import './FloatingButton.css';
 export function FloatingButton() {
@@ -10,7 +11,7 @@ export function FloatingButton() {
         <article key={i}>단어장 {i + 1}</article>
       ))}
       <button aria-label="단어장 추가" className="primary" onClick={() => setCount(count + 1)}>
-        ＋
+        <Icon name="add" size={24} />
       </button>
     </div>
   );
