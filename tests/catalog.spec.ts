@@ -154,7 +154,7 @@ test('small screen has no document overflow and all reference screens remain scr
 test('platform galleries and detail routes survive refresh',async({page})=>{
   await page.goto('#/');
   await expect(page.locator('.collections section')).toHaveCount(4);
-  for(const [platform,count] of Object.entries({web:45,mobile:43,windows:36,macos:33})){
+  for(const [platform,count] of Object.entries({web:46,mobile:44,windows:37,macos:34})){
     await page.goto('#/'+platform+'/overview');
     await expect(page.locator('.shelf article.tile')).toHaveCount(count);
     await page.locator('.tile a').first().click();
