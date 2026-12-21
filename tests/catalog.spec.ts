@@ -241,3 +241,13 @@ test('glossary is the first drawer destination and survives reload', async ({pag
   await shell.locator('header').getByRole('button', {name:'뒤로가기', exact:true}).click();
   await expect(shell).toHaveAttribute('data-screen', 'home');
 });
+
+test('home links to the Flutter widget gallery build', async ({ page }) => {
+  await page.goto('./');
+  const links = page.getByRole('region', { name: 'Flutter 위젯 갤러리' }).getByRole('link');
+  await expect(links).toHaveCount(5);
+  await expect(links.first()).toHaveAttribute('href', /flutter-gallery\/\?group=basic$/);
+  const res = await page.request.get('flutter-gallery/');
+  expect(res.ok()).toBeTruthy();
+  expect(await res.text()).toContain('<base href="/design-components/flutter-gallery/">');
+});

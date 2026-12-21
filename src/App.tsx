@@ -79,6 +79,9 @@ export function App() {
         </a>
         <div className="header-links">
           <span className="version-tag">v0.2.0</span>
+          <a href={import.meta.env.BASE_URL + 'flutter-gallery/'} target="_blank" rel="noreferrer">
+            Flutter 갤러리 ↗
+          </a>
           <a href="https://github.com/whitesheep-game-studio/design-components">GitHub ↗</a>
         </div>
       </header>
@@ -200,6 +203,25 @@ export function App() {
                 </section>
               ))}
             </div>
+            <section className="flutter-gallery" aria-labelledby="flutter-gallery-title">
+              <h2 id="flutter-gallery-title">Flutter 위젯 갤러리</h2>
+              <p>
+                flutter-shared의 공유 위젯을 실제 Flutter Web으로 실행합니다. 상단에서 라이트·다크, 표준·E Ink·고대비, 한국어·영어·일본어를 바꿔 볼 수 있습니다.
+              </p>
+              <div className="flutter-gallery-links">
+                {[
+                  ['basic', '기본'],
+                  ['frame', '화면 뼈대'],
+                  ['input', '입력·선택'],
+                  ['structure', '탐색·구조'],
+                  ['data', '데이터·OS'],
+                ].map(([group, label]) => (
+                  <a key={group} href={import.meta.env.BASE_URL + 'flutter-gallery/?group=' + group} target="_blank" rel="noreferrer">
+                    {label} ↗
+                  </a>
+                ))}
+              </div>
+            </section>
           </>
         )}
         <footer className="site-footer">© WhiteSheep Game Studio</footer>
