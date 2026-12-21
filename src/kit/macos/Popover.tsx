@@ -1,35 +1,6 @@
-import { useState } from 'react';
-import { useOverlay } from '../a11y';
-import '../patterns.css';
-import './Popover.css';
-export function Popover({ thumb = false }: { thumb?: boolean } = {}) {
-  const [open, set] = useState(thumb);
-  const [tag, choose] = useState('');
-  const overlay = useOverlay<HTMLElement>(open, () => set(false));
-  return (
-    <div className="ws-pattern wx-popover-sample">
-      <div>
-        <button aria-expanded={open} onClick={() => set(!open)}>
-          태그 추가
-        </button>
-        {open && (
-          <article {...overlay} className="row">
-            {['필수', '복습', '시험'].map((x) => (
-              <button
-                key={x}
-                onClick={() => {
-                  choose(x);
-                  set(false);
-                }}
-              >
-                {x}
-              </button>
-            ))}
-          </article>
-        )}
-      </div>
-      <output>{tag}</output>
-    </div>
-  );
+import { Popover } from '../common/Hig';
+
+/** WSDS 0.3.2 Popover 명세의 macOS 예제(NSPopover). 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Popover thumb={thumb} />;
 }
-export { Popover as Demo };

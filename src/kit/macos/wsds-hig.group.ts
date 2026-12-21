@@ -5,6 +5,7 @@ import { Demo as EditMenuDemo } from './HigEditMenu';
 import { Demo as ColorPickerDemo } from './HigColorPicker';
 import { Demo as WidgetDemo } from './HigWidget';
 import { Demo as NotificationDemo } from './HigNotification';
+import { Demo as PanelDemo } from './HigPanel';
 
 // WSDS 0.3.2 명세(Apple HIG 빈 항목 채우기)와 컴포넌트 선택 가이드에 맞춘 묶음. Apple 자산은 쓰지 않았다.
 export default {
@@ -91,6 +92,19 @@ export default {
       source: 'macos/HigNotification.tsx',
       height: 560,
       Demo: NotificationDemo,
+    },
+    {
+      id: 'panel',
+      name: '패널',
+      english: 'Panel',
+      description: '창 위에 떠서 선택한 카드의 속성을 바로 바꾸는 패널(NSPanel). 보기 메뉴·단축키로 보이고 숨기며, HUD 스타일은 작고 어둡다.',
+      behavior: ['선택이 바뀌면 내용을 바로 바꾼다(적용 버튼 없음).', '최소화 버튼 없음, 윈도우 메뉴 문서 목록에 넣지 않음.', '앱이 비활성이면 숨긴다.', 'HUD는 작게, 색을 아낀다.'],
+      specs: [{ value: '220', label: '폭' }, { value: '24', label: '제목 줄' }],
+      a11y: ['보기 메뉴 항목 + 단축키로 열고 닫기.', '투명도 줄이기에서 HUD는 불투명.'],
+      prompt: 'macOS 카드 편집 창 오른쪽 위에 뜬 "속성" 패널: 선택 카드 이름, 글자 크기 슬라이더(바로 반영), HUD 스타일 전환.',
+      board: '패널',
+      source: 'macos/HigPanel.tsx',
+      Demo: PanelDemo,
     },
   ],
 } satisfies KitGroup;

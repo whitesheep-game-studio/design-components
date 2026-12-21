@@ -582,3 +582,109 @@ export function Notification({ thumb = false, desktop = false }: { thumb?: boole
     </div>
   );
 }
+
+/* ---------- Panel (macOS) ---------- */
+
+/** 창 위에 뜨는 보조 도구. 선택이 바뀌면 바로 반영(적용 버튼 없음), 최소화 버튼 없음, 보기 메뉴로 보이기/숨기기. HUD는 작고 어둡게. */
+export function Panel({ thumb = false }: { thumb?: boolean } = {}) {
+  const [shown, setShown] = useState(true);
+  const [hud, setHud] = useState(false);
+  const [sel, setSel] = useState(0);
+  const [size, setSize] = useState([28, 20, 24]);
+  const cards = ['桜', '咲く', '季節'];
+  return (
+    <div className="hg-panel-sample">
+      <div className="wc hg-panel-main">
+        <div className="hg-panel-tools">
+          <button className="wc-btn is-outline" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? '속성 숨기기' : '속성 보기'} <kbd>⌥⌘I</kbd></button>
+          {!thumb && <label className="hg-check"><input type="checkbox" checked={hud} onChange={(e) => setHud(e.target.checked)} /> HUD 스타일</label>}
+        </div>
+        <div className="hg-panel-cards" role="listbox" aria-label="카드">
+          {cards.map((c, i) => (
+            <button key={c} role="option" aria-selected={sel === i} className="hg-panel-card" lang="ja" style={{ fontSize: size[i] }} onClick={() => setSel(i)}>{c}</button>
+          ))}
+        </div>
+      </div>
+      {shown && (
+        <section className={`hg-panel${hud ? ' is-hud' : ''}`} role="dialog" aria-label="속성">
+          <header>
+            <button className="hg-panel-close" aria-label="속성 닫기" onClick={() => setShown(false)} />
+            <span>속성</span>
+          </header>
+          <div className="hg-panel-body">
+            <p>{cards[sel]} 선택됨</p>
+            <label>
+              글자 크기 {size[sel]}
+              <input type="range" min={14} max={40} value={size[sel]} onChange={(e) => setSize(size.map((v, i) => (i === sel ? Number(e.target.value) : v)))} />
+            </label>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Search scope ---------- */
+
+const DICT = [
+  { w: '桜', r: 'さくら', m: '벚꽃', k: '단어', lv: 'N3' },
+  { w: '咲く', r: 'さく', m: '(꽃이) 피다', k: '단어', lv: 'N3' },
+  { w: '桜が咲く季節', r: 'さくらがさくきせつ', m: '벚꽃이 피는 계절', k: '예문', lv: 'N3' },
+  { w: '季', r: 'き', m: '계절 계', k: '한자', lv: 'N2' },
+  { w: '節', r: 'せつ', m: '마디 절', k: '한자', lv: 'N3' },
+  { w: '季節', r: 'きせつ', m: '계절', k: '단어', lv: 'N3' },
+];
+const SCOPES = ['전체', '단어', '예문', '한자'] as const;
+
+/** 범위를 늘 보이고(기본 전체), 자주 쓰는 조건은 칸 안 토큰, 입력 전엔 최근 검색(지우기 가능), 결과 없음은 다음 행동. */
+export function SearchScope({ thumb = false }: { thumb?: boolean } = {}) {
+  const [q, setQ] = useState(thumb ? 'さ' : '');
+  const [scope, setScope] = useState<(typeof SCOPES)[number]>('전체');
+  const [token, setToken] = useState<string | null>(null);
+  const [recent, setRecent] = useState(['季節', '咲く']);
+  const [focus, setFocus] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const term = q.trim();
+  const res = DICT.filter((d) => (scope === '전체' || d.k === scope) && (!token || d.lv === token) && (!term || d.w.includes(term) || d.r.includes(term) || d.m.includes(term)));
+  const bold = (t: string) => {
+    if (!term) return t;
+    const i = t.indexOf(term);
+    return i < 0 ? t : <>{t.slice(0, i)}<b>{term}</b>{t.slice(i + term.length)}</>;
+  };
+  return (
+    <div className="wc hg-search-sample">
+      <div className="hg-search-box">
+        <Icon name="search" size={20} />
+        {token && <button className="hg-token" aria-label={`${token} 조건 지우기`} onClick={() => setToken(null)}>{token} <Icon name="close" size={14} /></button>}
+        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} placeholder="단어·뜻·한자 검색" aria-label="검색" lang="ja" />
+        {q && <button className="hg-icon-btn is-small" aria-label="검색어 지우기" onClick={() => (setQ(''), input.current?.focus())}><Icon name="close" size={18} /></button>}
+      </div>
+      <div className="hg-seg is-small hg-scope" role="radiogroup" aria-label="검색 범위">
+        {SCOPES.map((s) => <button key={s} role="radio" aria-checked={scope === s} onClick={() => setScope(s)}>{s}</button>)}
+      </div>
+      {focus && !term ? (
+        <div className="wc-card hg-recent">
+          <div className="hg-recent-head"><small className="wc-muted">최근 검색 (이 기기에만 저장)</small>{recent.length > 0 && <button className="wc-btn is-text" onMouseDown={(e) => e.preventDefault()} onClick={() => setRecent([])}>모두 지우기</button>}</div>
+          {recent.length ? recent.map((r) => <button key={r} className="hg-recent-item" lang="ja" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(r)}><Icon name="history" size={18} />{r}</button>) : <p className="wc-muted">최근 검색이 없어요.</p>}
+          <small className="wc-muted">조건 추가</small>
+          <div className="hg-row-gap">{['N3', 'N2'].map((t) => <button key={t} className="hg-token is-add" onMouseDown={(e) => e.preventDefault()} onClick={() => setToken(t)}>+ {t}</button>)}</div>
+        </div>
+      ) : (
+        <>
+          <p className="wc-muted" role="status">{scope === '전체' ? '전체' : scope}{token ? ` · ${token}` : ''}에서 {res.length}개</p>
+          {res.length ? (
+            <ul className="wc-card is-list hg-results">
+              {res.map((d) => <li key={d.w}><span lang="ja"><strong>{bold(d.w)}</strong> <small>{bold(d.r)}</small></span><span className="wc-muted">{bold(d.m)} · {d.k}</span></li>)}
+            </ul>
+          ) : (
+            <div className="wc-card hg-noresult">
+              <p>“{term}”을(를) {scope}{token ? `·${token}` : ''}에서 찾지 못했어요.</p>
+              <p className="wc-muted">철자를 확인하거나 범위를 넓혀 보세요.</p>
+              {(scope !== '전체' || token) && <button className="wc-btn is-tonal" onClick={() => (setScope('전체'), setToken(null))}>전체에서 찾기</button>}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

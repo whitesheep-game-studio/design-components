@@ -6,6 +6,7 @@ import { Demo as ShareSheetDemo } from './HigShareSheet';
 import { Demo as EditMenuDemo } from './HigEditMenu';
 import { Demo as ImageViewDemo } from './HigImageView';
 import { Demo as ColorPickerDemo } from './HigColorPicker';
+import { Demo as SearchScopeDemo } from './HigSearchScope';
 
 // WSDS 0.3.2 명세(Apple HIG 빈 항목 채우기)와 컴포넌트 선택 가이드에 맞춘 묶음. Apple 자산은 쓰지 않았다.
 export default {
@@ -104,6 +105,19 @@ export default {
       board: "색상",
       source: 'web/HigColorPicker.tsx',
       Demo: ColorPickerDemo,
+    },
+    {
+      id: 'search-scope',
+      name: '검색 범위·토큰',
+      english: 'Search scope',
+      description: '검색 칸 아래 범위 막대(전체·단어·예문·한자)와 칸 안 조건 토큰. 입력 전엔 최근 검색(기기에만 저장, 지우기), 결과 없음은 범위 넓히기.',
+      behavior: ['지금 범위를 늘 보인다(기본 전체).', '자주 쓰는 조건은 칸 안 토큰으로, 지울 수 있게.', '입력하면 바로 결과, 일치 부분 굵게.', '결과 없음은 다음 행동 + 전체에서 찾기.'],
+      specs: [{ value: '4', label: '범위' }, { value: '300ms', label: '입력 후 갱신' }],
+      a11y: ['결과 개수는 role status로 알림.', '토큰 버튼 라벨 "N3 조건 지우기".'],
+      prompt: '사전 검색 화면: 둥근 검색 칸 안 N3 토큰, 아래 전체·단어·예문·한자 범위, 최근 검색(모두 지우기), 결과 일치 부분 굵게, 없으면 "전체에서 찾기".',
+      board: '검색',
+      source: 'web/HigSearchScope.tsx',
+      Demo: SearchScopeDemo,
     },
   ],
 } satisfies KitGroup;
