@@ -119,3 +119,17 @@ test('data grid sorts by header and reports selection', async ({ page }) => {
   await stage.getByRole('checkbox', { name: '모두 선택' }).check();
   await expect(stage.getByText('5명 선택됨')).toBeVisible();
 });
+
+test('terminal style: changelog year rail and narrow menu', async ({ page }) => {
+  await page.goto('#/web/terminal-changelog');
+  const stage = page.locator('.stage');
+  await expect(stage.getByRole('button', { name: '2026 — current' })).toHaveAttribute('aria-pressed', 'true');
+  await stage.getByRole('button', { name: '2025 — archive' }).click();
+  await expect(stage.getByText('no entries for 2025 yet.')).toBeVisible();
+  await page.setViewportSize({ width: 420, height: 900 });
+  await page.goto('#/web/terminal-landing');
+  await stage.getByRole('button', { name: 'menu' }).click();
+  await expect(stage.locator('#wt-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(stage.locator('#wt-menu')).toHaveCount(0);
+});
