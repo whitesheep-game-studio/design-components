@@ -1,4 +1,4 @@
-import{t as e}from"./index-BK4ul3hJ.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-JGzozC-L.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -5718,6 +5718,546 @@ export function Tags() {
   );
 }
 export { Tags as Demo };
+`,"./web/Terminal.css":`/*
+ * 번외 스타일: 터미널 (WSDS 0.1.5 terminal-dark 테마, design-system docs/04-patterns/terminal-style.md).
+ * 값은 terminal-dark 테마를 해석한 것이다. 면·선·빛은 강조색 투명도로만 만든다(회색 단계 없음). 모서리 0, 그림자 대신 빛.
+ */
+.wt {
+  --wt-bg: #040804;
+  --wt-panel: #0a100a;
+  --wt-selected: #12301c;
+  --wt-fg: #c8dec8;
+  --wt-text: #a0b8a0;
+  --wt-mute: #8fab8f;
+  --wt-dim: #3aa860;
+  --wt-green: #52ff8a;
+  --wt-amber: #ffba3a;
+  --wt-red: #ff6b6b;
+  --wt-line: rgb(82 255 138 / 0.15);
+  --wt-fill: rgb(82 255 138 / 0.03);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100%;
+  background: var(--wt-bg);
+  color: var(--wt-fg);
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-ligatures: none;
+}
+.wt *, .wt *::before, .wt *::after { box-sizing: border-box; }
+.wt :is(h1, h2, h3, h4, p, ul, pre) { margin: 0; }
+.wt ul { list-style: none; padding: 0; }
+.wt a { color: inherit; text-decoration: none; }
+.wt button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 0; }
+.wt :is(a, button):focus-visible { outline: 1px solid var(--wt-green); outline-offset: 2px; }
+.wt .grn { color: var(--wt-green); text-shadow: 0 0 12px rgb(82 255 138 / 0.4); }
+.wt .amb { color: var(--wt-amber); }
+
+/* 화면 효과 — 장식, 클릭·보조기술과 무관 */
+.wt-scan { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: repeating-linear-gradient(180deg, transparent 0 2px, rgb(82 255 138 / 0.025) 2px 3px); box-shadow: inset 0 0 100px rgb(82 255 138 / 0.06); }
+
+/* 상태 줄 */
+.wt-strip { display: flex; justify-content: space-between; gap: 12px; padding: 6px 24px; font-size: 11px; color: var(--wt-mute); background: rgb(82 255 138 / 0.02); border-bottom: 1px solid var(--wt-line); white-space: nowrap; overflow: hidden; }
+.wt-strip b { font-weight: 400; color: var(--wt-green); }
+.wt-strip .is-alert b { color: var(--wt-amber); animation: wt-blink 1.6s steps(1) infinite; }
+
+/* 머리 */
+.wt-head { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid rgb(82 255 138 / 0.2); }
+.wt-logo { font-size: 17px; font-weight: 600; color: var(--wt-green); letter-spacing: 0.02em; text-shadow: 0 0 8px rgb(82 255 138 / 0.4); }
+.wt-logo::before, .wt-tool h3::before { content: '$ '; opacity: 0.5; }
+.wt-nav { justify-self: center; display: flex; gap: 18px; font-size: 12px; font-weight: 500; }
+.wt-nav a { color: var(--wt-mute); transition: color 0.2s, text-shadow 0.2s; }
+.wt-nav a::before { content: './'; color: var(--wt-dim); opacity: 0.8; }
+.wt-nav a:hover, .wt-nav a[aria-current='page'] { color: var(--wt-green); text-shadow: 0 0 6px rgb(82 255 138 / 0.5); }
+.wt .wt-chip { padding: 6px 12px; border: 1px solid var(--wt-green); color: var(--wt-green); font-size: 11px; letter-spacing: 0.06em; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.wt .wt-chip:hover, .wt .wt-chip[aria-expanded='true'] { background: var(--wt-green); color: var(--wt-bg); box-shadow: 0 0 16px rgb(82 255 138 / 0.4); }
+.wt-menu-btn { display: none; }
+.wt-menu { position: absolute; top: 100%; right: 0; left: 0; z-index: 4; display: flex; flex-direction: column; padding: 8px 24px 16px; background: var(--wt-panel); border-bottom: 1px solid var(--wt-line); }
+.wt-menu a { padding: 10px 0; color: var(--wt-mute); border-bottom: 1px solid rgb(82 255 138 / 0.08); }
+.wt-menu a::before { content: '› '; color: var(--wt-dim); }
+.wt-menu a:hover { color: var(--wt-green); }
+
+/* 첫 화면 */
+.wt-hero { padding: 40px 24px 56px; border-bottom: 1px solid var(--wt-line); }
+.wt .wt-art { font-family: inherit; font-size: 13px; line-height: 1.15; white-space: pre; overflow: hidden; color: var(--wt-green); text-shadow: 0 0 10px rgb(82 255 138 / 0.35); margin-bottom: 28px; }
+.wt .wt-hero h1 { font-size: clamp(28px, 4.6vw, 52px); font-weight: 500; line-height: 1.06; letter-spacing: -0.005em; text-wrap: balance; margin-bottom: 18px; }
+.wt-cursor { display: inline-block; width: 0.5em; height: 0.85em; margin-left: 4px; background: var(--wt-green); animation: wt-blink-hard 1.1s steps(1) infinite; }
+.wt .wt-p { max-width: 680px; font-size: 14px; line-height: 1.7; color: var(--wt-text); margin-bottom: 12px; }
+.wt-p::before { content: '# '; color: var(--wt-mute); }
+.wt-cmds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.wt .wt-btn { padding: 10px 16px; border: 1px solid var(--wt-green); color: var(--wt-green); font-size: 12px; letter-spacing: 0.04em; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.wt .wt-btn::before, .wt .wt-ghost::before { content: '› '; }
+.wt .wt-btn:hover { background: var(--wt-green); color: var(--wt-bg); box-shadow: 0 0 20px rgb(82 255 138 / 0.3); }
+.wt .wt-ghost { padding: 10px 14px; color: var(--wt-mute); font-size: 12px; letter-spacing: 0.04em; transition: color 0.2s; }
+.wt .wt-ghost:hover { color: var(--wt-green); }
+.wt-motd { margin-top: 32px; padding: 18px 22px; border: 1px dashed var(--wt-dim); background: var(--wt-fill); max-width: 760px; }
+.wt-motd-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--wt-amber); }
+.wt-motd-h::before { content: '!'; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--wt-amber); color: var(--wt-bg); font-weight: 700; letter-spacing: 0; }
+.wt .wt-motd p { font-size: 13px; line-height: 1.6; color: var(--wt-text); }
+.wt-motd b { color: var(--wt-fg); }
+
+/* 섹션 공통 */
+.wt-sec { padding: 40px 24px 48px; }
+.wt-sec-h { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.wt-sec-h h2 { font-size: 26px; font-weight: 500; line-height: 1.1; letter-spacing: -0.005em; text-wrap: balance; }
+.wt-sec-h h2::before { content: '## '; color: var(--wt-dim); }
+.wt-stat { font-size: 11px; letter-spacing: 0.04em; color: var(--wt-mute); }
+.wt-stat b { font-weight: 400; color: var(--wt-green); }
+
+/* 도구 격자: 1px 간격이 선이 된다. 칸은 불투명 배경 필수 */
+.wt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--wt-line); border: 1px solid var(--wt-line); }
+.wt-tool { padding: 22px 20px; background: var(--wt-bg); transition: background 0.3s; }
+.wt-tool:hover { background: #071107; }
+.wt-id { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 11px; letter-spacing: 0.04em; color: var(--wt-mute); }
+.wt-id b { font-weight: 400; color: var(--wt-green); }
+.wt-id b.is-quiet { color: var(--wt-mute); }
+.wt .wt-tool h3 { margin-bottom: 8px; font-size: 17px; font-weight: 600; color: var(--wt-green); letter-spacing: -0.005em; }
+.wt-tool p { font-size: 13px; line-height: 1.6; color: var(--wt-text); }
+.wt-tool code { background: rgb(82 255 138 / 0.1); padding: 0 4px; font: inherit; color: var(--wt-fg); }
+.wt-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.wt-badge { padding: 2px 8px; border: 1px solid var(--wt-dim); color: var(--wt-dim); font-size: 10px; letter-spacing: 0.06em; }
+.wt-badge.is-live { border-color: var(--wt-green); color: var(--wt-green); }
+.wt-badge.is-warn { border-color: var(--wt-amber); color: var(--wt-amber); }
+
+/* 변경 기록 */
+.wt-log { display: grid; grid-template-columns: auto 1fr; gap: 32px; }
+.wt-years { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: 0.04em; }
+.wt-years button { text-align: left; color: var(--wt-mute); }
+.wt-years button::before { content: '  '; white-space: pre; }
+.wt-years button[aria-pressed='true'] { color: var(--wt-green); }
+.wt-years button[aria-pressed='true']::before { content: '› '; }
+.wt-years button:hover { color: var(--wt-green); }
+.wt-entry { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid rgb(82 255 138 / 0.1); }
+.wt-entry:last-child { border-bottom: 0; }
+.wt-date { padding-top: 3px; font-size: 11px; color: var(--wt-mute); font-variant-numeric: tabular-nums; }
+.wt .wt-entry h3 { margin-bottom: 6px; font-size: 17px; font-weight: 600; color: var(--wt-green); }
+.wt-entry h3 small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--wt-mute); }
+.wt .wt-entry p { max-width: 680px; font-size: 13px; line-height: 1.6; color: var(--wt-text); }
+.wt-files { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 11px; color: var(--wt-mute); }
+.wt-files a { color: var(--wt-dim); transition: color 0.2s, text-shadow 0.2s; }
+.wt-files a:hover { color: var(--wt-green); text-shadow: 0 0 6px rgb(82 255 138 / 0.4); }
+.wt-empty { padding: 18px 0; color: var(--wt-mute); }
+
+/* 사람 카드 */
+.wt-people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.wt-person { padding: 18px; border: 1px solid var(--wt-line); background: rgb(82 255 138 / 0.02); transition: border-color 0.3s, box-shadow 0.3s; }
+.wt-person:hover, .wt-person:focus-within { border-color: var(--wt-green); box-shadow: 0 0 24px rgb(82 255 138 / 0.1); }
+.wt-person-h { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.wt-av { display: grid; place-items: center; flex: none; width: 44px; height: 44px; font-family: 'VT323', ui-monospace, monospace; font-size: 28px; background: var(--wt-green); color: var(--wt-bg); }
+.wt-av.is-amber { background: var(--wt-amber); }
+.wt-av.is-red { background: var(--wt-red); color: var(--wt-bg); }
+.wt-av.is-dim { background: var(--wt-dim); }
+.wt-person h3 { font-size: 14px; font-weight: 600; color: var(--wt-green); }
+.wt-person h3::before { content: '@'; }
+.wt-role { font-size: 11px; letter-spacing: 0.04em; color: var(--wt-mute); }
+.wt .wt-person p { margin-bottom: 10px; font-size: 12px; line-height: 1.6; color: var(--wt-text); }
+.wt-key { font-size: 10px; color: var(--wt-mute); word-break: break-all; }
+.wt-key b { font-weight: 400; color: var(--wt-dim); }
+
+/* 마무리 */
+.wt-end { padding: 56px 24px; text-align: center; border-top: 1px solid var(--wt-line); }
+.wt .wt-end .wt-art { font-size: 14px; line-height: 1; opacity: 0.75; margin-bottom: 20px; }
+.wt .wt-end h2 { font-size: 34px; font-weight: 500; line-height: 1.05; margin-bottom: 16px; }
+.wt .wt-end .wt .wt-p { margin: 0 auto 20px; max-width: 540px; font-size: 13px; }
+
+@keyframes wt-blink { 50% { opacity: 0.3; } }
+@keyframes wt-blink-hard { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wt-strip .is-alert b, .wt-cursor { animation: none; } }
+
+/* 반응형: 미리보기 폭 기준(컨테이너 쿼리) */
+.wt { container-type: inline-size; }
+@container (max-width: 1100px) { .wt-grid { grid-template-columns: repeat(2, 1fr); } .wt-people { grid-template-columns: repeat(2, 1fr); } }
+@container (max-width: 720px) {
+  .wt-strip { font-size: 9px; padding: 6px 16px; } .wt-strip .is-optional { display: none; }
+  .wt-head { grid-template-columns: 1fr auto auto; padding: 14px 16px; }
+  .wt-nav { display: none; } .wt-menu-btn { display: inline-block; } .wt-help { display: none; }
+  .wt-hero, .wt-sec, .wt-end { padding-left: 16px; padding-right: 16px; }
+  .wt-art { font-size: 10px; } .wt .wt-hero h1 { font-size: 26px; }
+  .wt-grid { grid-template-columns: 1fr; }
+  .wt-log { grid-template-columns: 1fr; gap: 16px; } .wt-years { position: static; flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  .wt-entry { grid-template-columns: 1fr; gap: 6px; }
+  .wt-people { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+@container (min-width: 721px) { .wt-menu { display: none; } }
+`,"./web/Terminal.tsx":`import { useState } from 'react';
+import type { ReactNode } from 'react';
+import './Terminal.css';
+
+/*
+ * 번외 스타일: 터미널. WSDS terminal-dark 테마와 docs/04-patterns/terminal-style.md 를 따른다.
+ * 예시 문구는 스튜디오 개발 도구로 바꿔 넣은 것이다. 프롬프트 기호($ › # ## ./ @)는 CSS 로만 붙인다.
+ */
+
+const NAV = ['tools', 'changelog', 'team', 'docs'];
+
+const ART = [
+  '+----------------------------------------------+',
+  '|                                              |',
+  '|   w h i t e s h e e p  /  s t u d i o        |',
+  '|   ---------------------------------          |',
+  '|   tokens . figma sync . kit export . qa      |',
+  '|                                              |',
+  '+----------------------------------------------+',
+].join('\\n');
+
+export function Strip() {
+  return (
+    <div className="wt-strip" aria-hidden="true">
+      <span>
+        branch: <b>main</b>
+      </span>
+      <span>
+        tokens: <b>398</b>
+      </span>
+      <span className="is-optional">
+        themes: <b>6</b>
+      </span>
+      <span className="is-optional">
+        ci: <b>manual</b>
+      </span>
+      <span className="is-alert">
+        notice: <b>0.1.5 released</b>
+      </span>
+    </div>
+  );
+}
+
+/** 머리: 로고 · 내비 · 도움 버튼. 좁은 폭에서는 메뉴 버튼과 펼침 패널(원본에 없던 모바일 메뉴). */
+export function Head({ current = 'tools' }: { current?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="wt-head" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <a className="wt-logo" href="#wt-top" aria-label="whitesheep 홈">
+        whitesheep/
+      </a>
+      <nav className="wt-nav" aria-label="섹션">
+        {NAV.map((n) => (
+          <a key={n} href={\`#wt-\${n}\`} aria-current={n === current ? 'page' : undefined}>
+            {n}
+          </a>
+        ))}
+      </nav>
+      <button className="wt-chip wt-help" type="button">
+        /help — type ?
+      </button>
+      <button className="wt-chip wt-menu-btn" type="button" aria-expanded={open} aria-controls="wt-menu" onClick={() => setOpen((v) => !v)}>
+        {open ? 'close' : 'menu'}
+      </button>
+      {open && (
+        <nav id="wt-menu" className="wt-menu" aria-label="섹션">
+          {NAV.map((n) => (
+            <a key={n} href={\`#wt-\${n}\`} onClick={() => setOpen(false)}>
+              {n}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
+
+export function Hero() {
+  return (
+    <section className="wt-hero" id="wt-top">
+      <pre className="wt-art" role="img" aria-label="whitesheep studio">
+        {ART}
+      </pre>
+      <h1>
+        we keep the <span className="grn">design tokens</span> honest.
+        <br />
+        and the <span className="amb">release notes</span> boring.
+        <span className="wt-cursor" aria-hidden="true" />
+      </h1>
+      <p className="wt-p">
+        studio-cli is the small toolbox behind every whitesheep app: token validation, figma variable sync, catalog exports and contrast checks.
+      </p>
+      <p className="wt-p">no account, no telemetry. run it locally, read the diff, push when you are ready.</p>
+      <div className="wt-cmds">
+        <a className="wt-btn" href="#wt-tools">
+          npm i -g studio-cli
+        </a>
+        <a className="wt-ghost" href="#wt-changelog">
+          read the changelog
+        </a>
+        <a className="wt-ghost" href="#wt-team">
+          meet the team
+        </a>
+      </div>
+      <div className="wt-motd" role="note" aria-label="오늘의 알림">
+        <div className="wt-motd-h" aria-hidden="true">
+          message of the day
+        </div>
+        <p>
+          <b>wsds 0.1.5</b> adds the optional <b>terminal-dark</b> theme — square corners, mono type, glow instead of shadow. existing themes are untouched.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const TOOLS = [
+  {
+    name: 'validate',
+    body: 'Checks token types, layers and references, then measures 14 contrast pairs per theme.',
+    badges: [['v0.1.5', 'live'], ['python']],
+    status: 'active',
+  },
+  {
+    name: 'figma-sync',
+    body: 'Pushes semantic variables to Figma as modes. Refuses to overwrite when the file has fewer modes.',
+    badges: [['v2.0', 'live'], ['figma'], ['use carefully', 'warn']],
+    status: 'active',
+  },
+  {
+    name: 'kit-export',
+    body: 'Bundles one catalog example with its relative imports into a zip you can drop into a React app.',
+    badges: [['v0.2', 'live'], ['react']],
+    status: 'active',
+  },
+  {
+    name: 'contrast',
+    body: 'Prints WCAG ratios for any two tokens. Try \`contrast text.muted surface.primary\`.',
+    badges: [['v1.1', 'live'], ['a11y']],
+    status: 'active',
+  },
+  {
+    name: './icons',
+    body: 'Extracts only the Material Symbols your source actually references. 69 icons today.',
+    badges: [['v1.0', 'live'], ['svg']],
+    status: 'active',
+  },
+  {
+    name: './legacy',
+    body: 'Old Godot theme exporter. Kept for two games that still pin it. No new features.',
+    badges: [['godot'], ['frozen']],
+    status: 'quiet',
+  },
+] as const;
+
+/** 1px 간격 머리카락 격자. 칸 전체가 링크가 되면 칸이 누르기 영역이다. */
+export function Tools() {
+  return (
+    <section className="wt-sec" id="wt-tools" aria-labelledby="wt-tools-h">
+      <div className="wt-sec-h">
+        <h2 id="wt-tools-h">
+          tools — <span className="grn">small, sharp, local.</span>
+        </h2>
+        <span className="wt-stat">
+          6 tools · <b>5 active</b> · MIT
+        </span>
+      </div>
+      <ul className="wt-grid">
+        {TOOLS.map((t, i) => (
+          <li key={t.name} className="wt-tool">
+            <div className="wt-id">
+              <span aria-hidden="true">// {String(i + 1).padStart(2, '0')}</span>
+              <b className={t.status === 'quiet' ? 'is-quiet' : undefined}>{t.status}</b>
+            </div>
+            <h3>{t.name}</h3>
+            <p>{t.body.split('\`').map((part, j) => (j % 2 ? <code key={j}>{part}</code> : part))}</p>
+            <div className="wt-badges">
+              {t.badges.map(([label, kind]) => (
+                <span key={label} className={\`wt-badge\${kind ? \` is-\${kind}\` : ''}\`}>
+                  {label}
+                </span>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const LOG: Record<string, { date: string; title: string; code: string; body: string; files: string[] }[]> = {
+  '2026': [
+    {
+      date: '2026-12-21',
+      title: 'wsds 0.1.5',
+      code: '— "phosphor"',
+      body: 'optional terminal-dark theme and a style guide. muted text raised from 3.9:1 to 7.7:1 before anyone noticed.',
+      files: ['diff (16 tokens)', 'contrast table', 'style guide'],
+    },
+    {
+      date: '2026-12-21',
+      title: 'wsds 0.1.4',
+      code: '— "nine more"',
+      body: 'nine component specs, a foldable layout pattern and 75 component tokens. no existing value changed.',
+      files: ['diff (75 tokens)', 'selection guide'],
+    },
+    {
+      date: '2026-12-15',
+      title: 'wsds 0.1.2',
+      code: '— "reading light"',
+      body: 'a calmer theme for reading apps. figma now has five modes, which is four more than some files allow.',
+      files: ['diff (9 tokens)', 'figma notes'],
+    },
+  ],
+  '2025': [],
+};
+
+/** 연도 레일 + 날짜·제목·본문·파일 링크. 비어 있는 연도는 지어내지 않고 비었다고 말한다. */
+export function Changelog() {
+  const years = ['2026', '2025'];
+  const [year, setYear] = useState(years[0]);
+  const items = LOG[year];
+  return (
+    <section className="wt-sec" id="wt-changelog" aria-labelledby="wt-log-h">
+      <div className="wt-sec-h">
+        <h2 id="wt-log-h">
+          changelog — <span className="amb">things we shipped.</span>
+        </h2>
+        <span className="wt-stat">
+          last 30 days · <b>3 releases</b>
+        </span>
+      </div>
+      <div className="wt-log">
+        <div className="wt-years" role="group" aria-label="연도">
+          {years.map((y) => (
+            <button key={y} type="button" aria-pressed={y === year} onClick={() => setYear(y)}>
+              {y} — {y === years[0] ? 'current' : 'archive'}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          {items.length === 0 && <p className="wt-empty">no entries for {year} yet.</p>}
+          {items.map((e) => (
+            <article key={e.title} className="wt-entry">
+              <time className="wt-date" dateTime={e.date}>
+                {e.date}
+              </time>
+              <div>
+                <h3>
+                  {e.title}
+                  <small>{e.code}</small>
+                </h3>
+                <p>{e.body}</p>
+                <div className="wt-files">
+                  {e.files.map((f) => (
+                    <a key={f} href="#wt-changelog">
+                      {f}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const PEOPLE = [
+  { name: 'sheep', role: 'lead · tokens', bio: 'keeps the semantic layer small and says no to new grays.', key: '7A1C 0B44 21EE 9F03', tone: '' },
+  { name: 'mori', role: 'design · mobile', bio: 'draws islands, folds and the occasional terminal.', key: '3E90 5C12 AA07 4410', tone: 'is-amber' },
+  { name: 'kit', role: 'eng · catalog', bio: 'writes the zip exporter and the tests that keep it honest.', key: '91F2 6D3B 0C58 E7A1', tone: 'is-red' },
+  { name: 'gale', role: 'qa · a11y', bio: 'turns on 200% text and reduced motion before reading your PR.', key: '24BD 8E61 F390 1C7D', tone: 'is-dim' },
+];
+export function People() {
+  return (
+    <section className="wt-sec" id="wt-team" aria-labelledby="wt-team-h">
+      <div className="wt-sec-h">
+        <h2 id="wt-team-h">
+          team — <span className="grn">@four_humans</span>
+        </h2>
+        <span className="wt-stat">
+          since <b>2018-04-22</b>
+        </span>
+      </div>
+      <ul className="wt-people">
+        {PEOPLE.map((p) => (
+          <li key={p.name} className="wt-person">
+            <div className="wt-person-h">
+              <span className={\`wt-av \${p.tone}\`} aria-hidden="true">
+                {p.name[0].toUpperCase()}
+              </span>
+              <div>
+                <h3>{p.name}</h3>
+                <div className="wt-role">{p.role}</div>
+              </div>
+            </div>
+            <p>{p.bio}</p>
+            <div className="wt-key">
+              pgp: <b>{p.key}</b>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function End() {
+  return (
+    <section className="wt-end" aria-labelledby="wt-end-h">
+      <pre className="wt-art" aria-hidden="true">
+        {'-----  end of file  -----\\n[########################]'}
+      </pre>
+      <h2 id="wt-end-h">
+        found a bad token? <span className="grn">open an issue.</span>
+      </h2>
+      <p className="wt-p">or send a patch with the contrast numbers. either way: thanks for reading this far.</p>
+      <a className="wt-btn" href="#wt-top">
+        git clone design-system
+      </a>
+    </section>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  return (
+    <div className="wt">
+      {children}
+      <div className="wt-scan" aria-hidden="true" />
+    </div>
+  );
+}
+`,"./web/TerminalChangelog.tsx":`import { Shell, Changelog } from './Terminal';
+
+/** 번외 스타일: 터미널. 규칙은 design-system docs/04-patterns/terminal-style.md. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return (
+    <Shell>
+      <Changelog />
+    </Shell>
+  );
+}
+`,"./web/TerminalLanding.tsx":`import { Shell, Strip, Head, Hero, End } from './Terminal';
+
+/** 번외 스타일: 터미널. 규칙은 design-system docs/04-patterns/terminal-style.md. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return (
+    <Shell>
+      <Strip />
+      <Head />
+      <Hero />
+      <End />
+    </Shell>
+  );
+}
+`,"./web/TerminalTeam.tsx":`import { Shell, People } from './Terminal';
+
+/** 번외 스타일: 터미널. 규칙은 design-system docs/04-patterns/terminal-style.md. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return (
+    <Shell>
+      <People />
+    </Shell>
+  );
+}
+`,"./web/TerminalTools.tsx":`import { Shell, Tools } from './Terminal';
+
+/** 번외 스타일: 터미널. 규칙은 design-system docs/04-patterns/terminal-style.md. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return (
+    <Shell>
+      <Tools />
+    </Shell>
+  );
+}
 `,"./web/TextInput.tsx":`import { useState } from 'react';
 import '../patterns.css';
 export function TextInput({
