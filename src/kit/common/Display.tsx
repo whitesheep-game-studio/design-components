@@ -1,7 +1,8 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { rovingKeyDown, useOverlay } from '../a11y';
-import '../patterns.css';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
 import './common.css';
 
 const HUES = [210, 150, 30, 280, 350, 90];
@@ -38,7 +39,7 @@ export function Avatar({
       aria-hidden={decorative || undefined}
       style={{ ['--hue' as string]: hue }}
     >
-      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials ? <span>{initials}</span> : <span aria-hidden="true">👤</span>}
+      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials ? <span>{initials}</span> : <Icon name="person" size={20} />}
       {presence && <i className={'wc-presence is-' + presence} />}
     </span>
   );
@@ -47,29 +48,31 @@ export function Avatar({
 export function AvatarDemo() {
   const people = ['김하늘', '이도윤', 'Alex Kim', '박서연', '최민준', '정유나'];
   return (
-    <div className="ws-pattern wc-avatar-sample">
-      <div className="row">
-        <Avatar name="김하늘" size="lg" presence="online" />
-        <Avatar name="Alex Kim" presence="away" />
-        <Avatar name="이도윤" src="/not-found.png" size="sm" />
-        <Avatar />
-      </div>
-      <div className="row">
-        <div className="wc-avatar-group" role="group" aria-label={`참여자 ${people.length}명: ${people.join(', ')}`}>
-          {people.slice(0, 4).map((p) => (
-            <Avatar key={p} name={p} size="sm" decorative />
-          ))}
-          <span className="wc-avatar is-sm is-more" aria-hidden="true">
-            +{people.length - 4}
+    <div className="wc wc-avatar-sample">
+      <div className="wc-card">
+        <div className="wc-row">
+          <Avatar name="김하늘" size="lg" presence="online" />
+          <Avatar name="Alex Kim" presence="away" />
+          <Avatar name="이도윤" src="/not-found.png" size="sm" />
+          <Avatar />
+        </div>
+        <div className="wc-row">
+          <div className="wc-avatar-group" role="group" aria-label={`참여자 ${people.length}명: ${people.join(', ')}`}>
+            {people.slice(0, 4).map((p) => (
+              <Avatar key={p} name={p} size="sm" decorative />
+            ))}
+            <span className="wc-avatar is-sm is-more" aria-hidden="true">
+              +{people.length - 4}
+            </span>
+          </div>
+          <span className="wc-muted">참여자 {people.length}명</span>
+        </div>
+        <div className="wc-row">
+          <Avatar name="김하늘" decorative />
+          <span>
+            <strong>김하늘</strong> · <span className="wc-muted">접속 중</span>
           </span>
         </div>
-        <span className="wc-muted">참여자 {people.length}명</span>
-      </div>
-      <div className="row">
-        <Avatar name="김하늘" decorative />
-        <span>
-          <strong>김하늘</strong> · <span className="wc-muted">접속 중</span>
-        </span>
       </div>
     </div>
   );
@@ -86,9 +89,9 @@ export function ListItem() {
   const [selected, setSelected] = useState(0);
   const [pinned, setPinned] = useState<Record<number, boolean>>({ 0: true });
   return (
-    <div className="ws-pattern wc-list-sample">
+    <div className="wc wc-list-sample">
       <ul
-        className="wc-list"
+        className="wc-list wc-card is-list"
         role="listbox"
         aria-label="받은 메일"
         tabIndex={0}
@@ -128,7 +131,7 @@ export function ListItem() {
         ))}
       </ul>
       <h4>설정 목록</h4>
-      <ul className="wc-list">
+      <ul className="wc-list wc-card is-list">
         {['상단 고정 표시', '미리보기 두 줄'].map((label, i) => (
           <li key={label}>
             <div className="wc-list-text">
@@ -153,7 +156,7 @@ export function ListItem() {
               <span className="wc-list-title">차단 목록</span>
               <span>3명</span>
             </div>
-            <span aria-hidden="true">›</span>
+            <Icon name="chevron_right" />
           </a>
         </li>
       </ul>
@@ -162,24 +165,24 @@ export function ListItem() {
 }
 
 type Kind = 'first-use' | 'no-results' | 'cleared' | 'error';
-const EMPTY: Record<Kind, { icon: string; title: string; text: string; action: string; extra?: string }> = {
+const EMPTY: Record<Kind, { icon: IconName; title: string; text: string; action: string; extra?: string }> = {
   'first-use': {
-    icon: '📁',
+    icon: 'folder_open',
     title: '아직 프로젝트가 없어요',
     text: '프로젝트를 만들면 팀원과 할 일을 나눌 수 있어요.',
     action: '첫 프로젝트 만들기',
     extra: '가져오기',
   },
-  'no-results': { icon: '🔍', title: '"견적"에 맞는 결과가 없어요', text: '철자를 확인하거나 필터를 해제해 보세요.', action: '필터 해제' },
-  cleared: { icon: '✓', title: '모두 처리했어요', text: '새 알림이 오면 여기에 보여요.', action: '지난 알림 보기' },
-  error: { icon: '!', title: '목록을 불러오지 못했어요', text: '연결을 확인한 뒤 다시 시도해 주세요.', action: '다시 시도' },
+  'no-results': { icon: 'search_off', title: '"견적"에 맞는 결과가 없어요', text: '철자를 확인하거나 필터를 해제해 보세요.', action: '필터 해제' },
+  cleared: { icon: 'task_alt', title: '모두 처리했어요', text: '새 알림이 오면 여기에 보여요.', action: '지난 알림 보기' },
+  error: { icon: 'cloud_off', title: '목록을 불러오지 못했어요', text: '연결을 확인한 뒤 다시 시도해 주세요.', action: '다시 시도' },
 };
 /** 보여줄 내용이 없을 때 이유와 다음 동작 하나를 안내한다. */
 export function EmptyState() {
   const [kind, setKind] = useState<Kind>('first-use');
   const e = EMPTY[kind];
   return (
-    <div className="ws-pattern wc-empty-sample">
+    <div className="wc wc-empty-sample">
       <div
         role="radiogroup"
         aria-label="상황"
@@ -187,20 +190,20 @@ export function EmptyState() {
         onKeyDown={(ev) => rovingKeyDown(ev, { selector: '[role="radio"]', onMove: (el) => el.click() })}
       >
         {(Object.keys(EMPTY) as Kind[]).map((k) => (
-          <button key={k} role="radio" aria-checked={k === kind} tabIndex={k === kind ? 0 : -1} onClick={() => setKind(k)}>
+          <button key={k} className="wc-chip" role="radio" aria-checked={k === kind} tabIndex={k === kind ? 0 : -1} onClick={() => setKind(k)}>
             {{ 'first-use': '처음 사용', 'no-results': '결과 없음', cleared: '모두 처리', error: '오류' }[k]}
           </button>
         ))}
       </div>
       <div className="wc-empty">
-        <span className="wc-empty-icon" aria-hidden="true">
-          {e.icon}
+        <span className="wc-empty-icon">
+          <Icon name={e.icon} size={32} />
         </span>
         <h3>{e.title}</h3>
         <p>{e.text}</p>
-        <button className="primary">{e.action}</button>
+        <button className="wc-btn is-filled">{e.action}</button>
         {e.extra && (
-          <a href="#" onClick={(ev) => ev.preventDefault()}>
+          <a href="#" className="wc-link" onClick={(ev) => ev.preventDefault()}>
             {e.extra}
           </a>
         )}
@@ -297,10 +300,11 @@ export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; 
     setFocus(d);
   };
   return (
-    <div className={'ws-pattern wc-date-sample' + (sheet ? ' is-sheet' : '')}>
+    <div className={'wc wc-date-sample' + (sheet ? ' is-sheet' : '')}>
       <label htmlFor={id + 'i'}>방문 예약일</label>
-      <div className="row">
+      <div className="wc-row">
         <input
+          className="wc-input"
           id={id + 'i'}
           value={text}
           inputMode="numeric"
@@ -311,6 +315,7 @@ export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; 
         />
         <button
           ref={trigger}
+          className="wc-icon-btn is-outline"
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label="달력에서 고르기"
@@ -319,7 +324,7 @@ export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; 
             setOpen(!open);
           }}
         >
-          📅
+          <Icon name="calendar_month" size={20} />
         </button>
       </div>
       <small id={id + 'h'} className={error ? 'wc-error' : 'wc-muted'}>
@@ -328,14 +333,14 @@ export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; 
       {open && (
         <div className="wc-calendar" role="dialog" aria-modal={sheet} aria-label="날짜 선택" ref={ref} onKeyDown={onKeyDown}>
           <div className="wc-cal-head">
-            <button aria-label="이전 달" onClick={() => shiftMonth(-1)}>
-              ‹
+            <button className="wc-icon-btn" aria-label="이전 달" onClick={() => shiftMonth(-1)}>
+              <Icon name="chevron_left" />
             </button>
             <strong aria-live="polite">
               {focus.getFullYear()}년 {focus.getMonth() + 1}월
             </strong>
-            <button aria-label="다음 달" onClick={() => shiftMonth(1)}>
-              ›
+            <button className="wc-icon-btn" aria-label="다음 달" onClick={() => shiftMonth(1)}>
+              <Icon name="chevron_right" />
             </button>
           </div>
           <table role="grid" ref={grid} onKeyDown={keys}>
@@ -373,9 +378,13 @@ export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; 
               ))}
             </tbody>
           </table>
-          <div className="row wc-cal-foot">
-            <button onClick={() => move(today)}>오늘</button>
-            <button onClick={close}>닫기</button>
+          <div className="wc-row wc-cal-foot">
+            <button className="wc-btn is-text" onClick={() => move(today)}>
+              오늘
+            </button>
+            <button className="wc-btn is-text" onClick={close}>
+              닫기
+            </button>
           </div>
         </div>
       )}

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import '../patterns.css';
+import { Icon } from '../Icon';
+import { Avatar } from './Display';
+import type { IconName } from '../Icon';
 import './common.css';
 
 /** 결과만 알리고 스스로 사라지는 알림. 포인터·초점이 머무르면 멈춘다. */
@@ -12,10 +14,14 @@ export function Toast({ thumb = false }: { thumb?: boolean } = {}) {
     return () => clearTimeout(timer);
   }, [message, paused, thumb]);
   return (
-    <div className="ws-pattern wc-toast-sample">
-      <div className="row">
-        <button onClick={() => setMessage('초대 링크를 복사했어요.')}>링크 복사</button>
-        <button onClick={() => setMessage('설정을 저장했어요.')}>설정 저장</button>
+    <div className="wc wc-toast-sample">
+      <div className="wc-row">
+        <button className="wc-btn is-tonal" onClick={() => setMessage('초대 링크를 복사했어요.')}>
+          링크 복사
+        </button>
+        <button className="wc-btn is-filled" onClick={() => setMessage('설정을 저장했어요.')}>
+          설정 저장
+        </button>
       </div>
       <div className="wc-toast-region" role="status" aria-live="polite">
         {message && (
@@ -26,10 +32,10 @@ export function Toast({ thumb = false }: { thumb?: boolean } = {}) {
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
           >
-            <span aria-hidden="true">✓</span>
+            <Icon name="check_circle" size={20} />
             <span>{message}</span>
             <button className="wc-icon" aria-label="알림 닫기" onClick={() => setMessage('')}>
-              ×
+              <Icon name="close" size={20} />
             </button>
           </div>
         )}
@@ -39,11 +45,11 @@ export function Toast({ thumb = false }: { thumb?: boolean } = {}) {
 }
 
 type Tone = 'info' | 'warning' | 'error' | 'success';
-const BANNERS: Record<Tone, { icon: string; title: string; text: string; action: string }> = {
-  warning: { icon: '!', title: '오프라인 상태예요', text: '변경 사항은 기기에 저장되고 연결되면 동기화돼요.', action: '다시 연결' },
-  error: { icon: '×', title: '구독 결제에 실패했어요', text: '결제 수단을 바꾸지 않으면 3일 뒤 프리미엄 기능이 꺼져요.', action: '결제 수단 변경' },
-  info: { icon: 'i', title: '12월 24일 02:00에 점검해요', text: '약 30분 동안 동기화가 멈춰요.', action: '자세히' },
-  success: { icon: '✓', title: '모든 기기가 동기화됐어요', text: '마지막 동기화 1분 전.', action: '기록 보기' },
+const BANNERS: Record<Tone, { icon: IconName; title: string; text: string; action: string }> = {
+  warning: { icon: 'cloud_off', title: '오프라인 상태예요', text: '변경 사항은 기기에 저장되고 연결되면 동기화돼요.', action: '다시 연결' },
+  error: { icon: 'error', title: '구독 결제에 실패했어요', text: '결제 수단을 바꾸지 않으면 3일 뒤 프리미엄 기능이 꺼져요.', action: '결제 수단 변경' },
+  info: { icon: 'info', title: '12월 24일 02:00에 점검해요', text: '약 30분 동안 동기화가 멈춰요.', action: '자세히' },
+  success: { icon: 'check_circle', title: '모든 기기가 동기화됐어요', text: '마지막 동기화 1분 전.', action: '기록 보기' },
 };
 /** 해결될 때까지 유지되는 상태 안내. Windows 의 InfoBar 에 해당한다. */
 export function Banner() {
@@ -51,27 +57,28 @@ export function Banner() {
   const [open, setOpen] = useState(true);
   const b = BANNERS[tone];
   return (
-    <div className="ws-pattern wc-banner-sample">
+    <div className="wc wc-banner-sample">
       {open ? (
         <section className={'wc-banner is-' + tone} role={tone === 'error' ? 'alert' : 'status'} aria-label={b.title}>
-          <span className="wc-banner-icon" aria-hidden="true">
-            {b.icon}
-          </span>
+          <Icon className="wc-banner-icon" name={b.icon} />
           <div>
             <strong>{b.title}</strong>
             <p>{b.text}</p>
           </div>
-          <button>{b.action}</button>
+          <button className="wc-btn is-text">{b.action}</button>
           <button className="wc-icon" aria-label="안내 닫기" onClick={() => setOpen(false)}>
-            ×
+            <Icon name="close" size={20} />
           </button>
         </section>
       ) : (
-        <button onClick={() => setOpen(true)}>안내 다시 보기</button>
+        <button className="wc-btn is-outline" onClick={() => setOpen(true)}>
+          안내 다시 보기
+        </button>
       )}
       <label>
         상태
         <select
+          className="wc-input"
           value={tone}
           onChange={(e) => {
             setTone(e.target.value as Tone);
@@ -119,34 +126,38 @@ export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
     setRunning(false);
   };
   return (
-    <div className="ws-pattern wc-progress-sample">
-      <div className="wc-progress-field">
-        <span id={id + 'u'}>사진 12장 올리는 중</span>
-        <div className="wc-bar" role="progressbar" aria-labelledby={id + 'u'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
-          <span style={{ width: value + '%' }} />
+    <div className="wc wc-progress-sample">
+      <div className="wc-card">
+        <div className="wc-progress-field">
+          <span id={id + 'u'}>사진 12장 올리는 중</span>
+          <div className="wc-bar" role="progressbar" aria-labelledby={id + 'u'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+            <span style={{ width: value + '%' }} />
+          </div>
+          <output>{value === 100 ? '완료' : value + '%'}</output>
         </div>
-        <output>{value === 100 ? '완료' : value + '%'}</output>
-      </div>
-      <div className="row">
-        <button onClick={start} disabled={running}>
-          올리기 시작
-        </button>
-        <button onClick={cancel} disabled={!running}>
-          취소
-        </button>
-      </div>
-      <div className="wc-progress-field">
-        <span id={id + 's'}>동기화 중(남은 양 모름)</span>
-        <div className="wc-bar is-indeterminate" role="progressbar" aria-labelledby={id + 's'}>
-          <span />
+        <div className="wc-row">
+          <button className="wc-btn is-filled" onClick={start} disabled={running}>
+            올리기 시작
+          </button>
+          <button className="wc-btn is-text" onClick={cancel} disabled={!running}>
+            취소
+          </button>
         </div>
       </div>
-      <div className="row">
-        <button aria-pressed={loading} onClick={() => setLoading(!loading)}>
+      <div className="wc-card">
+        <div className="wc-progress-field">
+          <span id={id + 's'}>동기화 중(남은 양 모름)</span>
+          <div className="wc-bar is-indeterminate" role="progressbar" aria-labelledby={id + 's'}>
+            <span />
+          </div>
+        </div>
+      </div>
+      <div className="wc-row">
+        <button className="wc-btn is-outline" aria-pressed={loading} onClick={() => setLoading(!loading)}>
           {loading ? '내용 표시' : 'Skeleton 보기'}
         </button>
       </div>
-      <div className="wc-skeleton-card" aria-busy={loading}>
+      <div className="wc-card wc-skeleton-card" aria-busy={loading}>
         {loading ? (
           <>
             <span className="wc-visually-hidden">불러오는 중</span>
@@ -158,6 +169,7 @@ export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
           </>
         ) : (
           <div>
+            <Avatar name="김하늘" />
             <strong>김하늘</strong>
             <p>오늘 일정 3개, 할 일 2개가 남았어요.</p>
           </div>

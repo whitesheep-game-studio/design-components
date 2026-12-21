@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { rovingKeyDown, useOverlay } from '../a11y';
-import '../patterns.css';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
 import './common.css';
 
 const ITEMS = [
@@ -46,10 +47,10 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
   };
   const results = submitted === null ? null : ITEMS.filter((i) => i.includes(submitted));
   return (
-    <div className="ws-pattern wc-search-sample">
+    <div className="wc wc-search-sample">
       <form role="search" aria-label="주문 검색" onSubmit={submit}>
         <div className="wc-search">
-          <span aria-hidden="true">⌕</span>
+          <Icon name="search" />
           <input
             ref={input}
             type="search"
@@ -79,7 +80,7 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
                 input.current?.focus();
               }}
             >
-              ×
+              <Icon name="close" size={20} />
             </button>
           )}
         </div>
@@ -113,6 +114,7 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
           <strong>"{submitted}"에 맞는 주문이 없어요</strong>
           <p>주문 번호의 숫자만 입력하거나 기간 필터를 해제해 보세요.</p>
           <button
+            className="wc-btn is-tonal"
             onClick={() => {
               setQuery('');
               setSubmitted(null);
@@ -149,11 +151,21 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
     { label: '삭제', key: 'Del', danger: true },
   ];
   return (
-    <div className="ws-pattern wc-menu-sample">
-      <div className="row">
-        <span>2026 예산안.xlsx</span>
-        <button ref={trigger} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label="파일 동작 더보기" onClick={() => setOpen(!open)}>
-          ⋯
+    <div className="wc wc-menu-sample">
+      <div className="wc-card">
+        <span>
+          <Icon name="table_chart" /> 2026 예산안.xlsx
+        </span>
+        <button
+          ref={trigger}
+          className="wc-icon-btn"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label="파일 동작 더보기"
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="more_vert" />
         </button>
       </div>
       {open && (
@@ -168,7 +180,7 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
           <ul role="menu" id={id} aria-label="파일 동작">
             {items.map((item) => (
               <li role="none" key={item.label} className={item.danger ? 'is-danger' : ''}>
-                <button role="menuitem" disabled={item.disabled} onClick={() => run(item.label)}>
+                <button role="menuitem" className="wc-menu-item" disabled={item.disabled} onClick={() => run(item.label)}>
                   <span>{item.label}</span>
                   {item.key && <kbd>{item.key}</kbd>}
                 </button>
@@ -195,29 +207,31 @@ export function Tabs() {
   const id = useId();
   const [index, setIndex] = useState(0);
   return (
-    <div className="ws-pattern wc-tabs-sample">
-      <div
-        role="tablist"
-        aria-label="상품 상세"
-        className="wc-tablist"
-        onKeyDown={(e) => rovingKeyDown(e, { selector: '[role="tab"]', onMove: (el) => el.click() })}
-      >
-        {TABS.map((t, i) => (
-          <button
-            key={t.label}
-            role="tab"
-            id={id + 't' + i}
-            aria-controls={id + 'p'}
-            aria-selected={i === index}
-            tabIndex={i === index ? 0 : -1}
-            onClick={() => setIndex(i)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={id + 'p'} aria-labelledby={id + 't' + index} tabIndex={0} className="wc-tabpanel">
-        {TABS[index].body}
+    <div className="wc wc-tabs-sample">
+      <div className="wc-card is-list">
+        <div
+          role="tablist"
+          aria-label="상품 상세"
+          className="wc-tablist"
+          onKeyDown={(e) => rovingKeyDown(e, { selector: '[role="tab"]', onMove: (el) => el.click() })}
+        >
+          {TABS.map((t, i) => (
+            <button
+              key={t.label}
+              role="tab"
+              id={id + 't' + i}
+              aria-controls={id + 'p'}
+              aria-selected={i === index}
+              tabIndex={i === index ? 0 : -1}
+              onClick={() => setIndex(i)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={id + 'p'} aria-labelledby={id + 't' + index} tabIndex={0} className="wc-tabpanel">
+          {TABS[index].body}
+        </div>
       </div>
     </div>
   );
@@ -251,7 +265,7 @@ export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean
     go(step + 1);
   };
   return (
-    <div className={'ws-pattern wc-wizard-sample' + (compact ? ' is-compact' : '')}>
+    <div className={'wc wc-wizard-sample' + (compact ? ' is-compact' : '')}>
       {compact ? (
         <p className="wc-step-compact" aria-hidden="true">
           {step + 1}/{STEPS.length}단계 · {STEPS[step]}
@@ -267,7 +281,7 @@ export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean
                 onClick={() => go(i)}
                 aria-label={`${i + 1}단계 ${s}, ${state === 'complete' ? '완료' : state === 'current' ? '진행 중' : '예정'}`}
               >
-                <span aria-hidden="true">{state === 'complete' ? '✓' : i + 1}</span>
+                <span aria-hidden="true">{state === 'complete' ? <Icon name="check" size={18} /> : i + 1}</span>
                 <small aria-hidden="true">{s}</small>
               </button>
             </li>
@@ -275,12 +289,12 @@ export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean
         })}
       </ol>
       {finished ? (
-        <div className="box" role="status">
+        <div className="wc-card" role="status">
           <strong>가입을 마쳤어요.</strong>
           <p>{email} 으로 확인 메일을 보냈어요.</p>
         </div>
       ) : (
-        <section aria-labelledby={id + 'h'} className="box">
+        <section aria-labelledby={id + 'h'} className="wc-card">
           <h3 id={id + 'h'} tabIndex={-1} ref={heading}>
             {STEPS[step]}
           </h3>
@@ -288,6 +302,7 @@ export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean
             <label>
               이메일{' '}
               <input
+                className="wc-input"
                 type="email"
                 value={email}
                 aria-invalid={!!error}
@@ -298,7 +313,14 @@ export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean
           )}
           {step === 1 && (
             <label>
-              이름 <input value={name} aria-invalid={!!error} aria-describedby={error ? id + 'e' : undefined} onChange={(e) => setName(e.target.value)} />
+              이름{' '}
+              <input
+                className="wc-input"
+                value={name}
+                aria-invalid={!!error}
+                aria-describedby={error ? id + 'e' : undefined}
+                onChange={(e) => setName(e.target.value)}
+              />
             </label>
           )}
           {step === 2 && (
@@ -321,11 +343,11 @@ export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean
               {error}
             </p>
           )}
-          <div className="row wc-wizard-actions">
-            <button onClick={() => go(step - 1)} disabled={step === 0}>
+          <div className="wc-row wc-wizard-actions">
+            <button className="wc-btn is-text" onClick={() => go(step - 1)} disabled={step === 0}>
               이전
             </button>
-            <button className="primary" onClick={next}>
+            <button className="wc-btn is-filled" onClick={next}>
               {step === STEPS.length - 1 ? '가입하기' : '다음'}
             </button>
           </div>

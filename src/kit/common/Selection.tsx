@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useOverlay } from '../a11y';
-import '../patterns.css';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
 import './common.css';
 
 /** 즉시 반영되는 켜기/끄기. 레이블은 상태가 아니라 설정 이름. */
@@ -26,26 +27,28 @@ export function Switch() {
     setValues((v) => ({ ...v, [key]: !v[key] }));
   };
   return (
-    <div className="ws-pattern wc-switch-sample">
-      {rows.map((row) => (
-        <div className="wc-setting" key={row.key}>
-          <div>
-            <span id={id + row.key}>{row.label}</span>
-            <small>{row.hint}</small>
+    <div className="wc wc-switch-sample">
+      <div className="wc-card is-list wc-settings">
+        {rows.map((row) => (
+          <div className="wc-setting" key={row.key}>
+            <div>
+              <span id={id + row.key}>{row.label}</span>
+              <small>{row.hint}</small>
+            </div>
+            <button
+              role="switch"
+              className="wc-switch"
+              aria-checked={values[row.key]}
+              aria-labelledby={id + row.key}
+              aria-busy={row.key === 'notify' && pending}
+              disabled={row.disabled || (row.key === 'notify' && pending)}
+              onClick={() => toggle(row.key)}
+            >
+              <span aria-hidden="true" />
+            </button>
           </div>
-          <button
-            role="switch"
-            className="wc-switch"
-            aria-checked={values[row.key]}
-            aria-labelledby={id + row.key}
-            aria-busy={row.key === 'notify' && pending}
-            disabled={row.disabled || (row.key === 'notify' && pending)}
-            onClick={() => toggle(row.key)}
-          >
-            <span aria-hidden="true" />
-          </button>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
@@ -62,13 +65,13 @@ export function CheckRadio() {
   const some = picked.length > 0 && !all;
   return (
     <form
-      className="ws-pattern wc-check-sample"
+      className="wc wc-check-sample"
       onSubmit={(e) => {
         e.preventDefault();
         setError(!agree);
       }}
     >
-      <fieldset>
+      <fieldset className="wc-card">
         <legend>추가 재료 (여러 개)</legend>
         <label>
           <input
@@ -88,7 +91,7 @@ export function CheckRadio() {
           </label>
         ))}
       </fieldset>
-      <fieldset>
+      <fieldset className="wc-card">
         <legend>배송 방법 (하나)</legend>
         {[
           ['standard', '일반 배송 · 무료'],
@@ -119,7 +122,9 @@ export function CheckRadio() {
           주문 내용 확인에 체크해 주세요.
         </p>
       )}
-      <button type="submit">주문하기</button>
+      <button type="submit" className="wc-btn is-filled">
+        주문하기
+      </button>
     </form>
   );
 }
@@ -161,7 +166,7 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
     (e.currentTarget.children[next] as HTMLElement)?.scrollIntoView({ block: 'nearest' });
   };
   return (
-    <div className={'ws-pattern wc-picker-sample' + (sheet ? ' is-sheet' : '')}>
+    <div className={'wc wc-picker-sample' + (sheet ? ' is-sheet' : '')}>
       <span id={id + 'l'}>배송 국가</span>
       <button
         ref={trigger}
@@ -175,21 +180,23 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
         }}
       >
         <span id={id + 'v'}>{value}</span>
-        <span aria-hidden="true">▾</span>
+        <Icon name="arrow_drop_down" />
       </button>
       {open && (
         <div className="wc-picker-pop" ref={ref} onKeyDown={onKeyDown}>
           {sheet && (
             <div className="wc-sheet-head">
               <strong>배송 국가</strong>
-              <button onClick={close}>닫기</button>
+              <button className="wc-btn is-text" onClick={close}>
+                닫기
+              </button>
             </div>
           )}
           <ul role="listbox" aria-labelledby={id + 'l'} tabIndex={0} aria-activedescendant={id + 'o' + active} onKeyDown={keys}>
             {COUNTRIES.map((c, i) => (
               <li key={c} id={id + 'o' + i} role="option" aria-selected={c === value} className={i === active ? 'is-active' : ''} onClick={() => choose(c)}>
                 {c}
-                {c === value && <span aria-hidden="true">✓</span>}
+                {c === value && <Icon name="check" size={20} />}
               </li>
             ))}
           </ul>
@@ -207,37 +214,53 @@ export function Slider() {
   const [max, setMax] = useState(80000);
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v || 0));
   return (
-    <div className="ws-pattern wc-slider-sample">
-      <div className="wc-slider-field">
-        <label htmlFor={id}>음량</label>
-        <input
-          id={id}
-          type="range"
-          min={0}
-          max={100}
-          value={volume}
-          aria-valuetext={volume + '퍼센트'}
-          onChange={(e) => setVolume(+e.target.value)}
-          style={{ ['--fill' as string]: volume + '%' }}
-        />
-        <output htmlFor={id}>{volume}%</output>
-      </div>
-      <fieldset className="wc-slider-field">
-        <legend>가격 범위 (원)</legend>
-        <div className="row">
-          <input type="range" aria-label="최소 가격" min={0} max={100000} step={5000} value={min} onChange={(e) => setMin(clamp(+e.target.value, 0, max))} />
+    <div className="wc wc-slider-sample">
+      <div className="wc-card">
+        <div className="wc-slider-field">
+          <label htmlFor={id}>음량</label>
           <input
+            className="wc-range"
+            id={id}
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            aria-valuetext={volume + '퍼센트'}
+            onChange={(e) => setVolume(+e.target.value)}
+            style={{ ['--fill' as string]: volume + '%' }}
+          />
+          <output htmlFor={id}>{volume}%</output>
+        </div>
+      </div>
+      <fieldset className="wc-card">
+        <legend>가격 범위 (원)</legend>
+        <div className="wc-row">
+          <input
+            className="wc-range"
+            type="range"
+            aria-label="최소 가격"
+            min={0}
+            max={100000}
+            step={5000}
+            value={min}
+            style={{ ['--fill' as string]: min / 1000 + '%' }}
+            onChange={(e) => setMin(clamp(+e.target.value, 0, max))}
+          />
+          <input
+            className="wc-range"
             type="range"
             aria-label="최대 가격"
             min={0}
             max={100000}
             step={5000}
             value={max}
+            style={{ ['--fill' as string]: max / 1000 + '%' }}
             onChange={(e) => setMax(clamp(+e.target.value, min, 100000))}
           />
         </div>
-        <div className="row">
+        <div className="wc-row">
           <input
+            className="wc-input"
             type="number"
             aria-label="최소 가격 직접 입력"
             inputMode="numeric"
@@ -247,6 +270,7 @@ export function Slider() {
           />
           <span aria-hidden="true">~</span>
           <input
+            className="wc-input"
             type="number"
             aria-label="최대 가격 직접 입력"
             inputMode="numeric"
