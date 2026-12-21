@@ -330,3 +330,63 @@ test('panel applies changes live and icon set flips only directional icons in RT
   await expect(set.locator('.wc-ic-cell.is-flip')).toHaveCount(16);
   await expect(set.locator('.wc-ic-cell.is-flip', { hasText: 'home' })).toHaveCount(0);
 });
+
+// WSDS 0.3.5: 컬렉션, 분할 보기, 토큰 입력, 페이지 점.
+test('collection selects several cells and reorders with menu instead of drag', async ({ page }) => {
+  await page.goto('#/web/collection');
+  const stage = page.locator('.stage');
+  await stage.getByRole('button', { name: '선택', exact: true }).click();
+  await stage.getByRole('gridcell', { name: /계절 단어/ }).click();
+  await expect(stage.getByRole('gridcell', { name: /계절 단어/ })).toHaveAttribute('aria-selected', 'true');
+  await stage.getByRole('button', { name: '앞으로 이동' }).click();
+  await expect(stage.getByRole('status')).toHaveText('계절 단어을(를) 2번째로 옮겼어요.');
+  await stage.getByRole('gridcell', { name: /N5/ }).click();
+  await expect(stage.getByText('2개 선택')).toBeVisible();
+  await expect(stage.getByRole('button', { name: '앞으로 이동' })).toBeDisabled();
+});
+
+test('split view hides sidebar, resizes with keyboard and stacks when narrow', async ({ page }) => {
+  await page.goto('#/macos/split-view');
+  const stage = page.locator('.stage');
+  await stage.getByRole('button', { name: '사이드바 숨기기' }).click();
+  await expect(stage.getByRole('navigation', { name: '폴더' })).toHaveCount(0);
+  const sep = stage.getByRole('separator', { name: '목록 폭' });
+  await sep.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(sep).toHaveAttribute('aria-valuenow', '42');
+  await stage.getByLabel('좁은 폭').check();
+  await expect(stage.getByRole('heading', { name: '이번 주 N3 범위' })).toBeVisible();
+  await stage.getByRole('button', { name: /받은 편지함/ }).click();
+  await stage.getByRole('button', { name: /하루 한 자/ }).click();
+  await expect(stage.getByRole('heading', { name: '오늘의 한자: 咲' })).toBeVisible();
+});
+
+test('token field adds on Enter, splits pasted commas and removes with two Backspaces', async ({ page }) => {
+  await page.goto('#/web/token-field');
+  const stage = page.locator('.stage');
+  const input = stage.getByRole('textbox', { name: '함께 공부할 사람' });
+  await input.fill('서준');
+  await input.press('Enter');
+  await expect(stage.getByRole('button', { name: '서준 지우기' })).toBeVisible();
+  await input.press('Backspace');
+  await expect(stage.getByRole('button', { name: '서준 지우기' })).toBeVisible();
+  await input.press('Backspace');
+  await expect(stage.getByRole('button', { name: '서준 지우기' })).toHaveCount(0);
+  await input.fill('bad-mail');
+  await input.press(',');
+  await expect(stage.locator('.h2-tok.is-invalid')).toHaveText(/bad-mail/);
+});
+
+test('page control moves one page at a time with keys and dots', async ({ page }) => {
+  await page.goto('#/mobile/page-control');
+  const stage = page.locator('.stage');
+  const dots = stage.getByRole('slider', { name: '쪽' });
+  await expect(dots).toHaveAttribute('aria-valuetext', '1쪽, 전체 4쪽');
+  await dots.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(dots).toHaveAttribute('aria-valuetext', '2쪽, 전체 4쪽');
+  await expect(stage.getByRole('heading', { name: '복습 시간을 알려요' })).toBeVisible();
+  await stage.getByRole('button', { name: '다음' }).click();
+  await stage.getByRole('button', { name: '다음' }).click();
+  await expect(stage.getByRole('button', { name: '시작하기' })).toBeDisabled();
+});

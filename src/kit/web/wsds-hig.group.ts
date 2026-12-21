@@ -7,6 +7,10 @@ import { Demo as EditMenuDemo } from './HigEditMenu';
 import { Demo as ImageViewDemo } from './HigImageView';
 import { Demo as ColorPickerDemo } from './HigColorPicker';
 import { Demo as SearchScopeDemo } from './HigSearchScope';
+import { Demo as CollectionDemo } from './HigCollection';
+import { Demo as SplitViewDemo } from './HigSplitView';
+import { Demo as TokenFieldDemo } from './HigTokenField';
+import { Demo as PageControlDemo } from './HigPageControl';
 
 // WSDS 0.3.2 명세(Apple HIG 빈 항목 채우기)와 컴포넌트 선택 가이드에 맞춘 묶음. Apple 자산은 쓰지 않았다.
 export default {
@@ -118,6 +122,58 @@ export default {
       board: '검색',
       source: 'web/HigSearchScope.tsx',
       Demo: SearchScopeDemo,
+    },
+    {
+      id: 'collection',
+      name: "컬렉션(격자 목록)",
+      english: 'Collection',
+      description: "단어장 카드를 격자·줄로 보인다. 선택을 누르면 여러 개를 고르고, 끌기 대신 \"앞으로/뒤로 이동\"으로 순서를 바꾼다.",
+      behavior: ["셀 전체를 누른다. 선택 모드에서는 체크로 여러 개.", "열 수는 폭으로 정하고 셀 크기는 유지.", "재정렬은 메뉴(앞으로·뒤로 이동)로도 할 수 있다.", "화살표 키로 칸 이동, 목록 안 포커스는 강조 바탕."],
+      specs: [{ value: "104", label: "셀 최소 폭" }, { value: "12", label: "셀 간격" }],
+      a11y: ["role=grid, 선택 모드에서 aria-selected.", "이동 결과를 status로 알린다."],
+      prompt: "단어장 보관함 컬렉션: 카드 6개 격자/줄 전환, 선택 모드에서 체크 여러 개, 앞으로·뒤로 이동, 화살표 키 이동.",
+      board: "컬렉션",
+      source: 'web/HigCollection.tsx',
+      Demo: CollectionDemo,
+    },
+    {
+      id: 'split-view',
+      name: "분할 보기",
+      english: 'Split view',
+      description: "폴더·목록·상세 세 칸을 나란히 보인다. 사이드바를 숨기고, 구분선을 키보드로 조절하며, 좁은 폭에서는 한 칸씩 쌓는다.",
+      behavior: ["각 칸의 현재 선택을 계속 강조.", "사이드바 숨기기 버튼, 다시 열기도 같은 버튼.", "구분선은 ←→ 키로도 폭 조절(28~55%).", "좁은 폭: 목록 → 상세로 이동, 뒤로 버튼."],
+      specs: [{ value: "3", label: "최대 칸" }, { value: "28–55%", label: "목록 폭" }],
+      a11y: ["칸마다 nav/main landmark.", "구분선 role=separator + aria-valuenow."],
+      prompt: "메일 분할 보기: 폴더 사이드바(숨김 가능)·목록·상세, 구분선 키보드 조절, \"좁은 폭\"에서 목록→상세 쌓기.",
+      board: "분할 보기",
+      source: 'web/HigSplitView.tsx',
+      Demo: SplitViewDemo,
+    },
+    {
+      id: 'token-field',
+      name: "토큰 입력",
+      english: 'Token field',
+      description: "함께 공부할 사람을 토큰으로 모은다. Return·쉼표로 추가, 쉼표로 붙여 넣으면 나눠 넣고, 한글 조합 중에는 확정하지 않는다.",
+      behavior: ["Return·쉼표로 토큰, 제안을 누르면 바로 토큰.", "붙여 넣은 \"a, b\"는 토큰 두 개.", "빈 칸 Backspace: 첫 번째는 선택, 두 번째는 삭제.", "형식이 틀린 값은 경고 표시로 남긴다."],
+      specs: [{ value: "44", label: "입력 최소 높이" }, { value: "2회", label: "Backspace 삭제" }],
+      a11y: ["토큰 목록에 개수, 지우기 버튼에 \"○○ 지우기\".", "추가·삭제를 live region으로 알린다."],
+      prompt: "스터디 초대 토큰 입력: 민지 토큰, 이름 제안, 쉼표 붙여넣기 분리, IME 조합 보호, 잘못된 이메일 경고 토큰.",
+      board: "토큰 입력",
+      source: 'web/HigTokenField.tsx',
+      Demo: TokenFieldDemo,
+    },
+    {
+      id: 'page-control',
+      name: "페이지 점",
+      english: 'Page control',
+      description: "온보딩 4장의 위치를 점으로 보인다. 현재 점만 강조하고, 점을 누르면 한 장씩, 화살표 키로도 넘긴다.",
+      behavior: ["보기 아래 가운데, 현재 점만 강조색.", "점을 누르면 그 방향으로 한 장 이동.", "점 10개를 넘으면 \"3 / 24\" 숫자로.", "이전·다음 버튼을 함께 둔다."],
+      specs: [{ value: "4", label: "페이지" }, { value: "44", label: "높이" }],
+      a11y: ["role=slider, \"2쪽, 전체 4쪽\".", "←→·↑↓ 키로 한 장씩."],
+      prompt: "온보딩 4장 페이지 점: 카드 학습·복습 알림·통계·준비 끝, 현재 점은 길쭉한 강조, 이전/다음, 마지막은 시작하기.",
+      board: "페이지 점",
+      source: 'web/HigPageControl.tsx',
+      Demo: PageControlDemo,
     },
   ],
 } satisfies KitGroup;
