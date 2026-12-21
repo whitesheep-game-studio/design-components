@@ -255,6 +255,8 @@ const ICON_GROUPS: [string, IconName[]][] = [
   ['학습·게임', ['school', 'menu_book', 'quiz', 'trophy', 'leaderboard', 'sports_esports', 'timer', 'lightbulb', 'extension', 'workspace_premium']],
 ];
 const SIZES = [16, 20, 24, 32, 40];
+/** RTL 화면에서 좌우를 뒤집는 아이콘(WSDS iconography "RTL 뒤집기"). 나머지는 그대로, help 는 아랍어 전용 모양을 따로 쓴다. */
+const RTL_FLIP = new Set<string>(['arrow_back', 'arrow_forward', 'chevron_left', 'chevron_right', 'open_in_new', 'undo', 'redo', 'send', 'sort', 'article', 'description', 'label', 'chat', 'forum', 'volume_up', 'volume_off']);
 
 /** 아이콘 세트: 뜻별 묶음, 크기 5단계, 채움(선택 상태) 비교, 이름 검색. 누르면 이름을 복사한다. */
 export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
@@ -262,6 +264,7 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
   const [size, setSize] = useState(24);
   const [filled, setFilled] = useState(false);
   const [copied, setCopied] = useState('');
+  const [rtl, setRtl] = useState(false);
   const groups = (thumb ? ICON_GROUPS.slice(0, 3) : ICON_GROUPS)
     .map(([g, list]) => [g, list.filter((n) => n.includes(q.trim().toLowerCase().replace(/\s+/g, '_')))] as [string, IconName[]])
     .filter(([, list]) => list.length);
@@ -287,15 +290,18 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
         <label className="wc-ic-fill">
           <input type="checkbox" checked={filled} onChange={(e) => setFilled(e.target.checked)} /> 채움(선택 상태)
         </label>
+        <label className="wc-ic-fill">
+          <input type="checkbox" checked={rtl} onChange={(e) => setRtl(e.target.checked)} /> RTL 미리보기
+        </label>
       </div>
       {groups.map(([g, list]) => (
         <section key={g} aria-label={g}>
           <small>
             {g} <span>{list.length}</span>
           </small>
-          <div className="wc-ic-grid">
+          <div className="wc-ic-grid" dir={rtl ? 'rtl' : undefined}>
             {list.map((n) => (
-              <button key={n} type="button" className="wc-ic-cell" onClick={() => copy(n)} title={`${n} 복사`}>
+              <button key={n} type="button" className={'wc-ic-cell' + (rtl && RTL_FLIP.has(n) ? ' is-flip' : '')} onClick={() => copy(n)} title={`${n} 복사${RTL_FLIP.has(n) ? ' · RTL에서 뒤집기' : ''}`}>
                 <Icon name={n} size={size} filled={filled} />
                 <code>{n}</code>
               </button>
@@ -305,7 +311,7 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
       ))}
       {!groups.length && <p className="wc-ic-empty">“{q}”에 맞는 아이콘이 없어요. 영어 이름으로 찾아 보세요.</p>}
       <p className="wc-ic-status" role="status">
-        {copied ? `${copied} 복사함` : 'Material Symbols Outlined 400 · 누르면 이름 복사'}
+        {copied ? `${copied} 복사함` : rtl ? `RTL: 방향 아이콘 ${RTL_FLIP.size}개만 뒤집고 나머지는 그대로` : 'Material Symbols Outlined 400 · 누르면 이름 복사'}
       </p>
     </div>
   );

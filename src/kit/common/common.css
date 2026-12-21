@@ -2605,3 +2605,6 @@
 .wc-ic-cell:hover { background: var(--ws-surface-high); }
 .wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
+/* RTL 미리보기: 방향 아이콘만 좌우 뒤집기(WSDS iconography "RTL 뒤집기") */
+.wc-ic-cell.is-flip svg { transform: scaleX(-1); }
+.wc-ic-cell.is-flip { border-color: var(--ws-primary); }
