@@ -4,7 +4,7 @@ import './frames.css';
 
 const rootClass: Record<Platform, string> = { mobile: 'wm', web: 'ww', windows: 'wn', macos: 'wx' };
 const defaultFrame: Record<Platform, FrameKind> = { mobile: 'phone', web: 'canvas', windows: 'window', macos: 'window' };
-const defaultHeight: Record<FrameKind, number | undefined> = { phone: 620, browser: 480, canvas: undefined, window: 440, desktop: 500 };
+const defaultHeight: Record<FrameKind, number | undefined> = { phone: 844, browser: 480, canvas: undefined, window: 440, desktop: 500 };
 
 export type Theme = 'light' | 'dark';
 export function frameOf(entry: Pick<KitEntry, 'platform' | 'frame'>): FrameKind {
