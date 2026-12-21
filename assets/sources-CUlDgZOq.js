@@ -1,4 +1,4 @@
-import{t as e}from"./index-CiR1rotl.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-DC-3qtj1.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -2778,11 +2778,1009 @@ export function FloatingButton() {
   );
 }
 export { FloatingButton as Demo };
+`,"./mobile/Foldable.css":`/*
+ * 폴더블 · 듀얼 화면 미리보기.
+ * 기기 테두리·카메라 구멍은 하드웨어 색(검정), 화면 안은 --ws-* 의미 색만 쓴다.
+ */
+.fd-root { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; color: var(--ws-on); }
+.fd-root *, .fd-root *::before, .fd-root *::after { box-sizing: border-box; }
+.fd-root :is(h3, p, dl, dd, ul) { margin: 0; }
+.fd-root button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.fd-root :focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.fd-caption { font-size: 13px; color: var(--ws-on-variant); text-align: center; line-height: 1.6; }
+
+.fd-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ws-surface-high, var(--ws-bg)); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.fd-root .fd-seg button { min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; color: var(--ws-on-variant); }
+.fd-root .fd-seg button[aria-checked='true'] { background: var(--ws-primary); color: var(--ws-on-primary); font-weight: 600; }
+
+/* 기기 */
+.fd-stage { position: relative; width: 100%; display: flex; justify-content: center; }
+.fd-device { --fd-bezel: #0b0b0c; position: absolute; top: 0; left: 50%; translate: -50% 0; transform-origin: top center; border-radius: 40px; background: var(--fd-bezel); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45); transition: width var(--ws-dur-2, 240ms) ease, height var(--ws-dur-2, 240ms) ease; }
+.fd-screen { position: relative; overflow: hidden; border-radius: 28px; background: var(--ws-bg); transition: width var(--ws-dur-2, 240ms) ease, height var(--ws-dur-2, 240ms) ease; }
+
+/* 공통 칸 */
+.fd-pane { min-width: 0; min-height: 0; overflow: auto; }
+.fd-list { display: flex; flex-direction: column; background: var(--ws-surface); }
+.fd-list-head { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 8px; }
+.fd-list-head h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
+.fd-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--ws-bg); color: var(--ws-on-variant); }
+.fd-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ws-on); outline: none; }
+.fd-list ul { list-style: none; padding: 0 8px 12px; }
+.fd-list li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 10px; border-radius: 14px; cursor: pointer; }
+.fd-list li:hover { background: var(--ws-hover); }
+.fd-list li[aria-selected='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.fd-glyph { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--ws-bg); font-size: 24px; }
+.fd-list li[aria-selected='true'] .fd-glyph { background: var(--ws-surface); }
+.fd-text { display: flex; flex-direction: column; min-width: 0; }
+.fd-text b { font-size: 15px; font-weight: 600; }
+.fd-text small { font-size: 13px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fd-detail { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 20px; text-align: center; }
+.fd-hero { display: grid; place-items: center; width: 132px; height: 132px; border-radius: 28px; background: var(--ws-surface); font-size: 84px; line-height: 1; }
+.fd-detail.is-big .fd-hero { width: 180px; height: 180px; font-size: 120px; }
+.fd-detail h3 { font-size: 22px; font-weight: 700; }
+.fd-detail dl { display: flex; gap: 8px; }
+.fd-detail dl div { display: flex; flex-direction: column; min-width: 72px; padding: 8px 12px; border-radius: 12px; background: var(--ws-surface); }
+.fd-detail dt { font-size: 12px; color: var(--ws-on-variant); }
+.fd-detail dd { font-size: 16px; font-weight: 600; }
+.fd-example { font-size: 14px; color: var(--ws-on-variant); }
+.fd-row { display: flex; gap: 8px; }
+.fd-root .fd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ws-primary); color: var(--ws-on-primary); font-weight: 600; font-size: 15px; }
+.fd-root .fd-btn.is-tonal, .fd-root .fd-btn[aria-pressed='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.fd-root .fd-btn:disabled { opacity: 0.55; cursor: default; }
+.fd-root .fd-icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ws-on-variant); }
+.fd-root .fd-icon-btn:hover { background: var(--ws-hover); }
+
+/* 접힘 영역 — 반쯤 접혔을 때만 생긴다. 내용은 이 띠를 피한다. */
+.fd-fold { align-self: stretch; flex: none; width: 24px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ws-on) 10%, transparent) 50%, transparent); }
+.fd-fold.is-horizontal { width: auto; height: 24px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ws-on) 10%, transparent) 50%, transparent); }
+
+/* 탭 막대: 가로(아래) · 세로(레일) */
+.fd-tabs { display: flex; flex: none; background: var(--ws-surface); box-shadow: inset 0 1px 0 var(--ws-hairline); padding: 6px 8px 18px; }
+.fd-root .fd-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; font-size: 11px; color: var(--ws-on-variant); }
+.fd-root .fd-tabs button[aria-current='page'] { color: var(--ws-on); font-weight: 600; }
+.fd-tab-icon { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; }
+.fd-tabs button[aria-current='page'] .fd-tab-icon, .gf-rail button[aria-current='page'] .fd-tab-icon { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.fd-tabs.is-vertical { flex-direction: column; gap: 4px; padding: 6px 0; box-shadow: none; background: none; }
+.fd-root .fd-tabs.is-vertical button { flex: none; min-height: 52px; }
+.fd-tabs.is-vertical .fd-tab-icon { width: 44px; }
+
+/* 아이폰 듀오 */
+.duo { position: absolute; inset: 0; display: flex; background: var(--ws-bg); }
+.duo-main { flex: 1; min-width: 0; display: flex; }
+.duo-main > .fd-pane { flex: 1; }
+.duo-open .duo-main > .fd-list { flex: 0 0 38%; }
+.duo-book .duo-main > .fd-list { flex: 0 0 calc(50% - 12px); }
+.duo-book .duo-main > .fd-detail { flex: 1; }
+.duo-closed .duo-main > .fd-pane { padding-top: 8px; }
+.duo-rail { flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 12px; background: var(--ws-surface); box-shadow: inset 1px 0 0 var(--ws-hairline); }
+.duo-island { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: 38px; height: 38px; padding-top: 12px; border-radius: 19px; background: #000; color: var(--ws-inverse-primary); font-size: 12px; transition: height var(--ws-dur-2, 240ms) cubic-bezier(0.3, 1.3, 0.5, 1); }
+.duo-island.is-live { height: 92px; }
+.duo-camera { flex: none; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2a3140, #05060a 70%); }
+.duo-status { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.duo-status.is-vertical { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.duo-battery { width: 20px; height: 10px; border: 1.5px solid currentColor; border-radius: 3px; opacity: 0.8; }
+.duo-tools { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 6px; box-shadow: inset 0 1px 0 var(--ws-hairline); margin-bottom: auto; }
+.duo-topbar { position: absolute; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 20px; background: var(--ws-surface); box-shadow: inset 0 -1px 0 var(--ws-hairline); z-index: 2; }
+.duo-topbar h3 { flex: 1; text-align: center; font-size: 17px; }
+.duo-top-tools { display: flex; }
+.duo-portrait { flex-direction: column; padding-top: 64px; }
+.duo-portrait .duo-main > .fd-list { flex: 0 0 42%; box-shadow: inset -1px 0 0 var(--ws-hairline); }
+.duo-alert-layer { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.28); z-index: 5; }
+.duo-alert-layer.is-trailing { grid-template-columns: 1fr 1fr; }
+.duo-alert-layer.is-trailing .duo-alert { grid-column: 2; }
+.duo-alert { width: 280px; padding: 20px; border-radius: 26px; background: var(--ws-surface); box-shadow: var(--ws-shadow-2, 0 12px 32px rgb(0 0 0 / 0.2)); text-align: center; display: flex; flex-direction: column; gap: 8px; }
+.duo-alert p { font-size: 14px; color: var(--ws-on-variant); }
+.duo-alert div { display: flex; gap: 8px; margin-top: 8px; }
+.fd-root .duo-alert button { flex: 1; min-height: 44px; border-radius: 999px; background: var(--ws-bg); font-weight: 600; }
+.fd-root .duo-alert button.is-danger { background: var(--ws-danger); color: var(--ws-on-primary); }
+
+/* 갤럭시 폴드 */
+.gf { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--ws-bg); }
+.gf-punch { position: absolute; top: 10px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #000; z-index: 3; }
+.gf.is-main .gf-punch { left: 75%; }
+.gf-status { flex: none; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 13px; font-weight: 600; color: var(--ws-on-variant); }
+.gf-status span { display: inline-flex; gap: 4px; align-items: center; }
+.gf-appbar { flex: none; display: flex; align-items: center; gap: 4px; height: 64px; padding: 0 8px 0 16px; }
+.gf-appbar h3 { flex: 1; font-size: 22px; font-weight: 700; }
+.gf-main { flex: 1; min-height: 0; display: flex; }
+.gf-main > .fd-pane { flex: 1; }
+.gf-wide { flex: 1; min-height: 0; display: grid; grid-template-columns: 80px 360px 1fr; }
+.gf-rail { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; }
+.fd-root .gf-rail button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; width: 72px; font-size: 12px; color: var(--ws-on-variant); }
+.fd-root .gf-rail button[aria-current='page'] { color: var(--ws-on); font-weight: 600; }
+.fd-root .gf-rail .gf-fab { width: 56px; min-height: 56px; margin-bottom: 12px; display: grid; place-items: center; border-radius: 16px; background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.gf-wide .fd-list { border-radius: 20px 0 0 0; }
+.gf-wide .fd-detail { justify-content: center; }
+.gf-flex { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gf-flex > .fd-detail { flex: 0 0 calc(50% - 44px); justify-content: center; padding: 8px 20px; gap: 8px; }
+.gf-flex > .fd-detail :is(dl, .fd-example) { display: none; }
+.gf-controls { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 16px 24px 32px; background: var(--ws-surface); border-radius: 24px 24px 0 0; }
+.gf-control-row { display: flex; gap: 16px; }
+.fd-root .gf-round { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--ws-bg); }
+.gf-control-row .fd-btn { min-width: 180px; min-height: 56px; }
+@media (prefers-reduced-motion: reduce) { .fd-device, .fd-screen, .duo-island { transition: none; } }
+`,"./mobile/Foldable.tsx":`import { useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './Foldable.css';
+
+/*
+ * 폴더블 · 듀얼 화면 기기 미리보기.
+ * 기기 화면을 실제 논리 크기(pt·dp)로 그린 뒤 미리보기 폭에 맞게 줄인다. 크기를 화면에 맞춰 바꾸지 않으므로 비율이 실제와 같다.
+ */
+
+/** 실제 크기로 그리고 폭에 맞게 축소한다. */
+export function DeviceStage({ w, h, label, children }: { w: number; h: number; label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const pad = 14;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / (w + pad * 2)));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w]);
+  return (
+    <div ref={ref} className="fd-stage" style={{ height: (h + pad * 2) * scale }}>
+      <div
+        className="fd-device"
+        role="region"
+        aria-label={label}
+        style={{ width: w + pad * 2, height: h + pad * 2, padding: pad, transform: \`scale(\${scale})\` }}
+      >
+        <div className="fd-screen" style={{ width: w, height: h }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export type Kanji = { ch: string; name: string; on: string; kun: string; level: string; strokes: number; example: string };
+export const KANJI: Kanji[] = [
+  { ch: '海', name: '바다 해', on: 'カイ', kun: 'うみ', level: 'N4', strokes: 9, example: '海外 かいがい · 해외' },
+  { ch: '空', name: '빌 공', on: 'クウ', kun: 'そら', level: 'N4', strokes: 8, example: '空港 くうこう · 공항' },
+  { ch: '雨', name: '비 우', on: 'ウ', kun: 'あめ', level: 'N5', strokes: 8, example: '雨天 うてん · 우천' },
+  { ch: '森', name: '수풀 삼', on: 'シン', kun: 'もり', level: 'N3', strokes: 12, example: '森林 しんりん · 삼림' },
+  { ch: '光', name: '빛 광', on: 'コウ', kun: 'ひかり', level: 'N3', strokes: 6, example: '光線 こうせん · 광선' },
+  { ch: '風', name: '바람 풍', on: 'フウ', kun: 'かぜ', level: 'N4', strokes: 9, example: '風景 ふうけい · 풍경' },
+];
+
+/** 주 목록(1단계). 선택은 접고 펴도 그대로 유지된다. */
+export function KanjiList({ selected, onSelect, header }: { selected: number; onSelect: (i: number) => void; header?: ReactNode }) {
+  return (
+    <div className="fd-pane fd-list">
+      {header}
+      <ul role="listbox" aria-label="한자 목록">
+        {KANJI.map((k, i) => (
+          <li
+            key={k.ch}
+            role="option"
+            aria-selected={i === selected}
+            tabIndex={i === selected ? 0 : -1}
+            onClick={() => onSelect(i)}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(i))}
+          >
+            <span className="fd-glyph">{k.ch}</span>
+            <span className="fd-text">
+              <b>{k.name}</b>
+              <small>
+                {k.level} · {k.on} · {k.kun}
+              </small>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** 상세(2단계). */
+export function KanjiDetail({ k, big = false, children }: { k: Kanji; big?: boolean; children?: ReactNode }) {
+  return (
+    <div className={\`fd-pane fd-detail\${big ? ' is-big' : ''}\`} aria-live="polite">
+      <span className="fd-hero" lang="ja">
+        {k.ch}
+      </span>
+      <h3>{k.name}</h3>
+      <dl>
+        <div>
+          <dt>음독</dt>
+          <dd lang="ja">{k.on}</dd>
+        </div>
+        <div>
+          <dt>훈독</dt>
+          <dd lang="ja">{k.kun}</dd>
+        </div>
+        <div>
+          <dt>획수</dt>
+          <dd>{k.strokes}획</dd>
+        </div>
+      </dl>
+      <p className="fd-example">{k.example}</p>
+      {children}
+    </div>
+  );
+}
+
+export const TABS: { icon: IconName; label: string }[] = [
+  { icon: 'menu_book', label: '학습' },
+  { icon: 'history', label: '복습' },
+  { icon: 'search', label: '검색' },
+  { icon: 'settings', label: '설정' },
+];
+
+export function IconButton({ icon, label, onClick, filled }: { icon: IconName; label: string; onClick?: () => void; filled?: boolean }) {
+  return (
+    <button type="button" className="fd-icon-btn" aria-label={label} title={label} onClick={onClick}>
+      <Icon name={icon} size={22} filled={filled} />
+    </button>
+  );
+}
+
+/** 탭 막대. 세로(옆 레일) 또는 가로(아래 막대). */
+export function TabBar({ vertical = false, tab, onTab }: { vertical?: boolean; tab: number; onTab: (i: number) => void }) {
+  return (
+    <nav className={\`fd-tabs\${vertical ? ' is-vertical' : ''}\`} aria-label="주 메뉴">
+      {TABS.map((t, i) => (
+        <button key={t.label} type="button" aria-current={i === tab ? 'page' : undefined} onClick={() => onTab(i)}>
+          <span className="fd-tab-icon">
+            <Icon name={t.icon} size={22} filled={i === tab} />
+          </span>
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="fd-seg" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+`,"./mobile/GalaxyFold.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
+import { DeviceStage, IconButton, KANJI, KanjiDetail, KanjiList, Segmented, TABS, TabBar } from './Foldable';
+
+type Mode = 'cover' | 'main' | 'flex';
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'cover', label: '커버 화면' },
+  { value: 'main', label: '메인 화면' },
+  { value: 'flex', label: 'Flex 모드' },
+];
+/** dp 근사값. 갤럭시 Z 폴드8 커버 5.5″ 10:16, 메인 7.6″ 4:3(가로). 실제 dp는 기기 밀도 설정에 따라 다르다. */
+const SIZE: Record<Mode, [number, number]> = { cover: [412, 660], main: [880, 660], flex: [660, 880] };
+
+/**
+ * 갤럭시 Z 폴드(One UI 폴더블·대화면 가이드).
+ * 커버: compact(600dp 미만) · 한 칸 · 아래 내비게이션 바. 메인: expanded(840dp 이상) · 내비게이션 레일 + 두 칸 50:50(폴더블 전용 비율).
+ * Flex 모드(반쯤 접어 세움): 위 절반은 보기, 아래 절반은 조작.
+ */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  const [mode, setMode] = useState<Mode>(thumb ? 'main' : 'cover');
+  const [sel, setSel] = useState(0);
+  const [detail, setDetail] = useState(false);
+  const [tab, setTab] = useState(0);
+  const [known, setKnown] = useState<Set<number>>(new Set());
+  const [w, h] = SIZE[mode];
+  const k = KANJI[sel];
+  const next = (d: number) => setSel((i) => (i + d + KANJI.length) % KANJI.length);
+  const isKnown = known.has(sel);
+  const markKnown = () => setKnown((s) => new Set([...s, sel]));
+
+  return (
+    <div className="fd-root">
+      <Segmented label="화면" value={mode} options={MODES} onChange={setMode} />
+      <DeviceStage w={w} h={h} label={\`갤럭시 Z 폴드 \${MODES.find((m) => m.value === mode)!.label}\`}>
+        <div className={\`gf is-\${mode}\`}>
+          <i className="gf-punch" aria-hidden="true" />
+          <div className="gf-status" aria-hidden="true">
+            <span>9:41</span>
+            <span>
+              <Icon name="signal_cellular_alt" size={14} />
+              <Icon name="battery_full" size={14} />
+            </span>
+          </div>
+          {mode === 'cover' && (
+            <>
+              <header className="gf-appbar">
+                {detail ? <IconButton icon="arrow_back" label="목록으로" onClick={() => setDetail(false)} /> : null}
+                <h3>{detail ? k.name : TABS[tab].label}</h3>
+                <IconButton icon="search" label="검색" />
+                <IconButton icon="more_vert" label="더 보기" />
+              </header>
+              <main className="gf-main">{detail ? <KanjiDetail k={k} /> : <KanjiList selected={sel} onSelect={(i) => (setSel(i), setDetail(true))} />}</main>
+              <TabBar tab={tab} onTab={setTab} />
+            </>
+          )}
+          {mode === 'main' && (
+            <div className="gf-wide">
+              <nav className="gf-rail" aria-label="주 메뉴">
+                <button type="button" className="gf-fab" aria-label="단어 추가">
+                  <Icon name="add" size={24} />
+                </button>
+                {TABS.map((t, i) => (
+                  <button key={t.label} type="button" aria-current={i === tab ? 'page' : undefined} onClick={() => setTab(i)}>
+                    <span className="fd-tab-icon">
+                      <Icon name={t.icon} size={22} filled={i === tab} />
+                    </span>
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </nav>
+              <KanjiList
+                selected={sel}
+                onSelect={setSel}
+                header={
+                  <div className="fd-list-head">
+                    <h3>{TABS[tab].label}</h3>
+                  </div>
+                }
+              />
+              <KanjiDetail k={k}>
+                <div className="fd-row">
+                  <IconButton icon="volume_up" label="발음 듣기" />
+                  <IconButton icon="bookmark" label="북마크" />
+                </div>
+              </KanjiDetail>
+            </div>
+          )}
+          {mode === 'flex' && (
+            <div className="gf-flex">
+              <KanjiDetail k={k} big />
+              <span className="fd-fold is-horizontal" aria-hidden="true" />
+              <div className="gf-controls" role="group" aria-label="카드 조작">
+                <p className="fd-caption">
+                  {sel + 1} / {KANJI.length} · 외운 카드 {known.size}장
+                </p>
+                <div className="gf-control-row">
+                  <button type="button" className="gf-round" aria-label="이전 카드" onClick={() => next(-1)}>
+                    <Icon name="chevron_left" size={28} />
+                  </button>
+                  <button type="button" className="gf-round" aria-label="발음 듣기">
+                    <Icon name="volume_up" size={28} />
+                  </button>
+                  <button type="button" className="gf-round" aria-label="다음 카드" onClick={() => next(1)}>
+                    <Icon name="chevron_right" size={28} />
+                  </button>
+                </div>
+                <div className="gf-control-row">
+                  <button type="button" className="fd-btn is-tonal" onClick={() => next(1)}>
+                    다시 볼래요
+                  </button>
+                  <button type="button" className="fd-btn" disabled={isKnown} onClick={() => (markKnown(), next(1))}>
+                    <Icon name="check" size={20} />
+                    {isKnown ? '외운 카드' : '외웠어요'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </DeviceStage>
+      <p className="fd-caption">
+        {mode === 'cover' && '커버 412×660dp(근사) · compact · 한 칸, 앱 바 + 아래 내비게이션 바'}
+        {mode === 'main' && '메인 880×660dp(근사) · expanded · 내비게이션 레일 + 목록·상세 50:50, 접힘선에 칸 경계를 맞춤'}
+        {mode === 'flex' && 'Flex 모드 · 접힘선 위는 보기(카드), 아래는 조작(이동·발음·외움). 접힘선에 버튼을 두지 않는다'}
+      </p>
+    </div>
+  );
+}
+`,"./mobile/IphoneDuo.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
+import { DeviceStage, IconButton, KANJI, KanjiDetail, KanjiList, Segmented, TabBar } from './Foldable';
+
+type Pose = 'closed' | 'open' | 'book' | 'portrait';
+const POSES: { value: Pose; label: string }[] = [
+  { value: 'closed', label: '닫힘' },
+  { value: 'open', label: '펼침' },
+  { value: 'book', label: '반쯤 접힘' },
+  { value: 'portrait', label: '펼침 세로' },
+];
+/** 논리 해상도(pt). 바깥 1398×2034px, 안쪽 2670×1878px @3x. */
+const SIZE: Record<Pose, [number, number]> = { closed: [466, 678], open: [890, 626], book: [890, 626], portrait: [626, 890] };
+
+/**
+ * 아이폰 듀오(Apple HIG "Designing for iPhone Duo", 2026-09).
+ * 바깥 화면과 안쪽 가로에서는 다이내믹 아일랜드·상태·도구 막대·탭 막대가 뒤쪽 세로 레일에 모인다. 안쪽 세로만 가로 막대.
+ * 닫으면 한 단계(목록 또는 상세), 펴면 두 단계를 나란히. 접고 펴도 선택과 상태는 그대로.
+ */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  const [pose, setPose] = useState<Pose>(thumb ? 'open' : 'closed');
+  const [sel, setSel] = useState(0);
+  const [detail, setDetail] = useState(false);
+  const [tab, setTab] = useState(0);
+  const [saved, setSaved] = useState<Set<number>>(new Set([1]));
+  const [timer, setTimer] = useState(false);
+  const [alert, setAlert] = useState(false);
+  const [w, h] = SIZE[pose];
+  const k = KANJI[sel];
+  const isSaved = saved.has(sel);
+  const toggleSave = () => setSaved((s) => (s.has(sel) ? new Set([...s].filter((x) => x !== sel)) : new Set([...s, sel])));
+  const single = pose === 'closed';
+  const rail = pose !== 'portrait';
+  const select = (i: number) => (setSel(i), setDetail(true));
+
+  const tools = (
+    <>
+      {single && detail && <IconButton icon="chevron_left" label="목록으로" onClick={() => setDetail(false)} />}
+      <IconButton icon="bookmark" label={isSaved ? '북마크 해제' : '북마크'} filled={isSaved} onClick={toggleSave} />
+      <IconButton icon="more_horiz" label="더 보기" onClick={() => setAlert(true)} />
+    </>
+  );
+  const listHeader = (
+    <div className="fd-list-head">
+      <h3>{tab === 0 ? '학습' : ['학습', '복습', '검색', '설정'][tab]}</h3>
+      <label className="fd-search">
+        <Icon name="search" size={18} />
+        <input placeholder="한자 검색" aria-label="한자 검색" />
+      </label>
+    </div>
+  );
+  const detailPane = (
+    <KanjiDetail k={k}>
+      <button type="button" className="fd-btn" aria-pressed={timer} onClick={() => setTimer((v) => !v)}>
+        <Icon name="timer" size={20} />
+        {timer ? '집중 타이머 끄기' : '집중 타이머 시작'}
+      </button>
+    </KanjiDetail>
+  );
+
+  return (
+    <div className="fd-root">
+      <Segmented label="기기 자세" value={pose} options={POSES} onChange={(p) => (setPose(p), setAlert(false))} />
+      <DeviceStage w={w} h={h} label={\`아이폰 듀오 \${POSES.find((p) => p.value === pose)!.label}\`}>
+        <div className={\`duo duo-\${pose}\`}>
+          {!rail && (
+            <header className="duo-topbar">
+              <span className="duo-status">9:41</span>
+              <h3>{k.name}</h3>
+              <span className="duo-top-tools">{tools}</span>
+            </header>
+          )}
+          <main className="duo-main">
+            {single ? (
+              detail ? (
+                detailPane
+              ) : (
+                <KanjiList selected={sel} onSelect={select} header={listHeader} />
+              )
+            ) : (
+              <>
+                <KanjiList selected={sel} onSelect={setSel} header={listHeader} />
+                {pose === 'book' && <span className="fd-fold" aria-hidden="true" />}
+                {detailPane}
+              </>
+            )}
+          </main>
+          {rail ? (
+            <aside className="duo-rail" aria-label="시스템과 앱 컨트롤">
+              <span
+                className={\`duo-island\${timer ? ' is-live' : ''}\`}
+                role={timer ? 'status' : undefined}
+                aria-label={timer ? '집중 타이머 진행 중 24분 남음' : undefined}
+              >
+                <i className="duo-camera" />
+                {timer && (
+                  <>
+                    <Icon name="timer" size={16} />
+                    <b>24</b>
+                  </>
+                )}
+              </span>
+              <span className="duo-status is-vertical" aria-hidden="true">
+                9:41
+                <i className="duo-battery" />
+              </span>
+              <div className="duo-tools" role="toolbar" aria-label="도구" aria-orientation="vertical">
+                {tools}
+              </div>
+              <TabBar vertical tab={tab} onTab={setTab} />
+            </aside>
+          ) : (
+            <TabBar tab={tab} onTab={setTab} />
+          )}
+          {alert && (
+            <div className={\`duo-alert-layer\${pose === 'book' ? ' is-trailing' : ''}\`}>
+              <div className="duo-alert" role="alertdialog" aria-modal="true" aria-labelledby="duo-alert-t">
+                <b id="duo-alert-t">단어장에서 뺄까요?</b>
+                <p>{k.ch} 를 오늘 복습 목록에서 뺍니다.</p>
+                <div>
+                  <button type="button" onClick={() => setAlert(false)}>
+                    취소
+                  </button>
+                  <button type="button" className="is-danger" autoFocus onClick={() => setAlert(false)}>
+                    빼기
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </DeviceStage>
+      <p className="fd-caption">
+        {pose === 'closed' && '바깥 5.4″ 466×678pt · compact 폭 · 한 단계만 · 컨트롤은 카메라와 같은 뒤쪽 세로 레일'}
+        {pose === 'open' && '안쪽 7.6″ 890×626pt · regular 폭 · 목록+상세 · 목록 검색은 목록 위, 상세 동작은 레일'}
+        {pose === 'book' && '반쯤 접힘 · 접힘 영역을 비우고 두 칸을 같은 폭으로 · 알림은 뒤쪽 절반으로 이동'}
+        {pose === 'portrait' && '안쪽 세로 626×890pt · 세로 공간이 충분해 위·아래 가로 막대로 돌아온다'}
+      </p>
+    </div>
+  );
+}
+`,"./mobile/IslandCompact.tsx":`import { useState } from 'react';
+import { AppBackdrop, IslandBar, activityOf, useCountdown } from './LiveActivity';
+import type { ActivityKind } from './LiveActivity';
+
+const KINDS: { kind: ActivityKind; label: string }[] = [
+  { kind: 'timer', label: '학습 타이머' },
+  { kind: 'download', label: '다운로드' },
+  { kind: 'review', label: '오늘 복습' },
+];
+
+/** 컴팩트: 섬 양옆에 앞(아이콘)·뒤(값) 한 가지씩. 누르면 확장 모양으로 바뀐다(실기기에서는 길게 누르기). */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  const [kind, setKind] = useState<ActivityKind>('timer');
+  const [open, setOpen] = useState(false);
+  const [left] = useCountdown(24 * 60 + 13, !thumb && kind === 'timer');
+  const a = activityOf(kind, left);
+  return (
+    <div className="la-root">
+      <IslandBar mode={open ? 'expanded' : 'compact'} activity={a} onToggle={() => setOpen((v) => !v)} />
+      <AppBackdrop>
+        <div className="la-controls" role="group" aria-label="활동 종류">
+          {KINDS.map((k) => (
+            <button key={k.kind} type="button" className="la-chip" aria-pressed={kind === k.kind} onClick={() => setKind(k.kind)}>
+              {k.label}
+            </button>
+          ))}
+        </div>
+        <p className="la-note">컴팩트는 앞에 무엇인지(아이콘), 뒤에 지금 값(시간·진행률·개수) 하나만 둔다. 섬을 누르면 확장 모양을 볼 수 있다.</p>
+      </AppBackdrop>
+    </div>
+  );
+}
+`,"./mobile/IslandExpanded.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
+import { AppBackdrop, Bar, IslandBar, activityOf, clock, useCountdown } from './LiveActivity';
+
+/** 확장: 앞(아이콘) · 가운데(제목·보조) · 뒤(큰 값), 아래(진행 막대와 버튼 2개까지). */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, setOpen] = useState(true);
+  const [running, setRunning] = useState(true);
+  const [left, setLeft] = useCountdown(24 * 60 + 13, !thumb && running);
+  const a = activityOf('timer', left);
+  return (
+    <div className="la-root">
+      <IslandBar
+        mode={open ? 'expanded' : 'compact'}
+        activity={a}
+        onToggle={() => setOpen((v) => !v)}
+        expanded={
+          <>
+            <Bar value={a.progress} />
+            <div className="la-actions">
+              <button type="button" className="la-pill is-accent" onClick={() => setRunning((v) => !v)}>
+                <Icon name={running ? 'pause' : 'play_arrow'} size={20} filled />
+                {running ? '일시정지' : '계속'}
+              </button>
+              <button type="button" className="la-pill" onClick={() => (setLeft(25 * 60), setRunning(false))}>
+                <Icon name="stop" size={20} filled />
+                종료
+              </button>
+            </div>
+          </>
+        }
+      />
+      <AppBackdrop>
+        <p className="la-note" aria-live="polite">
+          {running ? \`남은 시간 \${clock(left)}\` : '멈춤'} · 확장 안 버튼은 앱을 열지 않고 바로 동작한다. 섬 바깥을 누르면 컴팩트로 돌아간다.
+        </p>
+      </AppBackdrop>
+    </div>
+  );
+}
+`,"./mobile/IslandMinimal.tsx":`import { useState } from 'react';
+import { AppBackdrop, IslandBar, activityOf, useCountdown } from './LiveActivity';
+
+/** 최소: 활동이 둘이면 하나는 섬에 붙고 하나는 떨어진 원으로 나뉜다. 각각 아이콘·진행 고리 하나만. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  const [both, setBoth] = useState(true);
+  const [left] = useCountdown(24 * 60 + 13, !thumb);
+  const timer = activityOf('timer', left);
+  const download = activityOf('download');
+  return (
+    <div className="la-root">
+      <IslandBar mode="compact" activity={timer} second={both ? download : undefined} />
+      <AppBackdrop>
+        <div className="la-controls">
+          <button type="button" className="la-chip" aria-pressed={both} onClick={() => setBoth((v) => !v)}>
+            두 번째 활동(다운로드) {both ? '끝내기' : '시작'}
+          </button>
+        </div>
+        <p className="la-note">활동이 둘이면 둘 다 최소 모양이 된다. 글자는 넣지 않고 아이콘이나 진행 고리 하나로 알아보게 한다.</p>
+      </AppBackdrop>
+    </div>
+  );
+}
 `,"./mobile/ListItem.tsx":`import { ListItem } from '../common/Display';
 
 /** WSDS List Item 명세의 mobile 예제. 동작은 common/Display.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <ListItem />;
+}
+`,"./mobile/LiveActivity.css":`/*
+ * 다이내믹 아일랜드 · 라이브 액티비티.
+ * --la-black / --la-on 은 하드웨어 색이다: 섬은 카메라 구멍과 이어져야 하므로 테마와 상관없이 검정, 글자는 흰색.
+ * 강조는 어두운 면 위에서 읽히는 --ws-inverse-primary 만 쓴다.
+ * 크기는 390pt 폭 아이폰 기준: 섬 126×37(위 11), 확장은 좌우 10 여백·모서리 44.
+ */
+.la-root {
+  --la-black: #000;
+  --la-on: #fff;
+  --la-on-2: rgb(255 255 255 / 0.62);
+  --la-track: rgb(255 255 255 / 0.2);
+  --la-accent: var(--ws-inverse-primary);
+  --la-speed: var(--ws-dur-2, 240ms);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ws-bg);
+  color: var(--ws-on);
+  overflow: hidden;
+}
+.la-root *, .la-root *::before, .la-root *::after { box-sizing: border-box; }
+.la-root :is(h3, p) { margin: 0; }
+.la-root button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.la-root :focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+
+/* 상태 표시줄 — 54 높이, 시간 · 섬 · 신호/배터리 */
+.la-status { position: static; flex: none; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 34px; font-size: 15px; font-weight: 600; z-index: 10; }
+.la-time { font-variant-numeric: tabular-nums; }
+.la-sys { display: flex; align-items: center; gap: 6px; }
+.la-signal { width: 17px; height: 11px; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px, currentColor 5px 8px, transparent 8px 10px, currentColor 10px 13px, transparent 13px 15px, currentColor 15px 17px); -webkit-mask: linear-gradient(to top right, #000 50%, transparent 50%); mask: linear-gradient(to top right, #000 50%, transparent 50%); }
+.la-battery { position: relative; width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; opacity: 0.9; }
+.la-battery::before { content: ''; position: absolute; inset: 1.5px 6px 1.5px 1.5px; background: currentColor; border-radius: 1.5px; }
+
+/* 섬 — 모양만 바뀌고 자리는 그대로(가운데 위). 크기 변화는 스프링처럼 부드럽게. */
+.la-root .la-island {
+  position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 37px; border-radius: 19px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+  background: var(--la-black); color: var(--la-on);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  transition: width var(--la-speed) cubic-bezier(0.3, 1.3, 0.5, 1), height var(--la-speed) cubic-bezier(0.3, 1.3, 0.5, 1), border-radius var(--la-speed) ease, left var(--la-speed) ease;
+  overflow: hidden;
+}
+.la-island.is-compact { width: 206px; }
+.la-island.is-minimal { width: 160px; left: calc(50% - 22px); justify-content: flex-start; }
+.la-island.is-detached { left: calc(50% + 81px); width: 37px; padding: 0; justify-content: center; }
+.la-island.is-expanded { top: 11px; width: calc(100% - 20px); height: auto; min-height: 37px; border-radius: 44px; padding: 18px 22px 20px; display: block; }
+.la-lead, .la-trail { display: inline-flex; align-items: center; gap: 6px; color: var(--la-accent); animation: la-fade var(--la-speed) ease both; }
+.la-trail { margin-left: auto; }
+.la-num { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--la-accent); letter-spacing: -0.2px; }
+.la-ring circle { fill: none; stroke-width: 3; stroke: var(--la-track); }
+.la-ring circle + circle { stroke: var(--la-accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset var(--la-speed) ease; }
+.la-bar { display: block; height: 6px; border-radius: 3px; background: var(--la-track); overflow: hidden; }
+.la-bar i { display: block; height: 100%; border-radius: inherit; background: var(--la-accent); transition: width var(--la-speed) ease; }
+
+.la-root .la-hit { position: absolute; inset: 0; border-radius: inherit; }
+.la-root .la-hit:focus-visible { outline-offset: 3px; }
+.la-root .la-scrim { position: absolute; inset: 0; z-index: 9; cursor: default; }
+.la-status .la-island { z-index: 10; }
+
+/* 확장 — 앞(아이콘) · 가운데(제목) · 뒤(값), 아래 줄에 진행과 버튼 */
+.la-expanded { display: flex; flex-direction: column; gap: 14px; text-align: left; animation: la-fade var(--la-speed) ease 80ms both; }
+.la-ex-top { display: flex; align-items: center; gap: 12px; }
+.la-ex-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.12); color: var(--la-accent); }
+.la-ex-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.la-ex-title b { font-size: 15px; font-weight: 600; }
+.la-ex-title small { font-size: 13px; color: var(--la-on-2); }
+.la-ex-value { font-size: 30px; font-weight: 500; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; color: var(--la-accent); }
+.la-actions { display: flex; gap: 10px; }
+.la-root .la-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; background: rgb(255 255 255 / 0.14); color: var(--la-on); }
+.la-root .la-pill.is-accent { background: var(--la-accent); color: var(--la-black); }
+.la-root .la-pill.is-round { flex: none; width: 44px; padding: 0; }
+
+/* 섬 아래 앱 화면(배경 역할) */
+.la-app { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 32px; }
+.la-app h3 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; padding: 8px 4px 4px; }
+.la-app-card { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--ws-surface); }
+.la-app-card > span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-size: 30px; }
+.la-app-card div { display: flex; flex-direction: column; }
+.la-app-card small, .la-note { color: var(--ws-on-variant); font-size: 14px; }
+.la-note { padding: 0 4px; line-height: 1.6; }
+.la-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.la-root .la-chip { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 14px; }
+.la-root .la-chip[aria-pressed='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); box-shadow: none; font-weight: 600; }
+
+/* 잠금 화면 */
+.la-lock { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4px 12px 40px; color: #fff; background: linear-gradient(170deg, color-mix(in srgb, var(--ws-primary) 70%, #000), color-mix(in srgb, var(--ws-primary) 25%, #000)); }
+.la-root.is-lock { background: color-mix(in srgb, var(--ws-primary) 70%, #000); color: #fff; }
+.la-lock-date { margin-top: 8px; font-size: 17px; font-weight: 600; opacity: 0.85; }
+.la-lock-time { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -3px; margin: 4px 0 auto; }
+.la-card { align-self: stretch; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 22px; background: color-mix(in srgb, var(--ws-surface) 90%, transparent); color: var(--ws-on); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.la-card-top { display: flex; align-items: center; gap: 12px; }
+.la-card-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.la-card-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.la-card-title b { font-size: 15px; }
+.la-card-title small { font-size: 13px; color: var(--ws-on-variant); }
+.la-card-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; color: var(--ws-primary); }
+.la-card .la-bar { background: var(--ws-outline-variant); }
+.la-card .la-bar i { background: var(--ws-primary); }
+.la-root .la-card .la-pill { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.la-root .la-card .la-pill.is-accent { background: var(--ws-primary); color: var(--ws-on-primary); }
+.la-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ws-on-variant); }
+
+@keyframes la-fade { from { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .la-root .la-island, .la-lead, .la-trail, .la-expanded, .la-bar i, .la-ring circle { transition: none; animation: none; }
+}
+`,"./mobile/LiveActivity.tsx":`import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './LiveActivity.css';
+
+/*
+ * 다이내믹 아일랜드 · 라이브 액티비티(iOS 16.1+, 아이폰 14 Pro 이후).
+ * 섬은 카메라 구멍을 감싸므로 테마와 상관없이 항상 검정이다. 안쪽 강조색만 --ws-inverse-primary 를 쓴다.
+ * 실제 앱에서는 ActivityKit + SwiftUI 위젯 확장으로 그린다. Flutter 화면 안에서 그리는 것이 아니다.
+ */
+
+export type ActivityKind = 'timer' | 'download' | 'review';
+export type Activity = {
+  kind: ActivityKind;
+  icon: IconName;
+  /** 확장·잠금 화면 제목 */
+  title: string;
+  /** 확장·잠금 화면 보조 문구 */
+  detail: string;
+  /** 0~1 */
+  progress: number;
+  /** 컴팩트 뒤쪽에 보일 짧은 값 */
+  value: string;
+  /** 화면 읽기 프로그램에 읽힐 한 문장 */
+  label: string;
+};
+
+export function clock(sec: number) {
+  const s = Math.max(0, sec);
+  return \`\${Math.floor(s / 60)}:\${String(s % 60).padStart(2, '0')}\`;
+}
+
+/** 1초마다 줄어드는 타이머. 축소 미리보기에서는 멈춘다. */
+export function useCountdown(start: number, running: boolean) {
+  const [left, setLeft] = useState(start);
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setLeft((v) => (v > 0 ? v - 1 : 0)), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+  return [left, setLeft] as const;
+}
+
+const TIMER_TOTAL = 25 * 60;
+export function activityOf(kind: ActivityKind, timerLeft = 24 * 60 + 13): Activity {
+  if (kind === 'timer')
+    return {
+      kind,
+      icon: 'timer',
+      title: '집중 학습',
+      detail: '3세트 중 2세트',
+      progress: 1 - timerLeft / TIMER_TOTAL,
+      value: clock(timerLeft),
+      label: \`집중 학습 타이머, \${Math.floor(timerLeft / 60)}분 \${timerLeft % 60}초 남음\`,
+    };
+  if (kind === 'download')
+    return { kind, icon: 'download', title: '단어장 받는 중', detail: 'JLPT N3 · 1,200자', progress: 0.64, value: '64%', label: '단어장 받는 중, 64퍼센트' };
+  return {
+    kind,
+    icon: 'local_fire_department',
+    title: '오늘 복습',
+    detail: '12일 연속 학습 중',
+    progress: 18 / 30,
+    value: '18/30',
+    label: '오늘 복습 30장 중 18장 완료',
+  };
+}
+
+/** 작은 진행 고리. 컴팩트·최소 모양의 뒤쪽 값으로 쓴다. */
+export function Ring({ value, size = 22 }: { value: number; size?: number }) {
+  const r = (size - 4) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg className="la-ring" width={size} height={size} viewBox={\`0 0 \${size} \${size}\`} aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} />
+      <circle cx={size / 2} cy={size / 2} r={r} strokeDasharray={c} strokeDashoffset={c * (1 - value)} />
+    </svg>
+  );
+}
+
+export function Bar({ value }: { value: number }) {
+  return (
+    <span className="la-bar" aria-hidden="true">
+      <i style={{ width: \`\${Math.round(value * 100)}%\` }} />
+    </span>
+  );
+}
+
+/** 컴팩트 뒤쪽: 타이머는 숫자, 나머지는 진행 고리. */
+function Trailing({ a }: { a: Activity }) {
+  return a.kind === 'download' ? <Ring value={a.progress} /> : <b className="la-num">{a.value}</b>;
+}
+
+export type IslandMode = 'idle' | 'compact' | 'expanded';
+
+/** 상태 표시줄 + 섬. 섬은 컴팩트 ↔ 확장으로 모양이 바뀐다. 두 번째 활동이 있으면 최소 모양 둘로 나뉜다. */
+export function IslandBar({
+  mode,
+  activity,
+  second,
+  onToggle,
+  expanded,
+}: {
+  mode: IslandMode;
+  activity?: Activity;
+  /** 두 번째 활동. 있으면 둘 다 최소 모양이 된다. */
+  second?: Activity;
+  onToggle?: () => void;
+  /** 확장 모양 안쪽(제목 줄 아래). */
+  expanded?: ReactNode;
+}) {
+  const split = !!second && mode !== 'expanded';
+  const cls = \`la-island is-\${split ? 'minimal' : mode}\`;
+  const body =
+    mode === 'idle' || !activity ? null : split ? (
+      <span className="la-lead">
+        <Icon name={activity.icon} size={18} />
+      </span>
+    ) : mode === 'compact' ? (
+      <>
+        <span className="la-lead">
+          <Icon name={activity.icon} size={18} />
+        </span>
+        <span className="la-trail">
+          <Trailing a={activity} />
+        </span>
+      </>
+    ) : (
+      <div className="la-expanded">
+        <div className="la-ex-top">
+          <span className="la-ex-icon">
+            <Icon name={activity.icon} size={22} />
+          </span>
+          <span className="la-ex-title">
+            <b>{activity.title}</b>
+            <small>{activity.detail}</small>
+          </span>
+          <b className="la-ex-value">{activity.value}</b>
+        </div>
+        {expanded}
+      </div>
+    );
+  return (
+    <div className="la-status">
+      <span className="la-time" aria-hidden="true">
+        9:41
+      </span>
+      {activity && onToggle && mode === 'expanded' && <button type="button" className="la-scrim" aria-label="확장 닫기" onClick={onToggle} />}
+      <div
+        className={cls}
+        role={activity ? (mode === 'expanded' ? 'group' : 'status') : undefined}
+        aria-label={activity?.label}
+        onKeyDown={mode === 'expanded' && onToggle ? (e) => e.key === 'Escape' && onToggle() : undefined}
+      >
+        {body}
+        {activity && onToggle && mode === 'compact' && !split && (
+          <button type="button" className="la-hit" aria-expanded={false} aria-label={\`\${activity.title} 펼치기\`} onClick={onToggle} />
+        )}
+      </div>
+      {split && second && (
+        <div className="la-island is-detached" role="status" aria-label={second.label}>
+          {second.kind === 'timer' ? <Icon name={second.icon} size={18} /> : <Ring value={second.progress} size={24} />}
+        </div>
+      )}
+      <span className="la-sys" aria-hidden="true">
+        <i className="la-signal" />
+        <i className="la-battery" />
+      </span>
+    </div>
+  );
+}
+
+/** 섬 아래 앱 화면 자리. 섬이 앱 위에 떠 있는 모습을 보이기 위한 배경이다. */
+export function AppBackdrop({ children }: { children?: ReactNode }) {
+  return (
+    <div className="la-app">
+      <h3>오늘의 학습</h3>
+      <div className="la-app-card">
+        <span>海</span>
+        <div>
+          <b>바다 해</b>
+          <small>N4 · 음 カイ · 훈 うみ</small>
+        </div>
+      </div>
+      <div className="la-app-card">
+        <span>空</span>
+        <div>
+          <b>빌 공 · 하늘 공</b>
+          <small>N4 · 음 クウ · 훈 そら</small>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+`,"./mobile/LockLiveActivity.tsx":`import { useState } from 'react';
+import { Icon } from '../Icon';
+import { Bar, IslandBar } from './LiveActivity';
+
+/** 잠금 화면 라이브 액티비티: 알림 목록 위 카드. 제목·큰 값·진행·버튼 하나. 높이 160pt 이하. */
+export function Demo() {
+  const [done, setDone] = useState(18);
+  const total = 30;
+  return (
+    <div className="la-root is-lock">
+      <IslandBar mode="idle" />
+      <div className="la-lock">
+        <span className="la-lock-date">12월 21일 월요일</span>
+        <span className="la-lock-time" aria-hidden="true">
+          9:41
+        </span>
+        <section className="la-card" aria-label="칸지결 라이브 액티비티">
+          <div className="la-card-top">
+            <span className="la-card-icon">
+              <Icon name="local_fire_department" size={22} filled />
+            </span>
+            <span className="la-card-title">
+              <b>오늘 복습</b>
+              <small>12일 연속 학습 중</small>
+            </span>
+            <b className="la-card-value" aria-live="polite">
+              {done}/{total}
+            </b>
+          </div>
+          <Bar value={done / total} />
+          <div className="la-card-meta">
+            <span>남은 카드 {total - done}장</span>
+            <span>약 {Math.ceil((total - done) * 0.5)}분</span>
+          </div>
+          <div className="la-actions">
+            <button type="button" className="la-pill is-accent" onClick={() => setDone((v) => Math.min(total, v + 1))} disabled={done === total}>
+              <Icon name="check" size={20} />
+              {done === total ? '오늘 완료' : '한 장 외웠어요'}
+            </button>
+            <button type="button" className="la-pill is-round" aria-label="앱에서 이어서 학습">
+              <Icon name="menu_book" size={20} />
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 }
 `,"./mobile/Otp.css":`.wm-otp-sample input {
   font: 24px monospace;
