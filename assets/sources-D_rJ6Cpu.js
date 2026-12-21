@@ -1,4 +1,4 @@
-import{t as e}from"./index-BJcFj3qg.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-BRF7ytw2.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -1632,6 +1632,8 @@ const ICON_GROUPS: [string, IconName[]][] = [
   ['학습·게임', ['school', 'menu_book', 'quiz', 'trophy', 'leaderboard', 'sports_esports', 'timer', 'lightbulb', 'extension', 'workspace_premium']],
 ];
 const SIZES = [16, 20, 24, 32, 40];
+/** RTL 화면에서 좌우를 뒤집는 아이콘(WSDS iconography "RTL 뒤집기"). 나머지는 그대로, help 는 아랍어 전용 모양을 따로 쓴다. */
+const RTL_FLIP = new Set<string>(['arrow_back', 'arrow_forward', 'chevron_left', 'chevron_right', 'open_in_new', 'undo', 'redo', 'send', 'sort', 'article', 'description', 'label', 'chat', 'forum', 'volume_up', 'volume_off']);
 
 /** 아이콘 세트: 뜻별 묶음, 크기 5단계, 채움(선택 상태) 비교, 이름 검색. 누르면 이름을 복사한다. */
 export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
@@ -1639,6 +1641,7 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
   const [size, setSize] = useState(24);
   const [filled, setFilled] = useState(false);
   const [copied, setCopied] = useState('');
+  const [rtl, setRtl] = useState(false);
   const groups = (thumb ? ICON_GROUPS.slice(0, 3) : ICON_GROUPS)
     .map(([g, list]) => [g, list.filter((n) => n.includes(q.trim().toLowerCase().replace(/\\s+/g, '_')))] as [string, IconName[]])
     .filter(([, list]) => list.length);
@@ -1664,15 +1667,18 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
         <label className="wc-ic-fill">
           <input type="checkbox" checked={filled} onChange={(e) => setFilled(e.target.checked)} /> 채움(선택 상태)
         </label>
+        <label className="wc-ic-fill">
+          <input type="checkbox" checked={rtl} onChange={(e) => setRtl(e.target.checked)} /> RTL 미리보기
+        </label>
       </div>
       {groups.map(([g, list]) => (
         <section key={g} aria-label={g}>
           <small>
             {g} <span>{list.length}</span>
           </small>
-          <div className="wc-ic-grid">
+          <div className="wc-ic-grid" dir={rtl ? 'rtl' : undefined}>
             {list.map((n) => (
-              <button key={n} type="button" className="wc-ic-cell" onClick={() => copy(n)} title={\`\${n} 복사\`}>
+              <button key={n} type="button" className={'wc-ic-cell' + (rtl && RTL_FLIP.has(n) ? ' is-flip' : '')} onClick={() => copy(n)} title={\`\${n} 복사\${RTL_FLIP.has(n) ? ' · RTL에서 뒤집기' : ''}\`}>
                 <Icon name={n} size={size} filled={filled} />
                 <code>{n}</code>
               </button>
@@ -1682,7 +1688,7 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
       ))}
       {!groups.length && <p className="wc-ic-empty">“{q}”에 맞는 아이콘이 없어요. 영어 이름으로 찾아 보세요.</p>}
       <p className="wc-ic-status" role="status">
-        {copied ? \`\${copied} 복사함\` : 'Material Symbols Outlined 400 · 누르면 이름 복사'}
+        {copied ? \`\${copied} 복사함\` : rtl ? \`RTL: 방향 아이콘 \${RTL_FLIP.size}개만 뒤집고 나머지는 그대로\` : 'Material Symbols Outlined 400 · 누르면 이름 복사'}
       </p>
     </div>
   );
@@ -2267,6 +2273,112 @@ export function Notification({ thumb = false, desktop = false }: { thumb?: boole
           </ul>
           <button className="wc-btn is-text hg-self-start" onClick={() => (setState('new'), setExpanded(false))}>알림 다시 받기</button>
         </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Panel (macOS) ---------- */
+
+/** 창 위에 뜨는 보조 도구. 선택이 바뀌면 바로 반영(적용 버튼 없음), 최소화 버튼 없음, 보기 메뉴로 보이기/숨기기. HUD는 작고 어둡게. */
+export function Panel({ thumb = false }: { thumb?: boolean } = {}) {
+  const [shown, setShown] = useState(true);
+  const [hud, setHud] = useState(false);
+  const [sel, setSel] = useState(0);
+  const [size, setSize] = useState([28, 20, 24]);
+  const cards = ['桜', '咲く', '季節'];
+  return (
+    <div className="hg-panel-sample">
+      <div className="wc hg-panel-main">
+        <div className="hg-panel-tools">
+          <button className="wc-btn is-outline" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? '속성 숨기기' : '속성 보기'} <kbd>⌥⌘I</kbd></button>
+          {!thumb && <label className="hg-check"><input type="checkbox" checked={hud} onChange={(e) => setHud(e.target.checked)} /> HUD 스타일</label>}
+        </div>
+        <div className="hg-panel-cards" role="listbox" aria-label="카드">
+          {cards.map((c, i) => (
+            <button key={c} role="option" aria-selected={sel === i} className="hg-panel-card" lang="ja" style={{ fontSize: size[i] }} onClick={() => setSel(i)}>{c}</button>
+          ))}
+        </div>
+      </div>
+      {shown && (
+        <section className={\`hg-panel\${hud ? ' is-hud' : ''}\`} role="dialog" aria-label="속성">
+          <header>
+            <button className="hg-panel-close" aria-label="속성 닫기" onClick={() => setShown(false)} />
+            <span>속성</span>
+          </header>
+          <div className="hg-panel-body">
+            <p>{cards[sel]} 선택됨</p>
+            <label>
+              글자 크기 {size[sel]}
+              <input type="range" min={14} max={40} value={size[sel]} onChange={(e) => setSize(size.map((v, i) => (i === sel ? Number(e.target.value) : v)))} />
+            </label>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Search scope ---------- */
+
+const DICT = [
+  { w: '桜', r: 'さくら', m: '벚꽃', k: '단어', lv: 'N3' },
+  { w: '咲く', r: 'さく', m: '(꽃이) 피다', k: '단어', lv: 'N3' },
+  { w: '桜が咲く季節', r: 'さくらがさくきせつ', m: '벚꽃이 피는 계절', k: '예문', lv: 'N3' },
+  { w: '季', r: 'き', m: '계절 계', k: '한자', lv: 'N2' },
+  { w: '節', r: 'せつ', m: '마디 절', k: '한자', lv: 'N3' },
+  { w: '季節', r: 'きせつ', m: '계절', k: '단어', lv: 'N3' },
+];
+const SCOPES = ['전체', '단어', '예문', '한자'] as const;
+
+/** 범위를 늘 보이고(기본 전체), 자주 쓰는 조건은 칸 안 토큰, 입력 전엔 최근 검색(지우기 가능), 결과 없음은 다음 행동. */
+export function SearchScope({ thumb = false }: { thumb?: boolean } = {}) {
+  const [q, setQ] = useState(thumb ? 'さ' : '');
+  const [scope, setScope] = useState<(typeof SCOPES)[number]>('전체');
+  const [token, setToken] = useState<string | null>(null);
+  const [recent, setRecent] = useState(['季節', '咲く']);
+  const [focus, setFocus] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const term = q.trim();
+  const res = DICT.filter((d) => (scope === '전체' || d.k === scope) && (!token || d.lv === token) && (!term || d.w.includes(term) || d.r.includes(term) || d.m.includes(term)));
+  const bold = (t: string) => {
+    if (!term) return t;
+    const i = t.indexOf(term);
+    return i < 0 ? t : <>{t.slice(0, i)}<b>{term}</b>{t.slice(i + term.length)}</>;
+  };
+  return (
+    <div className="wc hg-search-sample">
+      <div className="hg-search-box">
+        <Icon name="search" size={20} />
+        {token && <button className="hg-token" aria-label={\`\${token} 조건 지우기\`} onClick={() => setToken(null)}>{token} <Icon name="close" size={14} /></button>}
+        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} placeholder="단어·뜻·한자 검색" aria-label="검색" lang="ja" />
+        {q && <button className="hg-icon-btn is-small" aria-label="검색어 지우기" onClick={() => (setQ(''), input.current?.focus())}><Icon name="close" size={18} /></button>}
+      </div>
+      <div className="hg-seg is-small hg-scope" role="radiogroup" aria-label="검색 범위">
+        {SCOPES.map((s) => <button key={s} role="radio" aria-checked={scope === s} onClick={() => setScope(s)}>{s}</button>)}
+      </div>
+      {focus && !term ? (
+        <div className="wc-card hg-recent">
+          <div className="hg-recent-head"><small className="wc-muted">최근 검색 (이 기기에만 저장)</small>{recent.length > 0 && <button className="wc-btn is-text" onMouseDown={(e) => e.preventDefault()} onClick={() => setRecent([])}>모두 지우기</button>}</div>
+          {recent.length ? recent.map((r) => <button key={r} className="hg-recent-item" lang="ja" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(r)}><Icon name="history" size={18} />{r}</button>) : <p className="wc-muted">최근 검색이 없어요.</p>}
+          <small className="wc-muted">조건 추가</small>
+          <div className="hg-row-gap">{['N3', 'N2'].map((t) => <button key={t} className="hg-token is-add" onMouseDown={(e) => e.preventDefault()} onClick={() => setToken(t)}>+ {t}</button>)}</div>
+        </div>
+      ) : (
+        <>
+          <p className="wc-muted" role="status">{scope === '전체' ? '전체' : scope}{token ? \` · \${token}\` : ''}에서 {res.length}개</p>
+          {res.length ? (
+            <ul className="wc-card is-list hg-results">
+              {res.map((d) => <li key={d.w}><span lang="ja"><strong>{bold(d.w)}</strong> <small>{bold(d.r)}</small></span><span className="wc-muted">{bold(d.m)} · {d.k}</span></li>)}
+            </ul>
+          ) : (
+            <div className="wc-card hg-noresult">
+              <p>“{term}”을(를) {scope}{token ? \`·\${token}\` : ''}에서 찾지 못했어요.</p>
+              <p className="wc-muted">철자를 확인하거나 범위를 넓혀 보세요.</p>
+              {(scope !== '전체' || token) && <button className="wc-btn is-tonal" onClick={() => (setScope('전체'), setToken(null))}>전체에서 찾기</button>}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -6561,6 +6673,9 @@ export function Carousel() {
 .wc-ic-cell:hover { background: var(--ws-surface-high); }
 .wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
+/* RTL 미리보기: 방향 아이콘만 좌우 뒤집기(WSDS iconography "RTL 뒤집기") */
+.wc-ic-cell.is-flip svg { transform: scaleX(-1); }
+.wc-ic-cell.is-flip { border-color: var(--ws-primary); }
 `,"./common/hig.css":`/* WSDS 0.3.2 Apple HIG 빈 항목 예제(Hig.tsx)의 모양. 색은 --ws-* 의미 색만 쓴다. */
 .hg-toast {
   position: absolute;
@@ -7570,6 +7685,208 @@ export function Carousel() {
   border-radius: 16px;
   box-shadow: var(--ws-shadow-3);
 }
+
+/* Panel (macOS) */
+.hg-panel-sample {
+  position: relative;
+  height: 100%;
+  min-height: 360px;
+  background: var(--ws-bg);
+  font-size: 13px;
+}
+.hg-panel-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.hg-panel-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hg-panel-tools kbd {
+  font: inherit;
+  opacity: 0.6;
+}
+.hg-panel-cards {
+  display: flex;
+  gap: 12px;
+}
+.hg-panel-card {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--ws-radius-lg);
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 1px var(--ws-outline-variant);
+}
+.hg-panel-card[aria-selected='true'] {
+  box-shadow: 0 0 0 3px var(--ws-primary);
+}
+.hg-panel {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 220px;
+  border-radius: 10px;
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  box-shadow: var(--ws-shadow-3), 0 0 0 1px var(--ws-outline-variant);
+}
+.hg-panel header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 24px;
+  font-size: 11px;
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-on-variant);
+  box-shadow: inset 0 -1px 0 var(--ws-hairline);
+}
+.hg-panel-close {
+  position: absolute;
+  left: 8px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.hg-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.hg-panel-body p {
+  margin: 0;
+}
+.hg-panel-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hg-panel.is-hud {
+  width: 200px;
+  background: color-mix(in srgb, #1d1d1f 82%, transparent);
+  color: #f5f5f7;
+  backdrop-filter: blur(16px);
+}
+.hg-panel.is-hud header {
+  color: #d1d1d6;
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.12);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hg-panel.is-hud {
+    background: #1d1d1f;
+    backdrop-filter: none;
+  }
+}
+
+/* Search scope */
+.hg-search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--wc-field-h);
+  padding: 0 8px 0 14px;
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-surface);
+  box-shadow: inset 0 0 0 1px var(--ws-input-border);
+}
+.hg-search-box:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ws-primary);
+}
+.hg-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.hg-icon-btn.is-small {
+  width: 32px;
+  height: 32px;
+}
+.hg-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-primary-container);
+  color: var(--ws-on-primary-container);
+  font-size: var(--ws-text-label);
+  font-weight: var(--ws-weight-semibold);
+}
+.hg-token.is-add {
+  min-height: 32px;
+  padding: 0 12px;
+  background: var(--ws-surface-low);
+  color: var(--ws-on);
+  box-shadow: inset 0 0 0 1px var(--ws-outline-variant);
+}
+.hg-scope {
+  align-self: flex-start;
+}
+.hg-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+}
+.hg-recent p {
+  margin: 0;
+}
+.hg-recent-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hg-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+}
+.hg-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hg-results li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+}
+.hg-results li + li {
+  box-shadow: inset 0 1px 0 var(--ws-hairline);
+}
+.hg-results b {
+  color: var(--ws-primary);
+}
+.hg-noresult {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+}
+.hg-noresult p {
+  margin: 0;
+}
+.hg-panel-main {
+  min-height: auto;
+}
+.hg-panel-body input[type='range'] {
+  accent-color: var(--ws-primary);
+}
 `,"./macos/Alert.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
 
 export function Alert(props: ActionProps = {}) {
@@ -7674,6 +7991,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Notification thumb={thumb} desktop={true} />;
 }
+`,"./macos/HigPanel.tsx":`import { Panel } from '../common/Hig';
+
+/** WSDS 0.3.3 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Panel thumb={thumb} />;
+}
 `,"./macos/HigWidget.tsx":`import { Widget } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -7731,36 +8054,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 export function Demo({ thumb }: { thumb?: boolean } = {}) {
   return <Menu thumb={thumb} />;
 }
-`,"./macos/MenuBar.tsx":`import { useState } from 'react';
-import '../patterns.css';
-export function MenuBar({ thumb = false }: { thumb?: boolean } = {}) {
-  const [open, set] = useState(thumb);
-  const [msg, report] = useState('편집 중');
-  function save() {
-    set(false);
-    report('저장했습니다.');
-  }
-  return (
-    <div className="ws-pattern wx-menu-bar-sample">
-      <header
-        onKeyDown={(e) => {
-          if (e.metaKey && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            save();
-          }
-        }}
-      >
-        <strong>칸지결 Studio</strong>
-        <button aria-expanded={open} onClick={() => set(!open)}>
-          파일
-        </button>
-        {open && <button onClick={save}>저장　⌘S</button>}
-      </header>
-      <output>{msg}</output>
-    </div>
-  );
+`,"./macos/MenuBar.tsx":`import { MenuBar } from '../common/Hig';
+
+/** WSDS 0.3.2 Menu bar 명세의 macOS 예제(앱·파일·편집·보기·윈도우·도움말). 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <MenuBar thumb={thumb} mac />;
 }
-export { MenuBar as Demo };
 `,"./macos/OtpInput.tsx":`import { OtpInput } from '../common/Extras';
 
 /** WSDS 0.1.9 명세의 macos 예제. 동작은 common/Extras.tsx 에 있다. */
@@ -7779,46 +8078,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Breadcrumb path />;
 }
-`,"./macos/Popover.css":`.wx-popover-sample article {
-  width: fit-content;
-  margin-top: 6px;
-  box-shadow: var(--ws-shadow-2);
+`,"./macos/Popover.tsx":`import { Popover } from '../common/Hig';
+
+/** WSDS 0.3.2 Popover 명세의 macOS 예제(NSPopover). 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Popover thumb={thumb} />;
 }
-`,"./macos/Popover.tsx":`import { useState } from 'react';
-import { useOverlay } from '../a11y';
-import '../patterns.css';
-import './Popover.css';
-export function Popover({ thumb = false }: { thumb?: boolean } = {}) {
-  const [open, set] = useState(thumb);
-  const [tag, choose] = useState('');
-  const overlay = useOverlay<HTMLElement>(open, () => set(false));
-  return (
-    <div className="ws-pattern wx-popover-sample">
-      <div>
-        <button aria-expanded={open} onClick={() => set(!open)}>
-          태그 추가
-        </button>
-        {open && (
-          <article {...overlay} className="row">
-            {['필수', '복습', '시험'].map((x) => (
-              <button
-                key={x}
-                onClick={() => {
-                  choose(x);
-                  set(false);
-                }}
-              >
-                {x}
-              </button>
-            ))}
-          </article>
-        )}
-      </div>
-      <output>{tag}</output>
-    </div>
-  );
-}
-export { Popover as Demo };
 `,"./macos/PopupButton.tsx":`import { useState } from 'react';
 import '../patterns.css';
 export function PopupButton({
@@ -9197,6 +9462,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Notification thumb={thumb} />;
+}
+`,"./mobile/HigSearchScope.tsx":`import { SearchScope } from '../common/Hig';
+
+/** WSDS 0.3.3 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <SearchScope thumb={thumb} />;
 }
 `,"./mobile/HigShareSheet.tsx":`import { ShareSheet } from '../common/Hig';
 
@@ -11402,6 +11673,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Popover thumb={thumb} />;
 }
+`,"./web/HigSearchScope.tsx":`import { SearchScope } from '../common/Hig';
+
+/** WSDS 0.3.3 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <SearchScope thumb={thumb} />;
+}
 `,"./web/HigShareSheet.tsx":`import { ShareSheet } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -12723,40 +13000,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 export function Demo(_: { thumb?: boolean } = {}) {
   return <ListItem />;
 }
-`,"./windows/MenuBar.tsx":`import { useState } from 'react';
-import '../patterns.css';
-export function MenuBar({ thumb = false }: { thumb?: boolean } = {}) {
-  const [open, set] = useState(thumb);
-  const [msg, report] = useState('편집 중');
-  function save() {
-    set(false);
-    report('저장했습니다.');
-  }
-  return (
-    <div className="ws-pattern wn-menu-bar-sample">
-      <header
-        onKeyDown={(e) => {
-          if (e.ctrlKey && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            save();
-          }
-          if (e.altKey && e.key.toLowerCase() === 'f') {
-            e.preventDefault();
-            set(!open);
-          }
-        }}
-      >
-        <strong>칸지결 Studio</strong>
-        <button aria-expanded={open} onClick={() => set(!open)}>
-          파일 (F)
-        </button>
-        {open && <button onClick={save}>저장　Ctrl+S</button>}
-      </header>
-      <output>{msg}</output>
-    </div>
-  );
+`,"./windows/MenuBar.tsx":`import { MenuBar } from '../common/Hig';
+
+/** WSDS 0.3.2 Menu bar 명세의 Windows 예제(창 안 메뉴 막대, Ctrl 단축키). 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <MenuBar thumb={thumb} mac={false} />;
 }
-export { MenuBar as Demo };
 `,"./windows/NavigationPane.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
 
 const defaults = [

@@ -291,3 +291,42 @@ test('color swatches move by arrow keys and notification actions work without op
   await stage.getByRole('button', { name: '알림 다시 받기' }).click();
   await expect(stage.getByText('새 알림', { exact: true })).toBeVisible();
 });
+
+// WSDS 0.3.3: 메뉴 막대 표준 순서, 패널, 검색 범위, 아이콘 RTL 미리보기.
+test('menu bar keeps standard order, dims unavailable items and reflects view state', async ({ page }) => {
+  await page.goto('#/macos/menu-bar');
+  const stage = page.locator('.stage');
+  const tops = stage.getByRole('menubar').locator('.hg-mb-top');
+  await expect(tops).toHaveText(['단어장', '파일', '편집', '보기', '윈도우', '도움말']);
+  await stage.getByRole('menuitem', { name: '편집' }).click();
+  await expect(stage.getByRole('menuitem', { name: /붙여넣기/ })).toBeDisabled();
+  await page.keyboard.press('ArrowRight');
+  await stage.getByRole('menuitem', { name: /사이드바 숨기기/ }).click();
+  await stage.getByRole('menuitem', { name: '보기' }).click();
+  await expect(stage.getByRole('menuitem', { name: /사이드바 보기/ })).toBeVisible();
+});
+
+test('search scope narrows results, tokens clear and empty state widens scope', async ({ page }) => {
+  await page.goto('#/web/search-scope');
+  const stage = page.locator('.stage');
+  await stage.getByRole('radio', { name: '한자' }).click();
+  await expect(stage.getByRole('status')).toHaveText('한자에서 2개');
+  await stage.getByRole('textbox', { name: '검색' }).fill('桜');
+  await expect(stage.getByText('철자를 확인하거나 범위를 넓혀 보세요.')).toBeVisible();
+  await stage.getByRole('button', { name: '전체에서 찾기' }).click();
+  await expect(stage.getByRole('status')).toHaveText('전체에서 2개');
+});
+
+test('panel applies changes live and icon set flips only directional icons in RTL', async ({ page }) => {
+  await page.goto('#/macos/panel');
+  const stage = page.locator('.stage');
+  await stage.getByRole('option', { name: '咲く' }).click();
+  await expect(stage.getByRole('dialog', { name: '속성' })).toContainText('咲く 선택됨');
+  await stage.getByRole('button', { name: '속성 닫기' }).click();
+  await expect(stage.getByRole('dialog', { name: '속성' })).toHaveCount(0);
+  await page.goto('#/macos/icon-set');
+  const set = page.locator('.stage .wc-ic').first();
+  await set.getByRole('checkbox', { name: 'RTL 미리보기' }).check();
+  await expect(set.locator('.wc-ic-cell.is-flip')).toHaveCount(16);
+  await expect(set.locator('.wc-ic-cell.is-flip', { hasText: 'home' })).toHaveCount(0);
+});

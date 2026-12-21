@@ -2637,3 +2637,6 @@
 .wc-ic-search input:focus-visible { outline: none; }
 .wc-toc-sheet > .wc-ic-search, .wc-toc-sheet-head { flex: none; }
 .wc-toc-sheet > nav { flex: 1; }
+/* RTL 미리보기: 방향 아이콘만 좌우 뒤집기(WSDS iconography "RTL 뒤집기") */
+.wc-ic-cell.is-flip svg { transform: scaleX(-1); }
+.wc-ic-cell.is-flip { border-color: var(--ws-primary); }

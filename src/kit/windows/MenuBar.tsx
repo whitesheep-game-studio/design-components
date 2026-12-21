@@ -1,34 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function MenuBar({ thumb = false }: { thumb?: boolean } = {}) {
-  const [open, set] = useState(thumb);
-  const [msg, report] = useState('편집 중');
-  function save() {
-    set(false);
-    report('저장했습니다.');
-  }
-  return (
-    <div className="ws-pattern wn-menu-bar-sample">
-      <header
-        onKeyDown={(e) => {
-          if (e.ctrlKey && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            save();
-          }
-          if (e.altKey && e.key.toLowerCase() === 'f') {
-            e.preventDefault();
-            set(!open);
-          }
-        }}
-      >
-        <strong>칸지결 Studio</strong>
-        <button aria-expanded={open} onClick={() => set(!open)}>
-          파일 (F)
-        </button>
-        {open && <button onClick={save}>저장　Ctrl+S</button>}
-      </header>
-      <output>{msg}</output>
-    </div>
-  );
+import { MenuBar } from '../common/Hig';
+
+/** WSDS 0.3.2 Menu bar 명세의 Windows 예제(창 안 메뉴 막대, Ctrl 단축키). 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <MenuBar thumb={thumb} mac={false} />;
 }
-export { MenuBar as Demo };
