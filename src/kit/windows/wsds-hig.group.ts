@@ -1,0 +1,95 @@
+import type { KitGroup } from '../types';
+import { Demo as PopoverDemo } from './HigPopover';
+import { Demo as ChartDemo } from './HigChart';
+import { Demo as GaugeDemo } from './HigGauge';
+import { Demo as EditMenuDemo } from './HigEditMenu';
+import { Demo as ColorPickerDemo } from './HigColorPicker';
+import { Demo as ImageViewDemo } from './HigImageView';
+
+// WSDS 0.3.2 명세(Apple HIG 빈 항목 채우기)와 컴포넌트 선택 가이드에 맞춘 묶음. Apple 자산은 쓰지 않았다.
+export default {
+  platform: 'windows',
+  group: '데이터 · 공유 · 알림',
+  order: 22,
+  items: [
+    {
+      id: 'popover',
+      name: "팝오버",
+      english: 'Popover',
+      description: "버튼 옆에 작은 설정·세부 정보를 잠깐 띄운다. 한 번에 하나, 바깥·Esc로 닫으면 값을 저장한다. 폰에서는 아래 시트로 바꾼다.",
+      behavior: ["한 번에 하나만. 다른 버튼을 누르면 지금 것을 닫고 새 것을 연다.", "바깥·Esc로 닫으면 저장하고 기준 버튼으로 포커스 복귀.", "경고는 팝오버로 띄우지 않는다(대화상자).", "폭 600 미만에서는 Bottom sheet."],
+      specs: [{ value: "300", label: "최대 폭" }, { value: "1", label: "동시에 열림" }],
+      a11y: ["기준 버튼 aria-expanded·aria-controls.", "열면 첫 컨트롤로 포커스, 닫으면 복귀."],
+      prompt: "읽기 화면 툴바의 \"글꼴\" 버튼 옆 팝오버: 글자 크기 3단 세그먼트, 후리가나 체크, 바깥 누르면 저장 후 닫힘.",
+      board: "팝오버",
+      source: 'windows/HigPopover.tsx',
+      Demo: PopoverDemo,
+    },
+    {
+      id: 'chart',
+      name: "차트",
+      english: 'Chart',
+      description: "요약 문장을 먼저 쓰고 막대·선으로 한 주 학습 시간을 보인다. 목표는 점선과 라벨, 화살표 키로 값을 듣고 표로도 본다.",
+      behavior: ["제목 아래 한 문장 요약이 핵심.", "막대는 0부터, 눈금은 익숙한 간격.", "색만으로 구분하지 않는다(점선·라벨).", "표로 보기를 함께 둔다."],
+      specs: [{ value: "4", label: "최대 계열" }, { value: "0", label: "막대 축 시작" }],
+      a11y: ["차트 라벨 + 요일별 \"수요일, 45분\".", "보이는 축 글자는 보조기술에서 숨김."],
+      prompt: "주간 학습 시간 막대 차트: 요약 \"지난주보다 20% 늘었어요\", 목표 40분 점선, 막대/선 전환, 표로 보기.",
+      board: "차트",
+      source: 'windows/HigChart.tsx',
+      Demo: ChartDemo,
+    },
+    {
+      id: 'gauge',
+      name: "게이지",
+      english: 'Gauge',
+      description: "오늘 목표(50분) 중 지금 학습량을 원호로 보인다. 구간이 바뀌면 색과 아이콘·문구를 함께 바꾼다.",
+      behavior: ["현재 값과 양 끝 값을 라벨로.", "20% 미만·달성 구간은 색 + 문구.", "작업 진행에는 쓰지 않는다(Progress)."],
+      specs: [{ value: "168", label: "지름" }, { value: "9", label: "두께" }],
+      a11y: ["role meter, \"50분 중 32분\".", "색만으로 경고하지 않는다."],
+      prompt: "오늘 학습 목표 원호 게이지: 32/50분, 0·50 끝 라벨, 달성 시 초록+체크 문구.",
+      board: "게이지",
+      source: 'windows/HigGauge.tsx',
+      Demo: GaugeDemo,
+    },
+    {
+      id: 'edit-menu',
+      name: "편집 메뉴",
+      english: 'Edit menu',
+      description: "선택한 단어 위에 복사·찾아보기·번역과 앱 명령(단어장에 추가)을 띄운다. 편집할 수 없는 예문도 선택·복사할 수 있다.",
+      behavior: ["시스템이 정한 방법(길게 누르기·오른쪽 클릭)으로 연다.", "앱 명령은 관련 시스템 명령 옆에 짧게.", "쓸 수 없는 명령은 빼거나 흐리게.", "같은 요소에 컨텍스트 메뉴를 함께 두지 않는다."],
+      specs: [{ value: "36", label: "항목 높이" }, { value: "4", label: "명령 수" }],
+      a11y: ["role menu/menuitem, Esc로 닫기.", "단축키는 메뉴 없이도 동작."],
+      prompt: "일본어 예문에서 단어를 길게 누르면 위쪽 검은 막대: 복사 · 찾아보기 · 번역 · 단어장에 추가.",
+      board: "편집 메뉴",
+      source: 'windows/HigEditMenu.tsx',
+      Demo: EditMenuDemo,
+    },
+    {
+      id: 'color-picker',
+      name: "색 고르기",
+      english: 'Color picker',
+      description: "강조 색 견본 12개를 라디오처럼 고른다. 선택은 고리와 체크, 이름 라벨, 화살표로 이동한다.",
+      behavior: ["정해진 색이면 견본 묶음, 자유 색은 시스템 선택기.", "선택은 고리 + 체크(색만으로 구분 금지).", "견본 48 이상."],
+      specs: [{ value: "12", label: "견본" }, { value: "48", label: "견본 크기" }],
+      a11y: ["radiogroup, 견본마다 색 이름.", "화살표 키 이동, 선택만 Tab 정지."],
+      prompt: "설정 > 강조 색: 이름 있는 색 견본 12개 원형, 선택은 흰 고리+체크, 아래 버튼·칩 미리보기.",
+      board: "색상",
+      source: 'windows/HigColorPicker.tsx',
+      Demo: ColorPickerDemo,
+    },
+    {
+      id: 'image-view',
+      name: "이미지 보기",
+      english: 'Image view',
+      description: "비율을 고정한 썸네일을 눌러 크게 본다. 확대·축소 버튼과 키보드, 이미지 위 글자는 어둡게 층으로 대비를 지킨다.",
+      behavior: ["비율 고정으로 로딩 중 밀림 없음.", "글자 위 35% 어둡게.", "확대는 버튼·+/- 키로도.", "사진은 RTL에서도 뒤집지 않는다."],
+      specs: [{ value: "16:9", label: "대표 이미지" }, { value: "300%", label: "최대 확대" }],
+      a11y: ["내용 이미지는 대체 텍스트, 장식은 숨김.", "Esc·닫기로 닫고 썸네일로 포커스 복귀."],
+      prompt: "풍경 단어 화면: 16:9 대표 이미지(아래 어둡게, 흰 글자), 4칸 썸네일, 누르면 검은 전체 화면 보기와 확대 버튼.",
+      board: "이미지",
+      source: 'windows/HigImageView.tsx',
+      height: 520,
+      Demo: ImageViewDemo,
+    },
+  ],
+} satisfies KitGroup;

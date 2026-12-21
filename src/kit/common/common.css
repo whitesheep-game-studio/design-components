@@ -679,6 +679,9 @@
 .wx .wc .wc-switch[aria-checked='true'] > span {
   left: 18px;
 }
+.wx .wc .wc-switch[aria-checked='true'] {
+  background: var(--ws-primary);
+}
 
 /* Checkbox · Radio — 카드 안 줄 단위 */
 .wc .wc-check-sample fieldset.wc-card {
