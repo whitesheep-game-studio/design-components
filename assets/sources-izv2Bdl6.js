@@ -1,4 +1,4 @@
-import{t as e}from"./index-BRF7ytw2.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-DRY9AA7z.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -4066,6 +4066,205 @@ export function Carousel() {
     </div>
   );
 }
+`,"./common/Toc.tsx":`import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { Icon } from '../Icon';
+import './common.css';
+
+/* WSDS 0.3.4 Table of contents — 모든 플랫폼이 같은 목차를 쓴다.
+   넓은 화면: 본문 옆 side(스크롤을 따라 현재 위치 강조). 좁은 화면: 오른쪽 아래 버튼 → 검색 가능한 sheet. */
+
+type Entry = { title: string; level: 1 | 2; body: string };
+const DOC: Entry[] = [
+  { title: '소개', level: 1, body: '하루 열 글자씩, 뜻과 음을 함께 익히는 한자 학습 안내서입니다.' },
+  { title: '시작하기', level: 1, body: '처음 실행하면 학습 범위를 고르고 첫 카드부터 바로 시작합니다.' },
+  { title: '계정 만들기', level: 2, body: '계정 없이도 쓸 수 있고, 기기를 바꿀 때만 백업 계정을 연결합니다.' },
+  { title: '첫 카드', level: 2, body: '카드를 넘기면 본 것으로 기록되고, 이해했는지는 따로 고릅니다.' },
+  { title: '매일 학습', level: 1, body: '새 카드와 복습 카드가 섞여 나옵니다.' },
+  { title: '복습 주기', level: 2, body: '틀린 카드는 하루 뒤, 맞힌 카드는 점점 길게 다시 나옵니다.' },
+  { title: '학습량 정하기', level: 2, body: '설정에서 하루 5~20자로 바꿀 수 있습니다.' },
+  { title: '시험 대비', level: 1, body: '급수별 범위만 모아 모의시험을 봅니다.' },
+  { title: '단어장', level: 1, body: '별표한 카드가 단어장에 모입니다.' },
+  { title: '설정', level: 1, body: '언어·테마·글꼴·글자 크기를 바꿉니다.' },
+  { title: '글꼴', level: 2, body: '시스템 서체 또는 Pretendard. 깨지는 글자는 대체 글꼴로 보입니다.' },
+  { title: '테마', level: 2, body: '시스템 설정을 따르거나 라이트·다크를 고릅니다.' },
+  { title: '문의', level: 1, body: '앱 정보에서 의견을 보내 주세요.' },
+];
+const SEARCH_FROM = 12;
+
+export function TableOfContents({ wide: initialWide = true, thumb = false }: { wide?: boolean; thumb?: boolean } = {}) {
+  const id = useId();
+  const [wide, setWide] = useState(initialWide);
+  const [current, setCurrent] = useState(0);
+  const [open, setOpen] = useState(thumb && !initialWide);
+  const [q, setQ] = useState('');
+  const body = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLOListElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const restore = useRef(false);
+  const heading = (i: number) => document.getElementById(\`\${id}-h\${i}\`);
+
+  const onScroll = () => {
+    const box = body.current;
+    if (!box) return;
+    const top = box.getBoundingClientRect().top;
+    let cur = 0;
+    DOC.forEach((_, i) => {
+      const h = heading(i);
+      if (h && h.getBoundingClientRect().top - top <= 24) cur = i;
+    });
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) cur = DOC.length - 1;
+    setCurrent(cur);
+  };
+  // 목차 상자 안에서만 현재 항목이 보이게 따라간다(본문은 움직이지 않음).
+  useEffect(() => {
+    const list = nav.current;
+    const item = list?.querySelector<HTMLElement>('[aria-current]');
+    if (!list || !item) return;
+    if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop - 8;
+    else if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight + 8;
+  }, [current, wide]);
+  useEffect(() => {
+    if (open && !thumb) (search.current ?? nav.current?.querySelector<HTMLElement>('[aria-current]'))?.focus();
+    if (!open && restore.current) {
+      restore.current = false;
+      trigger.current?.focus();
+    }
+  }, [open, thumb]);
+
+  const go = (i: number) => {
+    const box = body.current;
+    const h = heading(i);
+    if (!box || !h) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    box.scrollTo({ top: h.offsetTop - 8, behavior: reduce ? 'auto' : 'smooth' });
+    setCurrent(i);
+    if (!wide) {
+      setOpen(false);
+      setQ('');
+    }
+    h.focus({ preventScroll: true });
+  };
+  const close = () => {
+    setOpen(false);
+    setQ('');
+    restore.current = true;
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+    }
+  };
+  const query = q.trim();
+  const shown = DOC.map((d, i) => ({ ...d, i })).filter((d) => !query || d.title.includes(query));
+  const list = (
+    <ol ref={nav} className="wc-toc-list">
+      {shown.map((d) => (
+        <li key={d.i} className={d.level === 2 ? 'sub' : undefined}>
+          <a
+            href={\`#\${id}-h\${d.i}\`}
+            aria-current={d.i === current ? 'location' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              go(d.i);
+            }}
+          >
+            {d.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <div className={'wc-toc' + (wide ? ' side' : ' narrow') + (thumb ? ' thumb' : '')}>
+      {!thumb && (
+        <div className="wc-tk-mode wc-toc-mode" role="group" aria-label="화면 폭">
+          <button
+            type="button"
+            aria-pressed={wide}
+            onClick={() => {
+              setWide(true);
+              setOpen(false);
+            }}
+          >
+            넓은 화면 · side
+          </button>
+          <button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>
+            좁은 화면 · sheet
+          </button>
+        </div>
+      )}
+      <div className="wc-toc-frame">
+        <div ref={body} className="wc-toc-body" onScroll={onScroll}>
+          <h2>한자 학습 안내</h2>
+          {DOC.map((d, i) =>
+            d.level === 1 ? (
+              <section key={i}>
+                <h3 id={\`\${id}-h\${i}\`} tabIndex={-1}>
+                  {d.title}
+                </h3>
+                <p>{d.body}</p>
+              </section>
+            ) : (
+              <section key={i} className="sub">
+                <h4 id={\`\${id}-h\${i}\`} tabIndex={-1}>
+                  {d.title}
+                </h4>
+                <p>{d.body}</p>
+              </section>
+            ),
+          )}
+        </div>
+        {wide ? (
+          <nav className="wc-toc-side" aria-label="목차">
+            <b>목차</b>
+            {list}
+          </nav>
+        ) : (
+          <>
+            {!open && (
+              <button ref={trigger} type="button" className="wc-toc-trigger" aria-expanded={open} aria-controls={\`\${id}-sheet\`} onClick={() => setOpen(true)}>
+                <Icon name="toc" size={24} />
+                목차
+              </button>
+            )}
+            {open && (
+              <div className="wc-toc-scrim" onClick={close}>
+                <div
+                  id={\`\${id}-sheet\`}
+                  className="wc-toc-sheet"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby={\`\${id}-t\`}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={onKey}
+                >
+                  <div className="wc-toc-sheet-head">
+                    <b id={\`\${id}-t\`}>목차</b>
+                    <button type="button" className="wc-toc-close" aria-label="목차 닫기" onClick={close}>
+                      <Icon name="close" size={24} />
+                    </button>
+                  </div>
+                  {DOC.length >= SEARCH_FROM && (
+                    <label className="wc-ic-search">
+                      <Icon name="search" size={20} />
+                      <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="제목 찾기" aria-label="목차에서 찾기" />
+                    </label>
+                  )}
+                  <nav aria-label="목차">{shown.length ? list : <p className="wc-toc-empty">“{query}” 제목이 없어요.</p>}</nav>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 `,"./common/common.css":`/*
  * 공통 확장 컴포넌트 15종(WSDS 0.1.3 명세)의 모양.
  * 모바일·웹은 칸지결 앱(flutter-shared whitesheep_mobile_components)과 같은 구성을 따른다:
@@ -6673,6 +6872,38 @@ export function Carousel() {
 .wc-ic-cell:hover { background: var(--ws-surface-high); }
 .wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
+
+/* 목차 Table of contents (Toc.tsx) */
+.wc-toc { display: flex; flex-direction: column; gap: var(--ws-space-3); padding: var(--ws-space-4); background: var(--ws-bg); color: var(--ws-on); min-height: 100%; }
+.wc-toc-mode { align-self: flex-start; }
+.wc-toc-frame { position: relative; display: flex; gap: var(--ws-space-4); flex: 1 1 420px; min-height: 420px; max-height: 640px; border: var(--ws-border-1) solid var(--ws-outline-variant); border-radius: var(--ws-radius-lg); background: var(--ws-surface); overflow: hidden; }
+.wc-toc.thumb .wc-toc-frame { height: 100%; min-height: 300px; }
+.wc-toc-body { flex: 1; min-width: 0; overflow: auto; padding: var(--ws-space-4) var(--ws-space-5) 96px; scroll-padding-top: var(--ws-space-2); }
+.wc-toc-body h2 { font-size: var(--ws-text-heading); font-weight: var(--ws-weight-bold); margin-bottom: var(--ws-space-3); }
+.wc-toc-body h3 { font-size: var(--ws-text-body-lg); font-weight: var(--ws-weight-semibold); margin-top: var(--ws-space-6); }
+.wc-toc-body h4 { font-size: var(--ws-text-body); font-weight: var(--ws-weight-semibold); margin-top: var(--ws-space-4); }
+.wc-toc-body p { color: var(--ws-on-variant); line-height: var(--ws-leading-body); margin-top: var(--ws-space-1); min-height: 48px; }
+.wc-toc-body section.sub { padding-left: var(--ws-space-3); }
+.wc-toc-body :is(h3, h4):focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; border-radius: 2px; }
+.wc-toc-side { flex: none; width: 200px; display: flex; flex-direction: column; gap: var(--ws-space-2); padding: var(--ws-space-4) var(--ws-space-3) var(--ws-space-4) 0; }
+.wc-toc-side > b, .wc-toc-sheet-head b { font-size: var(--ws-text-label); font-weight: var(--ws-weight-semibold); color: var(--ws-on-variant); }
+.wc-toc-list { display: flex; flex-direction: column; gap: var(--ws-space-half); overflow: auto; min-height: 0; border-left: var(--ws-border-1) solid var(--ws-divider); }
+.wc-toc-list a { display: flex; align-items: center; min-height: var(--ws-control-sm); padding: 0 var(--ws-space-3); margin-left: calc(-1 * var(--ws-border-1)); border-left: var(--ws-border-2) solid transparent; border-radius: 0 var(--ws-radius-sm) var(--ws-radius-sm) 0; color: var(--ws-on-variant); font-size: var(--ws-text-label); }
+.wc-toc-list li.sub a { padding-left: calc(var(--ws-space-3) + var(--ws-space-3)); }
+.wc-toc-list a:hover { background: var(--ws-surface-high); }
+.wc-toc-list a[aria-current] { border-left-color: var(--ws-primary); color: var(--ws-on); font-weight: var(--ws-weight-semibold); }
+.wc-toc-list a:focus-visible, .wc-toc-trigger:focus-visible, .wc-toc-close:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.wc-toc-trigger { position: absolute; right: var(--ws-space-4); bottom: var(--ws-space-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--ws-space-2); height: var(--ws-control-lg); padding: 0 var(--ws-space-5) 0 var(--ws-space-4); border-radius: var(--ws-radius-lg); background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-weight: var(--ws-weight-medium); box-shadow: var(--ws-shadow-2); }
+.wc-toc-trigger > .ws-icon, .wc-toc-close > .ws-icon { display: block; }
+.wc-toc-scrim { position: absolute; inset: 0; background: var(--ws-scrim); display: flex; align-items: flex-end; }
+.wc-toc-sheet { width: 100%; height: 75%; max-height: 85%; display: flex; flex-direction: column; gap: var(--ws-space-2); padding: var(--ws-space-3) var(--ws-space-4) var(--ws-space-4); background: var(--ws-surface); border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0; box-shadow: var(--ws-shadow-3); }
+.wc-toc-sheet > nav { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.wc-toc-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.wc-toc-close { display: inline-flex; align-items: center; justify-content: center; width: var(--ws-touch); height: var(--ws-touch); border-radius: var(--ws-radius-full); color: var(--ws-on-variant); }
+.wc-toc-empty { font-size: var(--ws-text-label); color: var(--ws-on-muted); padding: var(--ws-space-3) 0; }
+.wc-ic-search input:focus-visible { outline: none; }
+.wc-toc-sheet > .wc-ic-search, .wc-toc-sheet-head { flex: none; }
+.wc-toc-sheet > nav { flex: 1; }
 /* RTL 미리보기: 방향 아이콘만 좌우 뒤집기(WSDS iconography "RTL 뒤집기") */
 .wc-ic-cell.is-flip svg { transform: scaleX(-1); }
 .wc-ic-cell.is-flip { border-color: var(--ws-primary); }
@@ -8350,6 +8581,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 /** WSDS Tabs 명세의 macos 예제. 동작은 common/Navigation.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Tabs />;
+}
+`,"./macos/TableOfContents.tsx":`import { TableOfContents } from '../common/Toc';
+
+/** WSDS 0.3.4 Table of contents의 macos 예제. 모든 플랫폼이 common/Toc.tsx 하나를 쓴다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TableOfContents wide={true} thumb={thumb} />;
 }
 `,"./macos/TextField.tsx":`import { FormFields } from '../common/Structure';
 
@@ -10505,6 +10742,12 @@ export function SwipeAction({ thumb = false }: { thumb?: boolean } = {}) {
   );
 }
 export { SwipeAction as Demo };
+`,"./mobile/TableOfContents.tsx":`import { TableOfContents } from '../common/Toc';
+
+/** WSDS 0.3.4 Table of contents의 mobile 예제. 모든 플랫폼이 common/Toc.tsx 하나를 쓴다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TableOfContents wide={false} thumb={thumb} />;
+}
 `,"./mobile/TagInput.tsx":`import { TagInput } from '../common/Structure';
 
 /** WSDS 0.1.7 명세의 mobile 예제. 동작은 common/Structure.tsx 에 있다. */
@@ -11438,47 +11681,6 @@ export function Combobox({ onChange }: { thumb?: boolean; onChange?: import('rea
   );
 }
 export { Combobox as Demo };
-`,"./web/Contents.tsx":`import { useId } from 'react';
-import '../patterns.css';
-export function Contents() {
-  const id = useId();
-  const items = ['소개', '학습법', '문의'];
-  return (
-    <div className="ws-pattern ww-contents-sample">
-      <nav>
-        {items.map((x, i) => (
-          <button
-            key={x}
-            onClick={() => {
-              const el = document.getElementById(id + i);
-              el?.focus({ preventScroll: true });
-              el?.scrollIntoView({ block: 'nearest' });
-            }}
-          >
-            {x}
-          </button>
-        ))}
-      </nav>
-      <div style={{ height: 140, overflow: 'auto' }}>
-        {items.map((x, i) => (
-          <article key={x} style={{ minHeight: 140 }}>
-            <h3 id={id + i} tabIndex={-1}>
-              {x}
-            </h3>
-            {
-              [
-                '혼자서도 즐겁게 배우는 한자',
-                '매일 열 글자씩 복습하세요.',
-                '앱 정보에서 의견을 보내 주세요.',
-              ][i]
-            }
-          </article>
-        ))}
-      </div>
-    </div>
-  );
-}
-export { Contents as Demo };
 `,"./web/ContextMenu.tsx":`import { ContextMenu } from '../common/Extras';
 
 /** WSDS 0.1.9 명세의 web 예제. 동작은 common/Extras.tsx 에 있다. */
@@ -11887,6 +12089,12 @@ export { StructuredList as Demo };
 /** WSDS Switch 명세의 web 예제. 동작은 common/Selection.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Switch />;
+}
+`,"./web/TableOfContents.tsx":`import { TableOfContents } from '../common/Toc';
+
+/** WSDS 0.3.4 Table of contents의 web 예제. 모든 플랫폼이 common/Toc.tsx 하나를 쓴다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TableOfContents wide={true} thumb={thumb} />;
 }
 `,"./web/Tabs.tsx":`import { rovingKeyDown } from '../a11y';
 import { useId, useState } from 'react';
@@ -13154,6 +13362,12 @@ export { StatusBar as Demo };
 /** WSDS Tabs 명세의 windows 예제. 동작은 common/Navigation.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Tabs />;
+}
+`,"./windows/TableOfContents.tsx":`import { TableOfContents } from '../common/Toc';
+
+/** WSDS 0.3.4 Table of contents의 windows 예제. 모든 플랫폼이 common/Toc.tsx 하나를 쓴다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TableOfContents wide={true} thumb={thumb} />;
 }
 `,"./windows/TextBox.tsx":`import { FormFields } from '../common/Structure';
 
