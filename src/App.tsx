@@ -146,6 +146,13 @@ export function App() {
           <>
             <h1>{platform.label}</h1>
             <p>{platform.note}</p>
+            <p className="selection-guide">
+              같은 목적의 컴포넌트 중 무엇을 쓸지는{' '}
+              <a href="https://github.com/whitesheep-game-studio/design-system/blob/main/docs/04-patterns/component-selection.md" target="_blank" rel="noreferrer">
+                WSDS 컴포넌트 선택 가이드 ↗
+              </a>
+              를 따릅니다. 알림 강도, 선택지 개수, 탐색 깊이별로 정리했습니다.
+            </p>
             {sections.map(([title, list]) => (
               <section className="shelf" key={title}>
                 <h2>{title}</h2>

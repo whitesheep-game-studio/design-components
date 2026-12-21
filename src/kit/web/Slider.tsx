@@ -1,0 +1,6 @@
+import { Slider } from '../common/Selection';
+
+/** WSDS Slider 명세의 web 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Slider />;
+}
