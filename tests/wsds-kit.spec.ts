@@ -197,3 +197,52 @@ test('settings template switches language control by count and keeps font fallba
   await page.keyboard.press('Escape');
   await expect(stage.getByRole('radio', { name: '라이트' })).toBeChecked();
 });
+
+test('context menu opens from keyboard, runs an action and returns focus', async ({ page }) => {
+  await page.goto('#/macos/context-menu');
+  const stage = page.locator('.stage');
+  const row = stage.getByRole('listitem').filter({ hasText: '회의록.docx' });
+  await row.focus();
+  await row.press('Shift+F10');
+  await expect(stage.getByRole('menuitem', { name: '열기' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(row).toBeFocused();
+  await stage.getByRole('button', { name: '회의록.docx 더 보기' }).click();
+  await stage.getByRole('menuitem', { name: '삭제' }).click();
+  await expect(stage.getByText('회의록.docx', { exact: true })).toHaveCount(0);
+});
+
+test('otp autoverifies, clears on error and tree moves by arrow keys', async ({ page }) => {
+  await page.goto('#/web/otp-input');
+  const stage = page.locator('.stage');
+  const code = stage.getByLabel('인증번호 6자리');
+  await code.fill('111111');
+  await expect(stage.getByText('번호가 맞지 않아요.', { exact: false })).toBeVisible();
+  await expect(code).toHaveValue('');
+  await code.fill('123456');
+  await expect(stage.getByText('인증됐어요.')).toBeVisible();
+  await page.goto('#/web/tree-view');
+  const selected = stage.getByRole('treeitem', { name: '설정 화면' });
+  await selected.focus();
+  await selected.press('ArrowLeft');
+  await expect(stage.getByRole('treeitem', { name: /앱 리뉴얼/ })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(stage.getByRole('treeitem', { name: '홈 화면' })).toHaveCount(0);
+});
+
+test('number field clamps by buttons and file upload flags bad files', async ({ page }) => {
+  await page.goto('#/windows/number-box');
+  const stage = page.locator('.stage');
+  const field = stage.getByLabel('집중 시간', { exact: true });
+  await field.fill('90');
+  await field.blur();
+  await expect(stage.getByText('5~60분 사이로 입력해 주세요.')).toBeVisible();
+  await stage.getByRole('button', { name: '집중 시간 줄이기' }).click();
+  await expect(field).toHaveValue('60');
+  await expect(stage.getByRole('button', { name: '집중 시간 늘리기' })).toBeDisabled();
+  await page.goto('#/windows/file-upload');
+  await expect(stage.getByText('HEIC 형식은 올릴 수 없어요.', { exact: false })).toBeVisible();
+  await stage.getByRole('button', { name: '예시 파일 추가' }).click();
+  await expect(stage.getByText('견적서_3.pdf')).toBeVisible();
+  await expect(stage.getByLabel('견적서_3.pdf 올리는 중')).toHaveCount(0, { timeout: 5000 });
+});
