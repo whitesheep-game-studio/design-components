@@ -1,4 +1,4 @@
-import{t as e}from"./index-CLXJJLFE.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-BJcFj3qg.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -1684,6 +1684,590 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
       <p className="wc-ic-status" role="status">
         {copied ? \`\${copied} 복사함\` : 'Material Symbols Outlined 400 · 누르면 이름 복사'}
       </p>
+    </div>
+  );
+}
+`,"./common/Hig.tsx":`import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { Icon } from '../Icon';
+import './common.css';
+import './hig.css';
+
+/*
+ * WSDS 0.3.2 명세(Popover, Chart, Gauge, Share sheet, Edit menu, Menu bar, Image view, Color picker, Widget, Notification)의 공통 예제.
+ * 근거: Apple HIG 해당 페이지(확인 2026-12-21). Apple 자산·글꼴·기호는 쓰지 않았다. 색은 --ws-* 의미 색만 쓴다.
+ */
+
+function useToast(): [string, (text: string) => void] {
+  const [text, setText] = useState('');
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return [text, (t: string) => {
+    setText(t);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setText(''), 2200);
+  }];
+}
+
+function Toast({ text }: { text: string }) {
+  return <p className="hg-toast" role="status" aria-live="polite">{text}</p>;
+}
+
+/* ---------- Popover ---------- */
+
+/** 넓은 화면 전용. 한 번에 하나, 바깥·Esc로 닫으면 값을 저장하고 기준 버튼으로 포커스를 돌린다. */
+export function Popover({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, setOpen] = useState<'font' | 'filter' | null>(thumb ? 'font' : null);
+  const [size, setSize] = useState('보통');
+  const [furigana, setFurigana] = useState(true);
+  const [only, setOnly] = useState(false);
+  const refs = { font: useRef<HTMLButtonElement>(null), filter: useRef<HTMLButtonElement>(null) };
+  const panel = useRef<HTMLDivElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (open && !thumb) panel.current?.querySelector<HTMLElement>('button, input')?.focus();
+  }, [open, thumb]);
+  const close = () => {
+    const was = open;
+    setOpen(null);
+    if (was) refs[was].current?.focus();
+  };
+  useEffect(() => {
+    if (!open || thumb) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!panel.current?.contains(t) && !refs.font.current?.contains(t) && !refs.filter.current?.contains(t)) setOpen(null);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  });
+  const trigger = (key: 'font' | 'filter', icon: 'text_fields' | 'filter_list', label: string) => (
+    <button ref={refs[key]} className="wc-btn is-outline" aria-expanded={open === key} aria-controls={id} onClick={() => setOpen(open === key ? null : key)}>
+      <Icon name={icon} size={18} />
+      {label}
+    </button>
+  );
+  return (
+    <div className="wc hg-pop-sample" onKeyDown={(e) => e.key === 'Escape' && close()}>
+      <div className="hg-toolbar">
+        {trigger('font', 'text_fields', '글꼴')}
+        {trigger('filter', 'filter_list', '필터')}
+        <span className="wc-muted">크기 {size} · 후리가나 {furigana ? '켬' : '끔'}{only ? ' · 미암기만' : ''}</span>
+      </div>
+      {open && (
+        <div ref={panel} id={id} className={\`hg-pop is-\${open}\`} role="dialog" aria-label={open === 'font' ? '글꼴' : '필터'}>
+          <span className="hg-pop-arrow" aria-hidden="true" />
+          {open === 'font' ? (
+            <>
+              <strong>글자 크기</strong>
+              <div className="hg-seg" role="radiogroup" aria-label="글자 크기">
+                {['작게', '보통', '크게'].map((s) => (
+                  <button key={s} role="radio" aria-checked={size === s} onClick={() => setSize(s)}>{s}</button>
+                ))}
+              </div>
+              <label className="hg-check"><input type="checkbox" checked={furigana} onChange={(e) => setFurigana(e.target.checked)} /> 후리가나 보이기</label>
+            </>
+          ) : (
+            <label className="hg-check"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> 아직 못 외운 단어만</label>
+          )}
+          <p className="wc-muted">바깥을 누르거나 Esc를 누르면 저장하고 닫혀요.</p>
+        </div>
+      )}
+      <p className="wc-muted hg-note">폰(폭 600 미만)에서는 같은 내용을 아래 시트로 띄운다.</p>
+    </div>
+  );
+}
+
+/* ---------- Chart ---------- */
+
+const WEEK = [
+  { d: '월', v: 25 }, { d: '화', v: 40 }, { d: '수', v: 45 }, { d: '목', v: 20 }, { d: '금', v: 55 }, { d: '토', v: 60 }, { d: '일', v: 35 },
+];
+const GOAL = 40;
+
+/** 요약 문장 먼저, 막대는 0부터, 목표는 점선+라벨(색만으로 구분 안 함), 화살표 키로 값 보기, 표 보기 제공. */
+export function Chart({ thumb = false }: { thumb?: boolean } = {}) {
+  const [kind, setKind] = useState<'bar' | 'line'>('bar');
+  const [sel, setSel] = useState<number | null>(thumb ? 5 : null);
+  const [table, setTable] = useState(false);
+  const plot = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(560);
+  useEffect(() => {
+    const el = plot.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [table]);
+  const H = 200, pad = 28, max = 60;
+  const x = (i: number) => pad + i * ((W - pad * 2) / (WEEK.length - 1));
+  const bw = Math.min(36, (W - pad * 2) / WEEK.length - 10);
+  const y = (v: number) => H - pad - (v / max) * (H - pad * 2);
+  const total = WEEK.reduce((s, w) => s + w.v, 0);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') setSel((s) => Math.min(WEEK.length - 1, (s ?? -1) + 1));
+    else if (e.key === 'ArrowLeft') setSel((s) => Math.max(0, (s ?? WEEK.length) - 1));
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <div className="wc hg-chart-sample">
+      <div className="wc-card hg-chart">
+        <div className="hg-chart-head">
+          <div>
+            <strong>이번 주 학습 시간</strong>
+            <p className="wc-muted">합계 {total}분, 지난주보다 20% 늘었어요. 목표({GOAL}분)를 4일 넘겼어요.</p>
+          </div>
+          <div className="hg-seg is-small" role="radiogroup" aria-label="차트 종류">
+            <button role="radio" aria-checked={kind === 'bar'} onClick={() => setKind('bar')}>막대</button>
+            <button role="radio" aria-checked={kind === 'line'} onClick={() => setKind('line')}>선</button>
+          </div>
+        </div>
+        {table ? (
+          <table className="hg-table">
+            <caption className="wc-muted">요일별 학습 시간(분)</caption>
+            <thead><tr><th scope="col">요일</th><th scope="col">분</th><th scope="col">목표 달성</th></tr></thead>
+            <tbody>{WEEK.map((w) => <tr key={w.d}><th scope="row">{w.d}</th><td>{w.v}</td><td>{w.v >= GOAL ? '예' : '아니요'}</td></tr>)}</tbody>
+          </table>
+        ) : (
+          <div ref={plot} className="hg-plot" tabIndex={0} role="group" aria-label={\`이번 주 학습 시간 \${kind === 'bar' ? '막대' : '선'} 차트, 7일. 화살표 키로 요일별 값을 들어요.\`} onKeyDown={onKey}>
+            <svg viewBox={\`0 0 \${W} \${H}\`} aria-hidden="true">
+              {[0, 30, 60].map((t) => (
+                <g key={t}>
+                  <line x1={pad} x2={W - 4} y1={y(t)} y2={y(t)} className="hg-grid" />
+                  <text x={pad - 6} y={y(t) + 4} className="hg-axis" textAnchor="end">{t}</text>
+                </g>
+              ))}
+              <line x1={pad} x2={W - 4} y1={y(GOAL)} y2={y(GOAL)} className="hg-goal" />
+              <text x={W - 4} y={y(GOAL) - 4} className="hg-axis" textAnchor="end">목표 {GOAL}</text>
+              {kind === 'bar'
+                ? WEEK.map((w, i) => (
+                    <rect key={w.d} x={x(i) - bw / 2} y={y(w.v)} width={bw} height={y(0) - y(w.v)} rx="4" className={\`hg-bar\${sel === i ? ' is-sel' : ''}\`} onClick={() => setSel(i)} />
+                  ))
+                : (
+                  <>
+                    <polyline className="hg-line" points={WEEK.map((w, i) => \`\${x(i)},\${y(w.v)}\`).join(' ')} />
+                    {WEEK.map((w, i) => <circle key={w.d} cx={x(i)} cy={y(w.v)} r={sel === i ? 6 : 4} className={\`hg-dot\${sel === i ? ' is-sel' : ''}\`} onClick={() => setSel(i)} />)}
+                  </>
+                )}
+              {WEEK.map((w, i) => <text key={w.d} x={x(i)} y={H - 6} className="hg-axis" textAnchor="middle">{w.d}</text>)}
+            </svg>
+            {sel !== null && (
+              <span className="hg-bubble" style={{ left: \`\${(x(sel) / W) * 100}%\`, top: \`\${(y(WEEK[sel].v) / H) * 100}%\` }}>
+                {WEEK[sel].d}요일 {WEEK[sel].v}분
+              </span>
+            )}
+            <span className="hg-sr" aria-live="polite">{sel !== null ? \`\${WEEK[sel].d}요일, \${WEEK[sel].v}분\${WEEK[sel].v >= GOAL ? ', 목표 달성' : ''}\` : ''}</span>
+          </div>
+        )}
+        <button className="wc-btn is-text hg-self-start" aria-pressed={table} onClick={() => setTable(!table)}>{table ? '차트로 보기' : '표로 보기'}</button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Gauge ---------- */
+
+/** 값 하나와 범위. 경고 구간은 색 + 아이콘 + 문구를 함께 바꾼다. */
+export function Gauge(_: { thumb?: boolean } = {}) {
+  const [v, setV] = useState(32);
+  const max = 50;
+  const ratio = v / max;
+  const state = ratio >= 1 ? 'done' : ratio < 0.2 ? 'low' : 'normal';
+  const r = 42, c = Math.PI * r * 1.5;
+  return (
+    <div className="wc hg-gauge-sample">
+      <div className="wc-card hg-gauge-card">
+        <div className={\`hg-gauge is-\${state}\`} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={v} aria-label="오늘 학습 목표" aria-valuetext={\`\${max}분 중 \${v}분\`}>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r={r} className="hg-g-track" strokeDasharray={\`\${c} 999\`} transform="rotate(135 50 50)" />
+            <circle cx="50" cy="50" r={r} className="hg-g-fill" strokeDasharray={\`\${c * Math.min(1, ratio)} 999\`} transform="rotate(135 50 50)" />
+          </svg>
+          <div className="hg-g-label">
+            <strong>{v}</strong>
+            <span>/ {max}분</span>
+          </div>
+          <span className="hg-g-min">0</span>
+          <span className="hg-g-max">{max}</span>
+        </div>
+        <p className="wc-muted hg-g-msg">
+          {state === 'done' && <><Icon name="check" size={16} /> 오늘 목표를 채웠어요</>}
+          {state === 'low' && <><Icon name="info" size={16} /> 아직 시작 전이에요</>}
+          {state === 'normal' && <>목표까지 {max - v}분 남았어요</>}
+        </p>
+        <div className="wc-row hg-center">
+          <button className="wc-btn is-outline" aria-label="5분 빼기" onClick={() => setV(Math.max(0, v - 5))}><Icon name="remove" size={18} /></button>
+          <button className="wc-btn is-outline" aria-label="5분 더하기" onClick={() => setV(Math.min(60, v + 5))}><Icon name="add" size={18} /></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Share sheet ---------- */
+
+/** 시스템 공유 창을 우선. 웹에서 navigator.share 가 없으면 링크 복사 + 앱 목록으로 대신한다. */
+export function ShareSheet({ thumb = false, native = true }: { thumb?: boolean; native?: boolean } = {}) {
+  const [open, setOpen] = useState(thumb);
+  const [toast, show] = useToast();
+  const btn = useRef<HTMLButtonElement>(null);
+  const close = (msg?: string) => {
+    setOpen(false);
+    btn.current?.focus();
+    if (msg) show(msg);
+  };
+  const people = ['민지', '하루', '소라', '지훈'];
+  const apps: { name: string; icon: 'chat' | 'mail' | 'link' | 'download' }[] = [
+    { name: '메시지', icon: 'chat' }, { name: '메일', icon: 'mail' }, { name: '메모', icon: 'download' },
+  ];
+  return (
+    <div className={\`wc hg-share-sample\${native ? ' is-native' : ''}\`} onKeyDown={(e) => e.key === 'Escape' && open && close()}>
+      <div className="hg-appbar">
+        <strong>단어장 · N3 동사</strong>
+        <button ref={btn} className="hg-icon-btn" aria-label="공유" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="ios_share" size={22} /></button>
+      </div>
+      <div className="wc-card hg-share-body">
+        <p>食べる · 먹다</p>
+        <p>飲む · 마시다</p>
+        <p className="wc-muted">32개 단어</p>
+      </div>
+      {open && (
+        <>
+          {native && <div className="hg-scrim" onClick={() => close()} />}
+          <div className={native ? 'hg-sheet' : 'hg-pop is-share'} role="dialog" aria-label="공유">
+            <div className="hg-share-preview">
+              <span className="hg-thumb" aria-hidden="true" />
+              <div><strong>단어장 · N3 동사</strong><p className="wc-muted">32개 단어 · 링크</p></div>
+              {native && <button className="hg-icon-btn" aria-label="닫기" onClick={() => close()}><Icon name="close" size={20} /></button>}
+            </div>
+            {native && (
+              <div className="hg-share-row" aria-label="받는 사람">
+                {people.map((p) => <button key={p} className="hg-share-app" onClick={() => close(\`\${p}에게 보냈어요\`)}><span className="hg-avatar" aria-hidden="true">{p[0]}</span>{p}</button>)}
+              </div>
+            )}
+            <div className="hg-share-row" aria-label="앱">
+              {apps.map((a) => <button key={a.name} className="hg-share-app" onClick={() => close(\`\${a.name}(으)로 보냈어요\`)}><span className="hg-app-icon" aria-hidden="true"><Icon name={a.icon} size={22} /></span>{a.name}</button>)}
+            </div>
+            <ul className="wc-card is-list hg-share-actions">
+              <li><button className="wc-menu-item" onClick={() => close('링크를 복사했어요')}>링크 복사 <Icon name="content_copy" size={18} /></button></li>
+              {native && <li><button className="wc-menu-item" onClick={() => close('인쇄를 열었어요')}>인쇄 <Icon name="print" size={18} /></button></li>}
+            </ul>
+          </div>
+        </>
+      )}
+      <Toast text={toast} />
+    </div>
+  );
+}
+
+/* ---------- Edit menu ---------- */
+
+const SENTENCE = ['桜', 'が', '咲く', '季節', 'に', '会いましょう', '。'];
+
+/** 편집할 수 없는 예문도 선택·복사한다. 앱 명령(단어장에 추가)은 복사 옆에 짧게. */
+export function EditMenu({ thumb = false, vertical = false }: { thumb?: boolean; vertical?: boolean } = {}) {
+  const [sel, setSel] = useState<number | null>(thumb ? 0 : null);
+  const [toast, show] = useToast();
+  const word = sel === null ? '' : SENTENCE[sel];
+  const run = (msg: string) => {
+    setSel(null);
+    show(msg);
+  };
+  const items: [string, string][] = [['복사', \`"\${word}"을(를) 복사했어요\`], ['찾아보기', \`"\${word}" 뜻을 열었어요\`], ['번역', '번역을 열었어요'], ['단어장에 추가', \`"\${word}"을(를) 단어장에 넣었어요\`]];
+  return (
+    <div className="wc hg-edit-sample" onKeyDown={(e) => e.key === 'Escape' && setSel(null)}>
+      <p className="wc-muted">{vertical ? '단어에서 오른쪽 클릭하거나 선택 후 메뉴 키를 누르세요.' : '단어를 길게 눌러 선택하세요(예제는 탭).'}</p>
+      <div className="wc-card hg-sentence" lang="ja">
+        {SENTENCE.map((w, i) => (
+          <span key={i} className="hg-word-wrap">
+            {sel === i && (
+              <span className={\`hg-editbar\${vertical ? ' is-vertical' : ''}\`} role="menu" aria-label="편집">
+                {items.map(([label, msg]) => <button key={label} role="menuitem" onClick={() => run(msg)}>{label}</button>)}
+              </span>
+            )}
+            <button className={\`hg-word\${sel === i ? ' is-sel' : ''}\`} aria-pressed={sel === i} onClick={() => setSel(sel === i ? null : i)} onContextMenu={(e) => (e.preventDefault(), setSel(i))}>{w}</button>
+          </span>
+        ))}
+      </div>
+      <p className="wc-muted">⌘C·Ctrl+C는 메뉴 없이도 동작한다. 같은 요소에 컨텍스트 메뉴를 함께 두지 않는다.</p>
+      <Toast text={toast} />
+    </div>
+  );
+}
+
+/* ---------- Menu bar ---------- */
+
+type MItem = { label: string; key?: string; disabled?: boolean; sep?: boolean };
+
+/** 표준 순서(앱·파일·편집·보기·윈도우·도움말). 항목은 숨기지 않고 흐리게. 보이기/숨기기 이름은 상태를 따른다. */
+export function MenuBar({ mac = true }: { thumb?: boolean; mac?: boolean } = {}) {
+  const [open, setOpen] = useState<number | null>(null);
+  const [sidebar, setSidebar] = useState(true);
+  const [toast, show] = useToast();
+  const bar = useRef<HTMLDivElement>(null);
+  const cmd = mac ? '⌘' : 'Ctrl+';
+  const menus: [string, MItem[]][] = [
+    ...(mac ? [['단어장', [{ label: '단어장 정보' }, { label: '설정…', key: \`\${cmd},\` }, { label: '', sep: true }, { label: '단어장 종료', key: \`\${cmd}Q\` }]] as [string, MItem[]]] : []),
+    ['파일', [{ label: '새 단어장', key: \`\${cmd}N\` }, { label: '열기…', key: \`\${cmd}O\` }, { label: '내보내기…', key: \`\${cmd}E\` }, ...(mac ? [] : [{ label: '', sep: true }, { label: '설정', key: 'Ctrl+,' }, { label: '끝내기', key: 'Alt+F4' }])]],
+    ['편집', [{ label: '실행 취소', key: \`\${cmd}Z\` }, { label: '다시 실행', key: mac ? '⇧⌘Z' : 'Ctrl+Y', disabled: true }, { label: '', sep: true }, { label: '복사', key: \`\${cmd}C\` }, { label: '붙여넣기', key: \`\${cmd}V\`, disabled: true }, { label: '찾기…', key: \`\${cmd}F\` }]],
+    ['보기', [{ label: sidebar ? '사이드바 숨기기' : '사이드바 보기', key: mac ? '⌃⌘S' : 'Ctrl+Shift+S' }, { label: '', sep: true }, { label: '단어', key: \`\${cmd}1\` }, { label: '복습', key: \`\${cmd}2\` }, { label: '통계', key: \`\${cmd}3\` }]],
+    ['윈도우', [{ label: '최소화', key: mac ? '⌘M' : undefined }, { label: '확대/축소' }]],
+    ['도움말', [{ label: '단어장 도움말' }]],
+  ];
+  const pick = (it: MItem) => {
+    setOpen(null);
+    if (it.label.startsWith('사이드바')) setSidebar(!sidebar);
+    else show(\`\${it.label.replace('…', '')} 실행\`);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (open === null) return;
+    if (e.key === 'ArrowRight') setOpen((open + 1) % menus.length);
+    else if (e.key === 'ArrowLeft') setOpen((open - 1 + menus.length) % menus.length);
+    else if (e.key === 'Escape') setOpen(null);
+    else return;
+    e.preventDefault();
+  };
+  useEffect(() => {
+    if (open !== null) bar.current?.querySelectorAll<HTMLButtonElement>('.hg-mb-top')[open]?.focus();
+  }, [open]);
+  return (
+    <div className={\`hg-mb-sample\${mac ? ' is-mac' : ' is-win'}\`} onKeyDown={onKey}>
+      <div ref={bar} className="hg-mb" role="menubar" aria-label="메뉴 막대">
+        {menus.map(([title, items], i) => (
+          <div key={title} className="hg-mb-menu">
+            <button className={\`hg-mb-top\${i === 0 && mac ? ' is-app' : ''}\`} role="menuitem" aria-haspopup="menu" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} onMouseEnter={() => open !== null && setOpen(i)}>{title}</button>
+            {open === i && (
+              <ul className="hg-mb-drop" role="menu" aria-label={title}>
+                {items.map((it, j) => it.sep ? <li key={j} role="separator" /> : (
+                  <li key={j}><button role="menuitem" disabled={it.disabled} onClick={() => pick(it)}><span>{it.label}</span>{it.key && <kbd>{it.key}</kbd>}</button></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="hg-mb-body" onClick={() => setOpen(null)}>
+        {sidebar && <aside className="hg-mb-side"><p>단어</p><p>복습</p><p>통계</p></aside>}
+        <main className="hg-mb-main"><strong>N3 동사</strong><p className="wc-muted">메뉴의 모든 명령은 화면 안 버튼으로도 할 수 있다(전체 화면에서는 막대가 숨는다).</p></main>
+      </div>
+      <Toast text={toast} />
+    </div>
+  );
+}
+
+/* ---------- Image view ---------- */
+
+const PICS = [
+  { alt: '분홍 벚꽃 가지', g: 'linear-gradient(135deg,#f7c6d9,#f39bb8 55%,#7a9ccf)' },
+  { alt: '해 질 녘 신사 도리이', g: 'linear-gradient(160deg,#ffcf8a,#f2785c 60%,#5b3a6b)' },
+  { alt: '눈 덮인 산과 호수', g: 'linear-gradient(180deg,#cfe6ff,#8fb8e8 50%,#3d5a80)' },
+  { alt: '녹차 한 잔', g: 'radial-gradient(circle at 50% 55%,#9ccf7f 0 28%,#f3efe4 29% 40%,#c9b48f 41%)' },
+];
+
+/** 비율 고정 썸네일, 눌러서 크게 보기(확대 버튼·키보드), 사진은 RTL에서도 뒤집지 않는다. 글자 위 어둡게 층. */
+export function ImageView({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, setOpen] = useState<number | null>(thumb ? 0 : null);
+  const [zoom, setZoom] = useState(1);
+  const last = useRef<HTMLButtonElement | null>(null);
+  const dlg = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open !== null && !thumb) dlg.current?.querySelector<HTMLElement>('button')?.focus();
+  }, [open, thumb]);
+  const close = () => {
+    setOpen(null);
+    setZoom(1);
+    last.current?.focus();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (open === null) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === '+' || e.key === '=') setZoom((z) => Math.min(3, z + 0.5));
+    else if (e.key === '-') setZoom((z) => Math.max(1, z - 0.5));
+    else if (e.key === 'ArrowRight') setOpen((open + 1) % PICS.length);
+    else if (e.key === 'ArrowLeft') setOpen((open - 1 + PICS.length) % PICS.length);
+  };
+  return (
+    <div className="wc hg-img-sample" onKeyDown={onKey}>
+      <div className="hg-hero" style={{ background: PICS[1].g }} role="img" aria-label={PICS[1].alt}>
+        <span className="hg-hero-dim" aria-hidden="true" />
+        <strong>오늘의 풍경 단어</strong>
+        <span>鳥居 · 도리이</span>
+      </div>
+      <div className="hg-grid-img">
+        {PICS.map((p, i) => (
+          <button key={p.alt} className="hg-img" style={{ background: p.g }} aria-label={\`\${p.alt}, 크게 보기\`} onClick={(e) => ((last.current = e.currentTarget), setOpen(i))} />
+        ))}
+      </div>
+      {open !== null && (
+        <div ref={dlg} className="hg-viewer" role="dialog" aria-modal="true" aria-label={PICS[open].alt}>
+          <div className="hg-viewer-bar">
+            <button className="hg-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={22} /></button>
+            <span>{open + 1} / {PICS.length}</span>
+            <span className="hg-row-gap">
+              <button className="hg-icon-btn" aria-label="축소" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}><Icon name="remove" size={22} /></button>
+              <button className="hg-icon-btn" aria-label="확대" disabled={zoom >= 3} onClick={() => setZoom(zoom + 0.5)}><Icon name="add" size={22} /></button>
+            </span>
+          </div>
+          <div className="hg-viewer-stage"><div className="hg-viewer-img" style={{ background: PICS[open].g, transform: \`scale(\${zoom})\` }} role="img" aria-label={PICS[open].alt} /></div>
+          <p className="hg-viewer-cap">{PICS[open].alt} · {Math.round(zoom * 100)}%</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Color picker ---------- */
+
+const SWATCHES = [
+  ['하늘', '#3b82c4'], ['바다', '#1f6f8b'], ['숲', '#2f855a'], ['새싹', '#68a357'], ['해바라기', '#c99a06'], ['귤', '#d9731c'],
+  ['노을', '#c4513b'], ['장미', '#c43b6b'], ['포도', '#7b4bb3'], ['라벤더', '#8a7ccf'], ['먹', '#3d4451'], ['모래', '#8c7a5b'],
+] as const;
+
+/** 견본 묶음은 radio 처럼. 선택은 고리 + 체크(색만으로 구분 안 함), 이름 라벨, 화살표 이동. */
+export function ColorPicker(_: { thumb?: boolean } = {}) {
+  const [i, setI] = useState(0);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKey = (e: KeyboardEvent) => {
+    const n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!n) return;
+    e.preventDefault();
+    const next = (i + n + SWATCHES.length) % SWATCHES.length;
+    setI(next);
+    refs.current[next]?.focus();
+  };
+  return (
+    <div className="wc hg-color-sample">
+      <div className="wc-card hg-color-card">
+        <strong id="hg-color-l">강조 색</strong>
+        <div className="hg-swatches" role="radiogroup" aria-labelledby="hg-color-l" onKeyDown={onKey}>
+          {SWATCHES.map(([name, hex], k) => (
+            <button key={name} ref={(el) => {
+              refs.current[k] = el;
+            }} role="radio" aria-checked={i === k} aria-label={name} tabIndex={i === k ? 0 : -1} className="hg-swatch" style={{ background: hex }} onClick={() => setI(k)}>
+              {i === k && <Icon name="check" size={20} />}
+            </button>
+          ))}
+        </div>
+        <p className="wc-muted">선택: {SWATCHES[i][0]}</p>
+        <div className="hg-color-preview" style={{ ['--hg-accent' as string]: SWATCHES[i][1] }}>
+          <button className="hg-accent-btn">복습 시작</button>
+          <span className="hg-accent-chip">N3</span>
+        </div>
+        <p className="wc-muted">강조 색은 라이트 표준 표시 방식에서만 바꿀 수 있다(설정 템플릿).</p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Widget ---------- */
+
+/** 생각 하나(오늘 학습). 크기마다 정보량만 다르게. 렌더링 모드: 컬러 / 강조(틴트) / 잠금 화면(흑백). */
+export function Widget({ thumb = false }: { thumb?: boolean } = {}) {
+  const [mode, setMode] = useState<'full' | 'accented' | 'vibrant'>('full');
+  const [done, setDone] = useState(false);
+  const min = done ? 50 : 32;
+  const pct = Math.round((min / 50) * 100);
+  return (
+    <div className={\`hg-widget-sample is-\${mode}\`}>
+      {!thumb && (
+        <div className="hg-seg is-small hg-mode" role="radiogroup" aria-label="렌더링 모드">
+          {([['full', '컬러'], ['accented', '강조'], ['vibrant', '잠금 화면']] as const).map(([k, l]) => (
+            <button key={k} role="radio" aria-checked={mode === k} onClick={() => setMode(k)}>{l}</button>
+          ))}
+        </div>
+      )}
+      {mode === 'vibrant' ? (
+        <div className="hg-lock">
+          <p className="hg-lock-time">9:41</p>
+          <div className="hg-lock-row">
+            <div className="hg-acc-circle" role="img" aria-label={\`오늘 학습 \${min}분, 목표 50분\`}>
+              <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" className="hg-acc-track" /><circle cx="18" cy="18" r="15" className="hg-acc-fill" strokeDasharray={\`\${(pct / 100) * 94} 94\`} transform="rotate(-90 18 18)" /></svg>
+              <span>{min}</span>
+            </div>
+            <div className="hg-acc-rect" role="img" aria-label="연속 12일, 다음 복습 단어 8개">
+              <span><Icon name="local_fire_department" size={14} /> 12일 연속</span>
+              <span>복습 8개 남음</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="hg-home">
+          <div className="hg-w is-small" role="group" aria-label={\`오늘 학습 \${min}분, 목표 50분\`}>
+            <span className="hg-w-app"><Icon name="school" size={14} /> 오늘</span>
+            <strong className="hg-w-big">{min}<small>분</small></strong>
+            <span className="hg-w-bar"><span style={{ width: \`\${pct}%\` }} /></span>
+            <span className="hg-w-sub">목표 50분</span>
+          </div>
+          <div className="hg-w is-medium" role="group" aria-label="오늘 학습 위젯">
+            <div className="hg-w-col">
+              <span className="hg-w-app"><Icon name="school" size={14} /> 오늘 학습</span>
+              <strong className="hg-w-big">{min}<small>/50분</small></strong>
+              <span className="hg-w-sub"><Icon name="local_fire_department" size={14} /> 12일 연속</span>
+            </div>
+            <div className="hg-w-col">
+              <span className="hg-w-sub">다음 복습</span>
+              <span className="hg-w-word" lang="ja">桜 · 咲く · 季節</span>
+              <button className="hg-w-btn" onClick={() => setDone(!done)} aria-pressed={done}>{done ? '완료함' : '복습 완료'}</button>
+            </div>
+          </div>
+          <div className="hg-icons" aria-hidden="true">{Array.from({ length: 8 }, (_, k) => <span key={k} />)}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Notification ---------- */
+
+/** 긴급도 정직하게, 앱 이름을 본문에 넣지 않음, 미리보기 끔이면 일반 문구, 동작은 앱을 열지 않고 처리. 홍보는 동의한 경우만. */
+export function Notification({ thumb = false, desktop = false }: { thumb?: boolean; desktop?: boolean } = {}) {
+  const [expanded, setExpanded] = useState(thumb);
+  const [preview, setPreview] = useState(true);
+  const [state, setState] = useState<'new' | 'done' | 'snoozed'>('new');
+  const [kinds, setKinds] = useState({ review: true, social: true, promo: false });
+  return (
+    <div className={\`hg-noti-sample\${desktop ? ' is-desktop' : ''}\`}>
+      <div className="hg-lockscreen">
+        {!desktop && <p className="hg-lock-time">9:41</p>}
+        {state === 'new' && kinds.review ? (
+          <div className={\`hg-noti\${expanded ? ' is-expanded' : ''}\`}>
+            <button className="hg-noti-main" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              <span className="hg-noti-icon" aria-hidden="true"><Icon name="school" size={18} /></span>
+              <span className="hg-noti-text">
+                <span className="hg-noti-head"><strong>{preview ? '복습할 단어 12개' : '새 알림'}</strong><time>지금</time></span>
+                {preview && <span>어제 외운 동사를 잊기 전에 5분만 볼까요?</span>}
+              </span>
+            </button>
+            {expanded && (
+              <div className="hg-noti-actions">
+                <button onClick={() => setState('done')}><Icon name="check" size={18} /> 지금 복습 완료로 표시</button>
+                <button onClick={() => setState('snoozed')}><Icon name="alarm" size={18} /> 1시간 뒤 다시 알림</button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="hg-noti-empty" role="status">{state === 'done' ? '복습 완료로 표시했어요.' : state === 'snoozed' ? '1시간 뒤에 다시 알려드릴게요.' : '알림 없음'}</p>
+        )}
+        <p className="hg-lock-hint">{expanded ? '' : desktop ? '알림을 누르면 동작이 보여요.' : '알림을 눌러(길게 누르기) 동작을 보세요.'}</p>
+      </div>
+      {!thumb && (
+        <div className="wc hg-noti-settings">
+          <strong>알림 설정(앱 안)</strong>
+          <ul className="wc-card is-list">
+            {([['review', '복습 알림', '정해진 시간에 한 번'], ['social', '친구 소식', '응원·도전 신청'], ['promo', '이벤트·혜택', '동의한 경우만, 기본 꺼짐']] as const).map(([k, t, d]) => (
+              <li key={k} className="hg-set-row">
+                <span><span>{t}</span><small className="wc-muted">{d}</small></span>
+                <button role="switch" className="wc-switch" aria-label={t} aria-checked={kinds[k]} onClick={() => setKinds({ ...kinds, [k]: !kinds[k] })}><span aria-hidden="true" /></button>
+              </li>
+            ))}
+            <li className="hg-set-row">
+              <span><span>미리보기 보이기</span><small className="wc-muted">끄면 "새 알림"만 보여요</small></span>
+              <button role="switch" className="wc-switch" aria-label="미리보기 보이기" aria-checked={preview} onClick={() => setPreview(!preview)}><span aria-hidden="true" /></button>
+            </li>
+          </ul>
+          <button className="wc-btn is-text hg-self-start" onClick={() => (setState('new'), setExpanded(false))}>알림 다시 받기</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -4051,6 +4635,9 @@ export function Carousel() {
 .wx .wc .wc-switch[aria-checked='true'] > span {
   left: 18px;
 }
+.wx .wc .wc-switch[aria-checked='true'] {
+  background: var(--ws-primary);
+}
 
 /* Checkbox · Radio — 카드 안 줄 단위 */
 .wc .wc-check-sample fieldset.wc-card {
@@ -5974,6 +6561,1015 @@ export function Carousel() {
 .wc-ic-cell:hover { background: var(--ws-surface-high); }
 .wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
+`,"./common/hig.css":`/* WSDS 0.3.2 Apple HIG 빈 항목 예제(Hig.tsx)의 모양. 색은 --ws-* 의미 색만 쓴다. */
+.hg-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-inverse);
+  color: var(--ws-on-inverse);
+  font-size: var(--ws-text-label);
+  white-space: nowrap;
+  z-index: 30;
+}
+.hg-toast:empty {
+  display: none;
+}
+.hg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.hg-self-start {
+  align-self: flex-start;
+}
+.hg-center {
+  justify-content: center;
+}
+.hg-row-gap {
+  display: flex;
+  gap: 4px;
+}
+.hg-pop-sample .hg-note {
+  margin-top: auto;
+}
+.hg-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ws-radius-full);
+  color: inherit;
+}
+.hg-icon-btn:hover {
+  background: var(--ws-hover);
+}
+.hg-icon-btn:disabled {
+  opacity: var(--ws-opacity-disabled);
+}
+.hg-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-surface-low);
+  box-shadow: inset 0 0 0 1px var(--ws-outline-variant);
+}
+.hg-seg button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--ws-radius-full);
+  white-space: nowrap;
+  font-size: var(--ws-text-label);
+}
+.hg-seg.is-small button {
+  min-height: 30px;
+  padding: 0 12px;
+}
+.hg-seg button[aria-checked='true'] {
+  background: var(--ws-surface);
+  color: var(--ws-primary);
+  font-weight: var(--ws-weight-semibold);
+  box-shadow: var(--ws-shadow-1);
+}
+.hg-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* Popover */
+.hg-pop-sample {
+  position: relative;
+  justify-content: flex-start;
+  min-height: 340px;
+}
+.hg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hg-pop {
+  position: absolute;
+  top: 76px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(300px, calc(100% - 32px));
+  padding: 16px;
+  border-radius: var(--ws-radius-xl);
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-3), 0 0 0 1px var(--ws-outline-variant);
+  z-index: 20;
+}
+.hg-pop.is-filter {
+  left: 112px;
+}
+.hg-pop p {
+  margin: 0;
+}
+.hg-pop-arrow {
+  position: absolute;
+  top: -7px;
+  left: 32px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: var(--ws-surface);
+  box-shadow: -1px -1px 0 var(--ws-outline-variant);
+}
+.hg-pop.is-share {
+  top: 64px;
+  left: auto;
+  right: 16px;
+}
+
+/* Chart */
+.hg-chart {
+  width: 100%;
+  max-width: 600px;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.hg-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hg-chart-head p {
+  margin: 4px 0 0;
+}
+.hg-plot {
+  position: relative;
+  border-radius: var(--ws-radius-md);
+}
+.hg-plot:focus-visible {
+  outline: 2px solid var(--ws-primary);
+  outline-offset: 4px;
+}
+.hg-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hg-grid {
+  stroke: var(--ws-divider);
+  stroke-width: 1;
+}
+.hg-goal {
+  stroke: var(--ws-on-variant);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.hg-axis {
+  fill: var(--ws-on-variant);
+  font-size: 12px;
+}
+.hg-bar {
+  fill: var(--ws-primary);
+  opacity: 0.75;
+  cursor: pointer;
+}
+.hg-bar.is-sel {
+  opacity: 1;
+  stroke: var(--ws-on);
+  stroke-width: 2;
+}
+.hg-line {
+  fill: none;
+  stroke: var(--ws-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.hg-dot {
+  fill: var(--ws-surface);
+  stroke: var(--ws-primary);
+  stroke-width: 2.5;
+  cursor: pointer;
+}
+.hg-dot.is-sel {
+  fill: var(--ws-primary);
+}
+.hg-bubble {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 4px 10px;
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-inverse);
+  color: var(--ws-on-inverse);
+  font-size: var(--ws-text-caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ws-text-label);
+}
+.hg-table th,
+.hg-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ws-divider);
+  text-align: left;
+}
+.hg-table caption {
+  text-align: left;
+  padding-bottom: 4px;
+}
+
+/* Gauge */
+.hg-gauge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+}
+.hg-gauge {
+  position: relative;
+  width: 168px;
+  height: 168px;
+}
+.hg-gauge svg {
+  width: 100%;
+  height: 100%;
+}
+.hg-g-track,
+.hg-g-fill {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.hg-g-track {
+  stroke: var(--ws-outline-variant);
+}
+.hg-g-fill {
+  stroke: var(--ws-primary);
+  transition: stroke-dasharray var(--ws-dur-2) var(--ws-ease);
+}
+.hg-gauge.is-low .hg-g-fill {
+  stroke: var(--ws-warning);
+}
+.hg-gauge.is-done .hg-g-fill {
+  stroke: var(--ws-success);
+}
+.hg-g-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.hg-g-label strong {
+  font-size: var(--ws-text-display);
+  line-height: 1;
+}
+.hg-g-label span {
+  color: var(--ws-on-variant);
+  font-size: var(--ws-text-label);
+}
+.hg-g-min,
+.hg-g-max {
+  position: absolute;
+  bottom: 14px;
+  color: var(--ws-on-variant);
+  font-size: var(--ws-text-caption);
+}
+.hg-g-min {
+  left: 28px;
+}
+.hg-g-max {
+  right: 24px;
+}
+.hg-g-msg {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-g-fill {
+    transition: none;
+  }
+}
+
+/* Share sheet */
+.hg-share-sample {
+  position: relative;
+  overflow: hidden;
+}
+.hg-share-sample:not(.is-native) {
+  min-height: 400px;
+}
+.hg-appbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}
+.hg-share-body p {
+  margin: 0;
+  padding: 12px 16px;
+}
+.hg-share-body p + p {
+  box-shadow: inset 0 1px 0 var(--ws-hairline);
+}
+.hg-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--ws-scrim);
+  z-index: 10;
+}
+.hg-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px calc(16px + var(--ws-safe-bottom, 0px));
+  border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0;
+  background: var(--ws-surface-low);
+  z-index: 11;
+}
+.hg-share-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hg-share-preview > div {
+  flex: 1;
+}
+.hg-share-preview p {
+  margin: 0;
+}
+.hg-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-primary-container);
+}
+.hg-share-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+.hg-share-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  font-size: var(--ws-text-caption);
+}
+.hg-avatar,
+.hg-app-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-surface-high);
+  font-weight: var(--ws-weight-semibold);
+}
+.hg-app-icon {
+  border-radius: var(--ws-radius-lg);
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 1px var(--ws-outline-variant);
+}
+.hg-share-actions {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+/* Edit menu */
+.hg-edit-sample {
+  position: relative;
+}
+.hg-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 56px 16px 20px;
+  font-size: var(--ws-text-heading);
+}
+.hg-word-wrap {
+  position: relative;
+}
+.hg-word {
+  padding: 2px 2px;
+  border-radius: 4px;
+}
+.hg-word:hover {
+  background: var(--ws-hover);
+}
+.hg-word.is-sel {
+  background: var(--ws-primary-container);
+  color: var(--ws-on-primary-container);
+  box-shadow: 0 0 0 2px var(--ws-primary);
+}
+.hg-editbar {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-inverse);
+  color: var(--ws-on-inverse);
+  font-size: var(--ws-text-label);
+  box-shadow: var(--ws-shadow-2);
+  z-index: 5;
+  white-space: nowrap;
+}
+.hg-editbar button {
+  min-height: 36px;
+  padding: 0 12px;
+}
+.hg-editbar button + button {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--ws-on-inverse) 25%, transparent);
+}
+.hg-editbar button:hover,
+.hg-editbar button:focus-visible {
+  background: color-mix(in srgb, var(--ws-on-inverse) 14%, transparent);
+  outline: 0;
+}
+.hg-editbar.is-vertical {
+  flex-direction: column;
+  bottom: auto;
+  top: calc(100% + 6px);
+  min-width: 160px;
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  box-shadow: var(--ws-shadow-2), 0 0 0 1px var(--ws-outline-variant);
+}
+.hg-editbar.is-vertical button {
+  text-align: left;
+  box-shadow: none;
+}
+.hg-editbar.is-vertical button:hover,
+.hg-editbar.is-vertical button:focus-visible {
+  background: var(--ws-hover);
+}
+
+/* Menu bar */
+.hg-mb-sample {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+  background: var(--ws-bg);
+  color: var(--ws-on);
+  font-size: 13px;
+}
+.hg-mb {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  background: var(--ws-surface-low);
+  box-shadow: inset 0 -1px 0 var(--ws-hairline);
+}
+.hg-mb-sample.is-win .hg-mb {
+  height: 32px;
+  background: var(--ws-surface);
+}
+.hg-mb-menu {
+  position: relative;
+}
+.hg-mb-top {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 5px;
+}
+.hg-mb-top.is-app {
+  font-weight: var(--ws-weight-bold);
+}
+.hg-mb-top[aria-expanded='true'],
+.hg-mb-top:hover {
+  background: var(--ws-selected);
+}
+.hg-mb-drop {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  min-width: 220px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border-radius: 8px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-3), 0 0 0 1px var(--ws-outline-variant);
+  z-index: 20;
+}
+.hg-mb-sample.is-win .hg-mb-drop {
+  border-radius: 6px;
+}
+.hg-mb-drop li[role='separator'] {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--ws-divider);
+}
+.hg-mb-drop button {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  text-align: left;
+}
+.hg-mb-drop button:hover:not(:disabled),
+.hg-mb-drop button:focus-visible {
+  background: var(--ws-primary);
+  color: var(--ws-on-primary);
+  outline: 0;
+}
+.hg-mb-drop button:disabled {
+  opacity: var(--ws-opacity-disabled);
+}
+.hg-mb-drop kbd {
+  font: inherit;
+  color: inherit;
+  opacity: 0.7;
+}
+.hg-mb-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.hg-mb-side {
+  width: 160px;
+  padding: 12px;
+  background: var(--ws-surface-low);
+  box-shadow: inset -1px 0 0 var(--ws-hairline);
+}
+.hg-mb-side p {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.hg-mb-side p:first-child {
+  background: var(--ws-selected);
+}
+.hg-mb-main {
+  flex: 1;
+  padding: 20px;
+}
+
+/* Image view */
+.hg-img-sample {
+  position: relative;
+}
+.hg-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 16 / 9;
+  padding: 16px;
+  border-radius: var(--ws-radius-xl);
+  overflow: hidden;
+  color: #fff;
+}
+.hg-hero > * {
+  position: relative;
+}
+.hg-hero-dim {
+  position: absolute !important;
+  inset: 0;
+  background: linear-gradient(transparent 30%, rgb(0 0 0 / 0.35));
+}
+.hg-grid-img {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.hg-img {
+  aspect-ratio: 1;
+  border-radius: var(--ws-radius-md);
+}
+.hg-img:focus-visible {
+  outline: 2px solid var(--ws-primary);
+  outline-offset: 2px;
+}
+.hg-viewer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+  z-index: 30;
+}
+.hg-viewer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+}
+.hg-viewer-bar .hg-icon-btn:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.hg-viewer-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.hg-viewer-img {
+  width: 80%;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  transition: transform var(--ws-dur-2) var(--ws-ease);
+}
+.hg-viewer-cap {
+  margin: 0;
+  padding: 12px 16px 20px;
+  text-align: center;
+  font-size: var(--ws-text-label);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-viewer-img {
+    transition: none;
+  }
+}
+
+/* Color picker */
+.hg-color-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.hg-color-card p {
+  margin: 0;
+}
+.hg-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 48px);
+  gap: 8px;
+}
+.hg-swatch {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ws-radius-full);
+  color: #fff;
+}
+.hg-swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 3px var(--ws-surface), 0 0 0 5px var(--ws-on);
+}
+.hg-swatch:focus-visible {
+  outline: 2px solid var(--ws-primary);
+  outline-offset: 6px;
+}
+.hg-color-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hg-accent-btn {
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: var(--ws-radius-full);
+  background: var(--hg-accent);
+  color: #fff;
+  font-weight: var(--ws-weight-semibold);
+}
+.hg-accent-chip {
+  padding: 4px 12px;
+  border-radius: var(--ws-radius-full);
+  background: color-mix(in srgb, var(--hg-accent) 14%, var(--ws-surface));
+  color: color-mix(in srgb, var(--hg-accent) 70%, var(--ws-on));
+  font-weight: var(--ws-weight-semibold);
+}
+
+/* Widget (홈 화면 모형은 기기 바탕을 흉내 내는 장식이라 고정 그라데이션) */
+.hg-widget-sample {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100%;
+  background: linear-gradient(170deg, #6d8fd6, #9b7fc9 55%, #e29aa8);
+}
+.hg-mode {
+  align-self: center;
+  margin: 12px 0 0;
+}
+.hg-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 170px));
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+}
+.hg-w {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  aspect-ratio: 1;
+}
+.hg-w.is-medium {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  aspect-ratio: auto;
+  gap: 16px;
+}
+.hg-w-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+.hg-w-app,
+.hg-w-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ws-on-variant);
+  font-size: var(--ws-text-caption);
+}
+.hg-w-app {
+  color: var(--ws-primary);
+  font-weight: var(--ws-weight-semibold);
+}
+.hg-w-big {
+  font-size: 34px;
+  line-height: 1.05;
+}
+.hg-w-big small {
+  font-size: var(--ws-text-label);
+  color: var(--ws-on-variant);
+  font-weight: var(--ws-weight-medium);
+}
+.hg-w-bar {
+  height: 6px;
+  margin-top: auto;
+  border-radius: 3px;
+  background: var(--ws-outline-variant);
+  overflow: hidden;
+}
+.hg-w-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ws-primary);
+}
+.hg-w-word {
+  font-size: var(--ws-text-body);
+  font-weight: var(--ws-weight-semibold);
+}
+.hg-w-btn {
+  align-self: flex-start;
+  margin-top: auto;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-primary);
+  color: var(--ws-on-primary);
+  font-size: var(--ws-text-label);
+  font-weight: var(--ws-weight-semibold);
+}
+.hg-icons {
+  grid-column: 1 / -1;
+  display: grid;
+  max-width: 356px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 4px 12px;
+}
+.hg-icons span {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.35);
+}
+/* 강조(틴트) 모드: 배경을 유리처럼 옅게, 강조 묶음만 한 색, 나머지는 흰색 */
+.hg-widget-sample.is-accented .hg-w {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+.hg-widget-sample.is-accented .hg-w-app,
+.hg-widget-sample.is-accented .hg-w-big {
+  color: #fff8c4;
+}
+.hg-widget-sample.is-accented .hg-w-sub,
+.hg-widget-sample.is-accented .hg-w-big small {
+  color: rgb(255 255 255 / 0.8);
+}
+.hg-widget-sample.is-accented .hg-w-bar {
+  background: rgb(255 255 255 / 0.3);
+}
+.hg-widget-sample.is-accented .hg-w-bar span,
+.hg-widget-sample.is-accented .hg-w-btn {
+  background: #fff8c4;
+  color: #2a2350;
+}
+/* 잠금 화면(vibrant): 흑백, 밝기만으로 구분 */
+.hg-widget-sample.is-vibrant {
+  background: linear-gradient(170deg, #26324f, #3f3466 60%, #5a3a55);
+}
+.hg-lock,
+.hg-lockscreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  color: #fff;
+}
+.hg-lock-time {
+  margin: 8px 0 0;
+  font-size: 64px;
+  font-weight: var(--ws-weight-semibold);
+  line-height: 1;
+}
+.hg-lock-row {
+  display: flex;
+  gap: 12px;
+}
+.hg-acc-circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.15);
+  font-weight: var(--ws-weight-bold);
+}
+.hg-acc-circle svg {
+  position: absolute;
+  inset: 4px;
+}
+.hg-acc-track,
+.hg-acc-fill {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.hg-acc-track {
+  stroke: rgb(255 255 255 / 0.3);
+}
+.hg-acc-fill {
+  stroke: #fff;
+}
+.hg-acc-rect {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 140px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.15);
+  font-size: var(--ws-text-label);
+}
+.hg-acc-rect span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Notification */
+.hg-noti-sample {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  background: var(--ws-bg);
+}
+.hg-lockscreen {
+  background: linear-gradient(170deg, #26324f, #3f3466 60%, #5a3a55);
+  padding-bottom: 24px;
+}
+.hg-noti {
+  width: 100%;
+  border-radius: 20px;
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  overflow: hidden;
+}
+.hg-noti-main {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+}
+.hg-noti-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--ws-primary);
+  color: var(--ws-on-primary);
+}
+.hg-noti-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--ws-text-label);
+}
+.hg-noti-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hg-noti-head time {
+  color: var(--ws-on-variant);
+  font-size: var(--ws-text-caption);
+}
+.hg-noti-actions {
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 1px 0 var(--ws-hairline);
+}
+.hg-noti-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  text-align: left;
+}
+.hg-noti-actions button + button {
+  box-shadow: inset 0 1px 0 var(--ws-hairline);
+}
+.hg-noti-actions button:hover {
+  background: var(--ws-hover);
+}
+.hg-noti-empty {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.15);
+}
+.hg-lock-hint {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--ws-text-caption);
+  opacity: 0.85;
+}
+.hg-noti-settings {
+  min-height: auto;
+}
+.hg-noti-settings ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hg-set-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 16px;
+}
+.hg-set-row + .hg-set-row {
+  box-shadow: inset 0 1px 0 var(--ws-hairline);
+}
+.hg-set-row > span {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 데스크톱(macOS) 알림: 화면 오른쪽 위 배너 */
+.hg-noti-sample.is-desktop .hg-lockscreen {
+  align-items: flex-end;
+  min-height: 220px;
+  background: linear-gradient(160deg, #5d7fb8, #8f79b8 60%, #c98f9c);
+}
+.hg-noti-sample.is-desktop .hg-noti {
+  max-width: 360px;
+  border-radius: 16px;
+  box-shadow: var(--ws-shadow-3);
+}
 `,"./macos/Alert.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
 
 export function Alert(props: ActionProps = {}) {
@@ -6047,6 +7643,42 @@ export function Demo(_: { thumb?: boolean } = {}) {
 /** WSDS Filter chips 명세의 macos 예제. 동작은 common/More.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <FilterChips />;
+}
+`,"./macos/HigChart.tsx":`import { Chart } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Chart thumb={thumb} />;
+}
+`,"./macos/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ColorPicker thumb={thumb} />;
+}
+`,"./macos/HigEditMenu.tsx":`import { EditMenu } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <EditMenu thumb={thumb} vertical={true} />;
+}
+`,"./macos/HigGauge.tsx":`import { Gauge } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Gauge thumb={thumb} />;
+}
+`,"./macos/HigNotification.tsx":`import { Notification } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Notification thumb={thumb} desktop={true} />;
+}
+`,"./macos/HigWidget.tsx":`import { Widget } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Widget thumb={thumb} />;
 }
 `,"./macos/IconSet.tsx":`import { IconSet } from '../common/Foundations';
 
@@ -7529,6 +9161,54 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
       </p>
     </div>
   );
+}
+`,"./mobile/HigChart.tsx":`import { Chart } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Chart thumb={thumb} />;
+}
+`,"./mobile/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ColorPicker thumb={thumb} />;
+}
+`,"./mobile/HigEditMenu.tsx":`import { EditMenu } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <EditMenu thumb={thumb} />;
+}
+`,"./mobile/HigGauge.tsx":`import { Gauge } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Gauge thumb={thumb} />;
+}
+`,"./mobile/HigImageView.tsx":`import { ImageView } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ImageView thumb={thumb} />;
+}
+`,"./mobile/HigNotification.tsx":`import { Notification } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Notification thumb={thumb} />;
+}
+`,"./mobile/HigShareSheet.tsx":`import { ShareSheet } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ShareSheet thumb={thumb} />;
+}
+`,"./mobile/HigWidget.tsx":`import { Widget } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Widget thumb={thumb} />;
 }
 `,"./mobile/IconSet.tsx":`import { IconSet } from '../common/Foundations';
 
@@ -9686,6 +11366,48 @@ export function HelpPanel({
   );
 }
 export { HelpPanel as Demo };
+`,"./web/HigChart.tsx":`import { Chart } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Chart thumb={thumb} />;
+}
+`,"./web/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ColorPicker thumb={thumb} />;
+}
+`,"./web/HigEditMenu.tsx":`import { EditMenu } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <EditMenu thumb={thumb} />;
+}
+`,"./web/HigGauge.tsx":`import { Gauge } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Gauge thumb={thumb} />;
+}
+`,"./web/HigImageView.tsx":`import { ImageView } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ImageView thumb={thumb} />;
+}
+`,"./web/HigPopover.tsx":`import { Popover } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Popover thumb={thumb} />;
+}
+`,"./web/HigShareSheet.tsx":`import { ShareSheet } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ShareSheet thumb={thumb} native={false} />;
+}
 `,"./web/IconSet.tsx":`import { IconSet } from '../common/Foundations';
 
 /** WSDS 0.2.0 아이콘 가이드의 web 예제. 동작은 common/Foundations.tsx 에 있다. */
@@ -10946,6 +12668,42 @@ export function Demo(_: { thumb?: boolean } = {}) {
 /** WSDS 0.1.7 명세의 windows 예제. 동작은 common/Structure.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Carousel />;
+}
+`,"./windows/HigChart.tsx":`import { Chart } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Chart thumb={thumb} />;
+}
+`,"./windows/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ColorPicker thumb={thumb} />;
+}
+`,"./windows/HigEditMenu.tsx":`import { EditMenu } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <EditMenu thumb={thumb} vertical={true} />;
+}
+`,"./windows/HigGauge.tsx":`import { Gauge } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Gauge thumb={thumb} />;
+}
+`,"./windows/HigImageView.tsx":`import { ImageView } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ImageView thumb={thumb} />;
+}
+`,"./windows/HigPopover.tsx":`import { Popover } from '../common/Hig';
+
+/** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Popover thumb={thumb} />;
 }
 `,"./windows/IconSet.tsx":`import { IconSet } from '../common/Foundations';
 
