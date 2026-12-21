@@ -55,6 +55,8 @@ Flutter는 `examples/flutter/`의 재사용 위젯 패키지입니다. 기존 �
 
 flutter-shared의 공유 위젯 갤러리(`packages/whitesheep_mobile_components/example`)는 `/flutter-gallery/`에 Flutter Web으로 공개합니다. flutter-shared를 옆에 체크아웃하고 `FLUTTER_BIN=/path/to/flutter scripts/build-flutter-gallery.sh`로 분석·테스트·빌드한 뒤 `npm run build`를 실행합니다.
 
+godot-shared의 위젯 갤러리(`tools/gallery.gd`)는 `/godot-gallery/`에 스레드 없는 Godot Web 빌드로 공개합니다. Godot 4.7.2와 웹 내보내기 템플릿을 준비하고 `GODOT_BIN=/path/to/godot python3 scripts/build-godot-gallery.py`로 내보낸 뒤 `npm run build`를 실행합니다.
+
 현재 Pages 설정은 **main / (root)**입니다. `src/index.html`이 Vite 원본이고 루트의 `index.html`, `assets/`, `implementation/`, `flutter-demo/`는 배포용 생성물입니다. `npm run build` 후 `node scripts/publish-root.mjs`로 갱신합니다. 원본 SVG는 `public/assets/icons/`에서 관리합니다.
 
 `.github/workflows/pages.yml`은 main의 소스 변경 시 빌드·타입 검사·브라우저 테스트를 실행합니다. 브랜치 배포 모드에서는 생성물을 main 루트에 반영하고 Pages 빌드를 요청합니다. 나중에 설정을 GitHub Actions로 전환하면 같은 워크플로가 공식 Pages 아티팩트 배포를 사용합니다. 생성물만 바뀐 커밋은 자체 워크플로를 다시 실행하지 않습니다.

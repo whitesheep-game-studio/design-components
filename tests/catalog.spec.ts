@@ -251,3 +251,13 @@ test('home links to the Flutter widget gallery build', async ({ page }) => {
   expect(res.ok()).toBeTruthy();
   expect(await res.text()).toContain('<base href="/design-components/flutter-gallery/">');
 });
+
+test('home links to the Godot widget gallery build', async ({ page }) => {
+  await page.goto('./');
+  const links = page.getByRole('region', { name: 'Godot 위젯 갤러리' }).getByRole('link');
+  await expect(links).toHaveCount(5);
+  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=data$/);
+  const res = await page.request.get('godot-gallery/');
+  expect(res.ok()).toBeTruthy();
+  expect(await res.text()).toContain('index.wasm');
+});
