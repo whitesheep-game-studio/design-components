@@ -6,6 +6,8 @@ import { Demo as ColorPickerDemo } from './HigColorPicker';
 import { Demo as WidgetDemo } from './HigWidget';
 import { Demo as NotificationDemo } from './HigNotification';
 import { Demo as PanelDemo } from './HigPanel';
+import { Demo as CollectionDemo } from './HigCollection';
+import { Demo as SplitViewDemo } from './HigSplitView';
 
 // WSDS 0.3.2 명세(Apple HIG 빈 항목 채우기)와 컴포넌트 선택 가이드에 맞춘 묶음. Apple 자산은 쓰지 않았다.
 export default {
@@ -105,6 +107,32 @@ export default {
       board: '패널',
       source: 'macos/HigPanel.tsx',
       Demo: PanelDemo,
+    },
+    {
+      id: 'collection',
+      name: "컬렉션(격자 목록)",
+      english: 'Collection',
+      description: "단어장 카드를 격자·줄로 보인다. 선택을 누르면 여러 개를 고르고, 끌기 대신 \"앞으로/뒤로 이동\"으로 순서를 바꾼다.",
+      behavior: ["셀 전체를 누른다. 선택 모드에서는 체크로 여러 개.", "열 수는 폭으로 정하고 셀 크기는 유지.", "재정렬은 메뉴(앞으로·뒤로 이동)로도 할 수 있다.", "화살표 키로 칸 이동, 목록 안 포커스는 강조 바탕."],
+      specs: [{ value: "104", label: "셀 최소 폭" }, { value: "12", label: "셀 간격" }],
+      a11y: ["role=grid, 선택 모드에서 aria-selected.", "이동 결과를 status로 알린다."],
+      prompt: "단어장 보관함 컬렉션: 카드 6개 격자/줄 전환, 선택 모드에서 체크 여러 개, 앞으로·뒤로 이동, 화살표 키 이동.",
+      board: "컬렉션",
+      source: 'macos/HigCollection.tsx',
+      Demo: CollectionDemo,
+    },
+    {
+      id: 'split-view',
+      name: "분할 보기",
+      english: 'Split view',
+      description: "폴더·목록·상세 세 칸을 나란히 보인다. 사이드바를 숨기고, 구분선을 키보드로 조절하며, 좁은 폭에서는 한 칸씩 쌓는다.",
+      behavior: ["각 칸의 현재 선택을 계속 강조.", "사이드바 숨기기 버튼, 다시 열기도 같은 버튼.", "구분선은 ←→ 키로도 폭 조절(28~55%).", "좁은 폭: 목록 → 상세로 이동, 뒤로 버튼."],
+      specs: [{ value: "3", label: "최대 칸" }, { value: "28–55%", label: "목록 폭" }],
+      a11y: ["칸마다 nav/main landmark.", "구분선 role=separator + aria-valuenow."],
+      prompt: "메일 분할 보기: 폴더 사이드바(숨김 가능)·목록·상세, 구분선 키보드 조절, \"좁은 폭\"에서 목록→상세 쌓기.",
+      board: "분할 보기",
+      source: 'macos/HigSplitView.tsx',
+      Demo: SplitViewDemo,
     },
   ],
 } satisfies KitGroup;
