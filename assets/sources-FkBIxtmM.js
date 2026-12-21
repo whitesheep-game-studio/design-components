@@ -1,4 +1,4 @@
-import{t as e}from"./index-Cp74DeKT.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-KbNMj4Sa.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -1372,6 +1372,318 @@ export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+`,"./common/Foundations.tsx":`import { useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './common.css';
+
+/* WSDS 0.2.0 토큰 킷·아이콘 가이드를 카탈로그 변수(--ws-*)로 그린다. */
+
+type Swatch = [label: string, cssVar: string, on?: string];
+const COLOR_GROUPS: [string, Swatch[]][] = [
+  [
+    '배경·표면',
+    [
+      ['바탕', '--ws-bg'],
+      ['표면', '--ws-surface'],
+      ['옅은 구역', '--ws-surface-low'],
+      ['선택', '--ws-surface-high'],
+      ['뒤집힌 표면', '--ws-inverse', '--ws-on-inverse'],
+    ],
+  ],
+  [
+    '글자·아이콘',
+    [
+      ['본문', '--ws-on'],
+      ['보조', '--ws-on-variant'],
+      ['흐림', '--ws-on-muted'],
+      ['뒤집힌 글자', '--ws-on-inverse', '--ws-inverse'],
+    ],
+  ],
+  [
+    '링크·동작',
+    [
+      ['링크', '--ws-link'],
+      ['방문한 링크', '--ws-link-visited'],
+      ['주 동작', '--ws-primary', '--ws-on-primary'],
+      ['주 동작 연한 칸', '--ws-primary-container', '--ws-on-primary-container'],
+    ],
+  ],
+  [
+    '테두리·입력',
+    [
+      ['강한 테두리', '--ws-outline'],
+      ['입력 테두리', '--ws-input-border'],
+      ['약한 테두리', '--ws-outline-variant'],
+      ['구분선', '--ws-divider'],
+    ],
+  ],
+  [
+    '상태',
+    [
+      ['성공', '--ws-success'],
+      ['성공 연한 칸', '--ws-success-container', '--ws-on-success-container'],
+      ['경고', '--ws-warning'],
+      ['경고 연한 칸', '--ws-warning-container', '--ws-on-warning-container'],
+      ['오류', '--ws-danger'],
+      ['오류 연한 칸', '--ws-danger-container', '--ws-on-danger-container'],
+      ['안내', '--ws-info'],
+      ['안내 연한 칸', '--ws-info-container', '--ws-on-info-container'],
+    ],
+  ],
+];
+const SPACE = ['half', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
+const TYPE: [string, string, string, string][] = [
+  ['display', '--ws-text-display', '--ws-weight-bold', '--ws-leading-tight'],
+  ['title', '--ws-text-title', '--ws-weight-bold', '--ws-leading-tight'],
+  ['heading', '--ws-text-heading', '--ws-weight-semibold', '--ws-leading-tight'],
+  ['body-lg', '--ws-text-body-lg', '--ws-weight-regular', '--ws-leading-body'],
+  ['body', '--ws-text-body', '--ws-weight-regular', '--ws-leading-body'],
+  ['label', '--ws-text-label', '--ws-weight-medium', '--ws-leading-snug'],
+  ['caption', '--ws-text-caption', '--ws-weight-regular', '--ws-leading-snug'],
+];
+const RADIUS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'full'];
+
+function hex(v: string) {
+  const m = v.trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function lum(c: number[]) {
+  const [r, g, b] = c.map((x) => {
+    x /= 255;
+    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function ratio(a: string, b: string) {
+  const x = hex(a);
+  const y = hex(b);
+  if (!x || !y) return null;
+  const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** 토큰 킷: 색 역할·간격·글자 단계·모서리·크기·그림자·움직임. 라이트/다크를 바꿔 본다. */
+export function TokenKit({ thumb = false }: { thumb?: boolean } = {}) {
+  const [dark, setDark] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const vars = useMemo(() => COLOR_GROUPS.flatMap(([, list]) => list.flatMap(([, v, on]) => (on ? [v, on] : [v]))).concat('--ws-surface'), []);
+  useEffect(() => {
+    if (!box.current) return;
+    const cs = getComputedStyle(box.current);
+    setVals(Object.fromEntries(vars.map((v) => [v, cs.getPropertyValue(v).trim()])));
+  }, [dark, vars]);
+  const groups = thumb ? COLOR_GROUPS.slice(0, 3) : COLOR_GROUPS;
+  return (
+    <div ref={box} className={'ws wc-tk' + (thumb ? ' thumb' : '')} data-theme={dark ? 'dark' : undefined}>
+      <div className="wc-tk-head">
+        <b>토큰 킷</b>
+        <div className="wc-tk-mode" role="group" aria-label="화면 모드">
+          <button type="button" aria-pressed={!dark} onClick={() => setDark(false)}>
+            라이트
+          </button>
+          <button type="button" aria-pressed={dark} onClick={() => setDark(true)}>
+            다크
+          </button>
+        </div>
+      </div>
+      <h3>색 — 역할</h3>
+      {groups.map(([name, list]) => (
+        <section key={name} className="wc-tk-group" aria-label={name}>
+          <small>{name}</small>
+          <div className="wc-tk-swatches">
+            {list.map(([label, v, on]) => {
+              const r = on || name !== '배경·표면' ? ratio(vals[on ?? '--ws-surface'] ?? '', vals[v] ?? '') : null;
+              return (
+                <div key={v} className="wc-tk-sw">
+                  <span className="chip" style={{ background: \`var(\${v})\`, color: on ? \`var(\${on})\` : undefined }}>
+                    {on ? '가' : ''}
+                  </span>
+                  <span className="name">{label}</span>
+                  <code>{v.slice(2)}</code>
+                  {r && <span className={'ratio' + (r >= 4.5 ? ' ok' : r >= 3 ? ' mid' : '')}>{r.toFixed(1)}:1</span>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {!thumb && (
+        <>
+          <h3>간격</h3>
+          <div className="wc-tk-bars">
+            {SPACE.map((s) => (
+              <div key={s} className="wc-tk-bar">
+                <code>space-{s}</code>
+                <i style={{ width: \`var(--ws-space-\${s})\` }} />
+              </div>
+            ))}
+          </div>
+          <h3>글자 단계</h3>
+          <div className="wc-tk-type">
+            {TYPE.map(([n, size, weight, leading]) => (
+              <div key={n} className="row">
+                <code>{n}</code>
+                <span style={{ fontSize: \`var(\${size})\`, fontWeight: \`var(\${weight})\` as unknown as number, lineHeight: \`var(\${leading})\` }}>
+                  다람쥐 헌 쳇바퀴
+                </span>
+              </div>
+            ))}
+          </div>
+          <h3>모서리 · 그림자</h3>
+          <div className="wc-tk-shapes">
+            {RADIUS.map((r) => (
+              <div key={r} className="shape" style={{ borderRadius: \`var(--ws-radius-\${r})\` }}>
+                <code>radius-{r}</code>
+              </div>
+            ))}
+            {[1, 2, 3].map((e) => (
+              <div key={e} className="shape lift" style={{ boxShadow: \`var(--ws-shadow-\${e})\` }}>
+                <code>shadow-{e}</code>
+              </div>
+            ))}
+          </div>
+          <h3>컨트롤 높이 · 터치 영역</h3>
+          <div className="wc-tk-controls">
+            {['sm', 'md', 'lg'].map((c) => (
+              <span key={c} style={{ height: \`var(--ws-control-\${c})\` }}>
+                control-{c}
+              </span>
+            ))}
+            <span className="touch">touch 48</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const ICON_GROUPS: [string, IconName[]][] = [
+  [
+    '탐색',
+    [
+      'home',
+      'search',
+      'menu',
+      'arrow_back',
+      'arrow_forward',
+      'chevron_left',
+      'chevron_right',
+      'keyboard_arrow_down',
+      'keyboard_arrow_up',
+      'close',
+      'more_vert',
+      'more_horiz',
+      'apps',
+      'open_in_new',
+    ],
+  ],
+  [
+    '동작',
+    [
+      'add',
+      'edit',
+      'delete',
+      'content_copy',
+      'share',
+      'download',
+      'upload',
+      'refresh',
+      'filter_list',
+      'swap_vert',
+      'sort',
+      'undo',
+      'redo',
+      'check',
+      'attach_file',
+      'link',
+      'print',
+      'save',
+    ],
+  ],
+  ['상태', ['check_circle', 'warning', 'error', 'info', 'help', 'cancel', 'block', 'verified', 'pending', 'sync_problem']],
+  ['사람·소통', ['account_circle', 'person', 'group', 'notifications', 'mail', 'call', 'chat', 'send', 'forum', 'support_agent']],
+  [
+    '보기·설정',
+    [
+      'settings',
+      'visibility',
+      'visibility_off',
+      'lock',
+      'lock_open',
+      'language',
+      'dark_mode',
+      'light_mode',
+      'contrast',
+      'text_fields',
+      'tune',
+      'accessibility_new',
+    ],
+  ],
+  ['콘텐츠·파일', ['description', 'folder', 'image', 'photo_camera', 'star', 'bookmark', 'favorite', 'label', 'inventory_2', 'article']],
+  ['시간·장소', ['calendar_month', 'schedule', 'event', 'history', 'location_on', 'map', 'public', 'alarm']],
+  ['미디어', ['play_arrow', 'pause', 'stop', 'skip_previous', 'skip_next', 'replay', 'volume_up', 'volume_off', 'mic', 'fullscreen']],
+  ['학습·게임', ['school', 'menu_book', 'quiz', 'trophy', 'leaderboard', 'sports_esports', 'timer', 'lightbulb', 'extension', 'workspace_premium']],
+];
+const SIZES = [16, 20, 24, 32, 40];
+
+/** 아이콘 세트: 뜻별 묶음, 크기 5단계, 채움(선택 상태) 비교, 이름 검색. 누르면 이름을 복사한다. */
+export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
+  const [q, setQ] = useState('');
+  const [size, setSize] = useState(24);
+  const [filled, setFilled] = useState(false);
+  const [copied, setCopied] = useState('');
+  const groups = (thumb ? ICON_GROUPS.slice(0, 3) : ICON_GROUPS)
+    .map(([g, list]) => [g, list.filter((n) => n.includes(q.trim().toLowerCase().replace(/\\s+/g, '_')))] as [string, IconName[]])
+    .filter(([, list]) => list.length);
+  const total = ICON_GROUPS.reduce((n, [, l]) => n + l.length, 0);
+  const copy = (n: string) => {
+    navigator.clipboard?.writeText(n).catch(() => {});
+    setCopied(n);
+  };
+  return (
+    <div className={'ws wc-ic' + (thumb ? ' thumb' : '')}>
+      <div className="wc-ic-bar">
+        <label className="wc-ic-search">
+          <Icon name="search" size={20} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={\`아이콘 \${total}개에서 찾기\`} aria-label="아이콘 이름 검색" />
+        </label>
+        <div className="wc-tk-mode" role="group" aria-label="크기">
+          {SIZES.map((s) => (
+            <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <label className="wc-ic-fill">
+          <input type="checkbox" checked={filled} onChange={(e) => setFilled(e.target.checked)} /> 채움(선택 상태)
+        </label>
+      </div>
+      {groups.map(([g, list]) => (
+        <section key={g} aria-label={g}>
+          <small>
+            {g} <span>{list.length}</span>
+          </small>
+          <div className="wc-ic-grid">
+            {list.map((n) => (
+              <button key={n} type="button" className="wc-ic-cell" onClick={() => copy(n)} title={\`\${n} 복사\`}>
+                <Icon name={n} size={size} filled={filled} />
+                <code>{n}</code>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      {!groups.length && <p className="wc-ic-empty">“{q}”에 맞는 아이콘이 없어요. 영어 이름으로 찾아 보세요.</p>}
+      <p className="wc-ic-status" role="status">
+        {copied ? \`\${copied} 복사함\` : 'Material Symbols Outlined 400 · 누르면 이름 복사'}
+      </p>
     </div>
   );
 }
@@ -5620,6 +5932,48 @@ export function Carousel() {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* 토큰 킷 · 아이콘 세트 (Foundations.tsx) */
+.wc-tk, .wc-ic { background: var(--ws-bg); color: var(--ws-on); padding: var(--ws-space-4); display: flex; flex-direction: column; gap: var(--ws-space-3); min-height: 100%; }
+.wc-tk h3 { font-size: var(--ws-text-label); font-weight: var(--ws-weight-semibold); color: var(--ws-on-variant); margin-top: var(--ws-space-2); }
+.wc-tk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-3); font-size: var(--ws-text-heading); }
+.wc-tk-mode { display: inline-flex; border: var(--ws-border-1) solid var(--ws-outline-variant); border-radius: var(--ws-radius-full); padding: var(--ws-space-half); gap: var(--ws-space-half); background: var(--ws-surface); }
+.wc-tk-mode button { min-height: 36px; min-width: 44px; padding: 0 var(--ws-space-3); border-radius: var(--ws-radius-full); font-size: var(--ws-text-label); color: var(--ws-on-variant); }
+.wc-tk-mode button[aria-pressed='true'] { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc-tk-mode button:focus-visible, .wc-ic-cell:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.wc-tk-group small, .wc-ic section > small { display: block; font-size: var(--ws-text-caption); color: var(--ws-on-muted); margin-bottom: var(--ws-space-1); }
+.wc-tk-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--ws-space-2); }
+.wc-tk-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ws-space-1); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); border-radius: var(--ws-radius-md); padding: var(--ws-space-2); font-size: var(--ws-text-caption); }
+.wc-tk-sw .chip { grid-column: 1 / -1; height: 40px; border-radius: var(--ws-radius-sm); border: var(--ws-border-1) solid var(--ws-outline-variant); display: grid; place-items: center; font-weight: var(--ws-weight-bold); font-size: var(--ws-text-body); }
+.wc-tk-sw .name { font-weight: var(--ws-weight-medium); font-size: var(--ws-text-label); }
+.wc-tk-sw code { grid-column: 1; color: var(--ws-on-muted); font-family: var(--ws-font-mono); font-size: 11px; overflow-wrap: anywhere; }
+.wc-tk-sw .ratio { grid-column: 2; grid-row: 2 / 4; align-self: center; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: var(--ws-radius-full); background: var(--ws-danger-container); color: var(--ws-on-danger-container); }
+.wc-tk-sw .ratio.mid { background: var(--ws-warning-container); color: var(--ws-on-warning-container); }
+.wc-tk-sw .ratio.ok { background: var(--ws-success-container); color: var(--ws-on-success-container); }
+.wc-tk-bars { display: grid; gap: var(--ws-space-1); }
+.wc-tk-bar { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: var(--ws-space-2); font-size: var(--ws-text-caption); }
+.wc-tk-bar code, .wc-tk-type code, .wc-tk-shapes code { font-family: var(--ws-font-mono); color: var(--ws-on-muted); font-size: 11px; }
+.wc-tk-bar i { display: block; height: 12px; background: var(--ws-primary); border-radius: 2px; min-width: 2px; }
+.wc-tk-type .row { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; gap: var(--ws-space-2); padding: var(--ws-space-1) 0; border-bottom: var(--ws-border-1) solid var(--ws-divider); }
+.wc-tk-type .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-tk-shapes { display: flex; flex-wrap: wrap; gap: var(--ws-space-3); }
+.wc-tk-shapes .shape { width: 88px; height: 64px; background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); display: grid; place-items: end start; padding: var(--ws-space-1) var(--ws-space-2); }
+.wc-tk-shapes .shape.lift { border-color: transparent; border-radius: var(--ws-radius-md); }
+.wc-tk-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ws-space-2); }
+.wc-tk-controls span { display: inline-grid; place-items: center; padding: 0 var(--ws-space-4); border-radius: var(--ws-radius-full); background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-size: var(--ws-text-label); }
+.wc-tk-controls .touch { width: var(--ws-touch); height: var(--ws-touch); padding: 0; border-radius: var(--ws-radius-md); background: none; border: var(--ws-border-2) dashed var(--ws-outline); color: var(--ws-on-variant); font-size: 10px; text-align: center; }
+.wc-tk.thumb, .wc-ic.thumb { padding: var(--ws-space-3); gap: var(--ws-space-2); }
+.wc-ic-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-2); }
+.wc-ic-search { flex: 1 1 200px; display: flex; align-items: center; gap: var(--ws-space-2); min-height: var(--ws-control-sm); padding: 0 var(--ws-space-3); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-input-border); border-radius: var(--ws-radius-full); color: var(--ws-on-variant); }
+.wc-ic-search:focus-within { border: var(--ws-border-2) solid var(--ws-primary); }
+.wc-ic-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ws-on); font-size: var(--ws-text-label); }
+.wc-ic-fill { display: inline-flex; align-items: center; gap: var(--ws-space-1); font-size: var(--ws-text-label); min-height: var(--ws-touch); }
+.wc-ic section > small span { color: var(--ws-on-variant); font-variant-numeric: tabular-nums; }
+.wc-ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--ws-space-1); }
+.wc-ic-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ws-space-1); min-height: 76px; padding: var(--ws-space-2) var(--ws-space-1); border-radius: var(--ws-radius-md); color: var(--ws-on); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); }
+.wc-ic-cell:hover { background: var(--ws-surface-high); }
+.wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
 `,"./macos/Alert.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
 
 export function Alert(props: ActionProps = {}) {
@@ -5693,6 +6047,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 /** WSDS Filter chips 명세의 macos 예제. 동작은 common/More.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <FilterChips />;
+}
+`,"./macos/IconSet.tsx":`import { IconSet } from '../common/Foundations';
+
+/** WSDS 0.2.0 아이콘 가이드의 macos 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <IconSet thumb={thumb} />;
 }
 `,"./macos/Inspector.tsx":`import { useState } from 'react';
 import '../patterns.css';
@@ -6111,6 +6471,12 @@ export function Demo({ thumb }: { thumb?: boolean } = {}) {
 /** WSDS 0.1.7 명세의 macos 예제. 동작은 common/Structure.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <TagInput />;
+}
+`,"./macos/TokenKit.tsx":`import { TokenKit } from '../common/Foundations';
+
+/** WSDS 0.2.0 토큰 킷의 macos 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenKit thumb={thumb} />;
 }
 `,"./macos/Toolbar.tsx":`import { useState } from 'react';
 import '../patterns.css';
@@ -7159,6 +7525,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
     </div>
   );
 }
+`,"./mobile/IconSet.tsx":`import { IconSet } from '../common/Foundations';
+
+/** WSDS 0.2.0 아이콘 가이드의 mobile 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <IconSet thumb={thumb} />;
+}
 `,"./mobile/IphoneDuo.tsx":`import { useState } from 'react';
 import { Icon } from '../Icon';
 import { DeviceStage, IconButton, KANJI, KanjiDetail, KanjiList, Segmented, TabBar } from './Foldable';
@@ -8074,6 +8446,12 @@ export function ToggleSwitch() {
   );
 }
 export { ToggleSwitch as Demo };
+`,"./mobile/TokenKit.tsx":`import { TokenKit } from '../common/Foundations';
+
+/** WSDS 0.2.0 토큰 킷의 mobile 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenKit thumb={thumb} />;
+}
 `,"./mobile/TopTabs.tsx":`import { Tabs } from '../common/Navigation';
 
 /** WSDS Tabs 명세의 mobile 예제. 동작은 common/Navigation.tsx 에 있다. */
@@ -8482,6 +8860,47 @@ button.wm-row:hover { background: var(--ws-hover); }
   --ws-z-overlay: 40;
   --ws-z-toast: 60;
 
+  /* 0.2.0 토큰 킷 — 링크·성공·입력 */
+  --ws-success: #1f6b3a;
+  --ws-success-container: #cdeed6;
+  --ws-on-success-container: #032111;
+  --ws-link: #1d6a8a;
+  --ws-link-visited: #6a4c93;
+  --ws-input-border: var(--ws-outline);
+  --ws-divider: var(--ws-hairline);
+  /* 글자 단계 */
+  --ws-text-display: 36px;
+  --ws-text-title: 28px;
+  --ws-text-heading: 22px;
+  --ws-text-body-lg: 18px;
+  --ws-text-body: 16px;
+  --ws-text-label: 14px;
+  --ws-text-caption: 12px;
+  --ws-weight-regular: 400;
+  --ws-weight-medium: 500;
+  --ws-weight-semibold: 600;
+  --ws-weight-bold: 700;
+  --ws-leading-tight: 1.3;
+  --ws-leading-snug: 1.45;
+  --ws-leading-body: 1.6;
+  /* 크기 */
+  --ws-icon-xs: 16px;
+  --ws-icon-sm: 20px;
+  --ws-icon-md: 24px;
+  --ws-icon-lg: 32px;
+  --ws-icon-xl: 40px;
+  --ws-control-sm: 40px;
+  --ws-control-md: 48px;
+  --ws-control-lg: 56px;
+  --ws-touch: 48px;
+  --ws-border-1: 1px;
+  --ws-border-2: 2px;
+  --ws-space-half: 2px;
+  --ws-space-10: 40px;
+  --ws-space-12: 48px;
+  --ws-space-16: 64px;
+  --ws-opacity-disabled: 0.38;
+
   color-scheme: light;
   font-family: var(--ws-font);
   color: var(--ws-on);
@@ -8517,6 +8936,11 @@ button.wm-row:hover { background: var(--ws-hover); }
   --ws-info: #93cdea;
   --ws-info-container: #0c4a64;
   --ws-on-info-container: #c5e8f9;
+  --ws-success: #8fd8a5;
+  --ws-success-container: #0f5129;
+  --ws-on-success-container: #c4f1d0;
+  --ws-link: #93cdea;
+  --ws-link-visited: #cdb6f0;
   --ws-inverse: #e0e5de;
   --ws-on-inverse: #2b322e;
   --ws-inverse-primary: #206a4e;
@@ -9067,6 +9491,12 @@ export function HelpPanel({
   );
 }
 export { HelpPanel as Demo };
+`,"./web/IconSet.tsx":`import { IconSet } from '../common/Foundations';
+
+/** WSDS 0.2.0 아이콘 가이드의 web 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <IconSet thumb={thumb} />;
+}
 `,"./web/Menu.tsx":`import { Menu } from '../common/Navigation';
 
 /** WSDS Menu 명세의 web 예제. 동작은 common/Navigation.tsx 에 있다. */
@@ -9892,6 +10322,12 @@ export { TextInput as Demo };
 export function Demo({ thumb }: { thumb?: boolean } = {}) {
   return <Toast thumb={thumb} />;
 }
+`,"./web/TokenKit.tsx":`import { TokenKit } from '../common/Foundations';
+
+/** WSDS 0.2.0 토큰 킷의 web 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenKit thumb={thumb} />;
+}
 `,"./web/Tooltip.tsx":`import { useState, useId } from 'react';
 import '../patterns.css';
 export function Tooltip({ thumb = false }: { thumb?: boolean } = {}) {
@@ -10314,6 +10750,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Carousel />;
 }
+`,"./windows/IconSet.tsx":`import { IconSet } from '../common/Foundations';
+
+/** WSDS 0.2.0 아이콘 가이드의 windows 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <IconSet thumb={thumb} />;
+}
 `,"./windows/InfoBadge.tsx":`import { BadgeIcons } from '../common/Structure';
 
 /** WSDS 0.1.7 명세의 windows 예제. 동작은 common/Structure.tsx 에 있다. */
@@ -10563,6 +11005,12 @@ export function Demo({ thumb }: { thumb?: boolean } = {}) {
 /** WSDS Switch 명세의 windows 예제. 동작은 common/Selection.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <Switch />;
+}
+`,"./windows/TokenKit.tsx":`import { TokenKit } from '../common/Foundations';
+
+/** WSDS 0.2.0 토큰 킷의 windows 예제. 동작은 common/Foundations.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenKit thumb={thumb} />;
 }
 `,"./windows/TokenizingTextBox.tsx":`import { TagInput } from '../common/Structure';
 
