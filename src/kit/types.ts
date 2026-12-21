@@ -45,6 +45,8 @@ export type KitItem = {
   height?: number;
   /** canvas 축소 미리보기의 원래 폭(px). 작은 컴포넌트는 줄인다. 기본 640. */
   thumbWidth?: number;
+  /** phone 틀의 기본 상태 표시줄을 빼고 데모가 다이내믹 아일랜드가 있는 상태 표시줄을 직접 그린다. */
+  island?: boolean;
 };
 
 export type KitGroup = {

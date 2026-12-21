@@ -1,0 +1,108 @@
+/*
+ * 다이내믹 아일랜드 · 라이브 액티비티.
+ * --la-black / --la-on 은 하드웨어 색이다: 섬은 카메라 구멍과 이어져야 하므로 테마와 상관없이 검정, 글자는 흰색.
+ * 강조는 어두운 면 위에서 읽히는 --ws-inverse-primary 만 쓴다.
+ * 크기는 390pt 폭 아이폰 기준: 섬 126×37(위 11), 확장은 좌우 10 여백·모서리 44.
+ */
+.la-root {
+  --la-black: #000;
+  --la-on: #fff;
+  --la-on-2: rgb(255 255 255 / 0.62);
+  --la-track: rgb(255 255 255 / 0.2);
+  --la-accent: var(--ws-inverse-primary);
+  --la-speed: var(--ws-dur-2, 240ms);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ws-bg);
+  color: var(--ws-on);
+  overflow: hidden;
+}
+.la-root *, .la-root *::before, .la-root *::after { box-sizing: border-box; }
+.la-root :is(h3, p) { margin: 0; }
+.la-root button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.la-root :focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+
+/* 상태 표시줄 — 54 높이, 시간 · 섬 · 신호/배터리 */
+.la-status { position: static; flex: none; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 34px; font-size: 15px; font-weight: 600; z-index: 10; }
+.la-time { font-variant-numeric: tabular-nums; }
+.la-sys { display: flex; align-items: center; gap: 6px; }
+.la-signal { width: 17px; height: 11px; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px, currentColor 5px 8px, transparent 8px 10px, currentColor 10px 13px, transparent 13px 15px, currentColor 15px 17px); -webkit-mask: linear-gradient(to top right, #000 50%, transparent 50%); mask: linear-gradient(to top right, #000 50%, transparent 50%); }
+.la-battery { position: relative; width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; opacity: 0.9; }
+.la-battery::before { content: ''; position: absolute; inset: 1.5px 6px 1.5px 1.5px; background: currentColor; border-radius: 1.5px; }
+
+/* 섬 — 모양만 바뀌고 자리는 그대로(가운데 위). 크기 변화는 스프링처럼 부드럽게. */
+.la-root .la-island {
+  position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 37px; border-radius: 19px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+  background: var(--la-black); color: var(--la-on);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  transition: width var(--la-speed) cubic-bezier(0.3, 1.3, 0.5, 1), height var(--la-speed) cubic-bezier(0.3, 1.3, 0.5, 1), border-radius var(--la-speed) ease, left var(--la-speed) ease;
+  overflow: hidden;
+}
+.la-island.is-compact { width: 206px; }
+.la-island.is-minimal { width: 160px; left: calc(50% - 22px); justify-content: flex-start; }
+.la-island.is-detached { left: calc(50% + 81px); width: 37px; padding: 0; justify-content: center; }
+.la-island.is-expanded { top: 11px; width: calc(100% - 20px); height: auto; min-height: 37px; border-radius: 44px; padding: 18px 22px 20px; display: block; }
+.la-lead, .la-trail { display: inline-flex; align-items: center; gap: 6px; color: var(--la-accent); animation: la-fade var(--la-speed) ease both; }
+.la-trail { margin-left: auto; }
+.la-num { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--la-accent); letter-spacing: -0.2px; }
+.la-ring circle { fill: none; stroke-width: 3; stroke: var(--la-track); }
+.la-ring circle + circle { stroke: var(--la-accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset var(--la-speed) ease; }
+.la-bar { display: block; height: 6px; border-radius: 3px; background: var(--la-track); overflow: hidden; }
+.la-bar i { display: block; height: 100%; border-radius: inherit; background: var(--la-accent); transition: width var(--la-speed) ease; }
+
+.la-root .la-hit { position: absolute; inset: 0; border-radius: inherit; }
+.la-root .la-hit:focus-visible { outline-offset: 3px; }
+.la-root .la-scrim { position: absolute; inset: 0; z-index: 9; cursor: default; }
+.la-status .la-island { z-index: 10; }
+
+/* 확장 — 앞(아이콘) · 가운데(제목) · 뒤(값), 아래 줄에 진행과 버튼 */
+.la-expanded { display: flex; flex-direction: column; gap: 14px; text-align: left; animation: la-fade var(--la-speed) ease 80ms both; }
+.la-ex-top { display: flex; align-items: center; gap: 12px; }
+.la-ex-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.12); color: var(--la-accent); }
+.la-ex-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.la-ex-title b { font-size: 15px; font-weight: 600; }
+.la-ex-title small { font-size: 13px; color: var(--la-on-2); }
+.la-ex-value { font-size: 30px; font-weight: 500; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; color: var(--la-accent); }
+.la-actions { display: flex; gap: 10px; }
+.la-root .la-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; background: rgb(255 255 255 / 0.14); color: var(--la-on); }
+.la-root .la-pill.is-accent { background: var(--la-accent); color: var(--la-black); }
+.la-root .la-pill.is-round { flex: none; width: 44px; padding: 0; }
+
+/* 섬 아래 앱 화면(배경 역할) */
+.la-app { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 32px; }
+.la-app h3 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; padding: 8px 4px 4px; }
+.la-app-card { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--ws-surface); }
+.la-app-card > span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-size: 30px; }
+.la-app-card div { display: flex; flex-direction: column; }
+.la-app-card small, .la-note { color: var(--ws-on-variant); font-size: 14px; }
+.la-note { padding: 0 4px; line-height: 1.6; }
+.la-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.la-root .la-chip { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 14px; }
+.la-root .la-chip[aria-pressed='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); box-shadow: none; font-weight: 600; }
+
+/* 잠금 화면 */
+.la-lock { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4px 12px 40px; color: #fff; background: linear-gradient(170deg, color-mix(in srgb, var(--ws-primary) 70%, #000), color-mix(in srgb, var(--ws-primary) 25%, #000)); }
+.la-root.is-lock { background: color-mix(in srgb, var(--ws-primary) 70%, #000); color: #fff; }
+.la-lock-date { margin-top: 8px; font-size: 17px; font-weight: 600; opacity: 0.85; }
+.la-lock-time { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -3px; margin: 4px 0 auto; }
+.la-card { align-self: stretch; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 22px; background: color-mix(in srgb, var(--ws-surface) 90%, transparent); color: var(--ws-on); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.la-card-top { display: flex; align-items: center; gap: 12px; }
+.la-card-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.la-card-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.la-card-title b { font-size: 15px; }
+.la-card-title small { font-size: 13px; color: var(--ws-on-variant); }
+.la-card-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; color: var(--ws-primary); }
+.la-card .la-bar { background: var(--ws-outline-variant); }
+.la-card .la-bar i { background: var(--ws-primary); }
+.la-root .la-card .la-pill { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.la-root .la-card .la-pill.is-accent { background: var(--ws-primary); color: var(--ws-on-primary); }
+.la-card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ws-on-variant); }
+
+@keyframes la-fade { from { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .la-root .la-island, .la-lead, .la-trail, .la-expanded, .la-bar i, .la-ring circle { transition: none; animation: none; }
+}
