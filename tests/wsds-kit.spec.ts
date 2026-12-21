@@ -90,3 +90,32 @@ test('iPhone Duo keeps the selected kanji when the device opens', async ({ page 
   await expect(stage.getByRole('option', { name: /빌 공/ })).toHaveAttribute('aria-selected', 'true');
   await expect(stage.getByRole('heading', { name: '빌 공' })).toBeVisible();
 });
+
+test('snackbar undo restores the archived item in place', async ({ page }) => {
+  await page.goto('#/web/snackbar');
+  const stage = page.locator('.stage');
+  await stage.getByRole('button', { name: '보관' }).first().click();
+  await expect(stage.getByText('‘12월 정산 보고서’을 보관했어요.')).toBeVisible();
+  await stage.getByRole('button', { name: '실행 취소' }).click();
+  await expect(stage.getByRole('listitem').first()).toContainText('12월 정산 보고서');
+});
+
+test('filter chips narrow results and clear all', async ({ page }) => {
+  await page.goto('#/windows/filter-chips');
+  const stage = page.locator('.stage');
+  await expect(stage.getByText('상품 3개')).toBeVisible();
+  await stage.getByRole('button', { name: '할인 중' }).click();
+  await expect(stage.getByText('상품 2개')).toBeVisible();
+  await stage.getByRole('button', { name: '모두 지우기' }).click();
+  await expect(stage.getByText('상품 5개')).toBeVisible();
+});
+
+test('data grid sorts by header and reports selection', async ({ page }) => {
+  await page.goto('#/windows/data-grid');
+  const stage = page.locator('.stage');
+  await stage.getByRole('button', { name: '이름' }).click();
+  await expect(stage.locator('tbody th').first()).toHaveText('김하늘');
+  await expect(stage.getByRole('columnheader', { name: /이름/ })).toHaveAttribute('aria-sort', 'ascending');
+  await stage.getByRole('checkbox', { name: '모두 선택' }).check();
+  await expect(stage.getByText('5명 선택됨')).toBeVisible();
+});

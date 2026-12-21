@@ -1,8 +1,6 @@
 import { useId } from 'react';
 import '../patterns.css';
-export function Combobox({
-  onChange,
-}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+export function Combobox({ onChange }: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
   const id = useId();
   return (
     <div className="ws-pattern ww-combobox-sample" onChange={onChange}>
