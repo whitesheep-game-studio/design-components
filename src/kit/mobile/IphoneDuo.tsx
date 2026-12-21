@@ -2,19 +2,21 @@ import { useState } from 'react';
 import { Icon } from '../Icon';
 import { DeviceStage, IconButton, KANJI, KanjiDetail, KanjiList, Segmented, TabBar } from './Foldable';
 
-type Pose = 'closed' | 'open' | 'book' | 'portrait';
+type Pose = 'closed' | 'closedLand' | 'open' | 'book' | 'portrait';
 const POSES: { value: Pose; label: string }[] = [
   { value: 'closed', label: '닫힘' },
+  { value: 'closedLand', label: '닫힘 가로' },
   { value: 'open', label: '펼침' },
   { value: 'book', label: '반쯤 접힘' },
   { value: 'portrait', label: '펼침 세로' },
 ];
 /** 논리 해상도(pt). 바깥 1398×2034px, 안쪽 2670×1878px @3x. */
-const SIZE: Record<Pose, [number, number]> = { closed: [466, 678], open: [890, 626], book: [890, 626], portrait: [626, 890] };
+const SIZE: Record<Pose, [number, number]> = { closed: [466, 678], closedLand: [678, 466], open: [890, 626], book: [890, 626], portrait: [626, 890] };
 
 /**
  * 아이폰 듀오(Apple HIG "Designing for iPhone Duo", 2026-09).
- * 바깥 화면과 안쪽 가로에서는 다이내믹 아일랜드·상태·도구 막대·탭 막대가 뒤쪽 세로 레일에 모인다. 안쪽 세로만 가로 막대.
+ * 바깥 화면과 안쪽 가로에서는 다이내믹 아일랜드·상태·도구 막대·탭 막대가 세로 레일에 모인다. 레일은 카메라를 따라간다
+ * (닫힘 가로에서 카메라가 왼쪽이면 왼쪽). 안쪽 세로만 가로 막대. 근거: Apple "Adjusting bar behavior on iPhone Duo".
  * 닫으면 한 단계(목록 또는 상세), 펴면 두 단계를 나란히. 접고 펴도 선택과 상태는 그대로.
  */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
@@ -29,7 +31,7 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   const k = KANJI[sel];
   const isSaved = saved.has(sel);
   const toggleSave = () => setSaved((s) => (s.has(sel) ? new Set([...s].filter((x) => x !== sel)) : new Set([...s, sel])));
-  const single = pose === 'closed';
+  const single = pose === 'closed' || pose === 'closedLand';
   const rail = pose !== 'portrait';
   const select = (i: number) => (setSel(i), setDetail(true));
 
@@ -37,7 +39,8 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
     <>
       {single && detail && <IconButton icon="chevron_left" label="목록으로" onClick={() => setDetail(false)} />}
       <IconButton icon="bookmark" label={isSaved ? '북마크 해제' : '북마크'} filled={isSaved} onClick={toggleSave} />
-      <IconButton icon="more_horiz" label="더 보기" onClick={() => setAlert(true)} />
+      {/* 도구 항목에 줄임표 아이콘을 쓰지 않는다(시스템 넘침 버튼과 헷갈림). */}
+      <IconButton icon="delete" label="단어장에서 빼기" onClick={() => setAlert(true)} />
     </>
   );
   const listHeader = (
@@ -131,7 +134,8 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
         </div>
       </DeviceStage>
       <p className="fd-caption">
-        {pose === 'closed' && '바깥 5.4″ 466×678pt · compact 폭 · 한 단계만 · 컨트롤은 카메라와 같은 뒤쪽 세로 레일'}
+        {pose === 'closed' && '바깥 5.4″ 466×678pt · compact 폭 · 한 단계만 · 컨트롤은 카메라 쪽 세로 레일'}
+        {pose === 'closedLand' && '바깥 가로 678×466pt · 카메라가 왼쪽이면 레일도 왼쪽(레일은 카메라를 따라간다)'}
         {pose === 'open' && '안쪽 7.6″ 890×626pt · regular 폭 · 목록+상세 · 목록 검색은 목록 위, 상세 동작은 레일'}
         {pose === 'book' && '반쯤 접힘 · 접힘 영역을 비우고 두 칸을 같은 폭으로 · 알림은 뒤쪽 절반으로 이동'}
         {pose === 'portrait' && '안쪽 세로 626×890pt · 세로 공간이 충분해 위·아래 가로 막대로 돌아온다'}
