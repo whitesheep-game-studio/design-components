@@ -3,7 +3,7 @@
 플랫폼별 동작 예제, 코드, AI 구현 명세를 제공하는 컴포넌트 카탈로그.
 
 - 공개 주소: https://whitesheep-game-studio.github.io/design-components/
-- 현재 Web 53개, Mobile 49개, Windows 44개, macOS 42개의 React 예제를 제공합니다. 플랫폼마다 맨 앞 「파운데이션」 묶음에 WSDS 0.2.0 토큰 킷과 아이콘 세트(Material Symbols 102개)가 있습니다. 이 중 98개는 WSDS 0.1.3~0.1.9 명세(Toast, Switch, Slider, Date picker, Snackbar, Filter chips, Data table, Text field, Breadcrumb, Pagination, Badge, Skeleton, 설정 템플릿, Context menu, File upload, Rating, OTP, Tree view 등)를 따릅니다. 모바일에는 다이내믹 아일랜드 4종과 폴더블(아이폰 듀오·갤럭시 폴드) 2종이, 웹에는 번외 터미널 스타일 4종이 있습니다.
+- 현재 Web 61개, Mobile 60개, Windows 51개, macOS 50개의 React 예제를 제공합니다. 목차는 네 플랫폼이 같은 컴포넌트(common/Toc.tsx, WSDS 0.3.4 Table of contents)를 씁니다. 플랫폼마다 맨 앞 「파운데이션」 묶음에 WSDS 0.2.0 토큰 킷과 아이콘 세트(Material Symbols 102개)가 있습니다. 이 중 98개는 WSDS 0.1.3~0.1.9 명세(Toast, Switch, Slider, Date picker, Snackbar, Filter chips, Data table, Text field, Breadcrumb, Pagination, Badge, Skeleton, 설정 템플릿, Context menu, File upload, Rating, OTP, Tree view 등)를 따릅니다. 모바일에는 다이내믹 아일랜드 4종과 폴더블(아이폰 듀오·갤럭시 폴드) 2종이, 웹에는 번외 터미널 스타일 4종이 있습니다.
 - 모바일 앱 셸 7개 화면에서는 React와 Flutter 구현을 모두 실행할 수 있습니다.
 - [카탈로그 구조와 내보내기](docs/catalog-expansion.md)
 

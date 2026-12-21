@@ -84,3 +84,26 @@ test('token kit recomputes contrast in dark mode and icon set filters, resizes a
   await set.locator('.wc-ic-cell').first().click();
   await expect(set.getByRole('status')).toHaveText('visibility 복사함');
 });
+test('table of contents is one component: side tracks scroll, sheet searches and returns focus', async ({ page }) => {
+  await page.goto('#/windows/table-of-contents');
+  const toc = page.locator('.stage .wc-toc').first();
+  const side = toc.getByRole('navigation', { name: '목차' });
+  await expect(side.getByRole('link', { name: '소개' })).toHaveAttribute('aria-current', 'location');
+  await side.getByRole('link', { name: '설정' }).click();
+  await expect(toc.getByRole('heading', { name: '설정' })).toBeFocused();
+  await expect(side.getByRole('link', { name: '설정' })).toHaveAttribute('aria-current', 'location');
+  await page.goto('#/mobile/table-of-contents');
+  const m = page.locator('.stage .wc-toc').first();
+  const trigger = m.getByRole('button', { name: '목차' });
+  await trigger.click();
+  const sheet = m.getByRole('dialog', { name: '목차' });
+  await expect(sheet.getByRole('textbox', { name: '목차에서 찾기' })).toBeFocused();
+  await page.keyboard.type('글꼴');
+  await expect(sheet.getByRole('link')).toHaveCount(1);
+  await sheet.getByRole('link', { name: '글꼴' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(m.getByRole('heading', { name: '글꼴' })).toBeFocused();
+  await m.getByRole('button', { name: '목차' }).click();
+  await page.keyboard.press('Escape');
+  await expect(m.getByRole('button', { name: '목차' })).toBeFocused();
+});
