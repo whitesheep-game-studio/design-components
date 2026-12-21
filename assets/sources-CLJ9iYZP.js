@@ -1,4 +1,4 @@
-import{t as e}from"./index-DRY9AA7z.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-VsB5LbfV.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -2380,6 +2380,256 @@ export function SearchScope({ thumb = false }: { thumb?: boolean } = {}) {
           )}
         </>
       )}
+    </div>
+  );
+}
+`,"./common/Hig2.tsx":`import { useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './common.css';
+import './hig2.css';
+
+/*
+ * WSDS 0.3.5 명세(Collection, Split view, Token field, Page control)의 공통 예제.
+ * 근거: Apple HIG 해당 페이지(확인 2026-12-21). Apple 자산·글꼴·기호는 쓰지 않았다. 색은 --ws-* 의미 색만 쓴다.
+ */
+
+const DECKS: { id: string; title: string; count: number; icon: IconName }[] = [
+  { id: 'n5', title: 'N5 기초 한자', count: 80, icon: 'school' },
+  { id: 'n4', title: 'N4 동사', count: 120, icon: 'translate' },
+  { id: 'season', title: '계절 단어', count: 36, icon: 'eco' },
+  { id: 'food', title: '음식', count: 54, icon: 'restaurant' },
+  { id: 'travel', title: '여행 회화', count: 42, icon: 'flight' },
+  { id: 'num', title: '숫자·세기', count: 28, icon: 'tag' },
+];
+
+/** Collection: 격자/줄 전환, 선택 모드(여러 개), 화살표 키 이동, 위/아래 이동 메뉴(끌기 대체). */
+export function Collection({ thumb = false, desktop = false }: { thumb?: boolean; desktop?: boolean } = {}) {
+  const [items, setItems] = useState(DECKS);
+  const [layout, setLayout] = useState<'grid' | 'row'>('grid');
+  const [selecting, setSelecting] = useState(thumb);
+  const [sel, setSel] = useState<string[]>(thumb ? ['season'] : []);
+  const [moved, setMoved] = useState('');
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const move = (dir: -1 | 1) => {
+    if (sel.length !== 1) return;
+    const i = items.findIndex((d) => d.id === sel[0]);
+    const j = i + dir;
+    if (j < 0 || j >= items.length) return;
+    const next = [...items];
+    [next[i], next[j]] = [next[j], next[i]];
+    setItems(next);
+    setMoved(\`\${next[j].title}을(를) \${j + 1}번째로 옮겼어요.\`);
+  };
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const cols = layout === 'row' ? 1 : 3;
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: layout === 'row' ? 1 : cols, ArrowUp: layout === 'row' ? -1 : -cols }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const n = Math.max(0, Math.min(items.length - 1, i + step));
+    refs.current[n]?.focus();
+  };
+  return (
+    <div className="wc h2-coll">
+      <div className="h2-bar">
+        <div className="hg-seg is-small" role="radiogroup" aria-label="보기">
+          <button role="radio" aria-checked={layout === 'grid'} onClick={() => setLayout('grid')}><Icon name="grid_view" size={18} /> 격자</button>
+          <button role="radio" aria-checked={layout === 'row'} onClick={() => setLayout('row')}><Icon name="view_column" size={18} /> 줄</button>
+        </div>
+        <button className="wc-btn is-text" onClick={() => { setSelecting(!selecting); setSel([]); }}>{selecting ? '완료' : '선택'}</button>
+      </div>
+      {selecting && (
+        <div className="h2-selbar" role="toolbar" aria-label="선택 항목 동작">
+          <span>{sel.length}개 선택{desktop ? ' (⌘/Ctrl·Shift 클릭)' : ''}</span>
+          <button className="wc-btn is-text" disabled={sel.length !== 1} onClick={() => move(-1)}>앞으로 이동</button>
+          <button className="wc-btn is-text" disabled={sel.length !== 1} onClick={() => move(1)}>뒤로 이동</button>
+        </div>
+      )}
+      <div className={\`h2-cells is-\${layout}\`} role="grid" aria-label="단어장" aria-multiselectable={selecting || undefined}>
+        {items.map((d, i) => {
+          const on = sel.includes(d.id);
+          return (
+            <button key={d.id} ref={(el) => { refs.current[i] = el; }} role="gridcell" aria-selected={selecting ? on : undefined}
+              className={\`h2-cell\${on ? ' is-selected' : ''}\`} onKeyDown={(e) => onKey(e, i)}
+              onClick={(e) => (selecting || (desktop && (e.metaKey || e.ctrlKey)) ? (setSelecting(true), toggle(d.id)) : setMoved(\`\${d.title} 열기\`))}>
+              <span className="h2-thumb" aria-hidden="true"><Icon name={d.icon} size={32} /></span>
+              <strong>{d.title}</strong>
+              <small className="wc-muted">{d.count}장</small>
+              {selecting && <span className="h2-check" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p className="wc-muted h2-status" role="status">{moved}</p>
+    </div>
+  );
+}
+
+const MAIL = [
+  { id: 1, from: '스터디 모임', title: '이번 주 N3 범위', body: '이번 주는 동사 て형과 계절 단어 36개를 함께 복습해요.' },
+  { id: 2, from: '하루 한 자', title: '오늘의 한자: 咲', body: '咲く(さく) 꽃이 피다. 예문: 桜が咲いた。' },
+  { id: 3, from: '알림', title: '복습 7일 연속!', body: '꾸준히 하고 있어요. 내일도 5분만 해 볼까요?' },
+];
+
+/** Split view: 세 칸(사이드바·목록·상세), 사이드바 숨김, 구분선 키보드 크기 조절, 좁은 폭 쌓기. */
+export function SplitView({ thumb = false, platform = 'web' }: { thumb?: boolean; platform?: 'web' | 'windows' | 'macos' } = {}) {
+  const [side, setSide] = useState(true);
+  const [folder, setFolder] = useState('받은 편지함');
+  const [cur, setCur] = useState<number | null>(thumb ? 2 : 1);
+  const [w, setW] = useState(38);
+  const [narrow, setNarrow] = useState(false);
+  const onSep = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') setW((v) => Math.max(28, v - 4));
+    else if (e.key === 'ArrowRight') setW((v) => Math.min(55, v + 4));
+    else return;
+    e.preventDefault();
+  };
+  const m = MAIL.find((x) => x.id === cur);
+  const list = (
+    <nav className="h2-pane h2-list" aria-label={\`\${folder} 목록\`}>
+      {MAIL.map((x) => (
+        <button key={x.id} className={\`h2-row\${cur === x.id ? ' is-selected' : ''}\`} aria-current={cur === x.id || undefined} onClick={() => setCur(x.id)}>
+          <strong>{x.from}</strong><span>{x.title}</span>
+        </button>
+      ))}
+    </nav>
+  );
+  const detail = (
+    <main className="h2-pane h2-detail">
+      {narrow && <button className="wc-btn is-text" onClick={() => setCur(null)}><Icon name="arrow_back" size={18} /> {folder}</button>}
+      {m ? <><h3>{m.title}</h3><small className="wc-muted">{m.from}</small><p lang="ko">{m.body}</p></> : <p className="wc-muted">항목을 선택하세요.</p>}
+    </main>
+  );
+  return (
+    <div className={\`wc h2-split is-\${platform}\`}>
+      <div className="h2-bar">
+        <button className="hg-icon-btn" aria-label={side ? '사이드바 숨기기' : '사이드바 보기'} aria-pressed={side} onClick={() => setSide(!side)}><Icon name="side_navigation" size={20} /></button>
+        <strong className="h2-title">메일</strong>
+        <label className="h2-check-label"><input type="checkbox" checked={narrow} onChange={(e) => setNarrow(e.target.checked)} /> 좁은 폭</label>
+      </div>
+      {narrow ? (
+        <div className="h2-panes is-stacked">{cur === null ? list : detail}</div>
+      ) : (
+        <div className="h2-panes">
+          {side && (
+            <nav className="h2-pane h2-side" aria-label="폴더">
+              {['받은 편지함', '별표', '보관함'].map((f) => (
+                <button key={f} className={\`h2-row\${folder === f ? ' is-selected' : ''}\`} aria-current={folder === f || undefined} onClick={() => setFolder(f)}>
+                  <Icon name={f === '별표' ? 'star' : f === '보관함' ? 'archive' : 'inbox'} size={18} /> {f}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div style={{ flexBasis: \`\${w}%\` }} className="h2-listwrap">{list}</div>
+          <div className="h2-sep" role="separator" aria-orientation="vertical" aria-label="목록 폭" aria-valuenow={w} aria-valuemin={28} aria-valuemax={55} tabIndex={0} onKeyDown={onSep} />
+          {detail}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const PEOPLE = ['민지', '서준', '하린', '도윤', '유나'];
+
+/** Token field: Return·쉼표로 토큰, 붙여넣기 분리, Backspace 두 번 삭제, IME 조합 보호, 형식 오류 표시. */
+export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
+  const [tokens, setTokens] = useState<string[]>(thumb ? ['민지', '서준'] : ['민지']);
+  const [text, setText] = useState('');
+  const [armed, setArmed] = useState(false);
+  const [live, setLive] = useState('');
+  const composing = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
+  const add = (raw: string[]) => {
+    const vals = raw.map((v) => v.trim()).filter((v) => v && !tokens.includes(v));
+    if (!vals.length) return;
+    setTokens((t) => [...t, ...vals]);
+    setLive(\`\${vals.join(', ')} 추가, 모두 \${tokens.length + vals.length}명\`);
+    setText('');
+  };
+  const remove = (v: string) => {
+    setTokens((t) => t.filter((x) => x !== v));
+    setLive(\`\${v} 지움\`);
+    input.current?.focus();
+  };
+  const valid = (v: string) => PEOPLE.includes(v) || /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v);
+  const sugg = text.trim() ? PEOPLE.filter((p) => p.includes(text.trim()) && !tokens.includes(p)) : [];
+  return (
+    <div className="wc h2-token">
+      <label className="h2-label" htmlFor="h2-token-input">함께 공부할 사람</label>
+      <div className="h2-tokbox" onClick={() => input.current?.focus()}>
+        <ul className="h2-toks" aria-label={\`추가한 사람 \${tokens.length}명\`}>
+          {tokens.map((t, i) => (
+            <li key={t} className={\`h2-tok\${valid(t) ? '' : ' is-invalid'}\${armed && i === tokens.length - 1 ? ' is-selected' : ''}\`}>
+              {!valid(t) && <Icon name="error" size={14} />}{t}
+              <button aria-label={\`\${t} 지우기\`} onClick={(e) => (e.stopPropagation(), remove(t))}><Icon name="close" size={14} /></button>
+            </li>
+          ))}
+        </ul>
+        <input id="h2-token-input" ref={input} value={text} placeholder={tokens.length ? '' : '이름 또는 이메일'}
+          onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}
+          onChange={(e) => { setText(e.target.value); setArmed(false); }}
+          onPaste={(e) => { const v = e.clipboardData.getData('text'); if (/[,\\n]/.test(v)) { e.preventDefault(); add(v.split(/[,\\n]/)); } }}
+          onKeyDown={(e) => {
+            if (composing.current || e.nativeEvent.isComposing) return;
+            if ((e.key === 'Enter' || e.key === ',') && text.trim()) { e.preventDefault(); add([text]); }
+            else if (e.key === 'Backspace' && !text && tokens.length) {
+              e.preventDefault();
+              if (armed) { remove(tokens[tokens.length - 1]); setArmed(false); } else setArmed(true);
+            }
+          }} />
+      </div>
+      {sugg.length > 0 && (
+        <ul className="wc-card is-list h2-sugg" role="listbox" aria-label="제안">
+          {sugg.map((s) => <li key={s} role="option" aria-selected={false}><button onClick={() => add([s])}><Icon name="person" size={18} /> {s}</button></li>)}
+        </ul>
+      )}
+      <small className="wc-muted">Return·쉼표로 추가, 여러 명은 쉼표로 붙여 넣기. 빈 칸에서 Backspace 두 번이면 마지막 사람을 지워요.</small>
+      <p className="h2-sr" role="status" aria-live="polite">{live}</p>
+    </div>
+  );
+}
+
+const PAGES: { icon: IconName; title: string; body: string }[] = [
+  { icon: 'style', title: '카드로 외워요', body: '하루 5분, 카드를 넘기며 단어를 익혀요.' },
+  { icon: 'notifications', title: '복습 시간을 알려요', body: '잊어버릴 즈음 알려 드려요. 설정에서 끌 수 있어요.' },
+  { icon: 'bar_chart', title: '얼마나 늘었는지 봐요', body: '주간 학습 시간과 외운 단어 수를 보여 드려요.' },
+  { icon: 'check_circle', title: '준비 끝', body: '첫 단어장을 골라 시작해요.' },
+];
+
+/** Page control: 점 표시(현재만 강조), 점 누르면 한 쪽 이동, 화살표 키·조절 요소, 많으면 숫자로. */
+export function PageControl({ thumb = false, many = false }: { thumb?: boolean; many?: boolean } = {}) {
+  const total = many ? 24 : PAGES.length;
+  const [i, setI] = useState(thumb ? 1 : 0);
+  const go = (n: number) => setI(Math.max(0, Math.min(total - 1, n)));
+  const p = PAGES[i % PAGES.length];
+  return (
+    <div className="wc h2-pc">
+      <div className="h2-page" aria-live="polite">
+        <Icon name={p.icon} size={40} />
+        <h3>{many ? \`사진 \${i + 1}\` : p.title}</h3>
+        {!many && <p className="wc-muted">{p.body}</p>}
+      </div>
+      {many ? (
+        <div className="h2-dots is-count" role="slider" tabIndex={0} aria-label="쪽" aria-valuemin={1} aria-valuemax={total} aria-valuenow={i + 1} aria-valuetext={\`\${i + 1}쪽, 전체 \${total}쪽\`}
+          onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); go(i - 1); } }}>
+          <button aria-label="이전 쪽" onClick={() => go(i - 1)} tabIndex={-1}><Icon name="chevron_left" size={18} /></button>
+          <span>{i + 1} / {total}</span>
+          <button aria-label="다음 쪽" onClick={() => go(i + 1)} tabIndex={-1}><Icon name="chevron_right" size={18} /></button>
+        </div>
+      ) : (
+        <div className="h2-dots" role="slider" tabIndex={0} aria-label="쪽" aria-valuemin={1} aria-valuemax={total} aria-valuenow={i + 1} aria-valuetext={\`\${i + 1}쪽, 전체 \${total}쪽\`}
+          onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); go(i - 1); } }}>
+          {Array.from({ length: total }, (_, n) => (
+            <span key={n} className={\`h2-dot\${n === i ? ' is-current' : ''}\`} onClick={() => go(n > i ? i + 1 : n < i ? i - 1 : i)} aria-hidden="true" />
+          ))}
+        </div>
+      )}
+      <div className="h2-pc-actions">
+        <button className="wc-btn is-text" disabled={i === 0} onClick={() => go(i - 1)}>이전</button>
+        <button className="wc-btn is-filled" onClick={() => go(i + 1)} disabled={i === total - 1}>{i === total - 1 ? '시작하기' : '다음'}</button>
+      </div>
     </div>
   );
 }
@@ -8118,6 +8368,72 @@ export function TableOfContents({ wide: initialWide = true, thumb = false }: { w
 .hg-panel-body input[type='range'] {
   accent-color: var(--ws-primary);
 }
+`,"./common/hig2.css":`/* WSDS 0.3.5 Collection · Split view · Token field · Page control. 색은 --ws-* 의미 색만. */
+.h2-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.h2-bar .h2-title { flex: 1; }
+.h2-status { min-height: 1.2em; margin: 6px 0 0; font-size: var(--ws-text-caption, 12px); }
+.h2-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.h2-coll .h2-bar { justify-content: space-between; }
+.h2-selbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px; margin-bottom: 8px; border-radius: var(--ws-radius-md, 8px); background: var(--ws-surface-low); font-size: var(--ws-text-label, 14px); flex-wrap: wrap; }
+.h2-selbar span { flex: 1; }
+.h2-cells { display: grid; gap: 12px; }
+.h2-cells.is-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.h2-cells.is-row { grid-auto-flow: column; grid-auto-columns: 120px; overflow-x: auto; padding-bottom: 4px; }
+.wc .h2-cell { position: relative; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px; border: 1px solid var(--ws-outline-variant); border-radius: var(--ws-radius-lg, 12px); background: var(--ws-surface); color: var(--ws-on); cursor: pointer; min-height: 48px; font: inherit; transition: transform var(--ws-dur-fast, 100ms) var(--ws-ease, ease); }
+.wc .h2-cell:hover { background: var(--ws-hover, var(--ws-surface-low)); }
+.wc .h2-cell:focus-visible { outline: none; background: var(--ws-selected); box-shadow: 0 0 0 2px var(--ws-primary); }
+.wc .h2-cell.is-selected { border-color: var(--ws-primary); background: var(--ws-selected); }
+.wc .h2-cell strong { font-size: var(--ws-text-label, 14px); }
+.h2-thumb { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--ws-radius-md, 8px); background: var(--ws-surface-low); color: var(--ws-primary); margin-bottom: 4px; }
+.h2-check { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ws-outline-variant); background: var(--ws-surface); display: grid; place-items: center; }
+.h2-cell.is-selected .h2-check { background: var(--ws-primary); border-color: var(--ws-primary); color: var(--ws-on-primary); }
+
+.h2-split .h2-panes { display: flex; min-height: 220px; border: 1px solid var(--ws-outline-variant); border-radius: var(--ws-radius-lg, 12px); overflow: hidden; background: var(--ws-bg, var(--ws-surface)); }
+.h2-split .h2-panes.is-stacked { display: block; }
+.h2-pane { display: flex; flex-direction: column; gap: 2px; padding: 8px; min-width: 0; }
+.h2-side { flex: 0 0 140px; background: var(--ws-surface-low); border-right: 1px solid var(--ws-divider, var(--ws-outline-variant)); }
+.h2-listwrap { flex-shrink: 0; min-width: 0; }
+.h2-list { height: 100%; }
+.h2-detail { flex: 1; padding: 12px 16px; }
+.h2-detail h3 { margin: 0; font-size: 16px; }
+.wc .h2-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px; border: 0; border-radius: var(--ws-radius-md, 8px); background: transparent; color: var(--ws-on); font: inherit; font-size: var(--ws-text-label, 14px); cursor: pointer; min-height: 40px; }
+.h2-side .h2-row { flex-direction: row; align-items: center; gap: 8px; }
+.h2-row span { color: var(--ws-on-variant); font-size: var(--ws-text-caption, 12px); }
+.wc .h2-row:hover { background: var(--ws-hover, var(--ws-surface-low)); }
+.wc .h2-row.is-selected { background: var(--ws-selected); font-weight: var(--ws-weight-semibold, 600); }
+.h2-row:focus-visible, .h2-sep:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: -2px; }
+.h2-sep { flex: 0 0 6px; cursor: col-resize; background: linear-gradient(var(--ws-divider, var(--ws-outline-variant)), var(--ws-divider, var(--ws-outline-variant))) center / 1px 100% no-repeat; }
+.h2-check-label { display: flex; align-items: center; gap: 4px; font-size: var(--ws-text-caption, 12px); color: var(--ws-on-variant); }
+.h2-split.is-macos .h2-side { background: color-mix(in srgb, var(--ws-surface-low) 80%, transparent); }
+
+.h2-token { display: flex; flex-direction: column; gap: 6px; position: relative; }
+.h2-label { font-size: var(--ws-text-label, 14px); font-weight: var(--ws-weight-semibold, 600); }
+.h2-tokbox { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--ws-outline-variant); border-radius: var(--ws-radius-md, 8px); background: var(--ws-surface); cursor: text; }
+.h2-tokbox:focus-within { border-color: var(--ws-primary); box-shadow: 0 0 0 1px var(--ws-primary); }
+.h2-toks { display: contents; list-style: none; margin: 0; padding: 0; }
+.h2-tok { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border-radius: var(--ws-radius-full, 999px); background: var(--ws-surface-low); color: var(--ws-on); font-size: var(--ws-text-label, 14px); }
+.h2-tok.is-selected { background: var(--ws-selected); box-shadow: 0 0 0 2px var(--ws-primary); }
+.h2-tok.is-invalid { color: var(--ws-danger); box-shadow: inset 0 0 0 1px currentColor; }
+.wc .h2-tok button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.h2-tok button:hover { background: var(--ws-hover, var(--ws-surface)); }
+.h2-tokbox input { flex: 1; min-width: 80px; border: 0; outline: 0; background: transparent; color: var(--ws-on); font: inherit; padding: 4px; }
+.h2-sugg { margin: 0; padding: 4px; list-style: none; }
+.wc .h2-sugg button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border: 0; background: transparent; color: var(--ws-on); font: inherit; cursor: pointer; border-radius: var(--ws-radius-md, 8px); }
+.h2-sugg button:hover { background: var(--ws-hover, var(--ws-surface-low)); }
+
+.h2-pc { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.h2-page { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-height: 150px; padding: 16px; width: 100%; border-radius: var(--ws-radius-xl, 16px); background: var(--ws-surface-low); color: var(--ws-primary); }
+.h2-page h3 { margin: 4px 0 0; color: var(--ws-on); font-size: 17px; }
+.h2-page p { margin: 0; }
+.h2-dots { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: var(--ws-radius-full, 999px); background: var(--ws-surface-low); }
+.h2-dots:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.h2-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ws-outline-variant); cursor: pointer; transition: width var(--ws-dur-fast, 100ms) var(--ws-ease, ease); }
+.h2-dot.is-current { width: 20px; border-radius: 4px; background: var(--ws-primary); }
+.h2-dots.is-count { gap: 4px; font-variant-numeric: tabular-nums; font-size: var(--ws-text-label, 14px); }
+.wc .h2-dots.is-count button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--ws-on); cursor: pointer; }
+.h2-pc-actions { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .h2-cell, .h2-dot { transition: none; } }
 `,"./macos/Alert.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
 
 export function Alert(props: ActionProps = {}) {
@@ -8198,6 +8514,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Chart thumb={thumb} />;
 }
+`,"./macos/HigCollection.tsx":`import { Collection } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Collection thumb={thumb} desktop />;
+}
 `,"./macos/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 macos 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -8227,6 +8549,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 0.3.3 예제. 동작은 common/Hig.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Panel thumb={thumb} />;
+}
+`,"./macos/HigSplitView.tsx":`import { SplitView } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <SplitView thumb={thumb} platform="macos" />;
 }
 `,"./macos/HigWidget.tsx":`import { Widget } from '../common/Hig';
 
@@ -9670,6 +9998,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Chart thumb={thumb} />;
 }
+`,"./mobile/HigCollection.tsx":`import { Collection } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Collection thumb={thumb} />;
+}
 `,"./mobile/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -9700,6 +10034,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Notification thumb={thumb} />;
 }
+`,"./mobile/HigPageControl.tsx":`import { PageControl } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PageControl thumb={thumb} />;
+}
 `,"./mobile/HigSearchScope.tsx":`import { SearchScope } from '../common/Hig';
 
 /** WSDS 0.3.3 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -9711,6 +10051,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ShareSheet thumb={thumb} />;
+}
+`,"./mobile/HigTokenField.tsx":`import { TokenField } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenField thumb={thumb} />;
 }
 `,"./mobile/HigWidget.tsx":`import { Widget } from '../common/Hig';
 
@@ -11845,6 +12191,12 @@ export { HelpPanel as Demo };
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Chart thumb={thumb} />;
 }
+`,"./web/HigCollection.tsx":`import { Collection } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Collection thumb={thumb} />;
+}
 `,"./web/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -11869,6 +12221,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ImageView thumb={thumb} />;
 }
+`,"./web/HigPageControl.tsx":`import { PageControl } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PageControl thumb={thumb} />;
+}
 `,"./web/HigPopover.tsx":`import { Popover } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -11886,6 +12244,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 0.3.2 명세의 web 예제. 동작은 common/Hig.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ShareSheet thumb={thumb} native={false} />;
+}
+`,"./web/HigSplitView.tsx":`import { SplitView } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <SplitView thumb={thumb} platform="web" />;
+}
+`,"./web/HigTokenField.tsx":`import { TokenField } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenField thumb={thumb} />;
 }
 `,"./web/IconSet.tsx":`import { IconSet } from '../common/Foundations';
 
@@ -13160,6 +13530,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Chart thumb={thumb} />;
 }
+`,"./windows/HigCollection.tsx":`import { Collection } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Collection thumb={thumb} desktop />;
+}
 `,"./windows/HigColorPicker.tsx":`import { ColorPicker } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
@@ -13184,11 +13560,29 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ImageView thumb={thumb} />;
 }
+`,"./windows/HigPageControl.tsx":`import { PageControl } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PageControl thumb={thumb} />;
+}
 `,"./windows/HigPopover.tsx":`import { Popover } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 windows 예제. 동작은 common/Hig.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <Popover thumb={thumb} />;
+}
+`,"./windows/HigSplitView.tsx":`import { SplitView } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <SplitView thumb={thumb} platform="windows" />;
+}
+`,"./windows/HigTokenField.tsx":`import { TokenField } from '../common/Hig2';
+
+/** WSDS 0.3.5 예제. 동작은 common/Hig2.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TokenField thumb={thumb} />;
 }
 `,"./windows/IconSet.tsx":`import { IconSet } from '../common/Foundations';
 
