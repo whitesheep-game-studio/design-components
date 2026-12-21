@@ -1,0 +1,5051 @@
+import{t as e}from"./index-CiR1rotl.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import { useOverlay } from './a11y';
+import './patterns.css';
+export type ActionProps = {
+  thumb?: boolean;
+  onChange?: (value: string) => void;
+  title?: string;
+  trigger?: string;
+  actions?: string[];
+};
+export function ActionDialog({
+  thumb = false,
+  onChange,
+  title,
+  trigger,
+  actions,
+  className,
+}: ActionProps & { className: string }) {
+  const [open, show] = useState(thumb);
+  const [result, setResult] = useState('');
+  const overlay = useOverlay<HTMLElement>(open, () => show(false));
+  return (
+    <div className={'ws-pattern ' + className}>
+      <button type="button" className="primary" onClick={() => show(true)}>
+        {trigger}
+      </button>
+      <output>{result}</output>
+      {open && (
+        <div
+          className="shade"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) show(false);
+          }}
+        >
+          <article role="dialog" aria-modal="true" aria-label={title} {...overlay}>
+            <strong>{title}</strong>
+            <div className="row">
+              <button type="button" onClick={() => show(false)}>
+                취소
+              </button>
+              {actions?.map((label, i) => (
+                <button
+                  type="button"
+                  className={i === actions.length - 1 ? 'primary' : ''}
+                  key={label}
+                  onClick={() => {
+                    setResult(label + ' 선택');
+                    onChange?.(label);
+                    show(false);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </article>
+        </div>
+      )}
+    </div>
+  );
+}
+`,"./Icon.tsx":`import { icons } from './icons.generated';
+
+export type IconName = keyof typeof icons;
+export type IconProps = {
+  name: IconName;
+  /** 한 변 길이(px). 기본 24. */
+  size?: number;
+  /** 채운 모양. 선택된 탭·찜처럼 "켜진" 상태에 쓴다. */
+  filled?: boolean;
+  /** 주면 이미지로 읽힌다. 없으면 장식으로 숨긴다. */
+  title?: string;
+  className?: string;
+};
+
+/** Material Symbols 아이콘. 색은 글자색(currentColor)을 따른다. */
+export function Icon({ name, size = 24, filled = false, title, className }: IconProps) {
+  return (
+    <svg
+      className={\`ws-icon\${className ? \` \${className}\` : ''}\`}
+      width={size}
+      height={size}
+      viewBox="0 -960 960 960"
+      fill="currentColor"
+      role={title ? 'img' : undefined}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+    >
+      {title && <title>{title}</title>}
+      <path d={icons[name][filled ? 1 : 0]} />
+    </svg>
+  );
+}
+`,"./SelectionPanel.tsx":`import { useState, type ReactNode } from 'react';
+import './patterns.css';
+
+export type PanelProps = {
+  options?: { label: string; content: ReactNode }[];
+  onChange?: (value: string) => void;
+  thumb?: boolean;
+};
+
+export function SelectionPanel({
+  options,
+  onChange,
+  className,
+  vertical = false,
+}: Required<Pick<PanelProps, 'options'>> & PanelProps & { className: string; vertical?: boolean }) {
+  const [index, setIndex] = useState(0);
+  const selected = options[index] ?? options[0];
+  return (
+    <div className={'ws-pattern ' + className}>
+      <div className={vertical ? 'split' : undefined}>
+        <nav className={vertical ? 'rail' : undefined}>
+          {options.map((option, i) => (
+            <button
+              type="button"
+              key={option.label}
+              aria-pressed={selected === option}
+              onClick={() => {
+                setIndex(i);
+                onChange?.(option.label);
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </nav>
+        <article aria-live="polite">{selected?.content}</article>
+      </div>
+    </div>
+  );
+}
+`,"./a11y.ts":`import { useEffect, useRef } from 'react';
+import type { KeyboardEvent, RefObject } from 'react';
+
+export const FOCUSABLE =
+  'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])';
+
+/**
+ * 겹쳐 뜨는 것(대화상자·시트·메뉴) 공통 동작.
+ * 열리면 안쪽 첫 요소로 초점을 옮기고, Tab 은 안에서만 돌며, Esc 로 닫고, 닫히면 부른 곳으로 초점을 돌려준다.
+ * 반환한 ref 와 onKeyDown 을 겹쳐 뜨는 요소에 붙인다.
+ */
+export function useOverlay<T extends HTMLElement>(
+  open: boolean,
+  onClose: () => void,
+  options: { trap?: boolean; initialFocus?: string } = {},
+): { ref: RefObject<T | null>; onKeyDown: (event: KeyboardEvent) => void } {
+  const ref = useRef<T | null>(null);
+  const { trap = true, initialFocus } = options;
+  useEffect(() => {
+    const root = ref.current;
+    // inert 안(카탈로그 축소 미리보기 등)에서는 초점을 건드리지 않는다.
+    if (!open || !root || root.closest('[inert]')) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const target = (initialFocus ? root.querySelector<HTMLElement>(initialFocus) : null) ?? root.querySelector<HTMLElement>(FOCUSABLE) ?? root;
+    target.focus({ preventScroll: true });
+    return () => {
+      const active = document.activeElement;
+      if (previous?.isConnected && (!active || active === document.body || root.contains(active))) previous.focus({ preventScroll: true });
+    };
+  }, [open, initialFocus]);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (!trap || event.key !== 'Tab' || !ref.current) return;
+    const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null || el === document.activeElement);
+    if (!items.length) { event.preventDefault(); return; }
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+  return { ref, onKeyDown };
+}
+
+/**
+ * 화살표 키로 형제 사이 초점 이동(탭 목록·메뉴·세그먼트·툴바·트리).
+ * onKeyDown 에서 부른다. selector 는 이동 대상(예: '[role="tab"]').
+ */
+export function rovingKeyDown(
+  event: KeyboardEvent,
+  options: { selector: string; orientation?: 'horizontal' | 'vertical' | 'both'; loop?: boolean; onMove?: (element: HTMLElement, index: number) => void },
+): void {
+  const { selector, orientation = 'horizontal', loop = true, onMove } = options;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(selector)).filter(el => !el.hasAttribute('disabled') && el.getAttribute('aria-disabled') !== 'true');
+  if (!items.length) return;
+  const current = items.indexOf(document.activeElement as HTMLElement);
+  const horizontal = orientation !== 'vertical';
+  const vertical = orientation !== 'horizontal';
+  let next = -1;
+  if ((horizontal && event.key === 'ArrowRight') || (vertical && event.key === 'ArrowDown')) next = current + 1;
+  else if ((horizontal && event.key === 'ArrowLeft') || (vertical && event.key === 'ArrowUp')) next = current - 1;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = items.length - 1;
+  else return;
+  if (next < 0) next = loop ? items.length - 1 : 0;
+  if (next >= items.length) next = loop ? 0 : items.length - 1;
+  event.preventDefault();
+  items[next].focus();
+  onMove?.(items[next], next);
+}
+`,"./common/Display.tsx":`import { useId, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { rovingKeyDown, useOverlay } from '../a11y';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './common.css';
+
+const HUES = [210, 150, 30, 280, 350, 90];
+/** 이미지 → 이니셜 → 기본 아이콘 순으로 대체한다. 이름이 옆에 있으면 장식으로 둔다. */
+export function Avatar({
+  name,
+  src,
+  size = 'md',
+  presence,
+  decorative = false,
+}: {
+  name?: string;
+  src?: string;
+  size?: 'sm' | 'md' | 'lg';
+  presence?: 'online' | 'away' | 'offline';
+  decorative?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const initials = name
+    ? name
+        .trim()
+        .slice(0, name.match(/^[A-Za-z]/) ? 2 : 1)
+        .toUpperCase()
+    : '';
+  const hue = name ? HUES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length] : 0;
+  const label = decorative
+    ? undefined
+    : [name ?? '이름 없음', presence && { online: '접속 중', away: '자리 비움', offline: '오프라인' }[presence]].filter(Boolean).join(', ');
+  return (
+    <span
+      className={'wc-avatar is-' + size}
+      role={decorative ? undefined : 'img'}
+      aria-label={label}
+      aria-hidden={decorative || undefined}
+      style={{ ['--hue' as string]: hue }}
+    >
+      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials ? <span>{initials}</span> : <Icon name="person" size={20} />}
+      {presence && <i className={'wc-presence is-' + presence} />}
+    </span>
+  );
+}
+
+export function AvatarDemo() {
+  const people = ['김하늘', '이도윤', 'Alex Kim', '박서연', '최민준', '정유나'];
+  return (
+    <div className="wc wc-avatar-sample">
+      <div className="wc-card">
+        <div className="wc-row">
+          <Avatar name="김하늘" size="lg" presence="online" />
+          <Avatar name="Alex Kim" presence="away" />
+          <Avatar name="이도윤" src="/not-found.png" size="sm" />
+          <Avatar />
+        </div>
+        <div className="wc-row">
+          <div className="wc-avatar-group" role="group" aria-label={\`참여자 \${people.length}명: \${people.join(', ')}\`}>
+            {people.slice(0, 4).map((p) => (
+              <Avatar key={p} name={p} size="sm" decorative />
+            ))}
+            <span className="wc-avatar is-sm is-more" aria-hidden="true">
+              +{people.length - 4}
+            </span>
+          </div>
+          <span className="wc-muted">참여자 {people.length}명</span>
+        </div>
+        <div className="wc-row">
+          <Avatar name="김하늘" decorative />
+          <span>
+            <strong>김하늘</strong> · <span className="wc-muted">접속 중</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const MAIL = [
+  { from: '이도윤', title: '1분기 일정 공유', text: '첫 주 회의를 화요일로 옮겨요.', time: '09:12', unread: true },
+  { from: 'Alex Kim', title: 'Design review notes', text: 'Updated the tab spacing per feedback.', time: '어제', unread: false },
+  { from: '박서연', title: '견적서 확인 부탁드려요', text: '첨부 파일 2개', time: '12월 18일', unread: false },
+];
+/** 같은 구조의 반복 행. 행 전체가 하나의 터치 대상이고, 안쪽 스위치는 별도 대상이다. */
+export function ListItem() {
+  const id = useId();
+  const [selected, setSelected] = useState(0);
+  const [pinned, setPinned] = useState<Record<number, boolean>>({ 0: true });
+  return (
+    <div className="wc wc-list-sample">
+      <ul
+        className="wc-list wc-card is-list"
+        role="listbox"
+        aria-label="받은 메일"
+        tabIndex={0}
+        aria-activedescendant={id + 'm' + selected}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setSelected((s) => Math.min(MAIL.length - 1, s + 1));
+          }
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setSelected((s) => Math.max(0, s - 1));
+          }
+        }}
+      >
+        {MAIL.map((m, i) => (
+          <li
+            key={m.title}
+            id={id + 'm' + i}
+            role="option"
+            aria-selected={i === selected}
+            className={i === selected ? 'is-selected' : ''}
+            onClick={() => setSelected(i)}
+          >
+            <Avatar name={m.from} decorative />
+            <div className="wc-list-text">
+              <strong>
+                {m.unread && <i className="wc-dot" aria-label="읽지 않음" role="img" />}
+                {m.title}
+              </strong>
+              <span>
+                {m.from} · {m.text}
+              </span>
+            </div>
+            <time>{m.time}</time>
+          </li>
+        ))}
+      </ul>
+      <h4>설정 목록</h4>
+      <ul className="wc-list wc-card is-list">
+        {['상단 고정 표시', '미리보기 두 줄'].map((label, i) => (
+          <li key={label}>
+            <div className="wc-list-text">
+              <span id={id + 's' + i} className="wc-list-title">
+                {label}
+              </span>
+            </div>
+            <button
+              role="switch"
+              className="wc-switch"
+              aria-checked={!!pinned[i]}
+              aria-labelledby={id + 's' + i}
+              onClick={() => setPinned((p) => ({ ...p, [i]: !p[i] }))}
+            >
+              <span aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+        <li>
+          <a href="#" className="wc-list-link" onClick={(e) => e.preventDefault()}>
+            <div className="wc-list-text">
+              <span className="wc-list-title">차단 목록</span>
+              <span>3명</span>
+            </div>
+            <Icon name="chevron_right" />
+          </a>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+type Kind = 'first-use' | 'no-results' | 'cleared' | 'error';
+const EMPTY: Record<Kind, { icon: IconName; title: string; text: string; action: string; extra?: string }> = {
+  'first-use': {
+    icon: 'folder_open',
+    title: '아직 프로젝트가 없어요',
+    text: '프로젝트를 만들면 팀원과 할 일을 나눌 수 있어요.',
+    action: '첫 프로젝트 만들기',
+    extra: '가져오기',
+  },
+  'no-results': { icon: 'search_off', title: '"견적"에 맞는 결과가 없어요', text: '철자를 확인하거나 필터를 해제해 보세요.', action: '필터 해제' },
+  cleared: { icon: 'task_alt', title: '모두 처리했어요', text: '새 알림이 오면 여기에 보여요.', action: '지난 알림 보기' },
+  error: { icon: 'cloud_off', title: '목록을 불러오지 못했어요', text: '연결을 확인한 뒤 다시 시도해 주세요.', action: '다시 시도' },
+};
+/** 보여줄 내용이 없을 때 이유와 다음 동작 하나를 안내한다. */
+export function EmptyState() {
+  const [kind, setKind] = useState<Kind>('first-use');
+  const e = EMPTY[kind];
+  return (
+    <div className="wc wc-empty-sample">
+      <div
+        role="radiogroup"
+        aria-label="상황"
+        className="wc-chips"
+        onKeyDown={(ev) => rovingKeyDown(ev, { selector: '[role="radio"]', onMove: (el) => el.click() })}
+      >
+        {(Object.keys(EMPTY) as Kind[]).map((k) => (
+          <button key={k} className="wc-chip" role="radio" aria-checked={k === kind} tabIndex={k === kind ? 0 : -1} onClick={() => setKind(k)}>
+            {{ 'first-use': '처음 사용', 'no-results': '결과 없음', cleared: '모두 처리', error: '오류' }[k]}
+          </button>
+        ))}
+      </div>
+      <div className="wc-empty">
+        <span className="wc-empty-icon">
+          <Icon name={e.icon} size={32} />
+        </span>
+        <h3>{e.title}</h3>
+        <p>{e.text}</p>
+        <button className="wc-btn is-filled">{e.action}</button>
+        {e.extra && (
+          <a href="#" className="wc-link" onClick={(ev) => ev.preventDefault()}>
+            {e.extra}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const fmt = (d: Date) => \`\${d.getFullYear()}-\${pad(d.getMonth() + 1)}-\${pad(d.getDate())}\`;
+const sameDay = (a: Date, b: Date) => fmt(a) === fmt(b);
+/** 직접 입력과 달력 선택을 모두 허용. 범위 밖 날짜는 고를 수 없다. */
+export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; sheet?: boolean } = {}) {
+  const id = useId();
+  const today = useMemo(() => new Date(2026, 11, 21), []);
+  const min = useMemo(() => new Date(2026, 11, 21), []);
+  const max = useMemo(() => new Date(2027, 2, 31), []);
+  const [value, setValue] = useState<Date | null>(new Date(2026, 11, 24));
+  const [text, setText] = useState('2026-12-24');
+  const [error, setError] = useState('');
+  const [open, setOpen] = useState(thumb);
+  const [focus, setFocus] = useState<Date>(new Date(2026, 11, 24));
+  const trigger = useRef<HTMLButtonElement>(null);
+  const grid = useRef<HTMLTableElement>(null);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open && !thumb, close, { initialFocus: '[tabindex="0"][data-day]' });
+  const disabled = (d: Date) => d < min || d > max;
+  const pick = (d: Date) => {
+    if (disabled(d)) return;
+    setValue(d);
+    setText(fmt(d));
+    setError('');
+    close();
+  };
+  const move = (d: Date) => {
+    setFocus(d);
+    requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(\`[data-day="\${fmt(d)}"]\`)?.focus());
+  };
+  const shift = (days: number) => {
+    const d = new Date(focus);
+    d.setDate(d.getDate() + days);
+    move(d);
+  };
+  const shiftMonth = (m: number) => {
+    const d = new Date(focus);
+    d.setMonth(d.getMonth() + m);
+    move(d);
+  };
+  const keys = (e: KeyboardEvent) => {
+    const map: Record<string, () => void> = {
+      ArrowLeft: () => shift(-1),
+      ArrowRight: () => shift(1),
+      ArrowUp: () => shift(-7),
+      ArrowDown: () => shift(7),
+      PageUp: () => shiftMonth(-1),
+      PageDown: () => shiftMonth(1),
+      Home: () => shift(-focus.getDay()),
+      End: () => shift(6 - focus.getDay()),
+      Enter: () => pick(focus),
+      ' ': () => pick(focus),
+    };
+    if (map[e.key]) {
+      e.preventDefault();
+      map[e.key]();
+    }
+  };
+  const first = new Date(focus.getFullYear(), focus.getMonth(), 1);
+  const start = new Date(first);
+  start.setDate(1 - first.getDay());
+  const weeks = Array.from({ length: 6 }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => {
+      const x = new Date(start);
+      x.setDate(start.getDate() + w * 7 + d);
+      return x;
+    }),
+  );
+  const parse = (s: string) => {
+    setText(s);
+    const m = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if (!m) {
+      setError(s ? 'YYYY-MM-DD 형식으로 입력해 주세요.' : '');
+      return;
+    }
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (disabled(d)) {
+      setError('오늘부터 2027-03-31까지 고를 수 있어요.');
+      return;
+    }
+    setError('');
+    setValue(d);
+    setFocus(d);
+  };
+  return (
+    <div className={'wc wc-date-sample' + (sheet ? ' is-sheet' : '')}>
+      <label htmlFor={id + 'i'}>방문 예약일</label>
+      <div className="wc-row">
+        <input
+          className="wc-input"
+          id={id + 'i'}
+          value={text}
+          inputMode="numeric"
+          placeholder="YYYY-MM-DD"
+          aria-invalid={!!error}
+          aria-describedby={id + 'h'}
+          onChange={(e) => parse(e.target.value)}
+        />
+        <button
+          ref={trigger}
+          className="wc-icon-btn is-outline"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label="달력에서 고르기"
+          onClick={() => {
+            if (value) setFocus(value);
+            setOpen(!open);
+          }}
+        >
+          <Icon name="calendar_month" size={20} />
+        </button>
+      </div>
+      <small id={id + 'h'} className={error ? 'wc-error' : 'wc-muted'}>
+        {error || '오늘부터 2027-03-31까지'}
+      </small>
+      {open && (
+        <div className="wc-calendar" role="dialog" aria-modal={sheet} aria-label="날짜 선택" ref={ref} onKeyDown={onKeyDown}>
+          <div className="wc-cal-head">
+            <button className="wc-icon-btn" aria-label="이전 달" onClick={() => shiftMonth(-1)}>
+              <Icon name="chevron_left" />
+            </button>
+            <strong aria-live="polite">
+              {focus.getFullYear()}년 {focus.getMonth() + 1}월
+            </strong>
+            <button className="wc-icon-btn" aria-label="다음 달" onClick={() => shiftMonth(1)}>
+              <Icon name="chevron_right" />
+            </button>
+          </div>
+          <table role="grid" ref={grid} onKeyDown={keys}>
+            <thead>
+              <tr>
+                {['일', '월', '화', '수', '목', '금', '토'].map((d) => (
+                  <th key={d} scope="col">
+                    {d}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {weeks.map((week, w) => (
+                <tr key={w}>
+                  {week.map((d) => {
+                    const outside = d.getMonth() !== focus.getMonth();
+                    const sel = !!value && sameDay(d, value);
+                    return (
+                      <td key={fmt(d)} role="gridcell" aria-selected={sel}>
+                        <button
+                          data-day={fmt(d)}
+                          tabIndex={sameDay(d, focus) ? 0 : -1}
+                          disabled={disabled(d)}
+                          className={[outside && 'is-outside', sel && 'is-selected', sameDay(d, today) && 'is-today'].filter(Boolean).join(' ')}
+                          aria-label={\`\${d.getFullYear()}년 \${d.getMonth() + 1}월 \${d.getDate()}일\${sameDay(d, today) ? ', 오늘' : ''}\`}
+                          onClick={() => pick(d)}
+                        >
+                          {d.getDate()}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="wc-row wc-cal-foot">
+            <button className="wc-btn is-text" onClick={() => move(today)}>
+              오늘
+            </button>
+            <button className="wc-btn is-text" onClick={close}>
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+`,"./common/Feedback.tsx":`import { useEffect, useId, useRef, useState } from 'react';
+import { Icon } from '../Icon';
+import { Avatar } from './Display';
+import type { IconName } from '../Icon';
+import './common.css';
+
+/** 결과만 알리고 스스로 사라지는 알림. 포인터·초점이 머무르면 멈춘다. */
+export function Toast({ thumb = false }: { thumb?: boolean } = {}) {
+  const [message, setMessage] = useState(thumb ? '초대 링크를 복사했어요.' : '');
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (!message || paused || thumb) return;
+    const timer = setTimeout(() => setMessage(''), Math.max(4000, message.length * 120));
+    return () => clearTimeout(timer);
+  }, [message, paused, thumb]);
+  return (
+    <div className="wc wc-toast-sample">
+      <div className="wc-row">
+        <button className="wc-btn is-tonal" onClick={() => setMessage('초대 링크를 복사했어요.')}>
+          링크 복사
+        </button>
+        <button className="wc-btn is-filled" onClick={() => setMessage('설정을 저장했어요.')}>
+          설정 저장
+        </button>
+      </div>
+      <div className="wc-toast-region" role="status" aria-live="polite">
+        {message && (
+          <div
+            className="wc-toast"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+          >
+            <Icon name="check_circle" size={20} />
+            <span>{message}</span>
+            <button className="wc-icon" aria-label="알림 닫기" onClick={() => setMessage('')}>
+              <Icon name="close" size={20} />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type Tone = 'info' | 'warning' | 'error' | 'success';
+const BANNERS: Record<Tone, { icon: IconName; title: string; text: string; action: string }> = {
+  warning: { icon: 'cloud_off', title: '오프라인 상태예요', text: '변경 사항은 기기에 저장되고 연결되면 동기화돼요.', action: '다시 연결' },
+  error: { icon: 'error', title: '구독 결제에 실패했어요', text: '결제 수단을 바꾸지 않으면 3일 뒤 프리미엄 기능이 꺼져요.', action: '결제 수단 변경' },
+  info: { icon: 'info', title: '12월 24일 02:00에 점검해요', text: '약 30분 동안 동기화가 멈춰요.', action: '자세히' },
+  success: { icon: 'check_circle', title: '모든 기기가 동기화됐어요', text: '마지막 동기화 1분 전.', action: '기록 보기' },
+};
+/** 해결될 때까지 유지되는 상태 안내. Windows 의 InfoBar 에 해당한다. */
+export function Banner() {
+  const [tone, setTone] = useState<Tone>('warning');
+  const [open, setOpen] = useState(true);
+  const b = BANNERS[tone];
+  return (
+    <div className="wc wc-banner-sample">
+      {open ? (
+        <section className={'wc-banner is-' + tone} role={tone === 'error' ? 'alert' : 'status'} aria-label={b.title}>
+          <Icon className="wc-banner-icon" name={b.icon} />
+          <div>
+            <strong>{b.title}</strong>
+            <p>{b.text}</p>
+          </div>
+          <button className="wc-btn is-text">{b.action}</button>
+          <button className="wc-icon" aria-label="안내 닫기" onClick={() => setOpen(false)}>
+            <Icon name="close" size={20} />
+          </button>
+        </section>
+      ) : (
+        <button className="wc-btn is-outline" onClick={() => setOpen(true)}>
+          안내 다시 보기
+        </button>
+      )}
+      <label>
+        상태
+        <select
+          className="wc-input"
+          value={tone}
+          onChange={(e) => {
+            setTone(e.target.value as Tone);
+            setOpen(true);
+          }}
+        >
+          <option value="warning">주의</option>
+          <option value="error">오류</option>
+          <option value="info">안내</option>
+          <option value="success">성공</option>
+        </select>
+      </label>
+      <p className="wc-muted">본문 내용이 배너 아래로 밀려 내려간다.</p>
+    </div>
+  );
+}
+
+/** 막대 진행률, 끝을 모르는 진행, 첫 화면 자리 표시(Skeleton). */
+export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
+  const id = useId();
+  const [value, setValue] = useState(thumb ? 60 : 0);
+  const [running, setRunning] = useState(false);
+  const [loading, setLoading] = useState(thumb);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  useEffect(() => () => clearInterval(timer.current), []);
+  const start = () => {
+    setRunning(true);
+    setValue(0);
+    clearInterval(timer.current);
+    timer.current = setInterval(
+      () =>
+        setValue((v) => {
+          if (v >= 100) {
+            clearInterval(timer.current);
+            setRunning(false);
+            return 100;
+          }
+          return v + 10;
+        }),
+      300,
+    );
+  };
+  const cancel = () => {
+    clearInterval(timer.current);
+    setRunning(false);
+  };
+  return (
+    <div className="wc wc-progress-sample">
+      <div className="wc-card">
+        <div className="wc-progress-field">
+          <span id={id + 'u'}>사진 12장 올리는 중</span>
+          <div className="wc-bar" role="progressbar" aria-labelledby={id + 'u'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+            <span style={{ width: value + '%' }} />
+          </div>
+          <output>{value === 100 ? '완료' : value + '%'}</output>
+        </div>
+        <div className="wc-row">
+          <button className="wc-btn is-filled" onClick={start} disabled={running}>
+            올리기 시작
+          </button>
+          <button className="wc-btn is-text" onClick={cancel} disabled={!running}>
+            취소
+          </button>
+        </div>
+      </div>
+      <div className="wc-card">
+        <div className="wc-progress-field">
+          <span id={id + 's'}>동기화 중(남은 양 모름)</span>
+          <div className="wc-bar is-indeterminate" role="progressbar" aria-labelledby={id + 's'}>
+            <span />
+          </div>
+        </div>
+      </div>
+      <div className="wc-row">
+        <button className="wc-btn is-outline" aria-pressed={loading} onClick={() => setLoading(!loading)}>
+          {loading ? '내용 표시' : 'Skeleton 보기'}
+        </button>
+      </div>
+      <div className="wc-card wc-skeleton-card" aria-busy={loading}>
+        {loading ? (
+          <>
+            <span className="wc-visually-hidden">불러오는 중</span>
+            <div aria-hidden="true">
+              <i className="wc-sk is-avatar" />
+              <i className="wc-sk" />
+              <i className="wc-sk is-short" />
+            </div>
+          </>
+        ) : (
+          <div>
+            <Avatar name="김하늘" />
+            <strong>김하늘</strong>
+            <p>오늘 일정 3개, 할 일 2개가 남았어요.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+`,"./common/Navigation.tsx":`import { useId, useRef, useState } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
+import { rovingKeyDown, useOverlay } from '../a11y';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './common.css';
+
+const ITEMS = [
+  '주문 2412-0031 · 무선 이어폰',
+  '주문 2412-0027 · 노트북 거치대',
+  '주문 2411-0190 · 키보드',
+  '반품 2411-0102 · 마우스',
+  '주문 2410-0077 · 모니터 암',
+];
+/** 검색 진입점. 지우기 버튼, 제안 목록, 결과 개수 알림, 결과 없음 안내. */
+export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
+  const id = useId();
+  const [query, setQuery] = useState(thumb ? '주문' : '');
+  const [open, setOpen] = useState(thumb);
+  const [active, setActive] = useState(-1);
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const matches = query ? ITEMS.filter((i) => i.includes(query)) : [];
+  const keys = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' && matches.length) {
+      e.preventDefault();
+      setOpen(true);
+      setActive((a) => Math.min(matches.length - 1, a + 1));
+    } else if (e.key === 'ArrowUp' && matches.length) {
+      e.preventDefault();
+      setActive((a) => Math.max(0, a - 1));
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (open) setOpen(false);
+      else setQuery('');
+    } else if (e.key === 'Enter' && open && active >= 0) {
+      e.preventDefault();
+      setQuery(matches[active]);
+      setOpen(false);
+      setSubmitted(matches[active]);
+    }
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    setSubmitted(query);
+  };
+  const results = submitted === null ? null : ITEMS.filter((i) => i.includes(submitted));
+  return (
+    <div className="wc wc-search-sample">
+      <form role="search" aria-label="주문 검색" onSubmit={submit}>
+        <div className="wc-search">
+          <Icon name="search" />
+          <input
+            ref={input}
+            type="search"
+            role="combobox"
+            aria-label="주문 검색"
+            aria-expanded={open && matches.length > 0}
+            aria-controls={id + 'l'}
+            aria-autocomplete="list"
+            aria-activedescendant={active >= 0 && open ? id + 'o' + active : undefined}
+            placeholder="주문 번호, 상품명"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+              setActive(-1);
+            }}
+            onKeyDown={keys}
+          />
+          {query && (
+            <button
+              type="button"
+              className="wc-icon"
+              aria-label="검색어 지우기"
+              onClick={() => {
+                setQuery('');
+                setSubmitted(null);
+                input.current?.focus();
+              }}
+            >
+              <Icon name="close" size={20} />
+            </button>
+          )}
+        </div>
+        {open && matches.length > 0 && (
+          <ul id={id + 'l'} role="listbox" aria-label="검색 제안" className="wc-suggest">
+            {matches.map((m, i) => (
+              <li
+                key={m}
+                id={id + 'o' + i}
+                role="option"
+                aria-selected={i === active}
+                className={i === active ? 'is-active' : ''}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setQuery(m);
+                  setOpen(false);
+                  setSubmitted(m);
+                }}
+              >
+                {m}
+              </li>
+            ))}
+          </ul>
+        )}
+      </form>
+      <p role="status" className="wc-muted">
+        {results === null ? '' : results.length ? \`결과 \${results.length}건\` : ''}
+      </p>
+      {results !== null && results.length === 0 && (
+        <div className="wc-empty is-compact">
+          <strong>"{submitted}"에 맞는 주문이 없어요</strong>
+          <p>주문 번호의 숫자만 입력하거나 기간 필터를 해제해 보세요.</p>
+          <button
+            className="wc-btn is-tonal"
+            onClick={() => {
+              setQuery('');
+              setSubmitted(null);
+            }}
+          >
+            검색어 지우기
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 자주 쓰지 않는 동작을 접어 둔다. 파괴적 동작은 맨 아래 구분. */
+export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
+  const id = useId();
+  const [open, setOpen] = useState(thumb);
+  const [last, setLast] = useState('');
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open && !thumb, close, { trap: false });
+  const run = (label: string) => {
+    setLast(label);
+    close();
+  };
+  const items: { label: string; key?: string; danger?: boolean; disabled?: boolean }[] = [
+    { label: '이름 바꾸기', key: 'F2' },
+    { label: '복제', key: 'Ctrl+D' },
+    { label: '공유 링크 복사' },
+    { label: '보관함으로 이동', disabled: true },
+    { label: '삭제', key: 'Del', danger: true },
+  ];
+  return (
+    <div className="wc wc-menu-sample">
+      <div className="wc-card">
+        <span>
+          <Icon name="table_chart" /> 2026 예산안.xlsx
+        </span>
+        <button
+          ref={trigger}
+          className="wc-icon-btn"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label="파일 동작 더보기"
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="more_vert" />
+        </button>
+      </div>
+      {open && (
+        <div
+          className="wc-menu"
+          ref={ref}
+          onKeyDown={(e) => {
+            onKeyDown(e);
+            rovingKeyDown(e, { selector: '[role="menuitem"]', orientation: 'vertical' });
+          }}
+        >
+          <ul role="menu" id={id} aria-label="파일 동작">
+            {items.map((item) => (
+              <li role="none" key={item.label} className={item.danger ? 'is-danger' : ''}>
+                <button role="menuitem" className="wc-menu-item" disabled={item.disabled} onClick={() => run(item.label)}>
+                  <span>{item.label}</span>
+                  {item.key && <kbd>{item.key}</kbd>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p role="status" className="wc-muted">
+        {last && \`실행: \${last}\`}
+      </p>
+    </div>
+  );
+}
+
+const TABS = [
+  { label: '정보', body: '무선 이어폰 · 최대 30시간 재생 · 생활 방수.' },
+  { label: '리뷰 128', body: '평균 4.6점. "통화 품질이 좋아요."' },
+  { label: '문의', body: '배송은 결제 다음 날 출발해요.' },
+  { label: '교환·반품', body: '받은 날부터 7일 안에 신청할 수 있어요.' },
+];
+/** 같은 대상의 관점 2~6개를 화면 이동 없이 전환한다. */
+export function Tabs() {
+  const id = useId();
+  const [index, setIndex] = useState(0);
+  return (
+    <div className="wc wc-tabs-sample">
+      <div className="wc-card is-list">
+        <div
+          role="tablist"
+          aria-label="상품 상세"
+          className="wc-tablist"
+          onKeyDown={(e) => rovingKeyDown(e, { selector: '[role="tab"]', onMove: (el) => el.click() })}
+        >
+          {TABS.map((t, i) => (
+            <button
+              key={t.label}
+              role="tab"
+              id={id + 't' + i}
+              aria-controls={id + 'p'}
+              aria-selected={i === index}
+              tabIndex={i === index ? 0 : -1}
+              onClick={() => setIndex(i)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={id + 'p'} aria-labelledby={id + 't' + index} tabIndex={0} className="wc-tabpanel">
+          {TABS[index].body}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const STEPS = ['계정', '프로필', '알림', '확인'];
+/** 순서 있는 여러 단계 흐름. 다음으로 갈 때 현재 단계를 검증하고, 완료한 단계로 돌아갈 수 있다. */
+export function Wizard({ compact = false }: { thumb?: boolean; compact?: boolean } = {}) {
+  const id = useId();
+  const [step, setStep] = useState(0);
+  const [done, setDone] = useState<number[]>([]);
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [notify, setNotify] = useState(true);
+  const [error, setError] = useState('');
+  const [finished, setFinished] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const go = (n: number) => {
+    setStep(n);
+    setError('');
+    requestAnimationFrame(() => heading.current?.focus());
+  };
+  const next = () => {
+    if (step === 0 && !/.+@.+\\..+/.test(email)) return setError('이메일 형식을 확인해 주세요.');
+    if (step === 1 && !name.trim()) return setError('이름을 입력해 주세요.');
+    setDone((d) => (d.includes(step) ? d : [...d, step]));
+    if (step === STEPS.length - 1) {
+      setFinished(true);
+      return;
+    }
+    go(step + 1);
+  };
+  return (
+    <div className={'wc wc-wizard-sample' + (compact ? ' is-compact' : '')}>
+      {compact ? (
+        <p className="wc-step-compact" aria-hidden="true">
+          {step + 1}/{STEPS.length}단계 · {STEPS[step]}
+        </p>
+      ) : null}
+      <ol className="wc-steps" aria-label="가입 단계">
+        {STEPS.map((s, i) => {
+          const state = i === step ? 'current' : done.includes(i) ? 'complete' : 'upcoming';
+          return (
+            <li key={s} className={'is-' + state} aria-current={i === step ? 'step' : undefined}>
+              <button
+                disabled={state === 'upcoming'}
+                onClick={() => go(i)}
+                aria-label={\`\${i + 1}단계 \${s}, \${state === 'complete' ? '완료' : state === 'current' ? '진행 중' : '예정'}\`}
+              >
+                <span aria-hidden="true">{state === 'complete' ? <Icon name="check" size={18} /> : i + 1}</span>
+                <small aria-hidden="true">{s}</small>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {finished ? (
+        <div className="wc-card" role="status">
+          <strong>가입을 마쳤어요.</strong>
+          <p>{email} 으로 확인 메일을 보냈어요.</p>
+        </div>
+      ) : (
+        <section aria-labelledby={id + 'h'} className="wc-card">
+          <h3 id={id + 'h'} tabIndex={-1} ref={heading}>
+            {STEPS[step]}
+          </h3>
+          {step === 0 && (
+            <label>
+              이메일{' '}
+              <input
+                className="wc-input"
+                type="email"
+                value={email}
+                aria-invalid={!!error}
+                aria-describedby={error ? id + 'e' : undefined}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+          )}
+          {step === 1 && (
+            <label>
+              이름{' '}
+              <input
+                className="wc-input"
+                value={name}
+                aria-invalid={!!error}
+                aria-describedby={error ? id + 'e' : undefined}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+          )}
+          {step === 2 && (
+            <label>
+              <input type="checkbox" checked={notify} onChange={() => setNotify(!notify)} /> 새 소식 알림 받기
+            </label>
+          )}
+          {step === 3 && (
+            <dl>
+              <dt>이메일</dt>
+              <dd>{email}</dd>
+              <dt>이름</dt>
+              <dd>{name}</dd>
+              <dt>알림</dt>
+              <dd>{notify ? '받음' : '받지 않음'}</dd>
+            </dl>
+          )}
+          {error && (
+            <p id={id + 'e'} className="wc-error">
+              {error}
+            </p>
+          )}
+          <div className="wc-row wc-wizard-actions">
+            <button className="wc-btn is-text" onClick={() => go(step - 1)} disabled={step === 0}>
+              이전
+            </button>
+            <button className="wc-btn is-filled" onClick={next}>
+              {step === STEPS.length - 1 ? '가입하기' : '다음'}
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+`,"./common/Selection.tsx":`import { useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { useOverlay } from '../a11y';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import './common.css';
+
+/** 즉시 반영되는 켜기/끄기. 레이블은 상태가 아니라 설정 이름. */
+export function Switch() {
+  const id = useId();
+  const [values, setValues] = useState({ notify: true, dark: false, sync: true });
+  const [pending, setPending] = useState(false);
+  const rows: { key: keyof typeof values; label: string; hint: string; disabled?: boolean }[] = [
+    { key: 'notify', label: '알림', hint: '새 댓글과 멘션을 알려요.' },
+    { key: 'dark', label: '어두운 화면', hint: '바로 적용돼요.' },
+    { key: 'sync', label: '자동 동기화', hint: '관리자가 켜 두었어요.', disabled: true },
+  ];
+  const toggle = (key: keyof typeof values) => {
+    if (key === 'notify') {
+      setPending(true);
+      setTimeout(() => {
+        setValues((v) => ({ ...v, notify: !v.notify }));
+        setPending(false);
+      }, 500);
+      return;
+    }
+    setValues((v) => ({ ...v, [key]: !v[key] }));
+  };
+  return (
+    <div className="wc wc-switch-sample">
+      <div className="wc-card is-list wc-settings">
+        {rows.map((row) => (
+          <div className="wc-setting" key={row.key}>
+            <div>
+              <span id={id + row.key}>{row.label}</span>
+              <small>{row.hint}</small>
+            </div>
+            <button
+              role="switch"
+              className="wc-switch"
+              aria-checked={values[row.key]}
+              aria-labelledby={id + row.key}
+              aria-busy={row.key === 'notify' && pending}
+              disabled={row.disabled || (row.key === 'notify' && pending)}
+              onClick={() => toggle(row.key)}
+            >
+              <span aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 고른 뒤 제출할 때 반영하는 여러 개(Checkbox)·하나(Radio). */
+export function CheckRadio() {
+  const id = useId();
+  const toppings = ['양파', '피클', '할라피뇨', '치즈 추가'];
+  const [picked, setPicked] = useState<string[]>(['피클']);
+  const [delivery, setDelivery] = useState('standard');
+  const [agree, setAgree] = useState(false);
+  const [error, setError] = useState(false);
+  const all = picked.length === toppings.length;
+  const some = picked.length > 0 && !all;
+  return (
+    <form
+      className="wc wc-check-sample"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setError(!agree);
+      }}
+    >
+      <fieldset className="wc-card">
+        <legend>추가 재료 (여러 개)</legend>
+        <label>
+          <input
+            type="checkbox"
+            checked={all}
+            ref={(el) => {
+              if (el) el.indeterminate = some;
+            }}
+            onChange={() => setPicked(all ? [] : toppings)}
+          />
+          모두 선택
+        </label>
+        {toppings.map((t) => (
+          <label key={t} className="is-nested">
+            <input type="checkbox" checked={picked.includes(t)} onChange={() => setPicked((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]))} />
+            {t}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="wc-card">
+        <legend>배송 방법 (하나)</legend>
+        {[
+          ['standard', '일반 배송 · 무료'],
+          ['express', '빠른 배송 · 3,000원'],
+          ['pickup', '매장 픽업'],
+        ].map(([v, l]) => (
+          <label key={v}>
+            <input type="radio" name={id + 'd'} value={v} checked={delivery === v} onChange={() => setDelivery(v)} />
+            {l}
+          </label>
+        ))}
+      </fieldset>
+      <label className={error ? 'is-invalid' : ''}>
+        <input
+          type="checkbox"
+          checked={agree}
+          aria-invalid={error}
+          aria-describedby={error ? id + 'e' : undefined}
+          onChange={() => {
+            setAgree(!agree);
+            setError(false);
+          }}
+        />
+        주문 내용을 확인했어요 (필수)
+      </label>
+      {error && (
+        <p id={id + 'e'} className="wc-error">
+          주문 내용 확인에 체크해 주세요.
+        </p>
+      )}
+      <button type="submit" className="wc-btn is-filled">
+        주문하기
+      </button>
+    </form>
+  );
+}
+
+const COUNTRIES = ['대한민국', '일본', '미국', '영국', '독일', '프랑스', '캐나다', '호주', '싱가포르', '베트남', '태국', '대만'];
+/** 8개 이상 선택지에서 하나. 접힌 상태로 현재 값을 보인다. 모바일은 아래에서 올라오는 목록. */
+export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; sheet?: boolean } = {}) {
+  const id = useId();
+  const [value, setValue] = useState('대한민국');
+  const [open, setOpen] = useState(thumb);
+  const [active, setActive] = useState(0);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open && !thumb, close, { trap: sheet, initialFocus: '[aria-selected="true"]' });
+  const choose = (c: string) => {
+    setValue(c);
+    close();
+  };
+  const keys = (e: KeyboardEvent<HTMLUListElement>) => {
+    const n = COUNTRIES.length;
+    let next = active;
+    if (e.key === 'ArrowDown') next = Math.min(n - 1, active + 1);
+    else if (e.key === 'ArrowUp') next = Math.max(0, active - 1);
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = n - 1;
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      choose(COUNTRIES[active]);
+      return;
+    } else if (e.key.length === 1) {
+      const i = COUNTRIES.findIndex((c) => c.startsWith(e.key));
+      if (i >= 0) next = i;
+    } else return;
+    e.preventDefault();
+    setActive(next);
+    (e.currentTarget.children[next] as HTMLElement)?.scrollIntoView({ block: 'nearest' });
+  };
+  return (
+    <div className={'wc wc-picker-sample' + (sheet ? ' is-sheet' : '')}>
+      <span id={id + 'l'}>배송 국가</span>
+      <button
+        ref={trigger}
+        className="wc-picker-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={id + 'l ' + id + 'v'}
+        onClick={() => {
+          setActive(COUNTRIES.indexOf(value));
+          setOpen(!open);
+        }}
+      >
+        <span id={id + 'v'}>{value}</span>
+        <Icon name="arrow_drop_down" />
+      </button>
+      {open && (
+        <div className="wc-picker-pop" ref={ref} onKeyDown={onKeyDown}>
+          {sheet && (
+            <div className="wc-sheet-head">
+              <strong>배송 국가</strong>
+              <button className="wc-btn is-text" onClick={close}>
+                닫기
+              </button>
+            </div>
+          )}
+          <ul role="listbox" aria-labelledby={id + 'l'} tabIndex={0} aria-activedescendant={id + 'o' + active} onKeyDown={keys}>
+            {COUNTRIES.map((c, i) => (
+              <li key={c} id={id + 'o' + i} role="option" aria-selected={c === value} className={i === active ? 'is-active' : ''} onClick={() => choose(c)}>
+                {c}
+                {c === value && <Icon name="check" size={20} />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 끌어서 대략적인 값을 고른다. 정확한 값은 옆 숫자 입력으로. */
+export function Slider() {
+  const id = useId();
+  const [volume, setVolume] = useState(60);
+  const [min, setMin] = useState(20000);
+  const [max, setMax] = useState(80000);
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v || 0));
+  return (
+    <div className="wc wc-slider-sample">
+      <div className="wc-card">
+        <div className="wc-slider-field">
+          <label htmlFor={id}>음량</label>
+          <input
+            className="wc-range"
+            id={id}
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            aria-valuetext={volume + '퍼센트'}
+            onChange={(e) => setVolume(+e.target.value)}
+            style={{ ['--fill' as string]: volume + '%' }}
+          />
+          <output htmlFor={id}>{volume}%</output>
+        </div>
+      </div>
+      <fieldset className="wc-card">
+        <legend>가격 범위 (원)</legend>
+        <div className="wc-row">
+          <input
+            className="wc-range"
+            type="range"
+            aria-label="최소 가격"
+            min={0}
+            max={100000}
+            step={5000}
+            value={min}
+            style={{ ['--fill' as string]: min / 1000 + '%' }}
+            onChange={(e) => setMin(clamp(+e.target.value, 0, max))}
+          />
+          <input
+            className="wc-range"
+            type="range"
+            aria-label="최대 가격"
+            min={0}
+            max={100000}
+            step={5000}
+            value={max}
+            style={{ ['--fill' as string]: max / 1000 + '%' }}
+            onChange={(e) => setMax(clamp(+e.target.value, min, 100000))}
+          />
+        </div>
+        <div className="wc-row">
+          <input
+            className="wc-input"
+            type="number"
+            aria-label="최소 가격 직접 입력"
+            inputMode="numeric"
+            value={min}
+            step={1000}
+            onChange={(e) => setMin(clamp(+e.target.value, 0, max))}
+          />
+          <span aria-hidden="true">~</span>
+          <input
+            className="wc-input"
+            type="number"
+            aria-label="최대 가격 직접 입력"
+            inputMode="numeric"
+            value={max}
+            step={1000}
+            onChange={(e) => setMax(clamp(+e.target.value, min, 100000))}
+          />
+        </div>
+      </fieldset>
+    </div>
+  );
+}
+`,"./common/common.css":`/*
+ * 공통 확장 컴포넌트 15종(WSDS 0.1.3 명세)의 모양.
+ * 모바일·웹은 칸지결 앱(flutter-shared whitesheep_mobile_components)과 같은 구성을 따른다:
+ * 옅은 바탕 위 흰 카드, 알약 버튼(채움·톤·외곽선·글자), 56 높이 목록 줄과 안쪽 구분선, 옅은 강조색으로 선택 표시.
+ * Windows·macOS는 각 플랫폼의 컨트롤 높이와 모서리를 따른다. 색은 모두 --ws-* 의미 색만 쓴다.
+ */
+.wc {
+  --wc-h: 40px;
+  --wc-field-h: 44px;
+  --wc-btn-r: var(--ws-radius-full);
+  --wc-field-r: 12px;
+  --wc-card-r: 16px;
+  --wc-row-h: 56px;
+  --wc-pad: 16px;
+  --wc-pop-r: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  padding: 16px;
+  background: var(--ws-bg);
+  color: var(--ws-on);
+  line-height: 1.5;
+}
+.ww .wc { background: transparent; }
+.ww .wc-card, .ww .wc-search, .ww .wc-empty.is-compact { box-shadow: inset 0 0 0 1px var(--ws-hairline); }
+.ww .wc-search:focus-within { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wm .wc { --wc-h: 48px; --wc-field-h: 56px; padding-bottom: 32px; }
+.wn .wc { --wc-h: 32px; --wc-field-h: 32px; --wc-btn-r: 4px; --wc-field-r: 4px; --wc-card-r: 8px; --wc-row-h: 44px; --wc-pad: 12px; --wc-pop-r: 8px; gap: 12px; }
+.wx .wc { --wc-h: 28px; --wc-field-h: 28px; --wc-btn-r: 6px; --wc-field-r: 6px; --wc-card-r: 10px; --wc-row-h: 36px; --wc-pad: 10px; --wc-pop-r: 8px; gap: 12px; font-size: 13px; }
+.wc *, .wc *::before, .wc *::after { box-sizing: border-box; }
+.wc :is(h3, h4, p, ul, ol, dl, fieldset) { margin: 0; }
+.wc button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.wc button:disabled { cursor: default; }
+.wc :focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.wc label { display: flex; align-items: center; gap: 12px; }
+.wc fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; }
+.wc legend { padding: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ws-primary); }
+.wn .wc legend, .wx .wc legend { color: var(--ws-on); font-weight: 600; }
+.wc input[type='checkbox'], .wc input[type='radio'] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ws-primary); }
+.wx .wc input[type='checkbox'], .wx .wc input[type='radio'] { width: 14px; height: 14px; }
+
+.wc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wc-muted { color: var(--ws-on-variant); font-size: 0.875em; }
+.wc-muted:empty, .wc-error:empty { display: none; }
+.wc-error { color: var(--ws-danger); font-size: 0.875em; }
+.wc-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wc-link { color: var(--ws-primary); font-weight: 500; text-decoration: none; }
+.wc-link:hover { text-decoration: underline; }
+
+/* 카드 — 옅은 바탕 위 흰 면. 테두리 대신 면 대비로 구분한다. */
+.wc-card { background: var(--ws-surface); border-radius: var(--wc-card-r); padding: var(--wc-pad); }
+.wn .wc-card { box-shadow: inset 0 0 0 1px var(--wn-stroke, var(--ws-hairline)); }
+.wx .wc-card { box-shadow: inset 0 0 0 0.5px var(--wx-stroke, var(--ws-hairline)); }
+.wc-card.is-list { padding: 0; overflow: hidden; }
+
+/* 버튼 — 채움(주 동작) · 톤(보조) · 외곽선 · 글자 */
+.wc .wc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--wc-h); padding: 0 24px; border-radius: var(--wc-btn-r);
+  font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap;
+  transition: background-color var(--ws-dur-1) var(--ws-ease), box-shadow var(--ws-dur-1) var(--ws-ease);
+}
+.ww .wc .wc-btn { padding: 0 20px; font-size: 14px; }
+.wc .wc-btn.is-filled { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .wc-btn.is-filled:hover { background: color-mix(in srgb, var(--ws-primary) 90%, var(--ws-on)); }
+.wc .wc-btn.is-tonal { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.wc .wc-btn.is-tonal:hover { background: color-mix(in srgb, var(--ws-primary-container) 88%, var(--ws-on-primary-container)); }
+.wc .wc-btn.is-outline { box-shadow: inset 0 0 0 1px var(--ws-outline); color: var(--ws-primary); }
+.wc .wc-btn.is-text { padding: 0 12px; color: var(--ws-primary); }
+.wc .wc-btn:is(.is-outline, .is-text):hover { background: var(--ws-hover); }
+.wc .wc-btn[aria-pressed='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); box-shadow: none; }
+.wc .wc-btn.is-wide { width: 100%; }
+.wc .wc-btn:disabled { opacity: 0.38; }
+.wn .wc .wc-btn { padding: 0 12px; min-width: 96px; font-size: 14px; font-weight: 400; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke); color: var(--ws-on); }
+.wn .wc .wc-btn.is-filled { background: var(--ws-primary); color: var(--ws-on-primary); box-shadow: none; }
+.wn .wc .wc-btn.is-text { min-width: 0; background: none; box-shadow: none; }
+.wx .wc .wc-btn { padding: 0 14px; font-size: 13px; font-weight: 400; background: var(--ws-surface); box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 1px 1px color-mix(in srgb, #000 8%, transparent); color: var(--ws-on); }
+.wx .wc .wc-btn.is-filled { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wx .wc .wc-btn.is-text { background: none; box-shadow: none; color: var(--ws-primary); }
+
+.wc .wc-icon-btn { display: inline-grid; place-items: center; flex: none; width: var(--wc-h); height: var(--wc-h); border-radius: 50%; color: var(--ws-on-variant); }
+.wc .wc-icon-btn:hover { background: var(--ws-hover); }
+.wc .wc-icon-btn.is-outline { box-shadow: inset 0 0 0 1px var(--ws-outline); color: var(--ws-primary); width: var(--wc-field-h); height: var(--wc-field-h); border-radius: var(--wc-field-r); }
+.wn .wc .wc-icon-btn, .wx .wc .wc-icon-btn { border-radius: var(--wc-btn-r); }
+.wc .wc-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.wc .wc-icon:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* 입력 — 외곽선 칸, 위에 레이블 */
+.wc .wc-input {
+  min-height: var(--wc-field-h); padding: 0 16px; border: 1px solid var(--ws-outline); border-radius: var(--wc-field-r);
+  background: var(--ws-surface); color: var(--ws-on); font: inherit; min-width: 0;
+}
+.wc .wc-input:focus-visible { outline: 0; border-color: var(--ws-primary); box-shadow: inset 0 0 0 1px var(--ws-primary); }
+.wc .wc-input[aria-invalid='true'] { border-color: var(--ws-danger); }
+.wn .wc .wc-input { padding: 0 10px; border: 0; box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke-strong); }
+.wn .wc .wc-input:focus-visible { box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -2px 0 var(--ws-primary); }
+.wx .wc .wc-input { padding: 0 8px; border: 0; box-shadow: inset 0 0 0 0.5px var(--wx-stroke); }
+.wx .wc .wc-input:focus-visible { box-shadow: inset 0 0 0 0.5px var(--wx-stroke), var(--wx-ring); }
+.wc .wc-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--ws-on-variant); }
+.wc label:has(> .wc-input) { flex-direction: column; align-items: stretch; gap: 6px; font-size: 14px; font-weight: 500; color: var(--ws-on-variant); }
+
+/* Toast */
+.wc-toast-region { min-height: 72px; display: flex; justify-content: center; align-items: flex-end; margin-top: auto; }
+.wc-toast { display: flex; align-items: center; gap: 12px; max-width: 360px; min-height: 48px; padding: 4px 4px 4px 16px; border-radius: 12px; background: var(--ws-inverse); color: var(--ws-on-inverse); box-shadow: var(--ws-shadow-2); font-size: 14px; animation: wc-rise var(--ws-dur-2) var(--ws-ease); }
+.wc-toast > :first-child { color: var(--ws-inverse-primary); }
+.wn .wc-toast { border-radius: 8px; } .wx .wc-toast { border-radius: 10px; }
+@keyframes wc-rise { from { transform: translateY(8px); opacity: 0; } }
+
+/* Banner */
+.wc-banner { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 4px 12px; padding: 16px; border-radius: var(--wc-card-r); background: var(--ws-surface); }
+.wc-banner > div { grid-column: 2; display: flex; flex-direction: column; gap: 2px; }
+.wc-banner > div p { font-size: 14px; color: var(--ws-on-variant); }
+.wc-banner > .wc-icon { position: absolute; }
+.wc-banner { position: relative; padding-right: 48px; }
+.wc-banner > button.wc-icon { top: 8px; right: 8px; }
+.wc-banner > .wc-btn { grid-column: 2; justify-self: start; margin-left: -12px; }
+.wc-banner-icon { margin-top: 1px; }
+.wc-banner.is-info .wc-banner-icon { color: var(--ws-info); }
+.wc-banner.is-warning { background: var(--ws-warning-container); color: var(--ws-on-warning-container); } .is-warning .wc-banner-icon { color: var(--ws-warning); }
+.wc-banner.is-error { background: var(--ws-danger-container); color: var(--ws-on-danger-container); } .is-error .wc-banner-icon { color: var(--ws-danger); }
+.wc-banner.is-success { background: var(--ws-primary-container); color: var(--ws-on-primary-container); } .is-success .wc-banner-icon { color: var(--ws-primary); }
+.wc-banner:is(.is-warning, .is-error, .is-success) > div p { color: inherit; opacity: 0.85; }
+.wc-banner-sample label { align-self: flex-start; }
+
+/* Progress · Skeleton */
+.wc-progress-field { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+.wc-progress-field > span { grid-column: 1 / -1; font-weight: 500; }
+.wc-bar { position: relative; height: 4px; border-radius: 2px; background: var(--ws-primary-container); overflow: hidden; }
+.wc-bar > span { position: absolute; inset: 0 auto 0 0; background: var(--ws-primary); border-radius: inherit; transition: width var(--ws-dur-2) var(--ws-ease); }
+.wc-bar.is-indeterminate { grid-column: 1 / -1; }
+.wc-bar.is-indeterminate > span { width: 35%; animation: wc-slide 1.4s var(--ws-ease) infinite; }
+.wn .wc-bar { height: 3px; background: var(--wn-stroke-strong); } .wx .wc-bar { height: 6px; border-radius: 3px; background: var(--wx-fill-strong); }
+.wc-progress-field output { font-size: 14px; color: var(--ws-on-variant); font-variant-numeric: tabular-nums; }
+@keyframes wc-slide { from { left: -35%; } to { left: 100%; } }
+.wc-skeleton-card { min-height: 88px; display: flex; align-items: center; }
+.wc-skeleton-card > div { display: grid; grid-template-columns: 40px 1fr; gap: 4px 16px; align-items: center; width: 100%; }
+.wc-skeleton-card > div > :not(.wc-avatar):not(.wc-sk) { grid-column: 2; }
+.wc-sk { display: block; height: 12px; border-radius: 6px; background: var(--ws-surface-high); animation: wc-pulse 1.2s ease-in-out infinite alternate; }
+.wc-sk.is-avatar { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; }
+.wc-sk.is-short { width: 60%; grid-column: 2; }
+@keyframes wc-pulse { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .wc-sk, .wc-bar.is-indeterminate > span, .wc-toast { animation: none; } .wc-bar.is-indeterminate > span { width: 100%; opacity: 0.4; } }
+
+/* 설정 줄(Switch) — 흰 카드 안 56 높이 줄, 안쪽 구분선 */
+.wc-settings { display: flex; flex-direction: column; }
+.wc-setting { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: var(--wc-row-h); padding: 8px var(--wc-pad); }
+.wc-setting + .wc-setting { box-shadow: inset var(--wc-pad) 1px 0 var(--ws-surface), inset 0 1px 0 var(--ws-hairline); }
+.wc-setting small { display: block; font-size: 13px; color: var(--ws-on-variant); }
+.wc .wc-switch { position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--ws-outline); background: var(--ws-surface-high); transition: background-color var(--ws-dur-1) var(--ws-ease); }
+.wc .wc-switch > span { position: absolute; top: 50%; left: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--ws-outline); transform: translateY(-50%); transition: left var(--ws-dur-1) var(--ws-ease), width var(--ws-dur-1), height var(--ws-dur-1); }
+.wc .wc-switch[aria-checked='true'] { background: var(--ws-primary); box-shadow: none; }
+.wc .wc-switch[aria-checked='true'] > span { left: 24px; width: 24px; height: 24px; background: var(--ws-on-primary); }
+.wc .wc-switch:disabled { opacity: 0.38; }
+.wc .wc-switch[aria-busy='true'] > span { animation: wc-pulse 0.5s infinite alternate; }
+.wn .wc .wc-switch { width: 40px; height: 20px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--wn-stroke-strong); background: none; }
+.wn .wc .wc-switch > span { left: 4px; width: 12px; height: 12px; background: var(--ws-on-variant); }
+.wn .wc .wc-switch[aria-checked='true'] { background: var(--ws-primary); }
+.wn .wc .wc-switch[aria-checked='true'] > span { left: 24px; width: 12px; height: 12px; background: var(--ws-on-primary); }
+.wx .wc .wc-switch { width: 38px; height: 22px; border-radius: 11px; box-shadow: none; background: var(--wx-fill-strong); }
+.wx .wc .wc-switch > span, .wx .wc .wc-switch[aria-checked='true'] > span { left: 2px; width: 18px; height: 18px; background: #fff; box-shadow: 0 1px 2px color-mix(in srgb, #000 25%, transparent); }
+.wx .wc .wc-switch[aria-checked='true'] > span { left: 18px; }
+
+/* Checkbox · Radio — 카드 안 줄 단위 */
+.wc .wc-check-sample fieldset.wc-card { padding: 16px 0 8px; }
+.wc .wc-check-sample fieldset.wc-card > legend { float: left; width: 100%; padding: 0 var(--wc-pad) 4px; }
+.wc-check-sample fieldset.wc-card > label { min-height: var(--wc-h); padding: 0 var(--wc-pad); }
+.wc-check-sample fieldset.wc-card > label:hover { background: var(--ws-hover); }
+.wc-check-sample label.is-nested { padding-left: calc(var(--wc-pad) + 30px); }
+.wc-check-sample label.is-invalid { color: var(--ws-danger); }
+
+/* Select · Picker */
+.wc-picker-sample { position: relative; }
+.wc-picker-sample > span { font-size: 14px; font-weight: 500; color: var(--ws-on-variant); margin-bottom: -10px; }
+.wc .wc-picker-trigger { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--wc-field-h); padding: 0 12px 0 16px; border-radius: var(--wc-field-r); box-shadow: inset 0 0 0 1px var(--ws-outline); background: var(--ws-surface); text-align: left; }
+.wc .wc-picker-trigger[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wn .wc .wc-picker-trigger { padding: 0 8px 0 10px; box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke-strong); }
+.wx .wc .wc-picker-trigger { padding: 0 4px 0 10px; box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 1px 1px color-mix(in srgb, #000 8%, transparent); }
+.wc-picker-pop { position: relative; z-index: 2; max-width: 320px; border-radius: var(--wc-pop-r); background: var(--ws-surface); box-shadow: var(--ws-shadow-2); }
+.wc-picker-pop ul, .wc-suggest, .wc-menu ul { list-style: none; margin: 0; padding: 8px 0; max-height: 240px; overflow: auto; }
+.wc-picker-pop li, .wc-suggest li { display: flex; justify-content: space-between; align-items: center; min-height: var(--wc-h); padding: 0 16px; cursor: pointer; }
+.wc-picker-pop li:hover, .wc-suggest li:hover { background: var(--ws-hover); }
+.wc-picker-pop li.is-active, .wc-suggest li.is-active { background: var(--ws-hover); box-shadow: inset 3px 0 0 var(--ws-primary); }
+.wc-picker-pop li[aria-selected='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-weight: 600; }
+.wc-picker-sample.is-sheet .wc-picker-pop { max-width: none; margin: 0 -16px; border-radius: 28px 28px 0 0; }
+.wc-sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 12px 0 24px; font-size: 18px; }
+
+/* Slider */
+.wc-slider-sample .wc-card { display: flex; flex-direction: column; gap: 12px; }
+.wc-slider-field { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.wc-slider-field > label { font-weight: 500; }
+.wc-slider-field > .wc-range { grid-column: 1 / -1; }
+.wc-slider-field > output { grid-row: 1; grid-column: 2; color: var(--ws-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wc .wc-range { -webkit-appearance: none; appearance: none; width: 100%; min-width: 120px; height: var(--wc-h); margin: 0; background: transparent; --fill: 0%; }
+.wc .wc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--ws-primary), var(--ws-primary)) 0 / var(--fill) 100% no-repeat, var(--ws-primary-container); }
+.wc .wc-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--ws-primary-container); }
+.wc .wc-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ws-primary); }
+.wc .wc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ws-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ws-primary) 0%, transparent); transition: box-shadow var(--ws-dur-1); }
+.wc .wc-range::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--ws-primary); }
+.wc .wc-range:active::-webkit-slider-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--ws-primary) 14%, transparent); }
+.wn .wc .wc-range::-webkit-slider-thumb { width: 20px; height: 20px; background: var(--ws-primary); box-shadow: 0 0 0 4px var(--ws-surface), 0 0 0 5px var(--wn-stroke); }
+.wx .wc .wc-range::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 1px 3px color-mix(in srgb, #000 25%, transparent); }
+.wc .wc-range:focus-visible { outline: 0; }
+.wc .wc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ws-surface), 0 0 0 5px var(--ws-primary); }
+.wc-range-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.wc-range-pair .wc-input { width: 100%; }
+.wc-slider-sample fieldset > .wc-row { flex-wrap: nowrap; }
+.wc-slider-sample fieldset > .wc-row .wc-input { flex: 1; width: 0; }
+
+/* Search field — 알약 검색창 */
+.wc-search-sample form { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.wc-search { display: flex; align-items: center; gap: 4px; min-height: var(--wc-field-h); padding: 0 4px 0 16px; border-radius: var(--ws-radius-full); background: var(--ws-surface); box-shadow: var(--ws-shadow-1); color: var(--ws-on-variant); }
+.wc-search:focus-within { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc .wc-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; padding: 0 8px; font: inherit; color: var(--ws-on); outline: none; }
+.wc .wc-search input::-webkit-search-cancel-button { display: none; }
+.wn .wc-search { padding-left: 10px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke-strong); }
+.wn .wc-search:focus-within { box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -2px 0 var(--ws-primary); }
+.wx .wc-search { padding-left: 8px; border-radius: 6px; background: var(--wx-fill); box-shadow: none; }
+.wx .wc-search:focus-within { box-shadow: var(--wx-ring); }
+.wc-suggest { border-radius: var(--wc-pop-r); background: var(--ws-surface); box-shadow: var(--ws-shadow-2); }
+
+/* Menu */
+.wc-menu-sample > .wc-card { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px var(--wc-pad); }
+.wc-menu-sample > .wc-card > span { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+.wc-menu { align-self: flex-end; min-width: 220px; max-width: 280px; border-radius: var(--wc-pop-r); background: var(--ws-surface); box-shadow: var(--ws-shadow-2); }
+.wc .wc-menu-item { display: flex; justify-content: space-between; align-items: center; gap: 24px; width: 100%; min-height: var(--wc-h); padding: 0 16px; text-align: left; }
+.wc .wc-menu-item:hover, .wc .wc-menu-item:focus-visible { background: var(--ws-hover); outline: 0; }
+.wc .wc-menu-item:disabled { opacity: 0.38; }
+.wc-menu li.is-danger { margin-top: 8px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--ws-hairline); }
+.wc-menu li.is-danger .wc-menu-item { color: var(--ws-danger); }
+.wc-menu kbd { font: inherit; font-size: 0.8em; color: var(--ws-on-variant); }
+.wn .wc-menu ul { padding: 4px; } .wn .wc .wc-menu-item { border-radius: 4px; padding: 0 12px; }
+.wx .wc-menu ul { padding: 5px; } .wx .wc .wc-menu-item { border-radius: 4px; padding: 0 10px; }
+.wx .wc .wc-menu-item:hover, .wx .wc .wc-menu-item:focus-visible { background: var(--ws-primary); color: var(--ws-on-primary); }
+
+/* Tabs — 글자 + 아래 굵은 선 */
+.wc-tabs-sample .wc-card.is-list { display: flex; flex-direction: column; }
+.wc-tablist { display: flex; overflow-x: auto; box-shadow: inset 0 -1px 0 var(--ws-hairline); scrollbar-width: none; }
+.wc .wc-tablist [role='tab'] { position: relative; flex: 1 0 auto; min-height: var(--wc-h); padding: 0 16px; color: var(--ws-on-variant); font-weight: 500; white-space: nowrap; }
+.wc .wc-tablist [role='tab']:hover { background: var(--ws-hover); }
+.wc .wc-tablist [role='tab'][aria-selected='true'] { color: var(--ws-primary); }
+.wc .wc-tablist [role='tab'][aria-selected='true']::after { content: ''; position: absolute; left: 50%; bottom: 0; width: min(100% - 16px, 56px); height: 3px; border-radius: 3px 3px 0 0; background: var(--ws-primary); transform: translateX(-50%); }
+.wc-tabpanel { padding: var(--wc-pad); min-height: 72px; }
+.wn .wc .wc-tablist [role='tab'] { flex: none; } .wn .wc .wc-tablist [role='tab'][aria-selected='true'] { color: var(--ws-on); font-weight: 600; }
+.wn .wc .wc-tablist [role='tab'][aria-selected='true']::after { width: 16px; height: 3px; border-radius: 2px; bottom: 4px; }
+.wx .wc-tabs-sample .wc-card.is-list { overflow: visible; padding-top: 0; }
+.wx .wc-tablist { align-self: center; margin-top: -11px; padding: 2px; border-radius: 7px; background: var(--wx-fill-strong); box-shadow: none; }
+.wx .wc .wc-tablist [role='tab'] { flex: none; min-height: 22px; padding: 0 12px; border-radius: 5px; color: var(--ws-on); font-weight: 400; }
+.wx .wc .wc-tablist [role='tab'][aria-selected='true'] { background: var(--ws-surface); color: var(--ws-on); box-shadow: 0 1px 2px color-mix(in srgb, #000 15%, transparent); }
+.wx .wc .wc-tablist [role='tab'][aria-selected='true']::after { display: none; }
+
+/* 단계 진행 */
+.wc-steps { display: flex; list-style: none; margin: 0; padding: 0; }
+.wc-steps li { flex: 1; display: flex; align-items: flex-start; }
+.wc-steps li:first-child { flex: none; }
+.wc-steps li + li::before { content: ''; flex: 1; height: 2px; margin: 13px 8px 0; border-radius: 1px; background: var(--ws-outline-variant); }
+.wc-steps li.is-complete + li::before, .wc-steps li.is-current:not(:first-child)::before { background: var(--ws-primary); }
+.wc .wc-steps button { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ws-on-variant); font-size: 13px; }
+.wc-steps button > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ws-surface-high); font-weight: 600; font-size: 14px; }
+.wc-steps li.is-current button > span, .wc-steps li.is-complete button > span { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .wc-steps li.is-current button { color: var(--ws-on); font-weight: 600; }
+.wc-wizard-sample.is-compact .wc-steps small { display: none; }
+.wc-step-compact { font-size: 14px; font-weight: 600; color: var(--ws-primary); }
+.wc-wizard-sample section.wc-card { display: flex; flex-direction: column; gap: 16px; }
+.wc-wizard-sample h3 { font-size: 20px; font-weight: 600; }
+.wc-wizard-sample dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; }
+.wc-wizard-sample dt { color: var(--ws-on-variant); }
+.wc-wizard-sample dd { margin: 0; }
+.wc-wizard-actions { justify-content: flex-end; }
+
+/* Avatar */
+.wc-avatar { --size: 40px; position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); border-radius: 50%; background: color-mix(in srgb, hsl(var(--hue, 0) 60% 50%) 22%, var(--ws-surface)); color: color-mix(in srgb, hsl(var(--hue, 0) 60% 30%) 85%, var(--ws-on)); font-weight: 600; font-size: calc(var(--size) * 0.4); }
+.wc-avatar.is-sm { --size: 32px; } .wc-avatar.is-lg { --size: 56px; }
+.wc-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.wc-avatar.is-more { background: var(--ws-surface-high); color: var(--ws-on-variant); font-size: 12px; }
+.wc-presence { position: absolute; right: -1px; bottom: -1px; width: 30%; height: 30%; border-radius: 50%; box-shadow: 0 0 0 2px var(--ws-surface); }
+.wc-presence.is-online { background: var(--ws-primary); } .wc-presence.is-away { background: var(--ws-warning); } .wc-presence.is-offline { background: var(--ws-outline); }
+.wc-avatar-group { display: flex; } .wc-avatar-group > .wc-avatar { box-shadow: 0 0 0 2px var(--ws-surface); } .wc-avatar-group > .wc-avatar + .wc-avatar { margin-left: -8px; }
+.wc-avatar-sample .wc-card { display: flex; flex-direction: column; gap: 16px; }
+.wc-avatar-sample .wc-row { gap: 16px; }
+
+/* 목록 줄 */
+.wc-list { list-style: none; margin: 0; padding: 0; }
+.wc-list > li { display: flex; align-items: center; gap: 16px; min-height: var(--wc-row-h); padding: 8px var(--wc-pad); }
+.wc-list > li + li { box-shadow: inset 0 1px 0 var(--ws-hairline); }
+.wm .wc-list[role='listbox'] > li { min-height: 72px; }
+.wc-list[role='listbox'] { outline: 0; }
+.wc-list[role='listbox'] > li { cursor: pointer; }
+.wc-list[role='listbox'] > li:hover { background: var(--ws-hover); }
+.wc-list > li.is-selected { background: var(--ws-primary-container); color: var(--ws-on-primary-container); box-shadow: none; }
+.wc-list > li.is-selected + li { box-shadow: none; }
+.wc-list[role='listbox']:focus-visible > li.is-selected { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc-list-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wc-list-text > :is(strong, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-list-text > strong { font-weight: 500; }
+.wc-list-text > span:not(.wc-list-title) { color: var(--ws-on-variant); font-size: 0.875em; }
+.wc-list > li.is-selected .wc-list-text > span, .wc-list > li.is-selected time { color: inherit; opacity: 0.8; }
+.wc-list time { color: var(--ws-on-variant); font-size: 12px; align-self: flex-start; margin-top: 4px; }
+.wc-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--ws-primary); vertical-align: 2px; }
+.wc-list-link { display: flex; align-items: center; gap: 16px; flex: 1; align-self: stretch; color: inherit; text-decoration: none; }
+.wc-list-link > :last-child { color: var(--ws-on-variant); }
+.wc-list-sample h4 { margin: 8px 0 -8px; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--ws-primary); }
+.wn .wc-list-sample h4, .wx .wc-list-sample h4 { color: var(--ws-on); font-weight: 600; }
+
+/* Empty state */
+.wc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wc .wc-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 14px; font-weight: 500; color: var(--ws-on-variant); }
+.wc .wc-chip[aria-checked='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); box-shadow: none; }
+.wc .wc-chip:hover { background: var(--ws-hover); }
+.wc-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 24px; }
+.wc-empty.is-compact { padding: 24px 16px; background: var(--ws-surface); border-radius: var(--wc-card-r); }
+.wc-empty h3, .wc-empty strong { font-size: 20px; font-weight: 600; }
+.wc-empty.is-compact strong { font-size: 16px; }
+.wc-empty p { color: var(--ws-on-variant); max-width: 34ch; }
+.wc-empty .wc-btn { margin-top: 12px; }
+.wc-empty-icon { display: grid; place-items: center; width: 80px; height: 80px; margin-bottom: 8px; border-radius: 50%; background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+
+/* Date picker */
+.wc-date-sample { position: relative; }
+.wc-date-sample > label { font-size: 14px; font-weight: 500; color: var(--ws-on-variant); margin-bottom: -10px; }
+.wc-date-sample > .wc-row { flex-wrap: nowrap; }
+.wc-date-sample > .wc-row .wc-input { flex: 1; max-width: 220px; }
+.wc-calendar { width: max-content; max-width: 100%; padding: 16px 12px 8px; border-radius: 28px; background: var(--ws-surface); box-shadow: var(--ws-shadow-2); }
+.wn .wc-calendar { border-radius: 8px; } .wx .wc-calendar { border-radius: 10px; padding: 10px; }
+.wc-date-sample.is-sheet .wc-calendar { width: auto; margin: 0 -16px; border-radius: 28px 28px 0 0; }
+.wc-cal-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px 12px; }
+.wc-cal-head strong { order: -1; flex: 1; font-weight: 600; }
+.wc-calendar table { border-collapse: collapse; margin: 0 auto; }
+.wc-calendar th { font-size: 12px; font-weight: 500; color: var(--ws-on-variant); height: 32px; }
+.wc-calendar td { padding: 2px; text-align: center; }
+.wc .wc-calendar td button { width: 40px; height: 40px; border-radius: 50%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.wn .wc .wc-calendar td button { width: 36px; height: 36px; } .wx .wc .wc-calendar td button { width: 28px; height: 28px; font-size: 12px; }
+.wc .wc-calendar td button:hover { background: var(--ws-hover); }
+.wc .wc-calendar td button.is-outside { color: var(--ws-on-muted); }
+.wc .wc-calendar td button.is-today { box-shadow: inset 0 0 0 1px var(--ws-primary); color: var(--ws-primary); }
+.wc .wc-calendar td button.is-selected { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .wc-calendar td button:disabled { color: var(--ws-on-muted); opacity: 0.38; background: none; }
+.wc-cal-foot { justify-content: flex-end; padding-top: 4px; }
+
+/* 플랫폼 공통: 작은 화면 */
+@container (max-width: 360px) { .wc-calendar { padding-inline: 4px; } }
+.wc-progress-sample .wc-card { display: flex; flex-direction: column; gap: 12px; }
+.wc-skeleton-card > div > .wc-avatar { grid-row: span 2; }
+.wc-slider-sample fieldset.wc-card { gap: 8px; }
+.wc-slider-sample fieldset > .wc-row:first-of-type { flex-direction: column; align-items: stretch; gap: 0; }
+.wc-slider-sample fieldset > .wc-row .wc-range { min-width: 0; }
+.wc fieldset.wc-card { padding: var(--wc-pad); }
+.wc fieldset.wc-card > legend { float: left; width: 100%; padding: 0 0 8px; }
+`,"./macos/Alert.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
+
+export function Alert(props: ActionProps = {}) {
+  return (
+    <ActionDialog
+      className="wx-alert-sample"
+      trigger="단어장 닫기"
+      title="변경 사항을 저장할까요?"
+      actions={['저장 안 함', '저장']}
+      {...props}
+    />
+  );
+}
+export { Alert as Demo };
+`,"./macos/Avatar.tsx":`import { AvatarDemo } from '../common/Display';
+
+/** WSDS Avatar 명세의 macos 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <AvatarDemo />;
+}
+`,"./macos/Banner.tsx":`import { Banner } from '../common/Feedback';
+
+/** WSDS Banner 명세의 macos 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Banner />;
+}
+`,"./macos/CheckRadio.tsx":`import { CheckRadio } from '../common/Selection';
+
+/** WSDS Checkbox · Radio 명세의 macos 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <CheckRadio />;
+}
+`,"./macos/DatePicker.tsx":`import { DatePicker } from '../common/Display';
+
+/** WSDS Date Picker 명세의 macos 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <DatePicker thumb={thumb} />;
+}
+`,"./macos/EmptyState.tsx":`import { EmptyState } from '../common/Display';
+
+/** WSDS Empty State 명세의 macos 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <EmptyState />;
+}
+`,"./macos/Inspector.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Inspector({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [open, show] = useState(true);
+  const [value, set] = useState('산 산');
+  return (
+    <div className="ws-pattern wx-inspector-sample" onChange={onChange}>
+      <header>
+        기초 한자
+        <button aria-expanded={open} onClick={() => show(!open)}>
+          검사기
+        </button>
+      </header>
+      <div className={open ? 'split' : ''}>
+        <article>
+          <span className="big">山</span>
+          {value}
+        </article>
+        {open && (
+          <div className="rail">
+            <label>
+              훈음
+              <input value={value} onChange={(e) => set(e.target.value)} />
+            </label>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+export { Inspector as Demo };
+`,"./macos/ListItem.tsx":`import { ListItem } from '../common/Display';
+
+/** WSDS List Item 명세의 macos 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <ListItem />;
+}
+`,"./macos/Menu.tsx":`import { Menu } from '../common/Navigation';
+
+/** WSDS Menu 명세의 macos 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Menu thumb={thumb} />;
+}
+`,"./macos/MenuBar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function MenuBar({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, set] = useState(thumb);
+  const [msg, report] = useState('편집 중');
+  function save() {
+    set(false);
+    report('저장했습니다.');
+  }
+  return (
+    <div className="ws-pattern wx-menu-bar-sample">
+      <header
+        onKeyDown={(e) => {
+          if (e.metaKey && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            save();
+          }
+        }}
+      >
+        <strong>칸지결 Studio</strong>
+        <button aria-expanded={open} onClick={() => set(!open)}>
+          파일
+        </button>
+        {open && <button onClick={save}>저장　⌘S</button>}
+      </header>
+      <output>{msg}</output>
+    </div>
+  );
+}
+export { MenuBar as Demo };
+`,"./macos/Popover.css":`.wx-popover-sample article {
+  width: fit-content;
+  margin-top: 6px;
+  box-shadow: var(--ws-shadow-2);
+}
+`,"./macos/Popover.tsx":`import { useState } from 'react';
+import { useOverlay } from '../a11y';
+import '../patterns.css';
+import './Popover.css';
+export function Popover({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, set] = useState(thumb);
+  const [tag, choose] = useState('');
+  const overlay = useOverlay<HTMLElement>(open, () => set(false));
+  return (
+    <div className="ws-pattern wx-popover-sample">
+      <div>
+        <button aria-expanded={open} onClick={() => set(!open)}>
+          태그 추가
+        </button>
+        {open && (
+          <article {...overlay} className="row">
+            {['필수', '복습', '시험'].map((x) => (
+              <button
+                key={x}
+                onClick={() => {
+                  choose(x);
+                  set(false);
+                }}
+              >
+                {x}
+              </button>
+            ))}
+          </article>
+        )}
+      </div>
+      <output>{tag}</output>
+    </div>
+  );
+}
+export { Popover as Demo };
+`,"./macos/PopupButton.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function PopupButton({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [order, set] = useState('가나다순');
+  return (
+    <div className="ws-pattern wx-popup-button-sample" onChange={onChange}>
+      <label>
+        정렬
+        <select onChange={(e) => set(e.target.value)}>
+          <option>가나다순</option>
+          <option>역순</option>
+        </select>
+      </label>
+      {['나무', '물', '불']
+        .sort((a, b) => a.localeCompare(b, 'ko') * (order === '역순' ? -1 : 1))
+        .map((x) => (
+          <article key={x}>{x}</article>
+        ))}
+    </div>
+  );
+}
+export { PopupButton as Demo };
+`,"./macos/Preferences.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Preferences({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [size, set] = useState(32);
+  const [bold, toggle] = useState(false);
+  return (
+    <div className="ws-pattern wx-preferences-sample" onChange={onChange}>
+      <article>
+        <h3>일반</h3>
+        <label>
+          글자 크기
+          <input type="range" min={18} max={56} value={size} onChange={(e) => set(+e.target.value)} />
+          {size}pt
+        </label>
+        <label>
+          <input type="checkbox" checked={bold} onChange={() => toggle(!bold)} />
+          굵게
+        </label>
+      </article>
+      <div className="big" style={{ fontSize: size + 'pt', fontWeight: bold ? 700 : 400 }}>
+        水
+      </div>
+    </div>
+  );
+}
+export { Preferences as Demo };
+`,"./macos/Progress.tsx":`import { ProgressSet } from '../common/Feedback';
+
+/** WSDS Progress · Skeleton 명세의 macos 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <ProgressSet thumb={thumb} />;
+}
+`,"./macos/SearchField.tsx":`import { SearchField } from '../common/Navigation';
+
+/** WSDS Search Field 명세의 macos 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <SearchField thumb={thumb} />;
+}
+`,"./macos/SegmentedControl.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+
+const defaults = [
+  { label: '한자', content: '海' },
+  { label: '훈음', content: '바다 해' },
+  { label: '예문', content: '海外 · 해외' },
+];
+export function SegmentedControl({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="wx-segmented-control-sample" options={options} onChange={onChange} />;
+}
+export { SegmentedControl as Demo };
+`,"./macos/Sheet.css":`.wx-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, #000 22%, transparent);
+  animation: wx-sheet-fade var(--ws-dur-1) var(--ws-ease) both;
+}
+@keyframes wx-sheet-fade {
+  from { opacity: 0; }
+}
+.wx-sheet {
+  width: min(420px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 24px 60px color-mix(in srgb, #000 32%, transparent);
+  animation: wx-sheet-in var(--ws-dur-2) var(--ws-ease) both;
+}
+@keyframes wx-sheet-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+}
+.wx-sheet-message {
+  margin-top: 6px;
+  color: var(--ws-on-variant);
+}
+.wx-sheet-content {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+/* 라벨은 오른쪽 정렬로 한 줄에 맞춘다(macOS 양식 배치). */
+.wx-sheet-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.wx-sheet-row > span {
+  text-align: right;
+  color: var(--ws-on-variant);
+}
+.wx-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.wx-sheet-demo {
+  height: 100%;
+  padding: 18px 20px;
+}
+.wx-sheet-demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+`,"./macos/Sheet.tsx":`import { useId, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { useOverlay } from '../a11y';
+import { Icon } from '../Icon';
+import './Sheet.css';
+
+export type SheetProps = {
+  open: boolean;
+  title: string;
+  /** 제목 아래 한두 줄 설명. */
+  message?: string;
+  children?: ReactNode;
+  /** 주 동작. 가장 오른쪽에 놓이고 Return 으로 실행된다. */
+  confirmLabel: string;
+  onConfirm: () => void;
+  /** 취소. 주 동작 왼쪽에 놓이고 Esc · ⌘. 으로 실행된다. */
+  cancelLabel?: string;
+  onCancel: () => void;
+};
+
+/** 창에 붙어 뜨는 모달 시트. 그 창의 작업만 막고, macOS 순서대로 주 동작이 오른쪽이다. */
+export function Sheet({ open, title, message, children, confirmLabel, onConfirm, cancelLabel = '취소', onCancel }: SheetProps) {
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open, onCancel);
+  const titleId = useId();
+  if (!open) return null;
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === '.' && event.metaKey) { event.preventDefault(); onCancel(); return; }
+    if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement) && !(event.target instanceof HTMLTextAreaElement)) { event.preventDefault(); onConfirm(); return; }
+    onKeyDown(event);
+  };
+  return (
+    <div className="wx-sheet-layer">
+      <div ref={ref} className="wx-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown}>
+        <h2 id={titleId} className="wx-headline">{title}</h2>
+        {message && <p className="wx-sheet-message">{message}</p>}
+        {children && <div className="wx-sheet-content">{children}</div>}
+        <div className="wx-sheet-actions">
+          <button className="wx-btn is-large" onClick={onCancel}>{cancelLabel}</button>
+          <button className="wx-btn is-large is-default" onClick={onConfirm}>{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Demo({ thumb = false }: { thumb?: boolean }) {
+  const [open, setOpen] = useState(thumb);
+  const [name, setName] = useState('N5 필수 한자');
+  const [status, setStatus] = useState('한자 80자 · 어제 수정');
+  return (
+    <div className="wx-sheet-demo">
+      <div className="wx-sheet-demo-bar">
+        <span className="wx-headline">N5 필수 한자</span>
+        <button className="wx-btn" onClick={() => setOpen(true)}><Icon name="ios_share" size={16} />내보내기…</button>
+      </div>
+      <p className="wx-footnote" role="status">{status}</p>
+      <Sheet
+        open={open}
+        title="단어장 내보내기"
+        message="고른 형식으로 파일을 만들어 다운로드 폴더에 저장합니다."
+        confirmLabel="내보내기"
+        onConfirm={() => { setStatus(\`「\${name}」을(를) 내보냈습니다.\`); setOpen(false); }}
+        onCancel={() => setOpen(false)}
+      >
+        <label className="wx-sheet-row"><span>이름</span><input className="wx-input" value={name} onChange={event => setName(event.target.value)} /></label>
+        <label className="wx-sheet-row"><span>형식</span>
+          <select className="wx-input" defaultValue="csv"><option value="csv">CSV (쉼표로 구분)</option><option value="json">JSON</option><option value="pdf">PDF 인쇄용</option></select>
+        </label>
+      </Sheet>
+    </div>
+  );
+}
+`,"./macos/Sidebar.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+
+const defaults = [
+  { label: '전체', content: '山　水　火　木' },
+  { label: '즐겨찾기', content: '★ 山' },
+  { label: '휴지통', content: '비어 있음' },
+];
+export function Sidebar({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="wx-sidebar-sample" options={options} onChange={onChange} vertical />;
+}
+export { Sidebar as Demo };
+`,"./macos/Slider.tsx":`import { Slider } from '../common/Selection';
+
+/** WSDS Slider 명세의 macos 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Slider />;
+}
+`,"./macos/Switch.tsx":`import { Switch } from '../common/Selection';
+
+/** WSDS Switch 명세의 macos 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Switch />;
+}
+`,"./macos/TabView.tsx":`import { Tabs } from '../common/Navigation';
+
+/** WSDS Tabs 명세의 macos 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Tabs />;
+}
+`,"./macos/Toast.tsx":`import { Toast } from '../common/Feedback';
+
+/** WSDS Toast 명세의 macos 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Toast thumb={thumb} />;
+}
+`,"./macos/Toolbar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Toolbar() {
+  const [n, set] = useState(2);
+  return (
+    <div className="ws-pattern wx-toolbar-sample">
+      <header>
+        <strong>기초 한자</strong>
+        <nav>
+          <button aria-label="추가" onClick={() => set(n + 1)}>
+            ＋
+          </button>
+          <button aria-label="제거" disabled={!n} onClick={() => set(n - 1)}>
+            −
+          </button>
+        </nav>
+      </header>
+      <output>항목 {n}개</output>
+      {Array.from({ length: n }, (_, i) => (
+        <article key={i}>항목 {i + 1}</article>
+      ))}
+    </div>
+  );
+}
+export { Toolbar as Demo };
+`,"./macos/Wizard.tsx":`import { Wizard } from '../common/Navigation';
+
+/** WSDS Stepper · Wizard 명세의 macos 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Wizard thumb={thumb} />;
+}
+`,"./macos/base.css":`/*
+ * macOS 바탕. 루트에 class="ws wx".
+ * 기준: 본문 13/16, 컨트롤 높이 24(큰 것 30), 모서리 6(창 10), 툴바 52, 사이드바 220.
+ * 주 버튼은 오른쪽·취소는 그 왼쪽, 단축키는 ⌘, 설정은 바꾸는 즉시 적용.
+ */
+.wx {
+  --wx-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Noto Sans KR', sans-serif;
+  --wx-stroke: color-mix(in srgb, var(--ws-on) 13%, transparent);
+  --wx-fill: color-mix(in srgb, var(--ws-on) 6%, transparent);
+  --wx-fill-strong: color-mix(in srgb, var(--ws-on) 11%, transparent);
+  --wx-sidebar: color-mix(in srgb, var(--ws-surface-high) 70%, var(--ws-bg));
+  --wx-ring: 0 0 0 3px color-mix(in srgb, var(--ws-primary) 38%, transparent);
+  font-family: var(--wx-font);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+/* 누름 버튼 — 기본 · is-default 주 동작(Return) · is-large 시트·알림용 · is-destructive 위험 */
+.wx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 68px;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 1px 1.5px color-mix(in srgb, #000 14%, transparent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wx-btn:active { background: var(--ws-surface-high); }
+.wx-btn.is-default { background: var(--ws-primary); color: var(--ws-on-primary); box-shadow: 0 1px 1.5px color-mix(in srgb, #000 18%, transparent); }
+.wx-btn.is-default:active { background: color-mix(in srgb, var(--ws-primary) 86%, #000); }
+.wx-btn.is-destructive { color: var(--ws-danger); }
+.wx-btn.is-large { height: 30px; min-width: 84px; border-radius: 7px; }
+.wx-btn:disabled { opacity: 0.45; }
+.wx-btn:focus-visible,
+.wx-input:focus-visible { outline: 0; box-shadow: 0 0 0 0.5px var(--wx-stroke), var(--wx-ring); }
+
+/* 툴바 아이콘 버튼 — 28×28(아이콘 18) */
+.wx-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--ws-on-variant);
+}
+.wx-icon-btn:hover { background: var(--wx-fill); }
+.wx-icon-btn:active,
+.wx-icon-btn[aria-pressed='true'],
+.wx-icon-btn[aria-expanded='true'] { background: var(--wx-fill-strong); color: var(--ws-on); }
+
+/* 입력 칸 */
+.wx-input {
+  width: 100%;
+  height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 0.5px var(--wx-stroke), inset 0 1px 1.5px color-mix(in srgb, #000 8%, transparent);
+  font-size: 13px;
+}
+.wx-input::placeholder { color: var(--ws-on-muted); }
+
+/* 메뉴 — 줄 높이 24, 고른 줄은 주 색 바탕, 오른쪽에 ⌘ 단축키 */
+.wx-menu {
+  min-width: 200px;
+  padding: 5px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ws-surface) 88%, transparent);
+  box-shadow: 0 0 0 0.5px var(--wx-stroke), 0 10px 30px color-mix(in srgb, #000 24%, transparent);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+.wx-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: default;
+}
+.wx-menu-item:hover,
+.wx-menu-item:focus-visible,
+.wx-menu-item.is-active { background: var(--ws-primary); color: var(--ws-on-primary); outline: 0; }
+.wx-menu-item:hover .wx-kbd,
+.wx-menu-item:focus-visible .wx-kbd,
+.wx-menu-item.is-active .wx-kbd { color: inherit; opacity: 0.85; }
+.wx-menu-item:disabled,
+.wx-menu-item[aria-disabled='true'] { color: var(--ws-on-muted); opacity: 0.55; background: none; }
+.wx-menu-item > .wx-menu-label { flex: 1; }
+.wx-menu-sep { height: 1px; margin: 5px 9px; background: var(--wx-stroke); }
+.wx-kbd { font-size: 13px; color: var(--ws-on-muted); letter-spacing: 1px; }
+
+/* 사이드바 줄 — 고르면 둥근 채움 */
+.wx-source-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wx-source-item[aria-current='page'],
+.wx-source-item[aria-selected='true'] { background: var(--wx-fill-strong); }
+.wx-source-item .ws-icon { color: var(--ws-primary); }
+
+/* 묶음 상자 · 글자 단계 */
+.wx-group {
+  border-radius: 8px;
+  background: var(--wx-fill);
+  box-shadow: inset 0 0 0 0.5px var(--wx-stroke);
+}
+.wx-headline { font-size: 13px; font-weight: 600; }
+.wx-title { font-size: 22px; line-height: 26px; font-weight: 700; }
+.wx-footnote { font-size: 11px; line-height: 14px; color: var(--ws-on-muted); }
+.wx-section-label { font-size: 11px; font-weight: 600; color: var(--ws-on-muted); padding: 0 8px; }
+`,"./mobile/ActionSheet.css":`.wm-action-sheet-sample .shade {
+  align-items: end;
+}
+.wm-action-sheet-sample .shade .row {
+  display: grid;
+  justify-content: stretch;
+}
+`,"./mobile/ActionSheet.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
+import './ActionSheet.css';
+export function ActionSheet(props: ActionProps = {}) {
+  return (
+    <ActionDialog
+      className="wm-action-sheet-sample"
+      trigger="단어장 관리"
+      title="단어장 작업을 선택하세요."
+      actions={['복제', '보관']}
+      {...props}
+    />
+  );
+}
+export { ActionSheet as Demo };
+`,"./mobile/AppBar.css":`.wm-app-bar-sample {
+  justify-content: flex-start !important;
+}
+.wm-app-bar-sample nav {
+  justify-content: space-between;
+  min-height: 56px;
+}
+`,"./mobile/AppBar.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+import './AppBar.css';
+const defaults = [
+  { label: '칸지결', content: '오늘의 한자 · 水' },
+  { label: '찾기', content: '최근 검색 · 河' },
+  { label: '설정', content: '학습 목표 · 10자' },
+];
+export function AppBar({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="wm-app-bar-sample" options={options} onChange={onChange} />;
+}
+export { AppBar as Demo };
+`,"./mobile/Avatar.tsx":`import { AvatarDemo } from '../common/Display';
+
+/** WSDS Avatar 명세의 mobile 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <AvatarDemo />;
+}
+`,"./mobile/Badge.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Badge() {
+  const [n, set] = useState(3);
+  return (
+    <div className="ws-pattern wm-badge-sample">
+      <button onClick={() => set(n ? n - 1 : 3)}>학습 알림 {n ? <mark>● {n}</mark> : '다시 받기'}</button>
+    </div>
+  );
+}
+export { Badge as Demo };
+`,"./mobile/Banner.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Banner() {
+  const [open, show] = useState(true);
+  return (
+    <div className="ws-pattern wm-banner-sample">
+      {open ? (
+        <article role="status" className="row">
+          <mark>안내</mark>오프라인 학습을 사용할 수 있어요.<button onClick={() => show(false)}>닫기</button>
+        </article>
+      ) : (
+        <button onClick={() => show(true)}>다시 보기</button>
+      )}
+    </div>
+  );
+}
+export { Banner as Demo };
+`,"./mobile/BottomSheet.css":`.wm-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--ws-z-overlay) + 1);
+  max-height: 85%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--ws-safe-bottom);
+  border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-3);
+  outline: 0;
+  animation: wm-sheet-in var(--ws-dur-2) var(--ws-ease) both;
+  transition: transform var(--ws-dur-2) var(--ws-ease);
+}
+.wm-sheet.is-dragging { transition: none; }
+@keyframes wm-sheet-in {
+  from { transform: translateY(100%); }
+}
+.wm-sheet-grabber {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 28px;
+  cursor: grab;
+  touch-action: none;
+}
+.wm-sheet-grabber span {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ws-outline-variant);
+}
+.wm-sheet-title {
+  flex: none;
+  padding: 4px 24px 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.wm-sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+}
+.wm-sheet-footer {
+  flex: none;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--ws-hairline);
+}
+.wm-sheet-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: var(--ws-radius-md);
+  cursor: pointer;
+}
+.wm-sheet-option:hover { background: var(--ws-hover); }
+.wm-sheet-option:has(input:checked) { color: var(--ws-primary); }
+.wm-sheet-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ws-primary);
+}
+.wm-sheet-option small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ws-on-variant);
+}
+`,"./mobile/BottomSheet.tsx":`import { useId, useRef, useState } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
+import { useOverlay } from '../a11y';
+import './BottomSheet.css';
+
+export type BottomSheetProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  /** 바닥에 붙는 동작 영역(주 버튼 등). */
+  footer?: ReactNode;
+};
+
+/** 아래에서 올라오는 모달 판. 딤을 누르거나 손잡이를 아래로 끌거나 Esc 로 닫는다. */
+export function BottomSheet({ open, onClose, title, children, footer }: BottomSheetProps) {
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open, onClose);
+  const titleId = useId();
+  const dragStart = useRef<number | null>(null);
+  const [offset, setOffset] = useState(0);
+  if (!open) return null;
+
+  const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    dragStart.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    if (dragStart.current !== null) setOffset(Math.max(0, event.clientY - dragStart.current));
+  };
+  const onPointerUp = () => {
+    if (dragStart.current === null) return;
+    dragStart.current = null;
+    const distance = offset;
+    setOffset(0);
+    if (distance > 96) onClose();
+  };
+
+  return (
+    <>
+      <div className="wm-scrim" onClick={onClose} />
+      <div
+        ref={ref}
+        className={\`wm-sheet\${offset ? ' is-dragging' : ''}\`}
+        style={offset ? { transform: \`translateY(\${offset}px)\` } : undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
+      >
+        <button className="wm-sheet-grabber" aria-label="닫기" onClick={onClose} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+          <span />
+        </button>
+        <h2 id={titleId} className="wm-sheet-title">{title}</h2>
+        <div className="wm-sheet-body">{children}</div>
+        {footer && <div className="wm-sheet-footer">{footer}</div>}
+      </div>
+    </>
+  );
+}
+
+const ranges = [
+  { id: 'n5', label: 'JLPT N5', hint: '기초 한자 80자' },
+  { id: 'n4', label: 'JLPT N4', hint: '생활 한자 170자' },
+  { id: 'n3', label: 'JLPT N3', hint: '일상 한자 370자' },
+];
+
+export function Demo({ thumb = false }: { thumb?: boolean }) {
+  const [open, setOpen] = useState(thumb);
+  const [applied, setApplied] = useState('n5');
+  const [picked, setPicked] = useState('n5');
+  const current = ranges.find(range => range.id === applied)!;
+  return (
+    <div className="wm-screen">
+      <header className="wm-topbar"><h2>오늘의 학습</h2></header>
+      <div className="wm-screen-body">
+        <div className="wm-card">
+          <p className="wm-section-title">학습 범위</p>
+          <p>{current.label}</p>
+          <p className="wm-caption">{current.hint}</p>
+        </div>
+        <button className="wm-btn is-tonal is-wide" style={{ marginTop: 16 }} onClick={() => { setPicked(applied); setOpen(true); }}>학습 범위 바꾸기</button>
+      </div>
+      <BottomSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="학습 범위"
+        footer={<button className="wm-btn is-filled is-wide" onClick={() => { setApplied(picked); setOpen(false); }}>적용</button>}
+      >
+        <div role="radiogroup" aria-label="학습 범위">
+          {ranges.map(range => (
+            <label key={range.id} className="wm-sheet-option">
+              <input type="radio" name="wm-sheet-range" checked={picked === range.id} onChange={() => setPicked(range.id)} />
+              <span>{range.label}<small>{range.hint}</small></span>
+            </label>
+          ))}
+        </div>
+      </BottomSheet>
+    </div>
+  );
+}
+`,"./mobile/BottomTabs.css":`.wm-bottom-tabs-sample > div {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 100%;
+  justify-content: space-between;
+}
+.wm-bottom-tabs-sample nav {
+  justify-content: space-evenly;
+}
+`,"./mobile/BottomTabs.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+import './BottomTabs.css';
+const defaults = [
+  { label: '학습', content: '오늘의 한자 · 水' },
+  { label: '단어장', content: '저장한 한자 24개' },
+  { label: '통계', content: '연속 학습 7일' },
+];
+export function BottomTabs({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="wm-bottom-tabs-sample" options={options} onChange={onChange} />;
+}
+export { BottomTabs as Demo };
+`,"./mobile/CardGrid.css":`.wm-card-grid-sample {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+}
+.wm .wm-card-grid-sample button {
+  height: 124px;
+  border-radius: 16px;
+  font-size: 32px;
+}
+`,"./mobile/CardGrid.tsx":`import { useState } from 'react';
+import '../patterns.css';
+import './CardGrid.css';
+export function CardGrid() {
+  const [n, set] = useState(-1);
+  return (
+    <div className="ws-pattern wm-card-grid-sample">
+      {['山산', '川내', '水물', '火불'].map(([x, y], i) => (
+        <button key={x} aria-pressed={i === n} onClick={() => set(n === i ? -1 : i)}>
+          {i === n ? y : x}
+        </button>
+      ))}
+    </div>
+  );
+}
+export { CardGrid as Demo };
+`,"./mobile/Carousel.css":`.wm-carousel-sample > div {
+  display: grid;
+  gap: 12px;
+}
+.wm-carousel-sample article {
+  grid-row: 1;
+  font-size: 32px;
+  padding: 48px 16px;
+  text-align: center;
+}
+.wm-carousel-sample nav {
+  justify-content: center;
+}
+`,"./mobile/Carousel.tsx":`import { useRef, useState } from 'react';
+import '../patterns.css';
+import './Carousel.css';
+export function Carousel({ onChange }: { thumb?: boolean; onChange?: (value: string) => void } = {}) {
+  const start = useRef(0);
+  const items = ['1', '2', '3'];
+  const content = ['山 산 산', '水 물 수', '火 불 화'];
+  const [index, setIndex] = useState(0);
+  return (
+    <div className="ws-pattern wm-carousel-sample">
+      <div>
+        <nav>
+          {items.map((label, i) => (
+            <button
+              key={label}
+              aria-pressed={index === i}
+              onClick={() => {
+                setIndex(i);
+                onChange?.(label);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <article
+          style={{ touchAction: 'pan-y' }}
+          onPointerDown={(e) => {
+            start.current = e.clientX;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerUp={(e) => {
+            const dx = start.current - e.clientX;
+            if (Math.abs(dx) > 40) {
+              const next = (index + Math.sign(dx) + items.length) % items.length;
+              setIndex(next);
+              onChange?.(items[next]);
+            }
+          }}
+          aria-live="polite"
+        >
+          {content[index]}
+        </article>
+      </div>
+    </div>
+  );
+}
+export { Carousel as Demo };
+`,"./mobile/CheckRadio.tsx":`import { CheckRadio } from '../common/Selection';
+
+/** WSDS Checkbox · Radio 명세의 mobile 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <CheckRadio />;
+}
+`,"./mobile/Confirm.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
+
+export function Confirm(props: ActionProps = {}) {
+  return (
+    <ActionDialog
+      className="wm-confirm-sample"
+      trigger="기록 초기화"
+      title="학습 기록을 초기화할까요?"
+      actions={['초기화']}
+      {...props}
+    />
+  );
+}
+export { Confirm as Demo };
+`,"./mobile/DatePicker.tsx":`import { DatePicker } from '../common/Display';
+
+/** WSDS Date Picker 명세의 mobile 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <DatePicker thumb={thumb} sheet />;
+}
+`,"./mobile/EmptyState.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function EmptyState() {
+  const [empty, set] = useState(true);
+  return (
+    <div className="ws-pattern wm-empty-state-sample">
+      <article>{empty ? '저장한 한자가 없어요.' : '山 산 산'}</article>
+      <button className="primary" onClick={() => set(!empty)}>
+        {empty ? '첫 한자 추가' : '삭제'}
+      </button>
+    </div>
+  );
+}
+export { EmptyState as Demo };
+`,"./mobile/FilterChips.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function FilterChips() {
+  const [mask, set] = useState(1);
+  return (
+    <div className="ws-pattern wm-filter-chips-sample">
+      <nav>
+        {['8급', '7급', '6급'].map((x, i) => (
+          <button key={x} aria-pressed={!!(mask & (1 << i))} onClick={() => set(mask ^ (1 << i))}>
+            {x}
+          </button>
+        ))}
+      </nav>
+      <article>{['山 水', '花 草', '海 風'].filter((_, i) => !mask || mask & (1 << i)).join('　')}</article>
+    </div>
+  );
+}
+export { FilterChips as Demo };
+`,"./mobile/FloatingButton.css":`.wm-floating-button-sample {
+  justify-content: safe center !important;
+  padding-bottom: 120px !important;
+}
+.wm-floating-button-sample button {
+  position: fixed;
+  bottom: 42px;
+  right: 18px;
+  font-size: 24px;
+  width: 56px;
+  height: 56px;
+  box-shadow: var(--ws-shadow-2);
+}
+`,"./mobile/FloatingButton.tsx":`import { useState } from 'react';
+import '../patterns.css';
+import './FloatingButton.css';
+export function FloatingButton() {
+  const [count, setCount] = useState(2);
+  return (
+    <div className="ws-pattern wm-floating-button-sample">
+      <h3>내 단어장</h3>
+      {Array.from({ length: count }, (_, i) => (
+        <article key={i}>단어장 {i + 1}</article>
+      ))}
+      <button aria-label="단어장 추가" className="primary" onClick={() => setCount(count + 1)}>
+        ＋
+      </button>
+    </div>
+  );
+}
+export { FloatingButton as Demo };
+`,"./mobile/ListItem.tsx":`import { ListItem } from '../common/Display';
+
+/** WSDS List Item 명세의 mobile 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <ListItem />;
+}
+`,"./mobile/Otp.css":`.wm-otp-sample input {
+  font: 24px monospace;
+  letter-spacing: 12px;
+  width: 190px;
+}
+`,"./mobile/Otp.tsx":`import { useState } from 'react';
+import '../patterns.css';
+import './Otp.css';
+export function Otp({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [v, set] = useState('');
+  return (
+    <div className="ws-pattern wm-otp-sample" onChange={onChange}>
+      <label>
+        인증번호
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          placeholder="000000"
+          value={v}
+          onChange={(e) => set(e.target.value.replace(/\\D/g, '').slice(0, 6))}
+        />
+      </label>
+      <output>{v.length}/6</output>
+    </div>
+  );
+}
+export { Otp as Demo };
+`,"./mobile/Picker.tsx":`import { Picker } from '../common/Selection';
+
+/** WSDS Select · Picker 명세의 mobile 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Picker thumb={thumb} sheet />;
+}
+`,"./mobile/Rating.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Rating({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [n, set] = useState(4);
+  return (
+    <div className="ws-pattern wm-rating-sample" onChange={onChange}>
+      <nav>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <button aria-label={i + '점'} key={i} onClick={() => set(i)}>
+            {n >= i ? '★' : '☆'}
+          </button>
+        ))}
+      </nav>
+      <output>{n}점</output>
+      <label>
+        <input type="checkbox" />
+        설명이 쉬워요
+      </label>
+      <label>
+        <input type="checkbox" />
+        예문이 유용해요
+      </label>
+    </div>
+  );
+}
+export { Rating as Demo };
+`,"./mobile/RecentSearch.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function RecentSearch({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [q, write] = useState('');
+  const [list, set] = useState(['山', '바다']);
+  return (
+    <div className="ws-pattern wm-recent-search-sample" onChange={onChange}>
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const term = q.trim();
+          if (term) set([term, ...list.filter((x) => x !== term)].slice(0, 5));
+        }}
+      >
+        <input type="search" aria-label="한자" value={q} onChange={(e) => write(e.target.value)} />
+        <button>검색</button>
+      </form>
+      <strong>최근 검색어</strong>
+      <div className="row">
+        {list.map((x) => (
+          <button key={x} onClick={() => write(x)}>
+            {x}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+export { RecentSearch as Demo };
+`,"./mobile/SegmentedControl.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+
+const defaults = [
+  { label: '훈음', content: '水 물 수' },
+  { label: '부수', content: '水 · 4획' },
+  { label: '예문', content: '水泳 수영' },
+];
+export function SegmentedControl({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="wm-segmented-control-sample" options={options} onChange={onChange} />;
+}
+export { SegmentedControl as Demo };
+`,"./mobile/Skeleton.css":`.wm-skeleton-sample article div {
+  width: 65%;
+  height: 24px;
+  background: var(--ws-surface-high);
+  border-radius: 8px;
+}
+`,"./mobile/Skeleton.tsx":`import { useState } from 'react';
+import '../patterns.css';
+import './Skeleton.css';
+export function Skeleton() {
+  const [busy, set] = useState(true);
+  return (
+    <div className="ws-pattern wm-skeleton-sample">
+      <article aria-busy={busy}>{busy ? <div aria-label="불러오는 중" /> : '山　산 산'}</article>
+      <button onClick={() => set(!busy)}>{busy ? '불러오기 완료' : '다시 로드'}</button>
+    </div>
+  );
+}
+export { Skeleton as Demo };
+`,"./mobile/Slider.tsx":`import { Slider } from '../common/Selection';
+
+/** WSDS Slider 명세의 mobile 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Slider />;
+}
+`,"./mobile/Snackbar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Snackbar({ thumb = false }: { thumb?: boolean } = {}) {
+  const [removed, set] = useState(thumb);
+  return (
+    <div className="ws-pattern wm-snackbar-sample">
+      {removed ? (
+        <div className="toast row" role="status">
+          삭제했어요.<button onClick={() => set(false)}>실행 취소</button>
+        </div>
+      ) : (
+        <article className="row">
+          海 바다 해<button onClick={() => set(true)}>삭제</button>
+        </article>
+      )}
+    </div>
+  );
+}
+export { Snackbar as Demo };
+`,"./mobile/Stepper.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Stepper() {
+  const [n, set] = useState(10);
+  return (
+    <div className="ws-pattern wm-stepper-sample">
+      <h3>하루 학습량</h3>
+      <div className="row">
+        <button aria-label="한 자 줄이기" disabled={n === 1} onClick={() => set(n - 1)}>
+          −
+        </button>
+        <output>{n}자</output>
+        <button aria-label="한 자 늘리기" disabled={n === 20} onClick={() => set(n + 1)}>
+          ＋
+        </button>
+      </div>
+    </div>
+  );
+}
+export { Stepper as Demo };
+`,"./mobile/StickyAction.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function StickyAction() {
+  const [active, start] = useState(false);
+  return (
+    <div className="ws-pattern wm-sticky-action-sample">
+      <div style={{ overflow: 'auto' }}>
+        {[...'山川草木日月火水木金土'].map((x, i) => (
+          <article key={i}>
+            {i + 1}　{x}
+          </article>
+        ))}
+      </div>
+      <button className="primary" onClick={() => start(!active)}>
+        {active ? '학습 끝내기' : '학습 시작'}
+      </button>
+    </div>
+  );
+}
+export { StickyAction as Demo };
+`,"./mobile/SwipeAction.tsx":`import { useState, useRef } from 'react';
+import '../patterns.css';
+export function SwipeAction({ thumb = false }: { thumb?: boolean } = {}) {
+  const start = useRef(0);
+  const [open, set] = useState(thumb);
+  const [removed, remove] = useState(false);
+  return (
+    <div className="ws-pattern wm-swipe-action-sample">
+      {removed ? (
+        <button onClick={() => remove(false)}>삭제 취소</button>
+      ) : (
+        <article
+          className="row"
+          style={{ touchAction: 'pan-y' }}
+          onPointerDown={(e) => {
+            if ((e.target as Element).closest('button')) return;
+            start.current = e.clientX;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerUp={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            if (Math.abs(start.current - e.clientX) > 48) set(start.current > e.clientX);
+          }}
+        >
+          海 바다 해
+          <button aria-expanded={open} onClick={() => set(!open)}>
+            더보기
+          </button>
+          {open && <button onClick={() => remove(true)}>삭제</button>}
+        </article>
+      )}
+    </div>
+  );
+}
+export { SwipeAction as Demo };
+`,"./mobile/TextField.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function TextField({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [v, set] = useState('오늘의 한자');
+  return (
+    <div className="ws-pattern wm-text-field-sample" onChange={onChange}>
+      <label>
+        단어장 이름
+        <input maxLength={20} value={v} onChange={(e) => set(e.target.value)} />
+      </label>
+      <output>{20 - v.length}자 남음</output>
+    </div>
+  );
+}
+export { TextField as Demo };
+`,"./mobile/Timeline.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Timeline() {
+  const [n, set] = useState(1);
+  return (
+    <div className="ws-pattern wm-timeline-sample">
+      {['한자 익히기', '퀴즈', '오답 복습'].map((x, i) => (
+        <div key={x} aria-current={i === n ? 'step' : undefined}>
+          {i < n ? '✓' : i === n ? '●' : '○'}　{x}
+        </div>
+      ))}
+      <button onClick={() => set((n + 1) % 3)}>{n === 2 ? '처음으로' : '다음 단계'}</button>
+    </div>
+  );
+}
+export { Timeline as Demo };
+`,"./mobile/Toast.tsx":`import { useState, useEffect } from 'react';
+import '../patterns.css';
+export function Toast({ thumb = false }: { thumb?: boolean } = {}) {
+  const [stamp, set] = useState(thumb ? 1 : 0);
+  useEffect(() => {
+    if (!stamp || thumb) return;
+    const timer = setTimeout(() => set(0), 2000);
+    return () => clearTimeout(timer);
+  }, [stamp, thumb]);
+  return (
+    <div className="ws-pattern wm-toast-sample">
+      <button className="primary" onClick={() => set(Date.now())}>
+        북마크 저장
+      </button>
+      {stamp > 0 && (
+        <div className="toast" role="status">
+          저장했어요.
+        </div>
+      )}
+    </div>
+  );
+}
+export { Toast as Demo };
+`,"./mobile/ToggleSwitch.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function ToggleSwitch() {
+  const [on, set] = useState(true);
+  return (
+    <div className="ws-pattern wm-toggle-switch-sample">
+      <article className="row">
+        학습 알림
+        <button role="switch" aria-checked={on} onClick={() => set(!on)}>
+          {on ? '켜짐 ●' : '○ 꺼짐'}
+        </button>
+      </article>
+    </div>
+  );
+}
+export { ToggleSwitch as Demo };
+`,"./mobile/TopTabs.tsx":`import { Tabs } from '../common/Navigation';
+
+/** WSDS Tabs 명세의 mobile 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Tabs />;
+}
+`,"./mobile/Wizard.tsx":`import { Wizard } from '../common/Navigation';
+
+/** WSDS Stepper · Wizard 명세의 mobile 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Wizard thumb={thumb} compact />;
+}
+`,"./mobile/base.css":`/*
+ * 모바일 바탕. 루트에 class="ws wm".
+ * 기준: 390×844, 헤더 56, 아이콘 24, 터치 영역 48, 본문 여백 16.
+ */
+.wm {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* 버튼 — 알약 모양. is-filled 주 동작 · is-tonal 보조 · is-outline 테두리 · is-text 글자만 · is-danger 위험 */
+.wm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--ws-radius-full);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color var(--ws-dur-1) var(--ws-ease), box-shadow var(--ws-dur-1) var(--ws-ease);
+}
+.wm-btn.is-filled { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wm-btn.is-filled:hover { background: color-mix(in srgb, var(--ws-primary) 90%, var(--ws-on)); }
+.wm-btn.is-tonal { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.wm-btn.is-outline { box-shadow: inset 0 0 0 1px var(--ws-outline-variant); color: var(--ws-primary); }
+.wm-btn.is-text { padding: 0 12px; color: var(--ws-primary); }
+.wm-btn.is-outline:hover,
+.wm-btn.is-text:hover { background: var(--ws-hover); }
+.wm-btn.is-danger { background: var(--ws-danger); color: var(--ws-on-danger); }
+.wm-btn.is-wide { width: 100%; }
+.wm-btn.is-small { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.wm-btn:disabled { opacity: 0.38; }
+
+/* 아이콘 버튼 — 보이는 건 24, 누르는 영역은 48 */
+.wm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--ws-on);
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.wm-icon-btn:hover { background: var(--ws-hover); }
+.wm-icon-btn:active { background: var(--ws-pressed); }
+
+/* 화면 뼈대 — 헤더 + 스크롤 본문 + 바닥 고정 영역 */
+.wm-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ws-bg);
+  color: var(--ws-on);
+}
+.wm-screen-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 16px;
+}
+.wm-screen-body.is-flush { padding: 0; }
+.wm-topbar {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+.wm-topbar > h2 {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wm-topbar > h2:first-child { padding-left: 16px; font-weight: 700; }
+
+/* 목록 줄 — 최소 높이 56 */
+.wm-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--ws-on);
+}
+.wm-row > .wm-row-text { flex: 1; min-width: 0; }
+.wm-row small { display: block; font-size: 12px; line-height: 1.5; color: var(--ws-on-variant); }
+.wm-row + .wm-row { border-top: 1px solid var(--ws-hairline); }
+button.wm-row:hover { background: var(--ws-hover); }
+
+/* 카드 · 소제목 · 보조 글 */
+.wm-card {
+  background: var(--ws-surface-low);
+  border: 1px solid var(--ws-outline-variant);
+  border-radius: var(--ws-radius-md);
+  padding: 14px 16px;
+}
+.wm-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--ws-primary);
+}
+.wm-caption {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ws-on-variant);
+}
+
+/* 딤 — 겹쳐 뜨는 것 뒤 */
+.wm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  background: var(--ws-scrim);
+  animation: wm-fade var(--ws-dur-2) var(--ws-ease) both;
+}
+@keyframes wm-fade {
+  from { opacity: 0; }
+}
+`,"./patterns.css":`.ws-pattern {
+  --control: 40px;
+  --corner: var(--ws-radius-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ws-space-3);
+  padding: var(--ws-space-4);
+  max-width: 100%;
+  overflow: auto;
+  line-height: 1.6;
+}
+.wm .ws-pattern {
+  --control: 48px;
+  --corner: var(--ws-radius-full);
+  padding-bottom: 36px;
+}
+.wn .ws-pattern {
+  --control: 32px;
+  --corner: var(--ws-radius-xs);
+}
+.wx .ws-pattern {
+  --control: 28px;
+  --corner: 6px;
+}
+:is(.wx, .wn) .ws-pattern {
+  min-height: 100%;
+  justify-content: flex-start;
+  background: var(--ws-bg);
+}
+.ws-pattern :is(.row, nav, header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ws-pattern :is(header, footer) {
+  justify-content: space-between;
+  padding-block: 8px;
+  border-block: 1px solid var(--ws-hairline);
+}
+.ws-pattern :is(.box, article, details) {
+  padding: 16px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-hairline);
+  border-radius: var(--ws-radius-md);
+  box-shadow: var(--ws-shadow-1);
+}
+.ws-pattern :is(button, select, input:not([type='radio'], [type='checkbox']), textarea) {
+  border: 1px solid var(--ws-outline-variant);
+  border-radius: var(--corner);
+  background: var(--ws-surface);
+  padding: 4px 12px;
+  min-height: var(--control);
+  color: var(--ws-on);
+  max-width: 100%;
+}
+.ws-pattern label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ws-pattern input {
+  accent-color: var(--ws-primary);
+}
+.ws-pattern :is(button:hover, summary:hover) {
+  background: var(--ws-hover);
+  cursor: pointer;
+}
+.ws-pattern
+  :is(
+    button[aria-selected='true'],
+    button[aria-pressed='true'],
+    button.primary,
+    button[aria-current='page'],
+    button[aria-checked='true']
+  ) {
+  background: var(--ws-primary);
+  color: var(--ws-on-primary);
+  border-color: transparent;
+}
+.ws-pattern :is(.tag, mark) {
+  border-radius: var(--ws-radius-full);
+  background: var(--ws-primary-container);
+  color: var(--ws-on-primary-container);
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.ws-pattern .shade {
+  position: fixed;
+  inset: 0;
+  background: var(--ws-scrim);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 3;
+}
+.ws-pattern .shade article {
+  width: min(100%, 380px);
+  display: grid;
+  gap: 12px;
+  max-height: 100%;
+  overflow: auto;
+}
+.ws-pattern .shade .row {
+  justify-content: flex-end;
+}
+.ws-pattern .toast {
+  background: var(--ws-inverse);
+  color: var(--ws-on-inverse);
+  border-radius: 12px;
+  padding: 14px;
+}
+.ws-pattern :is(progress, meter) {
+  accent-color: var(--ws-primary);
+  max-width: 100%;
+}
+.ws-pattern .split {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 2fr;
+  gap: 12px;
+}
+.ws-pattern .rail {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  background: var(--ws-surface-low);
+  padding: 8px;
+  border-radius: 8px;
+}
+.ws-pattern .rail button {
+  text-align: left;
+}
+.ws-pattern .big {
+  display: block;
+  text-align: center;
+  font-size: 44px;
+  padding: 24px 0;
+  color: var(--ws-primary);
+}
+@container ws (max-width:400px) {
+  .ws-pattern .split {
+    grid-template-columns: 1fr;
+  }
+  .ws-pattern {
+    padding-inline: 10px;
+  }
+}
+.ws-pattern nav[role='tablist'] {
+  border-bottom: 1px solid var(--ws-outline-variant);
+}
+.ws-pattern nav[role='tablist'] button {
+  background: transparent;
+  color: var(--ws-on);
+  border: none;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.ws-pattern nav[role='tablist'] [aria-selected='true'] {
+  color: var(--ws-primary);
+  border-color: currentColor;
+  font-weight: 700;
+}
+.ws-pattern [role='tabpanel'] {
+  padding: 24px;
+  border: none;
+  box-shadow: none;
+}
+.ws-pattern button:disabled {
+  opacity: 0.55;
+}
+.ws-pattern textarea {
+  width: 100%;
+}
+.ws-pattern input[type='checkbox'],
+.ws-pattern input[type='radio'] {
+  width: 18px;
+  height: 18px;
+}
+
+.wm.ws > .ws-pattern {
+  height: 100%;
+}
+`,"./tokens.css":`/*
+ * WhiteSheep 디자인 토큰.
+ * 앱 루트에 class="ws" 를 붙인다. 다크 테마는 data-theme="dark".
+ * 컴포넌트는 색·모서리·간격·움직임 값을 직접 쓰지 않고 여기 변수만 쓴다.
+ */
+.ws {
+  /* 바탕 */
+  --ws-bg: #f6f5ef;
+  --ws-surface: #fffdf8;
+  --ws-surface-low: #eff5ef;
+  --ws-surface-high: #e3ebe3;
+  /* 글자 */
+  --ws-on: #171d1a;
+  --ws-on-variant: #404943;
+  --ws-on-muted: #67716a;
+  /* 선 */
+  --ws-outline: #707973;
+  --ws-outline-variant: #bfc9c1;
+  --ws-hairline: #dfe5dd;
+  /* 주 색 */
+  --ws-primary: #206a4e;
+  --ws-on-primary: #ffffff;
+  --ws-primary-container: #a8f2ce;
+  --ws-on-primary-container: #002115;
+  /* 상태 색 */
+  --ws-danger: #b3261e;
+  --ws-on-danger: #ffffff;
+  --ws-danger-container: #fcdad5;
+  --ws-on-danger-container: #410e0b;
+  --ws-warning: #7a5700;
+  --ws-warning-container: #fde4ad;
+  --ws-on-warning-container: #271900;
+  --ws-info: #26617f;
+  --ws-info-container: #cfe7f5;
+  --ws-on-info-container: #001f2b;
+  /* 뒤집힌 표면(토스트·툴팁) */
+  --ws-inverse: #2b322e;
+  --ws-on-inverse: #ecf2ec;
+  --ws-inverse-primary: #8ed6b3;
+  /* 겹침 */
+  --ws-scrim: rgba(12, 18, 15, 0.54);
+  --ws-hover: color-mix(in srgb, var(--ws-primary) 8%, transparent);
+  --ws-pressed: color-mix(in srgb, var(--ws-primary) 14%, transparent);
+  --ws-selected: color-mix(in srgb, var(--ws-primary) 12%, transparent);
+  --ws-shadow-1: 0 1px 2px rgba(23, 29, 26, 0.08), 0 1px 3px rgba(23, 29, 26, 0.05);
+  --ws-shadow-2: 0 4px 14px rgba(23, 29, 26, 0.1), 0 1px 3px rgba(23, 29, 26, 0.06);
+  --ws-shadow-3: 0 18px 44px rgba(23, 29, 26, 0.2), 0 2px 8px rgba(23, 29, 26, 0.08);
+  /* 모서리 */
+  --ws-radius-xs: 4px;
+  --ws-radius-sm: 8px;
+  --ws-radius-md: 12px;
+  --ws-radius-lg: 16px;
+  --ws-radius-xl: 20px;
+  --ws-radius-2xl: 28px;
+  --ws-radius-full: 999px;
+  /* 간격 */
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 12px;
+  --ws-space-4: 16px;
+  --ws-space-5: 20px;
+  --ws-space-6: 24px;
+  --ws-space-8: 32px;
+  /* 글꼴 */
+  --ws-font: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ws-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  /* 움직임 */
+  --ws-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ws-ease-in: cubic-bezier(0.3, 0, 1, 1);
+  --ws-dur-1: 150ms;
+  --ws-dur-2: 250ms;
+  --ws-dur-3: 400ms;
+  /* 안전 영역 */
+  --ws-safe-top: env(safe-area-inset-top, 0px);
+  --ws-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 겹침 순서 */
+  --ws-z-sticky: 10;
+  --ws-z-overlay: 40;
+  --ws-z-toast: 60;
+
+  color-scheme: light;
+  font-family: var(--ws-font);
+  color: var(--ws-on);
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  /* 폭에 따른 배치는 @container ws (...) 로 쓴다. */
+  container: ws / inline-size;
+}
+
+.ws[data-theme='dark'] {
+  --ws-bg: #101512;
+  --ws-surface: #161c18;
+  --ws-surface-low: #19211c;
+  --ws-surface-high: #252e28;
+  --ws-on: #e0e5de;
+  --ws-on-variant: #bfc9c1;
+  --ws-on-muted: #8f9992;
+  --ws-outline: #89938c;
+  --ws-outline-variant: #404943;
+  --ws-hairline: #2c342f;
+  --ws-primary: #8ed6b3;
+  --ws-on-primary: #003825;
+  --ws-primary-container: #005137;
+  --ws-on-primary-container: #a8f2ce;
+  --ws-danger: #ffb4ab;
+  --ws-on-danger: #690005;
+  --ws-danger-container: #8c1d18;
+  --ws-on-danger-container: #ffdad6;
+  --ws-warning: #f2c15a;
+  --ws-warning-container: #5b4300;
+  --ws-on-warning-container: #ffdea6;
+  --ws-info: #93cdea;
+  --ws-info-container: #0c4a64;
+  --ws-on-info-container: #c5e8f9;
+  --ws-inverse: #e0e5de;
+  --ws-on-inverse: #2b322e;
+  --ws-inverse-primary: #206a4e;
+  --ws-scrim: rgba(0, 0, 0, 0.62);
+  --ws-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ws-shadow-2: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --ws-shadow-3: 0 18px 44px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* 바탕 정리 — .ws 안에서만 적용된다. */
+.ws *,
+.ws *::before,
+.ws *::after {
+  box-sizing: border-box;
+}
+.ws :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend, blockquote, pre) {
+  margin: 0;
+  padding: 0;
+}
+.ws :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+.ws :where(ul, ol) {
+  list-style: none;
+}
+.ws :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+.ws :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws :where(button):disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.ws :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.ws :where(fieldset) {
+  border: 0;
+  min-width: 0;
+}
+.ws :where(table) {
+  border-collapse: collapse;
+}
+.ws :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ws-primary);
+  outline-offset: 2px;
+}
+.ws-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.ws-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws *,
+  .ws *::before,
+  .ws *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+`,"./web/Accordion.css":`.ww-accordion {
+  border-top: 1px solid var(--ws-outline-variant);
+}
+.ww-accordion-item {
+  border-bottom: 1px solid var(--ws-outline-variant);
+}
+.ww-accordion-heading button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 8px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ws-on);
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.ww-accordion-heading button:hover { background: var(--ws-hover); }
+.ww-accordion-heading button:focus-visible { outline-offset: -2px; }
+.ww-accordion-heading .ws-icon {
+  color: var(--ws-on-variant);
+  transition: transform var(--ws-dur-2) var(--ws-ease);
+}
+.ww-accordion-item[data-open='true'] .ww-accordion-heading button { color: var(--ws-primary); }
+.ww-accordion-item[data-open='true'] .ww-accordion-heading .ws-icon { transform: rotate(180deg); color: var(--ws-primary); }
+/* 높이를 모르는 내용을 0fr → 1fr 로 펼친다. 접힌 동안은 보이지도 읽히지도 않게 visibility 로 숨긴다. */
+.ww-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--ws-dur-2) var(--ws-ease), visibility 0s var(--ws-dur-2);
+}
+.ww-accordion-item[data-open='true'] .ww-accordion-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.ww-accordion-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.ww-accordion-content {
+  padding: 4px 8px 20px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ws-on-variant);
+  max-width: 68ch;
+}
+`,"./web/Accordion.tsx":`import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Icon } from '../Icon';
+import './Accordion.css';
+
+export type AccordionItem = { id: string; title: string; content: ReactNode };
+export type AccordionProps = {
+  items: AccordionItem[];
+  /** 여러 개를 동시에 펼칠 수 있게 한다. 기본은 하나만. */
+  multiple?: boolean;
+  /** 처음부터 펼쳐 둘 항목 id. */
+  defaultOpen?: string[];
+  /** 제목의 문서 제목 단계. 페이지 구조에 맞춘다. */
+  headingLevel?: 2 | 3 | 4;
+};
+
+/** 제목을 누르면 내용이 펼쳐지는 목록. 긴 내용을 한 화면에 접어 둔다. */
+export function Accordion({ items, multiple = false, defaultOpen = [], headingLevel = 3 }: AccordionProps) {
+  const [open, setOpen] = useState<string[]>(defaultOpen);
+  const baseId = useId();
+  const Heading = \`h\${headingLevel}\` as 'h2' | 'h3' | 'h4';
+  const toggle = (id: string) =>
+    setOpen(current => (current.includes(id) ? current.filter(value => value !== id) : multiple ? [...current, id] : [id]));
+  return (
+    <div className="ww-accordion">
+      {items.map(item => {
+        const expanded = open.includes(item.id);
+        return (
+          <div key={item.id} className="ww-accordion-item" data-open={expanded}>
+            <Heading className="ww-accordion-heading">
+              <button id={\`\${baseId}-\${item.id}-button\`} aria-expanded={expanded} aria-controls={\`\${baseId}-\${item.id}-panel\`} onClick={() => toggle(item.id)}>
+                <span>{item.title}</span>
+                <Icon name="keyboard_arrow_down" />
+              </button>
+            </Heading>
+            <div id={\`\${baseId}-\${item.id}-panel\`} className="ww-accordion-panel" role="region" aria-labelledby={\`\${baseId}-\${item.id}-button\`}>
+              <div><div className="ww-accordion-content">{item.content}</div></div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const faq: AccordionItem[] = [
+  { id: 'offline', title: '인터넷 없이도 학습할 수 있나요?', content: <p>네. 한자 데이터는 앱에 들어 있어 오프라인에서도 검색·퀴즈·북마크를 모두 쓸 수 있습니다. 학습 기록은 기기에 저장됩니다.</p> },
+  { id: 'ads', title: '광고를 끄려면 어떻게 하나요?', content: <p>설정의 「개발자 응원하기」에서 광고 제거를 구매하거나, 짧은 광고를 보고 24시간 동안 배너를 숨길 수 있습니다.</p> },
+  { id: 'restore', title: '기기를 바꾸면 구매 내역은 어떻게 되나요?', content: <p>같은 스토어 계정으로 로그인한 뒤 「구매 복원」을 누르면 다시 적용됩니다.</p> },
+  { id: 'report', title: '틀린 내용을 발견했어요.', content: <p>앱 정보의 「콘텐츠 오류 제보」에서 양식을 복사해 메일로 보내 주세요. 한자 ID 를 함께 적어 주시면 빨리 확인할 수 있습니다.</p> },
+];
+
+export function Demo() {
+  return (
+    <div style={{ maxWidth: 720, width: '100%', margin: '0 auto' }}>
+      <h2 className="ww-h2" style={{ marginBottom: 16 }}>자주 묻는 질문</h2>
+      <Accordion items={faq} defaultOpen={['offline']} />
+    </div>
+  );
+}
+`,"./web/Avatar.tsx":`import { AvatarDemo } from '../common/Display';
+
+/** WSDS Avatar 명세의 web 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <AvatarDemo />;
+}
+`,"./web/Breadcrumb.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Breadcrumb() {
+  const [n, set] = useState(3);
+  return (
+    <div className="ws-pattern ww-breadcrumb-sample">
+      <nav aria-label="현재 경로">
+        {['홈', '게임', '칸지결'].slice(0, n).map((x, i) =>
+          i === n - 1 ? (
+            <strong aria-current="page" key={x}>
+              {x}
+            </strong>
+          ) : (
+            <span key={x}>
+              <button onClick={() => set(i + 1)}>{x}</button> /{' '}
+            </span>
+          ),
+        )}
+      </nav>
+      <button onClick={() => set(3)}>칸지결로 이동</button>
+    </div>
+  );
+}
+export { Breadcrumb as Demo };
+`,"./web/Buttons.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Buttons() {
+  const [saved, set] = useState(false);
+  return (
+    <div className="ws-pattern ww-buttons-sample">
+      <div className="row">
+        <button className="primary" disabled={saved} onClick={() => set(true)}>
+          {saved ? '저장됨' : '저장'}
+        </button>
+        <button onClick={() => set(false)}>초기화</button>
+      </div>
+    </div>
+  );
+}
+export { Buttons as Demo };
+`,"./web/Choices.tsx":`import { useId } from 'react';
+import '../patterns.css';
+export function Choices({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const id = useId();
+  return (
+    <div className="ws-pattern ww-choices-sample" onChange={onChange}>
+      <fieldset>
+        <legend>관심사</legend>
+        {['게임', '앱'].map((x) => (
+          <label key={x}>
+            <input type="checkbox" value={x} />
+            {x}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>수신 주기</legend>
+        {['매주', '매월'].map((x) => (
+          <label key={x}>
+            <input type="radio" name={id} value={x} />
+            {x}
+          </label>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
+export { Choices as Demo };
+`,"./web/Coachmark.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Coachmark() {
+  const [n, set] = useState(0);
+  return (
+    <div className="ws-pattern ww-coachmark-sample">
+      <header>
+        <strong>WhiteSheep</strong>
+        <span>소식　도움말</span>
+      </header>
+      {n < 2 && (
+        <div className="toast" role="status">
+          {n ? '도움말에서 자주 묻는 질문을 보세요.' : '소식에서 새 게임을 확인하세요.'}
+        </div>
+      )}
+      <button onClick={() => set((n + 1) % 3)}>{['다음', '마침', '다시 보기'][n]}</button>
+    </div>
+  );
+}
+export { Coachmark as Demo };
+`,"./web/CodeBlock.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function CodeBlock() {
+  const code = 'npm install\\nnpm run dev';
+  const [msg, set] = useState('');
+  return (
+    <div className="ws-pattern ww-code-block-sample">
+      <pre className="toast">
+        <code>{code}</code>
+      </pre>
+      <button
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            set('복사했습니다.');
+          } catch {
+            set('코드를 직접 선택해 주세요.');
+          }
+        }}
+      >
+        코드 복사
+      </button>
+      <output>{msg}</output>
+    </div>
+  );
+}
+export { CodeBlock as Demo };
+`,"./web/Combobox.tsx":`import { useId } from 'react';
+import '../patterns.css';
+export function Combobox({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const id = useId();
+  return (
+    <div className="ws-pattern ww-combobox-sample" onChange={onChange}>
+      <label>
+        검색어
+        <input list={id} placeholder="게임 또는 앱" />
+      </label>
+      <datalist id={id}>
+        {['칸지결', '칸지결 Studio', 'WhiteSheep'].map((x) => (
+          <option key={x}>{x}</option>
+        ))}
+      </datalist>
+    </div>
+  );
+}
+export { Combobox as Demo };
+`,"./web/Contents.tsx":`import { useId } from 'react';
+import '../patterns.css';
+export function Contents() {
+  const id = useId();
+  const items = ['소개', '학습법', '문의'];
+  return (
+    <div className="ws-pattern ww-contents-sample">
+      <nav>
+        {items.map((x, i) => (
+          <button
+            key={x}
+            onClick={() => {
+              const el = document.getElementById(id + i);
+              el?.focus({ preventScroll: true });
+              el?.scrollIntoView({ block: 'nearest' });
+            }}
+          >
+            {x}
+          </button>
+        ))}
+      </nav>
+      <div style={{ height: 140, overflow: 'auto' }}>
+        {items.map((x, i) => (
+          <article key={x} style={{ minHeight: 140 }}>
+            <h3 id={id + i} tabIndex={-1}>
+              {x}
+            </h3>
+            {
+              [
+                '혼자서도 즐겁게 배우는 한자',
+                '매일 열 글자씩 복습하세요.',
+                '앱 정보에서 의견을 보내 주세요.',
+              ][i]
+            }
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+export { Contents as Demo };
+`,"./web/DataTable.css":`.ww-data-table-sample td {
+  text-align: center;
+  border-bottom: 1px solid var(--ws-hairline);
+  padding: 8px;
+}
+`,"./web/DataTable.tsx":`import { useState } from 'react';
+import '../patterns.css';
+import './DataTable.css';
+export function DataTable() {
+  const [asc, set] = useState(false);
+  return (
+    <div className="ws-pattern ww-data-table-sample">
+      <table>
+        <caption>릴리스 이력</caption>
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th aria-sort={asc ? 'ascending' : 'descending'}>
+              <button onClick={() => set(!asc)}>날짜 {asc ? '↑' : '↓'}</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {['검색 개선', '다크 모드', '학습 기록'].map((_, i) => {
+            const j = asc ? i : 2 - i;
+            return (
+              <tr key={j}>
+                <td>{['검색 개선', '다크 모드', '학습 기록'][j]}</td>
+                <td>12월 {j + 1}일</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+export { DataTable as Demo };
+`,"./web/DateInput.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function DateInput({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [v, set] = useState('2026-12-16');
+  return (
+    <div className="ws-pattern ww-date-input-sample" onChange={onChange}>
+      <label>
+        발행일
+        <input type="date" value={v} onChange={(e) => set(e.target.value)} />
+      </label>
+      <output>{v}</output>
+    </div>
+  );
+}
+export { DateInput as Demo };
+`,"./web/Disclosure.tsx":`import '../patterns.css';
+export function Disclosure({ thumb = false }: { thumb?: boolean } = {}) {
+  return (
+    <div className="ws-pattern ww-disclosure-sample">
+      <details open={thumb}>
+        <summary>지원하는 언어</summary>한국어 · 日本語 · English
+      </details>
+    </div>
+  );
+}
+export { Disclosure as Demo };
+`,"./web/EmptyState.tsx":`import { EmptyState } from '../common/Display';
+
+/** WSDS Empty State 명세의 web 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <EmptyState />;
+}
+`,"./web/FileUpload.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function FileUpload({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [file, set] = useState<File>();
+  return (
+    <div className="ws-pattern ww-file-upload-sample" onChange={onChange}>
+      <label>
+        화면 캡처
+        <input type="file" accept="image/*" onChange={(e) => set(e.target.files?.[0])} />
+      </label>
+      <output>{file ? file.name + ' · ' + file.size + ' bytes' : '파일을 선택하세요.'}</output>
+    </div>
+  );
+}
+export { FileUpload as Demo };
+`,"./web/Footer.tsx":`import '../patterns.css';
+export function Footer() {
+  return (
+    <div className="ws-pattern ww-footer-sample">
+      <footer>
+        <strong>© WhiteSheep</strong>
+        <a href="https://github.com/whitesheep-game-studio">GitHub ↗</a>
+        <details>
+          <summary>개인정보</summary>학습 기록은 기기에 저장됩니다.
+        </details>
+      </footer>
+    </div>
+  );
+}
+export { Footer as Demo };
+`,"./web/Header.css":`.ww-header-sample nav {
+  padding-bottom: 12px;
+  justify-content: flex-end;
+}
+.ww-header-sample nav button:first-child {
+  margin-right: auto;
+  font-weight: bold;
+}
+`,"./web/Header.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+import './Header.css';
+const defaults = [
+  { label: 'WhiteSheep', content: '작은 스튜디오의 이야기' },
+  { label: '게임', content: '칸지결 · 한자 학습' },
+  { label: '소식', content: '업데이트 소식' },
+];
+export function Header({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="ww-header-sample" options={options} onChange={onChange} />;
+}
+export { Header as Demo };
+`,"./web/HelpPanel.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function HelpPanel({
+  thumb = false,
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [open, set] = useState(thumb);
+  return (
+    <div className="ws-pattern ww-help-panel-sample" onChange={onChange}>
+      <div className="split">
+        <label>
+          문의
+          <input />
+        </label>
+        {open && <article>사용 중인 앱 이름과 버전을 적어 주세요.</article>}
+      </div>
+      <button aria-expanded={open} onClick={() => set(!open)}>
+        도움말 {open ? '닫기' : '열기'}
+      </button>
+    </div>
+  );
+}
+export { HelpPanel as Demo };
+`,"./web/Menu.tsx":`import { Menu } from '../common/Navigation';
+
+/** WSDS Menu 명세의 web 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Menu thumb={thumb} />;
+}
+`,"./web/Modal.tsx":`import { ActionDialog, type ActionProps } from '../ActionDialog';
+
+export function Modal(props: ActionProps = {}) {
+  return (
+    <ActionDialog
+      className="ww-modal-sample"
+      trigger="구독 신청"
+      title="스튜디오 소식을 받아 볼까요?"
+      actions={['신청']}
+      {...props}
+    />
+  );
+}
+export { Modal as Demo };
+`,"./web/Notice.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Notice() {
+  const [open, show] = useState(true);
+  return (
+    <div className="ws-pattern ww-notice-sample">
+      {open ? (
+        <article role="status" className="row">
+          <mark>안내</mark>스튜디오 소식이 업데이트되었습니다.
+          <button onClick={() => show(false)}>닫기</button>
+        </article>
+      ) : (
+        <button onClick={() => show(true)}>다시 보기</button>
+      )}
+    </div>
+  );
+}
+export { Notice as Demo };
+`,"./web/Pagination.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+
+const defaults = [
+  { label: '1', content: '01 — 10 · 최신 소식' },
+  { label: '2', content: '11 — 20 · 지난 소식' },
+  { label: '3', content: '21 — 30 · 첫 소식' },
+];
+export function Pagination({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="ww-pagination-sample" options={options} onChange={onChange} />;
+}
+export { Pagination as Demo };
+`,"./web/Progress.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Progress() {
+  const [n, set] = useState(0);
+  return (
+    <div className="ws-pattern ww-progress-sample">
+      <progress aria-label="자료 준비" value={n || undefined} max={100} />
+      <output>{n ? n + '%' : '자료 준비 중…'}</output>
+      <button onClick={() => set((n + 25) % 125)}>{n === 100 ? '초기화' : '다음 단계'}</button>
+    </div>
+  );
+}
+export { Progress as Demo };
+`,"./web/SearchField.tsx":`import { SearchField } from '../common/Navigation';
+
+/** WSDS Search Field 명세의 web 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <SearchField thumb={thumb} />;
+}
+`,"./web/Select.tsx":`import '../patterns.css';
+export function Select({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  return (
+    <div className="ws-pattern ww-select-sample" onChange={onChange}>
+      <label>
+        문의 분류
+        <select>
+          <option>게임</option>
+          <option>학습 앱</option>
+          <option>기타</option>
+        </select>
+      </label>
+    </div>
+  );
+}
+export { Select as Demo };
+`,"./web/SideNav.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+
+const defaults = [
+  { label: '시작하기', content: '사용 안내' },
+  { label: '설치', content: '스토어에서 칸지결을 받으세요.' },
+  { label: '설정', content: '학습 목표를 정하세요.' },
+];
+export function SideNav({ options = defaults, onChange }: PanelProps = {}) {
+  return <SelectionPanel className="ww-side-nav-sample" options={options} onChange={onChange} vertical />;
+}
+export { SideNav as Demo };
+`,"./web/SkipLink.tsx":`import { useRef } from 'react';
+import '../patterns.css';
+export function SkipLink() {
+  const ref = useRef<HTMLElement>(null);
+  return (
+    <div className="ws-pattern ww-skip-link-sample">
+      <button onClick={() => ref.current?.focus()}>본문 바로가기 ↓</button>
+      <nav>
+        <a href="https://github.com/whitesheep-game-studio">WhiteSheep GitHub</a>
+      </nav>
+      <article tabIndex={-1} ref={ref}>
+        칸지결 사용 안내
+      </article>
+    </div>
+  );
+}
+export { SkipLink as Demo };
+`,"./web/Slider.tsx":`import { Slider } from '../common/Selection';
+
+/** WSDS Slider 명세의 web 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Slider />;
+}
+`,"./web/StructuredList.css":`.ww-structured-list-sample dt {
+  width: 90px;
+  font-weight: bold;
+}
+.ww-structured-list-sample dl div {
+  padding: 10px;
+  border-bottom: 1px solid var(--ws-hairline);
+}
+`,"./web/StructuredList.tsx":`import '../patterns.css';
+import './StructuredList.css';
+export function StructuredList() {
+  return (
+    <div className="ws-pattern ww-structured-list-sample">
+      <dl>
+        {[
+          ['서비스', '칸지결'],
+          ['분류', '교육'],
+          ['지원 환경', 'Android · iOS'],
+        ].map(([k, v]) => (
+          <div className="row" key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+export { StructuredList as Demo };
+`,"./web/Switch.tsx":`import { Switch } from '../common/Selection';
+
+/** WSDS Switch 명세의 web 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Switch />;
+}
+`,"./web/Tabs.tsx":`import { rovingKeyDown } from '../a11y';
+import { useId, useState } from 'react';
+import '../patterns.css';
+export function Tabs({ onChange }: { thumb?: boolean; onChange?: (value: string) => void } = {}) {
+  const id = useId();
+  const items = ['소개', '변경 기록', '도움말'];
+  const content = ['칸지결 · 매일 만나는 한자', '검색 속도를 개선했어요.', '설정에서 언어를 변경하세요.'];
+  const [index, setIndex] = useState(0);
+  return (
+    <div className="ws-pattern ww-tabs-sample">
+      <div>
+        <nav
+          role="tablist"
+          aria-label="앱 정보"
+          onKeyDown={(e) => rovingKeyDown(e, { selector: 'button', onMove: (el) => el.click() })}
+        >
+          {items.map((label, i) => (
+            <button
+              key={label}
+              role="tab"
+              id={id + i}
+              aria-controls={id}
+              tabIndex={index === i ? 0 : -1}
+              aria-selected={index === i}
+              onClick={() => {
+                setIndex(i);
+                onChange?.(label);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <article role="tabpanel" tabIndex={0} id={id} aria-labelledby={id + index}>
+          {content[index]}
+        </article>
+      </div>
+    </div>
+  );
+}
+export { Tabs as Demo };
+`,"./web/Tags.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Tags() {
+  const all = ['교육', '모바일', '한국어'];
+  const [tags, set] = useState(all);
+  return (
+    <div className="ws-pattern ww-tags-sample">
+      <nav>
+        {tags.map((x) => (
+          <button key={x} onClick={() => set(tags.filter((t) => t !== x))}>
+            {x} ×
+          </button>
+        ))}
+        <mark>{tags.length}개</mark>
+        <button onClick={() => set(all)}>복원</button>
+      </nav>
+    </div>
+  );
+}
+export { Tags as Demo };
+`,"./web/TextInput.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function TextInput({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [n, set] = useState(0);
+  return (
+    <div className="ws-pattern ww-text-input-sample" onChange={onChange}>
+      <label>
+        제목
+        <input placeholder="문의 제목" />
+      </label>
+      <label>
+        내용
+        <textarea rows={4} maxLength={200} onChange={(e) => set(e.target.value.length)} />
+      </label>
+      <output>{n}/200</output>
+    </div>
+  );
+}
+export { TextInput as Demo };
+`,"./web/Toast.tsx":`import { Toast } from '../common/Feedback';
+
+/** WSDS Toast 명세의 web 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Toast thumb={thumb} />;
+}
+`,"./web/Tooltip.tsx":`import { useState, useId } from 'react';
+import '../patterns.css';
+export function Tooltip({ thumb = false }: { thumb?: boolean } = {}) {
+  const id = useId();
+  const [open, set] = useState(thumb);
+  return (
+    <div className="ws-pattern ww-tooltip-sample">
+      <button
+        aria-describedby={id}
+        onFocus={() => set(true)}
+        onMouseEnter={() => set(true)}
+        onBlur={() => set(false)}
+        onMouseLeave={() => set(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') set(false);
+        }}
+      >
+        베타 버전 ⓘ
+      </button>
+      {open && (
+        <div className="toast" role="tooltip" id={id}>
+          출시 전 기능을 체험하는 버전입니다.
+        </div>
+      )}
+    </div>
+  );
+}
+export { Tooltip as Demo };
+`,"./web/Wizard.tsx":`import { Wizard } from '../common/Navigation';
+
+/** WSDS Stepper · Wizard 명세의 web 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Wizard thumb={thumb} />;
+}
+`,"./web/base.css":`/*
+ * 웹 바탕. 루트에 class="ws ww".
+ * 기준: 본문 16px, 컨트롤 높이 40(작게 32 · 크게 48), 모서리 8, 본문 최대 폭 1120.
+ * 폭에 따른 배치는 @container ws (max-width: …) 로 쓴다. 구간: 좁음 ≤ 640, 중간 ≤ 960.
+ */
+.ww {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* 버튼 — is-primary 주 동작 · is-secondary 테두리 · is-tertiary 글자만 · is-danger 위험. 크기 is-sm · (기본) · is-lg */
+.ww-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--ws-radius-sm);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color var(--ws-dur-1) var(--ws-ease), box-shadow var(--ws-dur-1) var(--ws-ease), color var(--ws-dur-1) var(--ws-ease);
+}
+.ww-btn.is-primary { background: var(--ws-primary); color: var(--ws-on-primary); }
+.ww-btn.is-primary:hover { background: color-mix(in srgb, var(--ws-primary) 88%, var(--ws-on)); }
+.ww-btn.is-secondary { box-shadow: inset 0 0 0 1px var(--ws-outline); color: var(--ws-on); background: var(--ws-surface); }
+.ww-btn.is-secondary:hover { background: var(--ws-surface-low); }
+.ww-btn.is-tertiary { color: var(--ws-primary); padding: 0 10px; }
+.ww-btn.is-tertiary:hover { background: var(--ws-hover); }
+.ww-btn.is-danger { background: var(--ws-danger); color: var(--ws-on-danger); }
+.ww-btn.is-sm { min-height: 32px; padding: 0 12px; font-size: 14px; border-radius: 6px; }
+.ww-btn.is-lg { min-height: 48px; padding: 0 22px; font-size: 16px; }
+.ww-btn:disabled,
+.ww-btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+
+/* 아이콘만 있는 버튼 — 40×40, aria-label 필수 */
+.ww-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ws-radius-sm);
+  color: var(--ws-on-variant);
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.ww-icon-btn:hover { background: var(--ws-hover); color: var(--ws-on); }
+
+/* 입력 칸 — 라벨은 위, 도움말·오류는 아래 */
+.ww-field { display: flex; flex-direction: column; gap: 6px; }
+.ww-label { font-size: 14px; font-weight: 500; color: var(--ws-on); }
+.ww-label .is-required { color: var(--ws-danger); margin-left: 2px; }
+.ww-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ws-outline);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  font-size: 15px;
+  transition: border-color var(--ws-dur-1) var(--ws-ease), box-shadow var(--ws-dur-1) var(--ws-ease);
+}
+.ww-input::placeholder { color: var(--ws-on-muted); }
+.ww-input:hover { border-color: var(--ws-on); }
+.ww-input:focus-visible { outline: 0; border-color: var(--ws-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-primary) 28%, transparent); }
+.ww-input[aria-invalid='true'] { border-color: var(--ws-danger); }
+.ww-input:disabled { background: var(--ws-surface-high); color: var(--ws-on-muted); border-color: var(--ws-outline-variant); cursor: not-allowed; }
+textarea.ww-input { padding: 10px 12px; min-height: 96px; resize: vertical; line-height: 1.6; }
+.ww-help { font-size: 13px; color: var(--ws-on-muted); }
+.ww-error { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ws-danger); }
+
+/* 링크 */
+.ww-link { color: var(--ws-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ww-link:hover { text-decoration-thickness: 2px; }
+
+/* 떠 있는 목록(드롭다운·메뉴·자동완성) */
+.ww-menu {
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-2);
+}
+.ww-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--ws-on);
+  cursor: pointer;
+}
+.ww-menu-item:hover,
+.ww-menu-item.is-active { background: var(--ws-hover); }
+.ww-menu-item[aria-selected='true'],
+.ww-menu-item[aria-checked='true'] { color: var(--ws-primary); font-weight: 500; }
+
+/* 판 · 제목 · 보조 글 */
+.ww-card {
+  border: 1px solid var(--ws-hairline);
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-surface);
+  padding: 20px;
+}
+.ww-h1 { font-size: 28px; line-height: 1.35; font-weight: 700; letter-spacing: -0.4px; }
+.ww-h2 { font-size: 22px; line-height: 1.4; font-weight: 700; letter-spacing: -0.3px; }
+.ww-h3 { font-size: 18px; line-height: 1.45; font-weight: 700; }
+.ww-muted { font-size: 14px; color: var(--ws-on-muted); }
+
+/* 딤 */
+.ww-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  background: var(--ws-scrim);
+  animation: ww-fade var(--ws-dur-2) var(--ws-ease) both;
+}
+@keyframes ww-fade {
+  from { opacity: 0; }
+}
+`,"./windows/AutoSuggest.tsx":`import { SearchField } from '../common/Navigation';
+
+/** WSDS Search Field 명세의 windows 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <SearchField thumb={thumb} />;
+}
+`,"./windows/CheckRadio.tsx":`import { CheckRadio } from '../common/Selection';
+
+/** WSDS Checkbox · Radio 명세의 windows 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <CheckRadio />;
+}
+`,"./windows/ComboBox.tsx":`import { Picker } from '../common/Selection';
+
+/** WSDS Select · Picker 명세의 windows 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Picker thumb={thumb} />;
+}
+`,"./windows/CommandBar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function CommandBar({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, set] = useState(thumb);
+  const [msg, report] = useState('');
+  function run(x: string) {
+    report(x + ' 선택');
+    set(false);
+  }
+  return (
+    <div className="ws-pattern wn-command-bar-sample">
+      <nav>
+        <button className="primary" onClick={() => run('새 항목')}>
+          ＋ 새 항목
+        </button>
+        <button onClick={() => run('저장')}>저장</button>
+        <button aria-expanded={open} onClick={() => set(!open)}>
+          ••• 더보기
+        </button>
+      </nav>
+      {open && (
+        <div className="rail">
+          <button onClick={() => run('복제')}>복제</button>
+          <button onClick={() => run('내보내기')}>내보내기</button>
+        </div>
+      )}
+      <output>{msg}</output>
+    </div>
+  );
+}
+export { CommandBar as Demo };
+`,"./windows/ContentDialog.css":`.wn-dialog-layer {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.wn-dialog {
+  width: min(448px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-surface);
+  box-shadow: 0 0 0 1px var(--wn-stroke), var(--ws-shadow-3);
+  animation: wn-dialog-in var(--ws-dur-1) var(--ws-ease) both;
+}
+@keyframes wn-dialog-in {
+  from { opacity: 0; transform: scale(1.04); }
+}
+.wn-dialog-body {
+  padding: 24px;
+  overflow-y: auto;
+}
+.wn-dialog-content {
+  margin-top: 12px;
+  color: var(--ws-on);
+}
+/* 버튼은 같은 폭으로 나란히. 주 동작이 왼쪽이다. */
+.wn-dialog-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  padding: 24px;
+  background: var(--ws-bg);
+  border-top: 1px solid var(--wn-stroke);
+}
+.wn-dialog-demo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 28px 32px;
+}
+.wn-dialog-demo .wn-btn { margin-top: 12px; }
+`,"./windows/ContentDialog.tsx":`import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useOverlay } from '../a11y';
+import { Icon } from '../Icon';
+import './ContentDialog.css';
+
+export type ContentDialogProps = {
+  open: boolean;
+  title: string;
+  children: ReactNode;
+  /** 주 동작. 가장 왼쪽에 놓이고 Enter 로 실행된다. */
+  primaryLabel: string;
+  onPrimary: () => void;
+  /** 두 번째 동작(선택). */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+  /** 닫기 동작. 가장 오른쪽에 놓이고 Esc 로 실행된다. */
+  closeLabel?: string;
+  onClose: () => void;
+};
+
+/** 앱 창 가운데 뜨는 모달 대화상자. Windows 순서대로 주 동작이 왼쪽, 취소가 오른쪽이다. */
+export function ContentDialog({ open, title, children, primaryLabel, onPrimary, secondaryLabel, onSecondary, closeLabel = '취소', onClose }: ContentDialogProps) {
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open, onClose, { initialFocus: '.wn-dialog-actions .is-accent' });
+  const titleId = useId();
+  const bodyId = useId();
+  if (!open) return null;
+  return (
+    <div className="wn-smoke wn-dialog-layer">
+      <div ref={ref} className="wn-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={onKeyDown}>
+        <div className="wn-dialog-body">
+          <h2 id={titleId} className="wn-subtitle">{title}</h2>
+          <div id={bodyId} className="wn-dialog-content">{children}</div>
+        </div>
+        <div className="wn-dialog-actions">
+          <button className="wn-btn is-accent" onClick={onPrimary}>{primaryLabel}</button>
+          {secondaryLabel && <button className="wn-btn" onClick={onSecondary}>{secondaryLabel}</button>}
+          <button className="wn-btn" onClick={onClose}>{closeLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Demo({ thumb = false }: { thumb?: boolean }) {
+  const [open, setOpen] = useState(thumb);
+  const [result, setResult] = useState('변경 내용이 3건 있습니다.');
+  const finish = (message: string) => { setResult(message); setOpen(false); };
+  return (
+    <div className="wn-dialog-demo">
+      <p className="wn-subtitle">N5 필수 한자.kjdeck</p>
+      <p className="wn-caption" role="status">{result}</p>
+      <button className="wn-btn" onClick={() => setOpen(true)}><Icon name="close" size={16} />창 닫기</button>
+      <ContentDialog
+        open={open}
+        title="변경 내용을 저장할까요?"
+        primaryLabel="저장"
+        onPrimary={() => finish('저장하고 닫았습니다.')}
+        secondaryLabel="저장 안 함"
+        onSecondary={() => finish('저장하지 않고 닫았습니다.')}
+        onClose={() => finish('닫기를 취소했습니다.')}
+      >
+        <p>「N5 필수 한자」에 저장하지 않은 변경 내용이 3건 있습니다. 저장하지 않으면 사라집니다.</p>
+      </ContentDialog>
+    </div>
+  );
+}
+`,"./windows/ContextMenu.tsx":`import { useState } from 'react';
+import { useOverlay } from '../a11y';
+import '../patterns.css';
+export function ContextMenu({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, set] = useState(thumb);
+  const [msg, report] = useState('');
+  const overlay = useOverlay<HTMLElement>(open, () => set(false));
+  return (
+    <div className="ws-pattern wn-context-menu-sample">
+      <button
+        onContextMenu={(e) => {
+          e.preventDefault();
+          set(true);
+        }}
+        onClick={() => set(true)}
+      >
+        山 · 산 산　⋯
+      </button>
+      {open && (
+        <article className="rail" {...overlay}>
+          {['복사', '이름 변경', '삭제'].map((x) => (
+            <button
+              key={x}
+              onClick={() => {
+                report(x + ' 선택');
+                set(false);
+              }}
+            >
+              {x}
+            </button>
+          ))}
+        </article>
+      )}
+      <output>{msg}</output>
+    </div>
+  );
+}
+export { ContextMenu as Demo };
+`,"./windows/DatePicker.tsx":`import { DatePicker } from '../common/Display';
+
+/** WSDS Date Picker 명세의 windows 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <DatePicker thumb={thumb} />;
+}
+`,"./windows/EmptyState.tsx":`import { EmptyState } from '../common/Display';
+
+/** WSDS Empty State 명세의 windows 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <EmptyState />;
+}
+`,"./windows/ListView.tsx":`import { ListItem } from '../common/Display';
+
+/** WSDS List Item 명세의 windows 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <ListItem />;
+}
+`,"./windows/MenuBar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function MenuBar({ thumb = false }: { thumb?: boolean } = {}) {
+  const [open, set] = useState(thumb);
+  const [msg, report] = useState('편집 중');
+  function save() {
+    set(false);
+    report('저장했습니다.');
+  }
+  return (
+    <div className="ws-pattern wn-menu-bar-sample">
+      <header
+        onKeyDown={(e) => {
+          if (e.ctrlKey && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            save();
+          }
+          if (e.altKey && e.key.toLowerCase() === 'f') {
+            e.preventDefault();
+            set(!open);
+          }
+        }}
+      >
+        <strong>칸지결 Studio</strong>
+        <button aria-expanded={open} onClick={() => set(!open)}>
+          파일 (F)
+        </button>
+        {open && <button onClick={save}>저장　Ctrl+S</button>}
+      </header>
+      <output>{msg}</output>
+    </div>
+  );
+}
+export { MenuBar as Demo };
+`,"./windows/NavigationPane.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+
+const defaults = [
+  { label: '홈', content: '최근 사용한 단어장' },
+  { label: '단어장', content: '기초 한자 · 80자' },
+  { label: '설정', content: '자동 저장 켜짐' },
+];
+export function NavigationPane({ options = defaults, onChange }: PanelProps = {}) {
+  return (
+    <SelectionPanel className="wn-navigation-pane-sample" options={options} onChange={onChange} vertical />
+  );
+}
+export { NavigationPane as Demo };
+`,"./windows/PersonPicture.tsx":`import { AvatarDemo } from '../common/Display';
+
+/** WSDS Avatar 명세의 windows 예제. 동작은 common/Display.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <AvatarDemo />;
+}
+`,"./windows/Progress.tsx":`import { ProgressSet } from '../common/Feedback';
+
+/** WSDS Progress · Skeleton 명세의 windows 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <ProgressSet thumb={thumb} />;
+}
+`,"./windows/ResizablePane.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function ResizablePane({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [n, set] = useState(35);
+  return (
+    <div className="ws-pattern wn-resizable-pane-sample" onChange={onChange}>
+      <label>
+        탐색 창 너비
+        <input type="range" min={20} max={75} value={n} onChange={(e) => set(+e.target.value)} />
+        {n}%
+      </label>
+      <div style={{ display: 'grid', gridTemplateColumns: n + '% 1fr' }}>
+        <div className="rail">단어장</div>
+        <article>山 산 산</article>
+      </div>
+    </div>
+  );
+}
+export { ResizablePane as Demo };
+`,"./windows/SettingsCard.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function SettingsCard({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [on, set] = useState(true);
+  return (
+    <div className="ws-pattern wn-settings-card-sample" onChange={onChange}>
+      <article>
+        <label>
+          <input type="checkbox" checked={on} onChange={() => set(!on)} />
+          자동 저장
+        </label>
+        <p>{on ? '1분마다 변경 사항을 저장합니다.' : '직접 저장할 때만 반영합니다.'}</p>
+      </article>
+    </div>
+  );
+}
+export { SettingsCard as Demo };
+`,"./windows/Slider.tsx":`import { Slider } from '../common/Selection';
+
+/** WSDS Slider 명세의 windows 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Slider />;
+}
+`,"./windows/StatusBar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function StatusBar({
+  onChange,
+}: { thumb?: boolean; onChange?: import('react').FormEventHandler<HTMLDivElement> } = {}) {
+  const [dirty, set] = useState(true);
+  return (
+    <div className="ws-pattern wn-status-bar-sample" onChange={onChange}>
+      {dirty && (
+        <article role="status" className="row">
+          저장하지 않은 변경 사항
+          <button className="primary" onClick={() => set(false)}>
+            저장
+          </button>
+        </article>
+      )}
+      <textarea aria-label="편집기" rows={6} defaultValue="山 산 산" onChange={() => set(true)} />
+      <footer>
+        UTF-8 <output>{dirty ? '수정됨' : '저장됨'}</output>
+      </footer>
+    </div>
+  );
+}
+export { StatusBar as Demo };
+`,"./windows/TabView.tsx":`import { Tabs } from '../common/Navigation';
+
+/** WSDS Tabs 명세의 windows 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Tabs />;
+}
+`,"./windows/TitleBar.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function TitleBar() {
+  const [mode, set] = useState('normal');
+  return (
+    <div className="ws-pattern wn-title-bar-sample">
+      {mode === 'closed' ? (
+        <button onClick={() => set('normal')}>다시 열기</button>
+      ) : (
+        <article
+          style={{
+            width: mode === 'max' ? '100%' : '80%',
+            margin: 'auto',
+            minHeight: mode === 'max' ? 390 : undefined,
+          }}
+        >
+          <header>
+            <strong>칸지결 Studio</strong>
+            <nav>
+              <button aria-label="최소화" onClick={() => set(mode === 'min' ? 'normal' : 'min')}>
+                −
+              </button>
+              <button aria-label="최대화" onClick={() => set(mode === 'max' ? 'normal' : 'max')}>
+                □
+              </button>
+              <button aria-label="닫기" onClick={() => set('closed')}>
+                ×
+              </button>
+            </nav>
+          </header>
+          {mode !== 'min' && <div className="big">山</div>}
+        </article>
+      )}
+    </div>
+  );
+}
+export { TitleBar as Demo };
+`,"./windows/Toast.tsx":`import { Toast } from '../common/Feedback';
+
+/** WSDS Toast 명세의 windows 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Toast thumb={thumb} />;
+}
+`,"./windows/ToggleSwitch.tsx":`import { Switch } from '../common/Selection';
+
+/** WSDS Switch 명세의 windows 예제. 동작은 common/Selection.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Switch />;
+}
+`,"./windows/Tree.tsx":`import { useState } from 'react';
+import '../patterns.css';
+export function Tree({ thumb = false }: { thumb?: boolean } = {}) {
+  const [file, set] = useState('');
+  return (
+    <div className="ws-pattern wn-tree-sample">
+      <details open>
+        <summary>내 단어장</summary>
+        {['초급', '중급'].map((x) => (
+          <details key={x} open={thumb}>
+            <summary>{x}</summary>
+            <button onClick={() => set(x)}>필수 한자.csv</button>
+          </details>
+        ))}
+      </details>
+      <output>{file && file + ' / 필수 한자.csv'}</output>
+    </div>
+  );
+}
+export { Tree as Demo };
+`,"./windows/Wizard.tsx":`import { Wizard } from '../common/Navigation';
+
+/** WSDS Stepper · Wizard 명세의 windows 예제. 동작은 common/Navigation.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Wizard thumb={thumb} />;
+}
+`,"./windows/base.css":`/*
+ * Windows 바탕. 루트에 class="ws wn".
+ * 기준: 본문 14/20, 컨트롤 높이 32, 모서리 4(겹쳐 뜨는 것 8), 제목 표시줄 32, 캡션 버튼 46×32.
+ * 주 버튼은 왼쪽·취소는 오른쪽, 단축키는 Ctrl, 메뉴 접근은 Alt.
+ */
+.wn {
+  --wn-font: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans KR', system-ui, sans-serif;
+  --wn-stroke: color-mix(in srgb, var(--ws-on) 12%, transparent);
+  --wn-stroke-strong: color-mix(in srgb, var(--ws-on) 38%, transparent);
+  --wn-layer: color-mix(in srgb, var(--ws-surface) 72%, transparent);
+  --wn-subtle: color-mix(in srgb, var(--ws-on) 6%, transparent);
+  --wn-subtle-pressed: color-mix(in srgb, var(--ws-on) 10%, transparent);
+  font-family: var(--wn-font);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* 버튼 — 기본(표준) · is-accent 주 동작 · is-subtle 배경 없음 */
+.wn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--ws-radius-xs);
+  background: var(--ws-surface);
+  box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color var(--ws-dur-1) var(--ws-ease);
+}
+.wn-btn:hover { background: color-mix(in srgb, var(--ws-surface) 80%, var(--ws-surface-high)); }
+.wn-btn:active { background: var(--ws-surface-high); color: var(--ws-on-variant); }
+.wn-btn.is-accent { background: var(--ws-primary); color: var(--ws-on-primary); box-shadow: inset 0 -1px 0 color-mix(in srgb, #000 22%, transparent); }
+.wn-btn.is-accent:hover { background: color-mix(in srgb, var(--ws-primary) 90%, var(--ws-surface)); }
+.wn-btn.is-subtle { min-width: 0; background: none; box-shadow: none; }
+.wn-btn.is-subtle:hover { background: var(--wn-subtle); }
+.wn-btn:disabled { opacity: 0.4; }
+
+/* 아이콘 버튼 — 32×32(아이콘 16) */
+.wn-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ws-radius-xs);
+  color: var(--ws-on);
+}
+.wn-icon-btn:hover { background: var(--wn-subtle); }
+.wn-icon-btn:active { background: var(--wn-subtle-pressed); }
+.wn-icon-btn[aria-pressed='true'],
+.wn-icon-btn[aria-expanded='true'] { background: var(--wn-subtle-pressed); }
+
+/* 입력 칸 — 초점은 아래 선이 주 색으로 굵어진다 */
+.wn-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ws-radius-xs);
+  background: var(--ws-surface);
+  box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--wn-stroke-strong);
+  font-size: 14px;
+}
+.wn-input::placeholder { color: var(--ws-on-muted); }
+.wn-input:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--wn-stroke), inset 0 -2px 0 var(--ws-primary); }
+
+/* 플라이아웃 메뉴 — 줄 높이 32, 오른쪽에 단축키 */
+.wn-menu {
+  min-width: 200px;
+  padding: 4px;
+  border-radius: var(--ws-radius-sm);
+  background: color-mix(in srgb, var(--ws-surface) 96%, transparent);
+  box-shadow: 0 0 0 1px var(--wn-stroke), var(--ws-shadow-2);
+  backdrop-filter: blur(20px);
+}
+.wn-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--ws-radius-xs);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: default;
+}
+.wn-menu-item:hover,
+.wn-menu-item:focus-visible,
+.wn-menu-item.is-active { background: var(--wn-subtle); outline: 0; }
+.wn-menu-item:disabled,
+.wn-menu-item[aria-disabled='true'] { color: var(--ws-on-muted); opacity: 0.6; }
+.wn-menu-item > .wn-menu-label { flex: 1; }
+.wn-menu-sep { height: 1px; margin: 4px -4px; background: var(--wn-stroke); }
+.wn-kbd { font-size: 12px; color: var(--ws-on-muted); }
+
+/* 카드 — 설정 줄·정보 판 */
+.wn-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--wn-layer);
+  box-shadow: inset 0 0 0 1px var(--wn-stroke);
+}
+
+/* 목록 항목 — 선택되면 왼쪽에 3px 주 색 막대 */
+.wn-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ws-radius-xs);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.wn-item:hover { background: var(--wn-subtle); }
+.wn-item[aria-current='page'],
+.wn-item[aria-selected='true'] { background: var(--wn-subtle); }
+.wn-item[aria-current='page']::before,
+.wn-item[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ws-primary);
+}
+
+/* 글자 단계 */
+.wn-title { font-size: 28px; line-height: 36px; font-weight: 600; }
+.wn-subtitle { font-size: 20px; line-height: 28px; font-weight: 600; }
+.wn-body-strong { font-weight: 600; }
+.wn-caption { font-size: 12px; line-height: 16px; color: var(--ws-on-muted); }
+
+/* 딤(스모크) */
+.wn-smoke {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-overlay);
+  background: color-mix(in srgb, #000 30%, transparent);
+  animation: wn-fade var(--ws-dur-1) var(--ws-ease) both;
+}
+@keyframes wn-fade {
+  from { opacity: 0; }
+}
+`})).map(([e,t])=>[e.replace(/^\.\//,``),t]));function n(e,n){let r=e.split(`/`).slice(0,-1);for(let e of n.split(`/`))e!==`.`&&(e===`..`?r.pop():r.push(e));let i=r.join(`/`);return[i,`${i}.tsx`,`${i}.ts`].find(e=>t.has(e)||e===`Icon.tsx`)}function r(n){let r=n.map(t=>`  ${JSON.stringify(t)}: [${JSON.stringify(e[t][0])}, ${JSON.stringify(e[t][1])}],`).join(`
+`);return(t.get(`Icon.tsx`)?.replaceAll(`\r
+`,`
+`)??``).replace(`import { icons } from './icons.generated';
+`,`// Material Symbols (Apache-2.0). 이 컴포넌트가 쓰는 아이콘만 담았다. [외곽선, 채움]\nconst icons = {\n${r}\n} as const;\n`)}function i(i){let a=i.source.split(`/`)[0],o=new Set,s=[],c=e=>{if(o.has(e))return;o.add(e);let r=t.get(e);if(r!==void 0){for(let t of r.matchAll(/import\s+(?:[^'"]*?\sfrom\s+)?['"](\.{1,2}\/[^'"]+)['"]/g)){let r=n(e,t[1]);r&&c(r)}s.push(e)}};c(i.source);let l=s.filter(e=>e.startsWith(`${a}/`)&&e!==`${a}/base.css`),u=s.filter(e=>!l.includes(e)&&e!==`Icon.tsx`&&e!==`tokens.css`&&e!==`${a}/base.css`),d=s.map(e=>t.get(e)??``).join(`
+`),f=Object.keys(e).filter(e=>RegExp(`['"\`]${e}['"\`]`).test(d)),p=[...l.sort((e,t)=>Number(e.endsWith(`.css`))-Number(t.endsWith(`.css`))).map(e=>({path:`ws/${e}`,text:t.get(e)})),...u.map(e=>({path:`ws/${e}`,text:t.get(e)}))];return o.has(`Icon.tsx`)&&p.push({path:`ws/Icon.tsx`,text:r(f)}),p.push({path:`ws/${a}/base.css`,text:t.get(`${a}/base.css`)??``}),p.push({path:`ws/tokens.css`,text:t.get(`tokens.css`)??``}),p}export{i as bundleFor};
