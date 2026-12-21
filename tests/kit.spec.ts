@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 
 test('every kit fits a phone and exports its complete dependency tree', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 375, height: 812 });
@@ -17,15 +17,22 @@ test('every kit fits a phone and exports its complete dependency tree', async ({
     for (const path of paths) {
       await page.goto(path);
       await page.locator('.stage .kit-view').waitFor();
-      const link = page.getByRole('link', { name: /ZIP 다운로드/ });
+      // 같은 문서 안의 주소 이동이라 이전 항목의 화면이 잠시 남는다. 이 항목의 ZIP 링크가 뜰 때까지 기다린다.
+      const link = page.getByRole('link', { name: /ZIP 다운로드/ }).and(page.locator(`a[download="${path.replace(/^#\//, '').replace('/', '-')}.zip"]`));
       await link.waitFor();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         path,
       ).toBeTruthy();
-      const pending = page.waitForEvent('download');
-      await link.click();
-      const download = await pending;
+      // 같은 문서 안에서 다운로드를 연달아 누르면 Chromium 이 가끔 클릭을 무시한다(main 에서도 재현). 최대 3번 누른다.
+      let download;
+      for (let attempt = 0; !download && attempt < 3; attempt++) {
+        const pending = page.waitForEvent('download', { timeout: 5000 }).catch(() => undefined);
+        await link.click();
+        download = await pending;
+      }
+      expect(download, path + ' download').toBeDefined();
+      if (!download) continue;
       const files = unzipSync(await readFile(await download.path()));
       await download.delete();
       expect(files['Example.tsx'], path).toBeDefined();
