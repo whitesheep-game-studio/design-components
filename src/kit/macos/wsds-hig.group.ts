@@ -1,0 +1,96 @@
+import type { KitGroup } from '../types';
+import { Demo as ChartDemo } from './HigChart';
+import { Demo as GaugeDemo } from './HigGauge';
+import { Demo as EditMenuDemo } from './HigEditMenu';
+import { Demo as ColorPickerDemo } from './HigColorPicker';
+import { Demo as WidgetDemo } from './HigWidget';
+import { Demo as NotificationDemo } from './HigNotification';
+
+// WSDS 0.3.2 명세(Apple HIG 빈 항목 채우기)와 컴포넌트 선택 가이드에 맞춘 묶음. Apple 자산은 쓰지 않았다.
+export default {
+  platform: 'macos',
+  group: '데이터 · 공유 · 알림',
+  order: 22,
+  items: [
+    {
+      id: 'chart',
+      name: "차트",
+      english: 'Chart',
+      description: "요약 문장을 먼저 쓰고 막대·선으로 한 주 학습 시간을 보인다. 목표는 점선과 라벨, 화살표 키로 값을 듣고 표로도 본다.",
+      behavior: ["제목 아래 한 문장 요약이 핵심.", "막대는 0부터, 눈금은 익숙한 간격.", "색만으로 구분하지 않는다(점선·라벨).", "표로 보기를 함께 둔다."],
+      specs: [{ value: "4", label: "최대 계열" }, { value: "0", label: "막대 축 시작" }],
+      a11y: ["차트 라벨 + 요일별 \"수요일, 45분\".", "보이는 축 글자는 보조기술에서 숨김."],
+      prompt: "주간 학습 시간 막대 차트: 요약 \"지난주보다 20% 늘었어요\", 목표 40분 점선, 막대/선 전환, 표로 보기.",
+      board: "차트",
+      source: 'macos/HigChart.tsx',
+      Demo: ChartDemo,
+    },
+    {
+      id: 'gauge',
+      name: "게이지",
+      english: 'Gauge',
+      description: "오늘 목표(50분) 중 지금 학습량을 원호로 보인다. 구간이 바뀌면 색과 아이콘·문구를 함께 바꾼다.",
+      behavior: ["현재 값과 양 끝 값을 라벨로.", "20% 미만·달성 구간은 색 + 문구.", "작업 진행에는 쓰지 않는다(Progress)."],
+      specs: [{ value: "168", label: "지름" }, { value: "9", label: "두께" }],
+      a11y: ["role meter, \"50분 중 32분\".", "색만으로 경고하지 않는다."],
+      prompt: "오늘 학습 목표 원호 게이지: 32/50분, 0·50 끝 라벨, 달성 시 초록+체크 문구.",
+      board: "게이지",
+      source: 'macos/HigGauge.tsx',
+      Demo: GaugeDemo,
+    },
+    {
+      id: 'edit-menu',
+      name: "편집 메뉴",
+      english: 'Edit menu',
+      description: "선택한 단어 위에 복사·찾아보기·번역과 앱 명령(단어장에 추가)을 띄운다. 편집할 수 없는 예문도 선택·복사할 수 있다.",
+      behavior: ["시스템이 정한 방법(길게 누르기·오른쪽 클릭)으로 연다.", "앱 명령은 관련 시스템 명령 옆에 짧게.", "쓸 수 없는 명령은 빼거나 흐리게.", "같은 요소에 컨텍스트 메뉴를 함께 두지 않는다."],
+      specs: [{ value: "36", label: "항목 높이" }, { value: "4", label: "명령 수" }],
+      a11y: ["role menu/menuitem, Esc로 닫기.", "단축키는 메뉴 없이도 동작."],
+      prompt: "일본어 예문에서 단어를 길게 누르면 위쪽 검은 막대: 복사 · 찾아보기 · 번역 · 단어장에 추가.",
+      board: "편집 메뉴",
+      source: 'macos/HigEditMenu.tsx',
+      Demo: EditMenuDemo,
+    },
+    {
+      id: 'color-picker',
+      name: "색 고르기",
+      english: 'Color picker',
+      description: "강조 색 견본 12개를 라디오처럼 고른다. 선택은 고리와 체크, 이름 라벨, 화살표로 이동한다.",
+      behavior: ["정해진 색이면 견본 묶음, 자유 색은 시스템 선택기.", "선택은 고리 + 체크(색만으로 구분 금지).", "견본 48 이상."],
+      specs: [{ value: "12", label: "견본" }, { value: "48", label: "견본 크기" }],
+      a11y: ["radiogroup, 견본마다 색 이름.", "화살표 키 이동, 선택만 Tab 정지."],
+      prompt: "설정 > 강조 색: 이름 있는 색 견본 12개 원형, 선택은 흰 고리+체크, 아래 버튼·칩 미리보기.",
+      board: "색상",
+      source: 'macos/HigColorPicker.tsx',
+      Demo: ColorPickerDemo,
+    },
+    {
+      id: 'widget',
+      name: "위젯",
+      english: 'Widget',
+      description: "홈 화면에서 오늘 학습량과 다음 복습을 한눈에. 작은·중간 크기는 정보량만 다르고, 컬러·강조·잠금 화면 모드를 모두 지원한다.",
+      behavior: ["생각 하나(오늘 학습)만.", "크기마다 정보량을 다르게, 목적은 같게.", "버튼은 앱을 열지 않고 실행.", "강조 모드는 강조 묶음·기본 묶음 두 색."],
+      specs: [{ value: "16", label: "안쪽 여백" }, { value: "2", label: "크기" }],
+      a11y: ["위젯 전체 한 문장 라벨.", "큰 글자에서 정보를 줄인다."],
+      prompt: "홈 화면 위젯: 작은(오늘 32분+진행 막대), 중간(32/50분, 12일 연속, 다음 복습 단어, 복습 완료 버튼), 잠금 화면 원형·사각.",
+      board: "위젯",
+      source: 'macos/HigWidget.tsx',
+      height: 560,
+      Demo: WidgetDemo,
+    },
+    {
+      id: 'notification',
+      name: "알림",
+      english: 'Notification',
+      description: "잠금 화면 알림과 앱 안 알림 설정. 길게 누르면 앱을 열지 않고 처리하는 동작이 나오고, 미리보기를 끄면 일반 문구만 보인다.",
+      behavior: ["본문에 앱 이름을 넣지 않는다.", "동작은 바로 처리되는 것(완료·다시 알림).", "홍보 알림은 동의한 경우만, 기본 꺼짐.", "같은 일로 반복해 보내지 않는다."],
+      specs: [{ value: "4", label: "최대 동작" }, { value: "3", label: "알림 종류" }],
+      a11y: ["동작마다 아이콘 + 이름.", "소리 없이도 이해되는 문구."],
+      prompt: "잠금 화면 알림 \"복습할 단어 12개\"(길게 누르면 복습 완료·1시간 뒤), 아래 앱 안 알림 설정(복습·친구·이벤트 기본 꺼짐·미리보기).",
+      board: "알림",
+      source: 'macos/HigNotification.tsx',
+      height: 560,
+      Demo: NotificationDemo,
+    },
+  ],
+} satisfies KitGroup;

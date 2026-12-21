@@ -246,3 +246,48 @@ test('number field clamps by buttons and file upload flags bad files', async ({ 
   await expect(stage.getByText('견적서_3.pdf')).toBeVisible();
   await expect(stage.getByLabel('견적서_3.pdf 올리는 중')).toHaveCount(0, { timeout: 5000 });
 });
+
+// WSDS 0.3.2 (Apple HIG 빈 항목) 예제.
+test('popover saves on Escape, returns focus and only one stays open', async ({ page }) => {
+  await page.goto('#/web/popover');
+  const stage = page.locator('.stage');
+  const font = stage.getByRole('button', { name: '글꼴' });
+  await font.click();
+  await stage.getByRole('radio', { name: '크게' }).click();
+  await page.keyboard.press('Escape');
+  await expect(font).toBeFocused();
+  await expect(stage.getByText('크기 크게')).toBeVisible();
+  await font.click();
+  await stage.getByRole('button', { name: '필터' }).click();
+  await expect(stage.getByRole('dialog')).toHaveCount(1);
+  await expect(stage.getByRole('dialog', { name: '필터' })).toBeVisible();
+});
+
+test('chart reads values by arrow keys and offers a table', async ({ page }) => {
+  await page.goto('#/mobile/chart');
+  const stage = page.locator('.stage');
+  const plot = stage.getByRole('group', { name: /학습 시간/ });
+  await plot.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(stage.getByText('화요일, 40분, 목표 달성')).toBeAttached();
+  await stage.getByRole('button', { name: '표로 보기' }).click();
+  await expect(stage.getByRole('table')).toContainText('금');
+});
+
+test('color swatches move by arrow keys and notification actions work without opening the app', async ({ page }) => {
+  await page.goto('#/windows/color-picker');
+  let stage = page.locator('.stage');
+  await stage.getByRole('radio', { name: '하늘' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(stage.getByRole('radio', { name: '바다' })).toBeFocused();
+  await expect(stage.getByRole('radio', { name: '바다' })).toHaveAttribute('aria-checked', 'true');
+  await page.goto('#/mobile/notification');
+  stage = page.locator('.stage');
+  await stage.getByRole('button', { name: /복습할 단어 12개/ }).click();
+  await stage.getByRole('button', { name: '1시간 뒤 다시 알림' }).click();
+  await expect(stage.getByRole('status').filter({ hasText: '1시간 뒤에' })).toBeVisible();
+  await stage.getByRole('switch', { name: '미리보기 보이기' }).click();
+  await stage.getByRole('button', { name: '알림 다시 받기' }).click();
+  await expect(stage.getByText('새 알림', { exact: true })).toBeVisible();
+});
