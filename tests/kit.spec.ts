@@ -20,10 +20,7 @@ test('every kit fits a phone and exports its complete dependency tree', async ({
       // 같은 문서 안의 주소 이동이라 이전 항목의 화면이 잠시 남는다. 이 항목의 ZIP 링크가 뜰 때까지 기다린다.
       const link = page.getByRole('link', { name: /ZIP 다운로드/ }).and(page.locator(`a[download="${path.replace(/^#\//, '').replace('/', '-')}.zip"]`));
       await link.waitFor();
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-        path,
-      ).toBeTruthy();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBeTruthy();
       // 같은 문서 안에서 다운로드를 연달아 누르면 Chromium 이 가끔 클릭을 무시한다(main 에서도 재현). 최대 3번 누른다.
       let download;
       for (let attempt = 0; !download && attempt < 3; attempt++) {
@@ -56,4 +53,34 @@ test('web tabs switch with arrow keys and wrap', async ({ page }) => {
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('tab', { selected: true })).toHaveText('도움말');
   await expect(page.getByRole('tabpanel')).toContainText('언어');
+});
+test('token kit recomputes contrast in dark mode and icon set filters, resizes and copies', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (t: string) => {
+          (window as unknown as { copied: string }).copied = t;
+        },
+      },
+    });
+  });
+  await page.goto('#/web/token-kit');
+  const kit = page.locator('.stage .wc-tk').first();
+  await expect(kit.locator('.wc-tk-sw')).toHaveCount(25);
+  const link = kit.locator('.wc-tk-sw', { hasText: '링크' }).first().locator('.ratio');
+  const light = await link.textContent();
+  await kit.getByRole('button', { name: '다크' }).click();
+  await expect(kit).toHaveAttribute('data-theme', 'dark');
+  await expect(link).not.toHaveText(light ?? '');
+  await expect(kit.locator('.ratio.ok').first()).toBeVisible();
+  await page.goto('#/macos/icon-set');
+  const set = page.locator('.stage .wc-ic').first();
+  await expect(set.locator('.wc-ic-cell')).toHaveCount(102);
+  await set.getByRole('textbox', { name: '아이콘 이름 검색' }).fill('visib');
+  await expect(set.locator('.wc-ic-cell')).toHaveCount(2);
+  await set.getByRole('button', { name: '40', exact: true }).click();
+  await expect(set.locator('.wc-ic-cell svg').first()).toHaveAttribute('width', '40');
+  await set.locator('.wc-ic-cell').first().click();
+  await expect(set.getByRole('status')).toHaveText('visibility 복사함');
 });
