@@ -2560,3 +2560,45 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* 토큰 킷 · 아이콘 세트 (Foundations.tsx) */
+.wc-tk, .wc-ic { background: var(--ws-bg); color: var(--ws-on); padding: var(--ws-space-4); display: flex; flex-direction: column; gap: var(--ws-space-3); min-height: 100%; }
+.wc-tk h3 { font-size: var(--ws-text-label); font-weight: var(--ws-weight-semibold); color: var(--ws-on-variant); margin-top: var(--ws-space-2); }
+.wc-tk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-3); font-size: var(--ws-text-heading); }
+.wc-tk-mode { display: inline-flex; border: var(--ws-border-1) solid var(--ws-outline-variant); border-radius: var(--ws-radius-full); padding: var(--ws-space-half); gap: var(--ws-space-half); background: var(--ws-surface); }
+.wc-tk-mode button { min-height: 36px; min-width: 44px; padding: 0 var(--ws-space-3); border-radius: var(--ws-radius-full); font-size: var(--ws-text-label); color: var(--ws-on-variant); }
+.wc-tk-mode button[aria-pressed='true'] { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc-tk-mode button:focus-visible, .wc-ic-cell:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.wc-tk-group small, .wc-ic section > small { display: block; font-size: var(--ws-text-caption); color: var(--ws-on-muted); margin-bottom: var(--ws-space-1); }
+.wc-tk-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--ws-space-2); }
+.wc-tk-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ws-space-1); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); border-radius: var(--ws-radius-md); padding: var(--ws-space-2); font-size: var(--ws-text-caption); }
+.wc-tk-sw .chip { grid-column: 1 / -1; height: 40px; border-radius: var(--ws-radius-sm); border: var(--ws-border-1) solid var(--ws-outline-variant); display: grid; place-items: center; font-weight: var(--ws-weight-bold); font-size: var(--ws-text-body); }
+.wc-tk-sw .name { font-weight: var(--ws-weight-medium); font-size: var(--ws-text-label); }
+.wc-tk-sw code { grid-column: 1; color: var(--ws-on-muted); font-family: var(--ws-font-mono); font-size: 11px; overflow-wrap: anywhere; }
+.wc-tk-sw .ratio { grid-column: 2; grid-row: 2 / 4; align-self: center; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: var(--ws-radius-full); background: var(--ws-danger-container); color: var(--ws-on-danger-container); }
+.wc-tk-sw .ratio.mid { background: var(--ws-warning-container); color: var(--ws-on-warning-container); }
+.wc-tk-sw .ratio.ok { background: var(--ws-success-container); color: var(--ws-on-success-container); }
+.wc-tk-bars { display: grid; gap: var(--ws-space-1); }
+.wc-tk-bar { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: var(--ws-space-2); font-size: var(--ws-text-caption); }
+.wc-tk-bar code, .wc-tk-type code, .wc-tk-shapes code { font-family: var(--ws-font-mono); color: var(--ws-on-muted); font-size: 11px; }
+.wc-tk-bar i { display: block; height: 12px; background: var(--ws-primary); border-radius: 2px; min-width: 2px; }
+.wc-tk-type .row { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; gap: var(--ws-space-2); padding: var(--ws-space-1) 0; border-bottom: var(--ws-border-1) solid var(--ws-divider); }
+.wc-tk-type .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-tk-shapes { display: flex; flex-wrap: wrap; gap: var(--ws-space-3); }
+.wc-tk-shapes .shape { width: 88px; height: 64px; background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); display: grid; place-items: end start; padding: var(--ws-space-1) var(--ws-space-2); }
+.wc-tk-shapes .shape.lift { border-color: transparent; border-radius: var(--ws-radius-md); }
+.wc-tk-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ws-space-2); }
+.wc-tk-controls span { display: inline-grid; place-items: center; padding: 0 var(--ws-space-4); border-radius: var(--ws-radius-full); background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-size: var(--ws-text-label); }
+.wc-tk-controls .touch { width: var(--ws-touch); height: var(--ws-touch); padding: 0; border-radius: var(--ws-radius-md); background: none; border: var(--ws-border-2) dashed var(--ws-outline); color: var(--ws-on-variant); font-size: 10px; text-align: center; }
+.wc-tk.thumb, .wc-ic.thumb { padding: var(--ws-space-3); gap: var(--ws-space-2); }
+.wc-ic-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-2); }
+.wc-ic-search { flex: 1 1 200px; display: flex; align-items: center; gap: var(--ws-space-2); min-height: var(--ws-control-sm); padding: 0 var(--ws-space-3); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-input-border); border-radius: var(--ws-radius-full); color: var(--ws-on-variant); }
+.wc-ic-search:focus-within { border: var(--ws-border-2) solid var(--ws-primary); }
+.wc-ic-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ws-on); font-size: var(--ws-text-label); }
+.wc-ic-fill { display: inline-flex; align-items: center; gap: var(--ws-space-1); font-size: var(--ws-text-label); min-height: var(--ws-touch); }
+.wc-ic section > small span { color: var(--ws-on-variant); font-variant-numeric: tabular-nums; }
+.wc-ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--ws-space-1); }
+.wc-ic-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ws-space-1); min-height: 76px; padding: var(--ws-space-2) var(--ws-space-1); border-radius: var(--ws-radius-md); color: var(--ws-on); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); }
+.wc-ic-cell:hover { background: var(--ws-surface-high); }
+.wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
