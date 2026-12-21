@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../Icon';
 import '../patterns.css';
 export function TitleBar() {
   const [mode, set] = useState('normal');
@@ -18,13 +19,13 @@ export function TitleBar() {
             <strong>칸지결 Studio</strong>
             <nav>
               <button aria-label="최소화" onClick={() => set(mode === 'min' ? 'normal' : 'min')}>
-                −
+                <Icon name="remove" size={16} />
               </button>
               <button aria-label="최대화" onClick={() => set(mode === 'max' ? 'normal' : 'max')}>
-                □
+                <Icon name="crop_square" size={16} />
               </button>
               <button aria-label="닫기" onClick={() => set('closed')}>
-                ×
+                <Icon name="close" size={16} />
               </button>
             </nav>
           </header>
