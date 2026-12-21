@@ -133,3 +133,49 @@ test('terminal style: changelog year rail and narrow menu', async ({ page }) => 
   await page.keyboard.press('Escape');
   await expect(stage.locator('#wt-menu')).toHaveCount(0);
 });
+
+test('text field shows inline error on blur and clears it once fixed', async ({ page }) => {
+  await page.goto('#/windows/text-box');
+  const stage = page.locator('.stage');
+  const name = stage.getByLabel('이름 (필수)');
+  await name.focus();
+  await name.blur();
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(stage.getByText('이름을 입력해 주세요.')).toBeVisible();
+  await name.fill('민아');
+  await expect(name).toHaveAttribute('aria-invalid', 'false');
+  const email = stage.getByLabel('이메일 (필수)');
+  await email.fill('mina@example.com');
+  await stage.getByRole('button', { name: '보내기' }).click();
+  await expect(stage.getByRole('status')).toHaveText('보냈어요.');
+});
+
+test('pagination moves focus to the list heading and disables ends', async ({ page }) => {
+  await page.goto('#/windows/pagination');
+  const stage = page.locator('.stage');
+  await stage.getByRole('button', { name: '13페이지' }).click();
+  await expect(stage.getByRole('heading', { name: /241–248 \/ 248/ })).toBeFocused();
+  await expect(stage.getByRole('button', { name: '다음 페이지' })).toBeDisabled();
+});
+
+test('breadcrumb expands collapsed steps and badge clears on open', async ({ page }) => {
+  await page.goto('#/windows/breadcrumb-bar');
+  const stage = page.locator('.stage');
+  await expect(stage.locator('[aria-current="page"]')).toHaveText('설정 화면');
+  await stage.getByRole('button', { name: /숨긴 단계/ }).click();
+  await expect(stage.getByRole('button', { name: '디자인' })).toBeVisible();
+  await page.goto('#/windows/info-badge');
+  await stage.getByRole('button', { name: '메일, 읽지 않음 5개' }).click();
+  await expect(stage.getByRole('button', { name: '메일', exact: true })).toBeVisible();
+});
+
+test('tag input adds with Enter and removes with Backspace', async ({ page }) => {
+  await page.goto('#/macos/token-field');
+  const stage = page.locator('.stage');
+  const input = stage.getByLabel('태그', { exact: true });
+  await input.fill('리뷰');
+  await input.press('Enter');
+  await expect(stage.getByRole('button', { name: '리뷰 태그 지우기' })).toBeVisible();
+  await input.press('Backspace');
+  await expect(stage.getByRole('button', { name: '리뷰 태그 지우기' })).toHaveCount(0);
+});
