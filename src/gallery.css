@@ -183,3 +183,23 @@ a.tile {
     grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
   }
 }
+
+.flutter-gallery {
+  margin: 0 0 36px;
+  padding: 24px;
+  border: 1px solid #dbe3d8;
+  border-radius: 16px;
+  background: white;
+}
+.flutter-gallery h2 { margin: 0 0 8px; }
+.flutter-gallery p { margin: 0 0 16px; }
+.flutter-gallery-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.flutter-gallery-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #dbe3d8;
+  border-radius: 999px;
+  text-decoration: none;
+}
