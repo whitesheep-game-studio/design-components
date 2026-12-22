@@ -232,6 +232,10 @@ export function App() {
                     ['game', '게임 화면'],
                     ['work', '업무·상거래'],
                     ['learn', '학습 문제·성장'],
+                    ['comms', '소통·업무 화면'],
+                    ['dash', '대시보드'],
+                    ['life', '생활·미디어'],
+                    ['battle', '게임 전투·상점'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

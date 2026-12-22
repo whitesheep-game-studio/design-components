@@ -4,7 +4,6 @@ import { Demo as DataTable } from './DataTable';
 import { Demo as StructuredList } from './StructuredList';
 import { Demo as Tags } from './Tags';
 import { Demo as Pagination } from './Pagination';
-import { Demo as CodeBlock } from './CodeBlock';
 export default {
   platform: 'web',
   group: '콘텐츠',
@@ -99,24 +98,6 @@ export default {
       prompt: '페이지네이션 컴포넌트를 만들어 주세요. 긴 목록을 페이지로 나눈다.',
       source: 'web/Pagination.tsx',
       Demo: Pagination,
-    },
-    {
-      id: 'code-block',
-      name: '코드 블록 · 복사 버튼',
-      english: 'Code Block',
-      description: '개행을 유지해 코드를 복사한다.',
-      behavior: ['복사 결과를 알린다.', '권한이 없으면 직접 선택한다.'],
-      specs: [
-        { label: '기본 간격', value: '12px' },
-        { label: '기본 버튼 최소 높이', value: '40px' },
-      ],
-      a11y: [
-        '읽기 순서가 시각적 순서와 맞아야 한다.',
-        '밝은 테마와 어두운 테마에서 글자와 초점 표시를 구분할 수 있게 한다.',
-      ],
-      prompt: '코드 블록 · 복사 버튼 컴포넌트를 만들어 주세요. 개행을 유지해 코드를 복사한다.',
-      source: 'web/CodeBlock.tsx',
-      Demo: CodeBlock,
     },
   ],
 } satisfies KitGroup;
