@@ -230,6 +230,8 @@ export function App() {
                     ['data', '데이터·OS'],
                     ['plus', '일정·학습·소통'],
                     ['game', '게임 화면'],
+                    ['work', '업무·상거래'],
+                    ['learn', '학습 문제·성장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

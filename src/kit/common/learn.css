@@ -1,0 +1,103 @@
+/* WSDS 1.3.0 학습 문제 5종과 게임 성장 5종. 색은 --ws-* 의미 색만 쓴다. */
+.wc.ln h3 { font-size: 18px; font-weight: 700; }
+.wc.ln ul, .wc.ln ol { list-style: none; padding: 0; }
+.wc.ln .wc-btn, .wc.ln .wc-icon-btn { min-height: 48px; }
+.wc.ln .wc-icon-btn { width: 48px; }
+.ln-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ln-why { display: grid; gap: 4px; padding: 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+
+.wc .ln-quiz { gap: 8px; }
+.wc .ln-quiz legend { padding-bottom: 12px; color: var(--ws-on); font-size: 17px; line-height: 1.6; }
+.ln-quiz q { quotes: none; font-weight: 400; }
+.wc .ln-quiz label { min-height: 56px; padding: 8px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); cursor: pointer; }
+.wc .ln-quiz label[data-on] { background: var(--ws-selected); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc .ln-quiz label[data-mark='정답'] { background: var(--ws-success-container); color: var(--ws-on-success-container); box-shadow: inset 0 0 0 2px var(--ws-success); }
+.wc .ln-quiz label[data-mark='내가 고른 답'] { background: var(--ws-danger-container); color: var(--ws-on-danger-container); box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.ln-quiz label > span { flex: 1; }
+.ln-quiz em { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-style: normal; font-weight: 700; }
+
+.ln-cloze { font-size: 19px; line-height: 3; }
+.wc .ln-cloze button { min-width: 88px; min-height: 48px; padding: 0 12px; border: 2px dashed var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); line-height: 1.4; color: var(--ws-on); }
+.wc .ln-cloze button[data-at] { border: 2px solid var(--ws-primary); }
+.wc .ln-cloze button[data-ok='true'] { border: 2px solid var(--ws-success); color: var(--ws-success); }
+.wc .ln-cloze button[data-ok='false'] { border: 2px solid var(--ws-danger); color: var(--ws-danger); }
+
+.ln-pairs { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; }
+.ln-pairs > div { display: grid; gap: 8px; }
+.wc .ln-pairs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 8px; border-radius: var(--ws-radius-sm); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.wc .ln-pairs button[aria-pressed='true'] { background: var(--ws-selected); box-shadow: inset 0 0 0 3px var(--ws-primary); }
+.wc .ln-pairs button[data-ok] { background: var(--ws-success-container); color: var(--ws-on-success-container); box-shadow: none; }
+.ln-pairs i { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ws-success); color: var(--ws-surface); font-size: 14px; font-style: normal; font-weight: 700; }
+
+.ln-listen { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wc .ln-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.ln-field input { min-height: 56px; width: 100%; padding: 0 14px; border: 1px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; font-size: 18px; font-weight: 400; }
+.ln-field input[aria-invalid] { border: 2px solid var(--ws-danger); }
+.ln-diff { font-size: 22px; letter-spacing: 2px; }
+.ln-diff del { color: var(--ws-danger); text-decoration: line-through 2px; }
+.ln-diff ins { color: var(--ws-warning); text-decoration: underline 3px; text-underline-offset: 5px; font-weight: 700; }
+
+.ln-write { width: 100%; max-width: 300px; margin: 0 auto; border: 2px solid var(--ws-outline); border-radius: var(--ws-radius-md); background: var(--ws-surface); }
+.ln-write[data-trace] { touch-action: none; cursor: crosshair; }
+.ln-write path { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ln-write .ln-guide { stroke: var(--ws-outline-variant); stroke-width: 0.6; stroke-dasharray: 2 2; }
+.ln-write .ln-model { stroke: var(--ws-outline-variant); }
+.ln-write .ln-ink { stroke: var(--ws-on); }
+.ln-write .ln-next { stroke: var(--ws-primary); stroke-width: 2; stroke-dasharray: 4 4; }
+.ln-start circle { fill: var(--ws-primary); }
+.ln-start text { fill: var(--ws-on-primary); font-size: 7px; font-weight: 700; text-anchor: middle; }
+
+.ln-tree { position: relative; height: 280px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ln-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ln-tree line { stroke: var(--ws-outline); stroke-width: 2; stroke-dasharray: 4 6; vector-effect: non-scaling-stroke; }
+.ln-tree line[data-open] { stroke: var(--ws-primary); stroke-width: 4; stroke-dasharray: none; }
+.wc .ln-tree button { position: absolute; display: grid; place-items: center; align-content: center; width: 60px; height: 60px; transform: translate(-50%, -50%); border: 2px solid var(--ws-outline); border-radius: var(--ws-radius-md); background: var(--ws-surface); }
+.wc .ln-tree button[data-got] { border-color: var(--ws-primary); background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .ln-tree button[data-lock] { border-style: dashed; color: var(--ws-on-variant); }
+.wc .ln-tree button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ws-surface-high), 0 0 0 6px var(--ws-primary); }
+.ln-tree small { font-size: 13px; line-height: 1.2; font-weight: 700; }
+.ln-detail { display: grid; gap: 8px; }
+
+.ln-mapbox { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.ln-minimap { width: 160px; height: 160px; flex: none; }
+.ln-minimap circle { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 3; }
+.ln-minimap { clip-path: circle(50%); }
+.ln-land path { fill: none; stroke: var(--ws-outline-variant); stroke-width: 10; }
+.ln-minimap text { fill: var(--ws-warning); font-size: 15px; font-weight: 700; text-anchor: middle; }
+.ln-minimap text[data-far] { fill: var(--ws-danger); }
+.ln-minimap .ln-north { fill: var(--ws-on-variant); font-size: 11px; }
+.ln-minimap .ln-me { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 1.5; }
+.ln-mapbox ul { display: grid; gap: 8px; }
+.ln-mapbox li { display: grid; }
+
+.ln-recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.wc .ln-recipes button { display: grid; place-items: center; gap: 4px; padding: 12px; border-radius: var(--ws-radius-sm); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.wc .ln-recipes button[aria-pressed='true'] { background: var(--ws-selected); box-shadow: inset 0 0 0 3px var(--ws-primary); font-weight: 700; }
+.ln-detail li { display: flex; align-items: center; gap: 8px; min-height: 40px; border-top: 1px solid var(--ws-hairline); }
+.ln-detail li > span { flex: 1; }
+.ln-detail li b { color: var(--ws-success); font-variant-numeric: tabular-nums; }
+.ln-detail li[data-lack] b, .ln-detail em { color: var(--ws-danger); }
+.ln-detail em { font-size: 14px; font-style: normal; }
+.ln-count { display: inline-flex; align-items: center; }
+.ln-count b { min-width: 32px; text-align: center; font-weight: 700; }
+.wc .ln-count button:disabled { opacity: 0.38; }
+
+.ln-feats { display: grid; gap: 12px; }
+.ln-feats li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: start; }
+.wc .ln-feats li[data-done] { box-shadow: inset 0 0 0 2px var(--ws-warning); }
+.ln-feats li > div { display: grid; gap: 4px; }
+.ln-medal { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ws-surface-high); color: var(--ws-on-variant); }
+.ln-feats li[data-done] .ln-medal { background: var(--ws-warning-container); color: var(--ws-on-warning-container); }
+.ln-feats progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--ws-surface-high); }
+.ln-feats progress::-webkit-progress-bar { background: var(--ws-surface-high); }
+.ln-feats progress::-webkit-progress-value { background: var(--ws-primary); }
+.ln-feats progress::-moz-progress-bar { background: var(--ws-primary); }
+.ln-feats .ln-between { font-size: 14px; }
+
+.ln-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ln-days li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: var(--ws-radius-sm); background: var(--ws-surface-low); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.ln-days li:last-child { grid-column: span 2; }
+.ln-days li[data-state='오늘'] { background: var(--ws-selected); box-shadow: inset 0 0 0 3px var(--ws-primary); }
+.ln-days li[data-state='받음'] svg { color: var(--ws-success); }
+.ln-days small { font-size: 13px; color: var(--ws-on-variant); }
+.ln-days em { min-height: 20px; font-size: 13px; font-style: normal; font-weight: 700; }
