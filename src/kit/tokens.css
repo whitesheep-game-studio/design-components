@@ -4,35 +4,40 @@
  * 컴포넌트는 색·모서리·간격·움직임 값을 직접 쓰지 않고 여기 변수만 쓴다.
  */
 .ws {
-  /* 바탕 */
+  /* WSDS:BEGIN reading-light 색. design-system scripts/export_platform.py 가 쓴다. 손으로 고치지 않는다. */
   --ws-bg: #f6f5ef;
-  --ws-surface: #fffdf8;
   --ws-surface-low: #eff5ef;
-  --ws-surface-high: #e3ebe3;
-  /* 글자 */
   --ws-on: #171d1a;
   --ws-on-variant: #404943;
-  --ws-on-muted: #67716a;
-  /* 선 */
-  --ws-outline: #707973;
-  --ws-outline-variant: #bfc9c1;
-  --ws-hairline: #dfe5dd;
-  /* 주 색 */
+  --ws-outline: #68766e;
   --ws-primary: #206a4e;
   --ws-on-primary: #ffffff;
   --ws-primary-container: #a8f2ce;
-  --ws-on-primary-container: #002115;
-  /* 상태 색 */
-  --ws-danger: #b3261e;
+  --ws-danger: #a12222;
   --ws-on-danger: #ffffff;
-  --ws-danger-container: #fcdad5;
-  --ws-on-danger-container: #410e0b;
-  --ws-warning: #7a5700;
-  --ws-warning-container: #fde4ad;
-  --ws-on-warning-container: #271900;
-  --ws-info: #26617f;
-  --ws-info-container: #cfe7f5;
-  --ws-on-info-container: #001f2b;
+  --ws-danger-container: #e6dcd6;
+  --ws-on-danger-container: #171d1a;
+  --ws-warning: #775300;
+  --ws-warning-container: #e1e2d2;
+  --ws-on-warning-container: #171d1a;
+  --ws-info: #23518b;
+  --ws-info-container: #d7e1e3;
+  --ws-on-info-container: #171d1a;
+  --ws-success: #285b2c;
+  --ws-success-container: #d7e3d8;
+  --ws-on-success-container: #171d1a;
+  --ws-link: #206a4e;
+  --ws-link-visited: #2e5b49;
+  /* WSDS:END */
+
+  /* 바탕 */
+  --ws-surface: #fffdf8;
+  --ws-surface-high: #e3ebe3;
+  --ws-on-muted: #67716a;
+  /* 선 */
+  --ws-outline-variant: #bfc9c1;
+  --ws-hairline: #dfe5dd;
+  --ws-on-primary-container: #002115;
   /* 뒤집힌 표면(토스트·툴팁) */
   --ws-inverse: #2b322e;
   --ws-on-inverse: #ecf2ec;
@@ -78,12 +83,7 @@
   --ws-z-overlay: 40;
   --ws-z-toast: 60;
 
-  /* 0.2.0 토큰 킷 — 링크·성공·입력 */
-  --ws-success: #1f6b3a;
-  --ws-success-container: #cdeed6;
-  --ws-on-success-container: #032111;
-  --ws-link: #1d6a8a;
-  --ws-link-visited: #6a4c93;
+  /* 0.2.0 토큰 킷 — 입력 */
   --ws-input-border: var(--ws-outline);
   --ws-divider: var(--ws-hairline);
   /* 글자 단계 */
