@@ -1,0 +1,6 @@
+import { FlashCard } from '../common/Plus';
+
+/** WSDS 1.2.0 Flash card 명세의 web 예제. 동작은 common/Plus.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlashCard thumb={thumb} />;
+}

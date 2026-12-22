@@ -3,12 +3,12 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 
-test('every kit fits a phone and exports its complete dependency tree', async ({ page }) => {
-  test.setTimeout(180000);
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.setViewportSize({ width: 375, height: 812 });
-  for (const platform of ['web', 'mobile', 'windows', 'macos']) {
+for (const platform of ['web', 'mobile', 'windows', 'macos'])
+  test('every ' + platform + ' kit fits a phone and exports its complete dependency tree', async ({ page }) => {
+    test.setTimeout(180000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('#/' + platform + '/overview');
     const links = page.locator('.shelf article.tile > a');
     await links.first().waitFor();
@@ -44,9 +44,8 @@ test('every kit fits a phone and exports its complete dependency tree', async ({
         }
       }
     }
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
 test('web tabs switch with arrow keys and wrap', async ({ page }) => {
   await page.goto('#/web/tabs');
   await page.getByRole('tab').first().focus();
