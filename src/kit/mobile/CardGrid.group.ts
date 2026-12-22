@@ -5,7 +5,6 @@ import { Demo as Skeleton } from './Skeleton';
 import { Demo as EmptyState } from './EmptyState';
 import { Demo as SwipeAction } from './SwipeAction';
 import { Demo as Badge } from './Badge';
-import { Demo as Timeline } from './Timeline';
 import { Demo as Rating } from './Rating';
 export default {
   platform: 'mobile',
@@ -119,24 +118,6 @@ export default {
       prompt: '배지 · 닷 컴포넌트를 만들어 주세요. 읽지 않은 알림 수를 표시한다.',
       source: 'mobile/Badge.tsx',
       Demo: Badge,
-    },
-    {
-      id: 'timeline',
-      name: '단계 표시 · 타임라인',
-      english: 'Timeline',
-      description: '학습 순서를 표시한다.',
-      behavior: ['완료한 단계에 체크한다.', '마지막에서 다시 시작한다.'],
-      specs: [
-        { label: '기본 간격', value: '12px' },
-        { label: '기본 버튼 최소 높이', value: '48px' },
-      ],
-      a11y: [
-        '읽기 순서가 시각적 순서와 맞아야 한다.',
-        '밝은 테마와 어두운 테마에서 글자와 초점 표시를 구분할 수 있게 한다.',
-      ],
-      prompt: '단계 표시 · 타임라인 컴포넌트를 만들어 주세요. 학습 순서를 표시한다.',
-      source: 'mobile/Timeline.tsx',
-      Demo: Timeline,
     },
     {
       id: 'rating',

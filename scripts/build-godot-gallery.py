@@ -2,7 +2,7 @@
 
 Usage: GODOT_BIN=/path/to/godot GODOT_SHARED=../godot-shared python3 scripts/build-godot-gallery.py
 Needs Godot 4.7.2 with web export templates. Mirrors godot-shared/tools/run_gallery.py,
-adds a web entry that opens ?group=basic|frame|input|structure|data|plus|game, and keeps the
+adds a web entry that opens ?group=basic|frame|input|structure|data|plus|game|work|learn, and keeps the
 CSV and the two Regular fonts as raw files because gallery.gd reads them directly.
 """
 import os

@@ -1,16 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Timeline() {
-  const [n, set] = useState(1);
-  return (
-    <div className="ws-pattern wm-timeline-sample">
-      {['한자 익히기', '퀴즈', '오답 복습'].map((x, i) => (
-        <div key={x} aria-current={i === n ? 'step' : undefined}>
-          {i < n ? '✓' : i === n ? '●' : '○'}　{x}
-        </div>
-      ))}
-      <button onClick={() => set((n + 1) % 3)}>{n === 2 ? '처음으로' : '다음 단계'}</button>
-    </div>
-  );
+import { Timeline } from '../common/Work';
+
+/** WSDS 1.3.0 Timeline 명세의 mobile 예제. 동작은 common/Work.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Timeline thumb={thumb} />;
 }
-export { Timeline as Demo };
