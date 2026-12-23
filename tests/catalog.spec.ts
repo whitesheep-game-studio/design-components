@@ -154,7 +154,7 @@ test('small screen has no document overflow and all reference screens remain scr
 test('platform galleries and detail routes survive refresh',async({page})=>{
   await page.goto('#/');
   await expect(page.locator('.collections section')).toHaveCount(4);
-  for(const [platform,count] of Object.entries({web:210,mobile:206,windows:151,macos:148})){
+  for(const [platform,count] of Object.entries({web:226,mobile:222,windows:167,macos:164})){
     await page.goto('#/'+platform+'/overview');
     await expect(page.locator('.shelf article.tile')).toHaveCount(count);
     await page.locator('.tile a').first().click();
@@ -245,7 +245,7 @@ test('glossary is the first drawer destination and survives reload', async ({pag
 test('home links to the Flutter widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Flutter 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(17);
+  await expect(links).toHaveCount(19);
   await expect(links.first()).toHaveAttribute('href', /flutter-gallery\/\?group=basic$/);
   const res = await page.request.get('flutter-gallery/');
   expect(res.ok()).toBeTruthy();
@@ -255,8 +255,8 @@ test('home links to the Flutter widget gallery build', async ({ page }) => {
 test('home links to the Godot widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Godot 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(17);
-  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=billing$/);
+  await expect(links).toHaveCount(19);
+  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=exam$/);
   const res = await page.request.get('godot-gallery/');
   expect(res.ok()).toBeTruthy();
   expect(await res.text()).toContain('index.wasm');

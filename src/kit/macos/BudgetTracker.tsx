@@ -1,0 +1,6 @@
+import { BudgetTracker } from '../common/Finance';
+
+/** WSDS 1.10.0 Budget tracker 명세의 macos 예제. 동작은 common/Finance.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BudgetTracker thumb={thumb} />;
+}
