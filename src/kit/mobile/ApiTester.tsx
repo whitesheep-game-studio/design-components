@@ -1,0 +1,6 @@
+import { ApiTester } from '../common/DevTool';
+
+/** WSDS 1.13.0 API tester 명세의 mobile 예제. 동작은 common/DevTool.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ApiTester thumb={thumb} />;
+}
