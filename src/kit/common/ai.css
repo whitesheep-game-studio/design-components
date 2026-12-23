@@ -1,0 +1,182 @@
+/* WSDS 1.6.0 AI 기능 16종. 색은 --ws-* 의미 색만 쓴다. AI라고 따로 화려한 색을 두지 않는다. */
+.wc.ai { container-type: inline-size; word-break: keep-all; }
+.wc.ai h3 { font-size: 20px; font-weight: 700; line-height: 1.35; outline-offset: 4px; }
+.wc.ai h4 { margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+.wc.ai :is(ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; list-style: none; }
+.wc.ai small { display: block; color: var(--ws-on-variant); font-size: 13px; font-weight: 400; }
+.wc.ai .wc-icon-btn { flex: none; width: 48px; height: 48px; }
+.wc.ai .wc-btn { min-height: max(var(--wc-h), 32px); }
+.wm .wc.ai .wc-btn { min-height: 48px; }
+.wc.ai > .wc-btn { align-self: flex-start; }
+.wc.ai .wc-input { width: 100%; min-width: 0; }
+.wc.ai textarea.wc-input { padding-block: 12px; resize: vertical; line-height: 1.5; }
+.wc.ai input:is([type='checkbox'], [type='radio']) { flex: none; width: 20px; height: 20px; }
+.ai-grow { flex: 1 1 0; min-width: 0; }
+.ai-end { justify-content: flex-end; }
+.ai-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ai-head > :first-child { flex: 1 1 180px; min-width: 0; }
+.ai-box { display: grid; gap: 12px; padding: 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ai-box > .wc-btn { justify-self: start; }
+.ai-text { font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+.ai-mine { align-self: flex-end; max-width: 85%; padding: 10px 16px; border-radius: 18px; background: var(--ws-surface-high); overflow-wrap: anywhere; }
+.ai-answer { display: grid; gap: 12px; padding: 16px; border-radius: var(--wc-card-r); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.ai-mark { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border-radius: var(--ws-radius-full); background: var(--ws-surface-high); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.wc button.ai-mark { min-height: 48px; padding: 0 16px; box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.ai-warn { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; }
+.ai-warn .ws-icon { flex: none; margin-top: 1px; color: var(--ws-warning, var(--ws-danger)); }
+.wc .ai-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: var(--ws-radius-full); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 15px; cursor: pointer; }
+.wc .ai-chip:is([aria-pressed='true'], [data-on]) { box-shadow: inset 0 0 0 2px var(--ws-primary); font-weight: 600; }
+.ai-chip:has(:focus-visible) { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.ai-ways, .ai-asks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-field { display: grid; gap: 8px; }
+.ai-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; }
+.ai-facts dt { color: var(--ws-on-variant); }
+.ai-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.ai-undo { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-left: 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ai-line-form { display: flex; flex: 1; gap: 8px; }
+.ai-line-form .wc-btn { flex: none; }
+
+/* 줄 목록: 출처, 기억 */
+.ai-list li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.ai-list b, .ai-model b, .ai-doc-row b { font-weight: 600; }
+.ai-num { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ws-surface-high); font-size: 13px; font-weight: 700; }
+
+/* 입력창 */
+.ai-prompt { display: grid; gap: 4px; padding: 8px; border-radius: 24px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.wn .ai-prompt, .wx .ai-prompt { border-radius: 12px; }
+.ai-prompt:focus-within { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.ai-prompt textarea { width: 100%; min-height: 48px; padding: 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.5; resize: none; outline: none; }
+.ai-prompt textarea::placeholder { color: var(--ws-on-variant); opacity: 1; }
+.ai-prompt-foot { display: flex; align-items: center; gap: 8px; }
+.wc .ai-send { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .ai-send:disabled { background: var(--ws-surface-high); color: var(--ws-on-variant); }
+.ai-files { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-pill { display: inline-flex; align-items: center; gap: 6px; padding-left: 14px; border-radius: var(--ws-radius-full); background: var(--ws-surface-high); font-size: 14px; }
+
+/* 답변 */
+.ai-caret { display: inline-block; width: 8px; height: 1.1em; margin-left: 2px; background: var(--ws-primary); vertical-align: -0.18em; animation: ai-blink 1s steps(2) infinite; }
+@keyframes ai-blink { 50% { opacity: 0; } }
+.ai-pages { display: inline-flex; align-items: center; margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* 출처 */
+.ai-text.is-ref { line-height: 2.2; }
+.wc .ai-ref { display: inline-grid; place-items: center; width: 48px; height: 48px; margin: -12px -8px; vertical-align: middle; }
+.ai-ref span { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ws-surface-high); font-size: 13px; font-weight: 700; }
+.ai-ref[aria-expanded='true'] span { background: var(--ws-primary); color: var(--ws-on-primary); }
+.ai-none { padding: 2px 8px; border-radius: 6px; background: none; box-shadow: inset 0 0 0 1px var(--ws-outline); color: var(--ws-on-variant); font-size: 13px; white-space: nowrap; }
+.ai-quote { display: grid; gap: 6px; padding: 4px 4px 12px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ai-quote blockquote { padding-right: 12px; }
+
+/* 생각 과정과 작업 단계 */
+.ai-think { display: grid; gap: 8px; padding: 4px 16px 12px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); font-size: 15px; }
+.wc .ai-think-head { display: flex; align-items: center; gap: 10px; min-height: 48px; text-align: left; }
+.ai-think:not(:has(ol)) { padding-bottom: 4px; }
+.ai-steps li { position: relative; display: flex; gap: 12px; min-height: 52px; }
+.ai-steps li:not(:last-child)::before { content: ''; position: absolute; top: 26px; bottom: -2px; left: 11px; width: 2px; background: var(--ws-outline-variant); }
+.ai-steps i { z-index: 1; display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ws-surface); box-shadow: inset 0 0 0 2px var(--ws-outline); font-size: 13px; font-style: normal; font-weight: 700; }
+.ai-steps li[data-state='now'] > i { box-shadow: inset 0 0 0 3px var(--ws-primary); }
+.ai-steps li[data-state='ask'] > i { box-shadow: inset 0 0 0 3px var(--ws-danger); }
+.ai-steps li[data-state='done'] > i { background: var(--ws-success); box-shadow: none; color: var(--ws-surface); }
+.ai-steps li[data-state='skip'] b { color: var(--ws-on-variant); text-decoration: line-through; }
+.ai-steps.is-task li { min-height: 60px; }
+
+/* 평가 */
+.wc .ai-vote { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--ws-radius-full); box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 15px; }
+.wc .ai-vote[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ws-primary); font-weight: 600; }
+.ai-two { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.wc .ai-check { min-height: 48px; cursor: pointer; }
+
+/* AI 표시와 그림 */
+.ai-figure { display: grid; gap: 8px; justify-items: start; }
+.wc .ai-figure > div, .wc .ai-pic { position: relative; overflow: hidden; background: linear-gradient(var(--ws-surface-high) 60%, var(--ws-surface) 60%); }
+.ai-figure > div { width: 100%; max-width: 360px; aspect-ratio: 16/9; border-radius: var(--ws-radius-md); }
+:is(.ai-figure > div, .ai-pic) > i { position: absolute; bottom: 24%; left: 14%; width: 20%; height: 26%; background: var(--ws-on-variant); clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%); }
+:is(.ai-figure > div, .ai-pic) > i:nth-child(2) { bottom: 20%; left: 40%; height: 38%; background: var(--ws-primary); }
+:is(.ai-figure > div, .ai-pic) > i:nth-child(3) { left: 68%; background: var(--ws-outline); }
+.ai-figure > .ai-mark { margin-top: -44px; margin-left: 8px; z-index: 1; background: var(--ws-surface); }
+.ai-figure > figcaption { margin-top: 4px; }
+.ai-make { display: grid; gap: 12px; }
+.ai-make > .wc-btn { justify-self: start; }
+.ai-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; max-width: 640px; }
+.wc .ai-pic { display: block; width: 100%; border-radius: var(--ws-radius-md); }
+.ai-pic[data-v='1'] > i { transform: scale(1.25); } .ai-pic[data-v='2'] > i { transform: scaleX(-1) translateY(8%); } .ai-pic[data-v='3'] > i { transform: scale(0.8); }
+.wc .ai-pic[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ws-surface), 0 0 0 5px var(--ws-primary); }
+.ai-pic > span { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .ai-pic.is-wait { background: var(--ws-surface-high); animation: ai-wait 1.4s ease-in-out infinite alternate; }
+@keyframes ai-wait { to { opacity: 0.55; } }
+
+/* 다듬기 */
+.ai-doc { font-size: 16px; line-height: 1.8; }
+.ai-doc mark { background: var(--ws-surface-high); box-shadow: 0 2px 0 var(--ws-primary); color: inherit; }
+.ai-diff { line-height: 1.8; }
+.ai-diff ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 700; color: var(--ws-success); }
+.ai-diff del { color: var(--ws-danger); }
+.ai-lines { display: grid; gap: 10px; }
+.ai-lines i { height: 14px; border-radius: 7px; background: var(--ws-outline-variant); animation: ai-wait 1.2s infinite alternate; }
+.ai-lines i:last-child { width: 60%; }
+
+/* 모델 */
+.ai-models { display: grid; gap: 8px; }
+.ai-model { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px 6px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.ai-model[data-on] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.ai-model label { flex: 1 1 200px; min-height: 52px; cursor: pointer; }
+.ai-model[data-off] :is(b, small) { color: var(--ws-on-variant); }
+.ai-model[data-off] label { cursor: default; }
+.ai-load { display: flex; align-items: center; gap: 8px; }
+.ai-load progress { width: 90px; height: 8px; accent-color: var(--ws-primary); }
+
+/* 승인 */
+.ai-approve { display: grid; gap: 12px; padding: 16px; border-radius: var(--wc-card-r); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.ai-approve[data-state='wait'] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.ai-approve blockquote { padding: 12px 16px !important; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ai-approve[data-state='done'] > header .ws-icon { color: var(--ws-success); }
+.ai-approve.is-small { padding: 10px 16px; }
+
+/* 사용량 */
+.ai-meter { height: 10px; overflow: hidden; border-radius: 5px; background: var(--ws-outline-variant); }
+.ai-meter i { display: block; width: calc(var(--v) * 100%); height: 100%; border-radius: 5px; background: var(--ws-primary); transition: width 0.2s; }
+.ai-meter[data-state='full'] i { background: var(--ws-danger); }
+.ai-left[data-state] { font-weight: 700; } .ai-left[data-state='full'] { color: var(--ws-danger); }
+.ai-use > div { display: flex; justify-content: space-between; min-height: 40px; align-items: center; border-bottom: 1px solid var(--ws-outline-variant); }
+
+/* 대화 목록 */
+.ai nav { display: grid; gap: 16px; }
+.ai nav h4 { margin-bottom: 4px; color: var(--ws-on-variant); font-weight: 600; }
+.ai-talk { position: relative; display: flex; align-items: center; border-radius: var(--ws-radius-md); }
+.ai-talk[data-on] { background: var(--ws-surface-high); font-weight: 600; }
+.ai-talk > form { display: flex; flex: 1; gap: 8px; padding: 4px; }
+.wc .ai-talk-name { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.ai-menu { position: absolute; top: 48px; right: 4px; z-index: 5; display: grid; min-width: 180px; padding: 6px; border-radius: var(--wc-pop-r); background: var(--ws-surface); box-shadow: 0 0 0 1px var(--ws-outline-variant), 0 8px 24px rgb(0 0 0 / 0.18); font-weight: 400; }
+.wc .ai-menu button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 8px; }
+.ai-menu button:hover { background: var(--ws-surface-high); }
+
+/* 음성 */
+.ai-voice { display: grid; justify-items: center; gap: 16px; padding: 28px 16px 20px; border-radius: var(--wc-card-r); background: var(--ws-surface-high); text-align: center; }
+.ai-voice > b { font-size: 20px; }
+.ai-wave { display: flex; align-items: center; gap: 6px; height: 72px; }
+.ai-wave i { width: 8px; height: 8px; border-radius: 4px; background: var(--ws-outline); }
+.ai-voice:is([data-state='listen'], [data-state='speak']) .ai-wave i { height: calc(var(--h) * 7px); background: var(--ws-primary); animation: ai-wave 0.7s calc(var(--i) * -0.13s) ease-in-out infinite alternate; }
+.ai-voice[data-state='speak'] .ai-wave i { background: var(--ws-success); }
+.ai-voice[data-state='think'] .ai-wave i { background: var(--ws-on-variant); animation: ai-wait 0.8s calc(var(--i) * -0.2s) infinite alternate; }
+@keyframes ai-wave { to { transform: scaleY(0.4); } }
+.ai-calls { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.wc .ai-calls button { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 84px; min-height: 68px; border-radius: 18px; background: var(--ws-surface); font-size: 13px; }
+.wc .ai-calls button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc .ai-calls button:disabled { color: var(--ws-on-variant); opacity: 0.6; }
+.wc .ai-calls [data-end] { background: var(--ws-danger); color: var(--ws-on-danger); }
+.ai-lines-text li { display: flex; gap: 12px; padding: 6px 0; }
+.ai-lines-text b { flex: none; width: 28px; }
+
+/* 자료, 기억 */
+.wc .ai-doc-row { min-height: 60px; border-bottom: 1px solid var(--ws-outline-variant); cursor: pointer; }
+.wc .ai-doc-row:has(:disabled) { cursor: default; } .ai-doc-row:has(:disabled) b { color: var(--ws-on-variant); }
+.ai-own { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.wc .ai-toggle { display: flex; }
+.wc.ai input[role='switch'] { appearance: none; position: relative; width: 52px; height: 32px; border-radius: 16px; background: var(--ws-surface); box-shadow: inset 0 0 0 2px var(--ws-outline); cursor: pointer; }
+.wc.ai input[role='switch']::after { content: ''; position: absolute; top: 8px; left: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--ws-outline); transition: translate 0.15s; }
+.wc.ai input[role='switch']:checked { background: var(--ws-primary); box-shadow: none; }
+.wc.ai input[role='switch']:checked::after { background: var(--ws-on-primary); translate: 20px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wc.ai :is(i, .ai-pic) { animation: none !important; transition: none !important; }
+}

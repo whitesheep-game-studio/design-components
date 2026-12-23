@@ -237,6 +237,7 @@ export function App() {
                     ['life', '생활·미디어'],
                     ['battle', '게임 전투·상점'],
                     ['biz', '업무 시스템'],
+                    ['ai', 'AI 기능'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
