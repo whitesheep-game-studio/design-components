@@ -242,6 +242,10 @@ export function App() {
                     ['billing', '결제·구독·계정'],
                     ['finance', '회계·금융'],
                     ['exam', '시험·자격증 학습'],
+                    ['people', '인사·근태'],
+                    ['stock', '재고·창고'],
+                    ['support', '고객 상담'],
+                    ['health', '건강·운동'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

@@ -1,0 +1,6 @@
+import { ShiftSchedule } from '../common/People';
+
+/** WSDS 1.11.0 Shift schedule 명세의 macos 예제. 동작은 common/People.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ShiftSchedule thumb={thumb} />;
+}
