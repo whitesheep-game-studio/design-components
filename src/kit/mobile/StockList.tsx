@@ -1,0 +1,6 @@
+import { StockList } from '../common/Stock';
+
+/** WSDS 1.11.0 Stock list 명세의 mobile 예제. 동작은 common/Stock.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StockList thumb={thumb} />;
+}
