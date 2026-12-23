@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
 import { BizHead } from './Biz';
 import { josa } from './josa';
+import { Loading, States, useDemoState } from './States';
 import './common.css';
 import './biz.css';
 
@@ -185,7 +186,8 @@ const AXES = ['지역', '상품', '달'] as const;
 type Axis = (typeof AXES)[number];
 
 /** 줄·열 기준을 바꿔 합친다. 값이 없으면 0이 아니라 –. */
-export function PivotTable(_: P = {}) {
+export function PivotTable({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [row, setRow] = useState<Axis>('지역');
   const [col, setCol] = useState<Axis>('달');
   const [how, setHow] = useState('합계');
@@ -198,21 +200,25 @@ export function PivotTable(_: P = {}) {
   const unit = how === '합계' ? '만원' : '건';
   const [pr, pc] = pick?.split('|') ?? [];
   return (
-    <div className="wc bz">
-      <BizHead title="매출 모아 보기" sub={`${row}별, ${col}별 매출 ${how} · 단위 ${unit}`} />
-      <div className="bz-axes">
-        {(['row', 'col'] as const).map((w) => <label key={w}>{w === 'row' ? '줄' : '열'}<select className="ws-select" value={w === 'row' ? row : col} onChange={(e) => choose(w, e.target.value as Axis)}>{AXES.map((a) => <option key={a}>{a}</option>)}</select></label>)}
-        <label>값<select className="ws-select" value={how} onChange={(e) => setHow(e.target.value)}><option>합계</option><option>건수</option></select></label>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="매출" shape="table" title="매출 모아 보기" />,
+      }}>
+      <div className="wc bz">
+        <BizHead title="매출 모아 보기" sub={`${row}별, ${col}별 매출 ${how} · 단위 ${unit}`} />
+        <div className="bz-axes">
+          {(['row', 'col'] as const).map((w) => <label key={w}>{w === 'row' ? '줄' : '열'}<select className="ws-select" value={w === 'row' ? row : col} onChange={(e) => choose(w, e.target.value as Axis)}>{AXES.map((a) => <option key={a}>{a}</option>)}</select></label>)}
+          <label>값<select className="ws-select" value={how} onChange={(e) => setHow(e.target.value)}><option>합계</option><option>건수</option></select></label>
+        </div>
+        <div className="bz-scroll" tabIndex={0} role="region" aria-label="매출 표">
+          <table className="bz-table bz-pivot" aria-label={`${row}별, ${col}별 매출 ${how}`}>
+            <thead><tr><th scope="col">{row}</th>{cols.map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col">합계</th></tr></thead>
+            <tbody>{rows.map((r) => <tr key={r}><th scope="row">{r}</th>{cols.map((c) => { const v = of(r, c); return <td key={c}>{v === null ? <span aria-label="없음">–</span> : <button aria-pressed={pick === `${r}|${c}`} aria-label={`${r}, ${c}, ${num(v)}${unit}`} onClick={() => setPick(`${r}|${c}`)}><i aria-hidden="true" style={{ width: `${(v / top) * 100}%` }} />{num(v)}</button>}</td>; })}<td><b>{num(of(r)!)}</b></td></tr>)}</tbody>
+            <tfoot><tr><th scope="row">합계</th>{cols.map((c) => <td key={c}>{num(of(undefined, c)!)}</td>)}<td>{num(of()!)}</td></tr></tfoot>
+          </table>
+        </div>
+        <div role="status">{pick ? <div className="bz-box"><b>{pr}, {pc} 내역</b><ul className="bz-rows">{SALES.filter((s) => s[row] === pr && s[col] === pc).map((s, i) => <li key={i}><span>{s.지역} · {s.상품} · {s.달}</span><span>{num(s.sum)}만원</span></li>)}</ul></div> : <span className="wc-muted">숫자를 누르면 내역이 나와요.</span>}</div>
       </div>
-      <div className="bz-scroll" tabIndex={0} role="region" aria-label="매출 표">
-        <table className="bz-table bz-pivot" aria-label={`${row}별, ${col}별 매출 ${how}`}>
-          <thead><tr><th scope="col">{row}</th>{cols.map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col">합계</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r}><th scope="row">{r}</th>{cols.map((c) => { const v = of(r, c); return <td key={c}>{v === null ? <span aria-label="없음">–</span> : <button aria-pressed={pick === `${r}|${c}`} aria-label={`${r}, ${c}, ${num(v)}${unit}`} onClick={() => setPick(`${r}|${c}`)}><i aria-hidden="true" style={{ width: `${(v / top) * 100}%` }} />{num(v)}</button>}</td>; })}<td><b>{num(of(r)!)}</b></td></tr>)}</tbody>
-          <tfoot><tr><th scope="row">합계</th>{cols.map((c) => <td key={c}>{num(of(undefined, c)!)}</td>)}<td>{num(of()!)}</td></tr></tfoot>
-        </table>
-      </div>
-      <div role="status">{pick ? <div className="bz-box"><b>{pr}, {pc} 내역</b><ul className="bz-rows">{SALES.filter((s) => s[row] === pr && s[col] === pc).map((s, i) => <li key={i}><span>{s.지역} · {s.상품} · {s.달}</span><span>{num(s.sum)}만원</span></li>)}</ul></div> : <span className="wc-muted">숫자를 누르면 내역이 나와요.</span>}</div>
-    </div>
+    </States>
   );
 }
 

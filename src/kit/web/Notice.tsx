@@ -1,18 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Notice() {
-  const [open, show] = useState(true);
-  return (
-    <div className="ws-pattern ww-notice-sample">
-      {open ? (
-        <article role="status" className="row">
-          <mark>안내</mark>스튜디오 소식이 업데이트되었습니다.
-          <button onClick={() => show(false)}>닫기</button>
-        </article>
-      ) : (
-        <button onClick={() => show(true)}>다시 보기</button>
-      )}
-    </div>
-  );
+import { Banner } from '../common/Feedback';
+
+/** WSDS Banner 명세의 web 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Banner />;
 }
-export { Notice as Demo };

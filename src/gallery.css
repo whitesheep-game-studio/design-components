@@ -166,9 +166,6 @@ a.tile {
 .samples .crop > div {
   zoom: 0.82;
 }
-.crop .kit-phone-screen .ws-pattern {
-  padding-bottom: 24px;
-}
 .stage .kit-desktop {
   max-width: 100%;
 }

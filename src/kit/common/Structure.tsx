@@ -68,6 +68,13 @@ export function FormFields() {
         </span>
       </div>
       <div className="wc-field">
+        <label htmlFor={`${id}-r`}>회원 번호</label>
+        <input id={`${id}-r`} className="wc-input is-fixed" readOnly value="WS-2048" aria-describedby={`${id}-rh`} />
+        <span id={`${id}-rh`} className="wc-muted">
+          가입할 때 정해져서 고칠 수 없어요. 골라서 복사할 수는 있어요.
+        </span>
+      </div>
+      <div className="wc-field">
         <label htmlFor={`${id}-p`}>비밀번호</label>
         <span className="wc-affix">
           <input
@@ -388,9 +395,13 @@ export function TagInput({ touch = false }: { touch?: boolean } = {}) {
   const id = useId();
   const [tags, setTags] = useState(['디자인', '모바일', '접근성']);
   const [text, setText] = useState('');
+  const [bad, setBad] = useState('');
   const add = () => {
     const v = text.trim().replace(/,$/, '');
-    if (v && !tags.includes(v)) setTags([...tags, v]);
+    // 거절한 글은 지우지 않고 그대로 두어 고칠 수 있게 한다.
+    if (tags.includes(v)) return setBad(`"${v}" 태그는 이미 있어요.`);
+    if (v.length > 10) return setBad(`10자까지 쓸 수 있어요. ${v.length - 10}자 줄여 주세요.`);
+    if (v) setTags([...tags, v]);
     setText('');
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -414,8 +425,12 @@ export function TagInput({ touch = false }: { touch?: boolean } = {}) {
               </li>
             ))}
           </ul>
-          <input id={id} value={text} placeholder={touch ? '태그 입력' : '입력 후 Enter'} aria-describedby={`${id}-h`} onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
+          <input id={id} value={text} placeholder={touch ? '태그 입력' : '입력 후 Enter'} aria-invalid={!!bad} aria-describedby={`${id}-e ${id}-h`} onChange={(e) => (setText(e.target.value), setBad(''))} onKeyDown={onKey} />
         </div>
+        <span id={`${id}-e`} className="wc-error" role="status">
+          {bad && <Icon name="error" size={16} />}
+          {bad}
+        </span>
         <span id={`${id}-h`} className="wc-muted">
           {touch ? '쉼표를 찍으면 추가돼요.' : 'Enter나 쉼표로 추가, Backspace로 마지막 태그 삭제'}
         </span>

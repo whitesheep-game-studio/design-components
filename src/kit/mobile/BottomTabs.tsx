@@ -1,11 +1,6 @@
-import { SelectionPanel, type PanelProps } from '../SelectionPanel';
-import './BottomTabs.css';
-const defaults = [
-  { label: '학습', content: '오늘의 한자 · 水' },
-  { label: '단어장', content: '저장한 한자 24개' },
-  { label: '통계', content: '연속 학습 7일' },
-];
-export function BottomTabs({ options = defaults, onChange }: PanelProps = {}) {
-  return <SelectionPanel className="wm-bottom-tabs-sample" options={options} onChange={onChange} />;
+import { BottomTabs } from '../common/Shell';
+
+/** 하단 탭 바(mobile). 동작은 common/Shell.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <BottomTabs />;
 }
-export { BottomTabs as Demo };

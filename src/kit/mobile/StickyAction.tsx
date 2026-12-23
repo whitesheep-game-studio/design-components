@@ -1,20 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function StickyAction() {
-  const [active, start] = useState(false);
-  return (
-    <div className="ws-pattern wm-sticky-action-sample">
-      <div style={{ overflow: 'auto' }}>
-        {[...'山川草木日月火水木金土'].map((x, i) => (
-          <article key={i}>
-            {i + 1}　{x}
-          </article>
-        ))}
-      </div>
-      <button className="primary" onClick={() => start(!active)}>
-        {active ? '학습 끝내기' : '학습 시작'}
-      </button>
-    </div>
-  );
+import { StickyAction } from '../common/Shell';
+
+/** 하단 고정 버튼(mobile). 동작은 common/Shell.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <StickyAction />;
 }
-export { StickyAction as Demo };

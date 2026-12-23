@@ -1,0 +1,49 @@
+/* 예제 상태 고르기와 로딩·빈 상태·오류·실패·오프라인 안내. */
+.ex { display: flex; flex-direction: column; min-height: 100%; }
+.ex-tools { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 16px; background: var(--ws-surface-high); color: var(--ws-on); font-size: 13px; }
+.ex-body { flex: 1; display: flex; flex-direction: column; min-width: 0; outline: 0; }
+.ex-body > * { flex: 1 0 auto; min-width: 0; min-height: 0; }
+
+.wc.ex-swap > h3 { font-size: 18px; font-weight: 700; }
+
+.ex-bones { display: grid; gap: 1px; overflow: hidden; border-radius: var(--wc-card-r); }
+.ex-bones > span { display: grid; align-content: center; gap: 8px; min-height: 60px; padding: 0 16px; background: var(--ws-surface); }
+.ex-bones i { display: block; width: 70%; height: 12px; border-radius: 6px; background: var(--ws-surface-high); animation: ex-pulse 1.4s ease-in-out infinite alternate; }
+.ex-bones i + i { width: 40%; }
+.ex-bones.is-table > span { grid-template-columns: 2fr 1fr; align-items: center; min-height: 44px; }
+.ex-bones.is-table i + i { justify-self: end; width: 60%; }
+.ex-bones.is-text { gap: 0; padding: 12px 0; background: var(--ws-surface); }
+.ex-bones.is-text > span { min-height: 0; padding: 6px 16px; }
+.ex-bones.is-text i { width: 92%; }
+.ex-bones.is-text i + i { width: 78%; }
+.ex-bones.is-tiles { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; border-radius: 0; }
+.ex-bones.is-tiles > span { min-height: 96px; border-radius: var(--wc-card-r); }
+.ex-bones.is-chart { grid-template-columns: repeat(7, 1fr); align-items: end; gap: 8px; height: 200px; padding: 16px; background: var(--ws-surface); }
+.ex-bones.is-chart > span { align-content: end; min-height: 0; height: 60%; padding: 0; }
+.ex-bones.is-chart > span:nth-child(3n) { height: 100%; }
+.ex-bones.is-chart > span:nth-child(2n) { height: 40%; }
+.ex-bones.is-chart i { width: 100%; height: 100%; }
+.ex-bones.is-chart > span { grid-template-rows: 1fr; }
+.ex-bones.is-chart i + i, .ex-bones.is-media i + i { display: none; }
+.ex-bones.is-media > span { min-height: 0; padding: 0; }
+.ex-bones.is-media i { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
+@keyframes ex-pulse { to { opacity: 0.45; } }
+
+.ex-message { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 320px; margin: auto; padding: 32px 16px; text-align: center; }
+.ex-message > .ws-icon { color: var(--ws-on-variant); }
+.ex-message strong { font-size: 16px; }
+.ex-message .wc-btn { margin-top: 8px; }
+
+.ex-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; border-radius: var(--wc-card-r); background: var(--ws-surface-high); font-size: 14px; text-align: start; }
+.ex-notice > div { flex: 1 1 180px; }
+.ex-notice > .ws-icon { flex: none; }
+.ex-notice[data-kind='error'] { background: var(--ws-danger-container); color: var(--ws-on-danger-container); }
+.ex-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wc .ex-notice[data-kind='error'] .wc-btn { color: inherit; }
+.wc .ai-steps li[data-state='fail'] > i { background: var(--ws-danger); box-shadow: none; color: var(--ws-surface); }
+.ws .ws-pop.ws-pop.ex-wait { padding: 12px 16px; color: var(--ws-on-variant); font-size: 14px; }
+.wc .wc-avatar.is-loading { background: var(--ws-surface-high); animation: ex-pulse 1.4s ease-in-out infinite alternate; }
+.wc .wc-input.is-fixed { background: var(--ws-surface-high); }
+.wc .wk-lost { display: grid; gap: 4px; width: 100%; max-width: none; }
+.wc .wk-lost .wc-btn.is-outline { padding: 0 16px; }
+@media (prefers-reduced-motion: reduce) { .wc :is(.ex-bones i, .wc-avatar.is-loading) { animation: none; } }

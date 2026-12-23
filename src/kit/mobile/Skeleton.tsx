@@ -1,13 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-import './Skeleton.css';
-export function Skeleton() {
-  const [busy, set] = useState(true);
-  return (
-    <div className="ws-pattern wm-skeleton-sample">
-      <article aria-busy={busy}>{busy ? <div aria-label="불러오는 중" /> : '山　산 산'}</article>
-      <button onClick={() => set(!busy)}>{busy ? '불러오기 완료' : '다시 로드'}</button>
-    </div>
-  );
+import { SkeletonList } from '../common/Structure';
+
+/** WSDS 0.1.7 명세의 mobile 예제. 동작은 common/Structure.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <SkeletonList />;
 }
-export { Skeleton as Demo };

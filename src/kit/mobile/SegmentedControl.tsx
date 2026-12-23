@@ -1,11 +1,6 @@
-import { SelectionPanel, type PanelProps } from '../SelectionPanel';
+import { Segmented } from '../common/More';
 
-const defaults = [
-  { label: '훈음', content: '水 물 수' },
-  { label: '부수', content: '水 · 4획' },
-  { label: '예문', content: '水泳 수영' },
-];
-export function SegmentedControl({ options = defaults, onChange }: PanelProps = {}) {
-  return <SelectionPanel className="wm-segmented-control-sample" options={options} onChange={onChange} />;
+/** WSDS Segmented control 명세의 mobile 예제. 동작은 common/More.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Segmented />;
 }
-export { SegmentedControl as Demo };

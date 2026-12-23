@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown, useOverlay } from '../a11y';
 import { josa } from './josa';
+import { LoadError, Loading, States, useDemoState } from './States';
 import './common.css';
 import './biz.css';
 
@@ -159,7 +160,8 @@ const FILES: Item[] = [
 ];
 
 /** 폴더를 오가고 여러 개를 골라 옮기거나 지운다. 지운 것은 되돌린다. */
-export function FileBrowser(_: P = {}) {
+export function FileBrowser({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [files, setFiles] = useState(FILES);
   const [dir, setDir] = useState('');
   const [sel, setSel] = useState<string[]>([]);
@@ -170,35 +172,40 @@ export function FileBrowser(_: P = {}) {
   const change = (next: Item[], say: string) => { setUndo({ files, say }); setFiles(next); setSel([]); };
   const target = dir ? '' : '계약';
   return (
-    <div className="wc bz">
-      <header className="bz-head">
-        <nav aria-label="지금 위치"><ol className="bz-crumb"><li>{dir ? <button className="wc-btn is-text" onClick={() => enter('')}>문서함</button> : <b aria-current="page">문서함</b>}</li>{dir && <li><b aria-current="page">{dir}</b></li>}</ol></nav>
-        <button className="wc-icon-btn" aria-label="그림으로 보기" aria-pressed={grid} onClick={() => setGrid(!grid)}><Icon name="grid_view" size={22} /></button>
-      </header>
-      <div className="bz-pick" role="group" aria-label="고른 파일">
-        <span role="status">{sel.length ? `${sel.length}개 골랐어요` : `${list.length}개`}</span>
-        {sel.length > 0 && <><button className="wc-btn is-tonal" disabled={sel.some((n) => files.find((f) => f.name === n)?.folder)} onClick={() => change(files.map((f) => (sel.includes(f.name) ? { ...f, dir: target } : f)), `${sel.length}개를 ${josa(target || '문서함', '으로/로')} 옮겼어요.`)}><Icon name="folder_open" size={18} />{josa(target || '문서함', '으로/로')} 옮기기</button>
-          <button className="wc-btn is-outline" onClick={() => change(files.filter((f) => !sel.includes(f.name) && !sel.includes(f.dir)), `${sel.length}개를 휴지통에 넣었어요.`)}><Icon name="delete" size={18} />지우기</button></>}
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="문서함" shape="list" title="문서함" />,
+        error: <LoadError what="문서함을" heading="문서함" retry={demo.back} />,
+      }}>
+      <div className="wc bz">
+        <header className="bz-head">
+          <nav aria-label="지금 위치"><ol className="bz-crumb"><li>{dir ? <button className="wc-btn is-text" onClick={() => enter('')}>문서함</button> : <b aria-current="page">문서함</b>}</li>{dir && <li><b aria-current="page">{dir}</b></li>}</ol></nav>
+          <button className="wc-icon-btn" aria-label="그림으로 보기" aria-pressed={grid} onClick={() => setGrid(!grid)}><Icon name="grid_view" size={22} /></button>
+        </header>
+        <div className="bz-pick" role="group" aria-label="고른 파일">
+          <span role="status">{sel.length ? `${sel.length}개 골랐어요` : `${list.length}개`}</span>
+          {sel.length > 0 && <><button className="wc-btn is-tonal" disabled={sel.some((n) => files.find((f) => f.name === n)?.folder)} onClick={() => change(files.map((f) => (sel.includes(f.name) ? { ...f, dir: target } : f)), `${sel.length}개를 ${josa(target || '문서함', '으로/로')} 옮겼어요.`)}><Icon name="folder_open" size={18} />{josa(target || '문서함', '으로/로')} 옮기기</button>
+            <button className="wc-btn is-outline" onClick={() => change(files.filter((f) => !sel.includes(f.name) && !sel.includes(f.dir)), `${sel.length}개를 휴지통에 넣었어요.`)}><Icon name="delete" size={18} />지우기</button></>}
+        </div>
+        <ul className="bz-files" data-grid={grid || undefined}>
+          {list.map((f) => {
+            const on = sel.includes(f.name);
+            const cut = f.name.lastIndexOf('.');
+            return (
+              <li key={f.name} data-on={on || undefined}>
+                <label><input type="checkbox" checked={on} aria-label={`${f.name} 고르기`} onChange={() => setSel(on ? sel.filter((x) => x !== f.name) : [...sel, f.name])} /></label>
+                <button onClick={() => (f.folder ? enter(f.name) : setUndo({ files, say: `${josa(f.name, '을/를')} 열었어요.` }))} aria-label={`${f.name}, ${f.folder ? '폴더' : f.size}, ${f.when}`}>
+                  <Icon name={f.folder ? 'folder' : f.icon!} size={grid ? 40 : 24} filled={f.folder} />
+                  <b>{cut > 0 ? <><span>{f.name.slice(0, cut)}</span>{f.name.slice(cut)}</> : <span>{f.name}</span>}</b>
+                  <small>{f.when}</small><small>{f.size ?? '폴더'}</small>
+                </button>
+              </li>
+            );
+          })}
+          {!list.length && <li className="bz-none">빈 폴더예요.</li>}
+        </ul>
+        <div className="bz-undo"><span className="wc-muted" role="status">{undo?.say}</span>{undo && undo.files !== files && <button className="wc-btn is-text" onClick={() => { setFiles(undo.files); setUndo(null); }}>되돌리기</button>}</div>
       </div>
-      <ul className="bz-files" data-grid={grid || undefined}>
-        {list.map((f) => {
-          const on = sel.includes(f.name);
-          const cut = f.name.lastIndexOf('.');
-          return (
-            <li key={f.name} data-on={on || undefined}>
-              <label><input type="checkbox" checked={on} aria-label={`${f.name} 고르기`} onChange={() => setSel(on ? sel.filter((x) => x !== f.name) : [...sel, f.name])} /></label>
-              <button onClick={() => (f.folder ? enter(f.name) : setUndo({ files, say: `${josa(f.name, '을/를')} 열었어요.` }))} aria-label={`${f.name}, ${f.folder ? '폴더' : f.size}, ${f.when}`}>
-                <Icon name={f.folder ? 'folder' : f.icon!} size={grid ? 40 : 24} filled={f.folder} />
-                <b>{cut > 0 ? <><span>{f.name.slice(0, cut)}</span>{f.name.slice(cut)}</> : <span>{f.name}</span>}</b>
-                <small>{f.when}</small><small>{f.size ?? '폴더'}</small>
-              </button>
-            </li>
-          );
-        })}
-        {!list.length && <li className="bz-none">빈 폴더예요.</li>}
-      </ul>
-      <div className="bz-undo"><span className="wc-muted" role="status">{undo?.say}</span>{undo && undo.files !== files && <button className="wc-btn is-text" onClick={() => { setFiles(undo.files); setUndo(null); }}>되돌리기</button>}</div>
-    </div>
+    </States>
   );
 }
 
@@ -270,27 +277,32 @@ const LOG = [
 ];
 
 /** 누가 무엇을 어떻게 바꿨는지. 기록은 고치거나 지울 수 없다. */
-export function AuditLog(_: P = {}) {
+export function AuditLog({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [kind, setKind] = useState('모두');
   const list = LOG.filter((x) => kind === '모두' || x.kind === kind);
   return (
-    <div className="wc bz">
-      <BizHead title="변경 이력" sub="기록은 고치거나 지울 수 없어요."><div className="wc-row" role="group" aria-label="종류">{['모두', '값', '권한'].map((k) => <button key={k} className="wc-btn is-outline" aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}</div></BizHead>
-      <span className="wc-visually-hidden" role="status">{list.length}건</span>
-      {[...new Set(list.map((x) => x.day))].map((day) => (
-        <section key={day} aria-label={day}>
-          <h4 className="bz-day">{day}</h4>
-          <ul className="bz-log">
-            {list.filter((x) => x.day === day).map((x, i) => (
-              <li key={x.full}><details open={i === 0 && day === '오늘'}>
-                <summary><span><b>{x.who}</b> · {x.what} 바꿈</span><time dateTime={x.full.replace(' ', 'T')}>{x.at}</time><Icon name="keyboard_arrow_down" size={20} /></summary>
-                <dl><div data-was><dt>앞</dt><dd>{x.from}</dd></div><div data-new><dt>뒤</dt><dd>{x.to}</dd></div><div><dt>까닭</dt><dd>{x.why}</dd></div><div><dt>시각</dt><dd>{x.full}</dd></div></dl>
-              </details></li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="변경 이력" shape="list" title="변경 이력" />,
+      }}>
+      <div className="wc bz">
+        <BizHead title="변경 이력" sub="기록은 고치거나 지울 수 없어요."><div className="wc-row" role="group" aria-label="종류">{['모두', '값', '권한'].map((k) => <button key={k} className="wc-btn is-outline" aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}</div></BizHead>
+        <span className="wc-visually-hidden" role="status">{list.length}건</span>
+        {[...new Set(list.map((x) => x.day))].map((day) => (
+          <section key={day} aria-label={day}>
+            <h4 className="bz-day">{day}</h4>
+            <ul className="bz-log">
+              {list.filter((x) => x.day === day).map((x, i) => (
+                <li key={x.full}><details open={i === 0 && day === '오늘'}>
+                  <summary><span><b>{x.who}</b> · {x.what} 바꿈</span><time dateTime={x.full.replace(' ', 'T')}>{x.at}</time><Icon name="keyboard_arrow_down" size={20} /></summary>
+                  <dl><div data-was><dt>앞</dt><dd>{x.from}</dd></div><div data-new><dt>뒤</dt><dd>{x.to}</dd></div><div><dt>까닭</dt><dd>{x.why}</dd></div><div><dt>시각</dt><dd>{x.full}</dd></div></dl>
+                </details></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </States>
   );
 }
 
@@ -364,7 +376,8 @@ const DOC: Diff[] = [
 const CHANGED = DOC.flatMap((d, i) => (d.old === d.now ? [] : [i]));
 
 /** 뺀 글은 취소선과 −, 넣은 글은 밑줄과 +. 넓으면 나란히, 좁으면 이어서 보인다. */
-export function VersionCompare(_: P = {}) {
+export function VersionCompare({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [only, setOnly] = useState(false);
   const [at, setAt] = useState(0);
   const [say, setSay] = useState('');
@@ -376,29 +389,33 @@ export function VersionCompare(_: P = {}) {
     box.current?.querySelector(`[data-n="${CHANGED[n]}"]`)?.scrollIntoView({ block: 'nearest' });
   };
   return (
-    <div className="wc bz">
-      <BizHead title="취업 규칙" sub={`2판과 3판, 다른 곳 ${CHANGED.length}곳`}>
-        <button className="wc-icon-btn" aria-label="앞의 바뀐 곳" onClick={() => go(-1)}><Icon name="keyboard_arrow_up" size={24} /></button>
-        <button className="wc-icon-btn" aria-label="다음 바뀐 곳" onClick={() => go(1)}><Icon name="keyboard_arrow_down" size={24} /></button>
-      </BizHead>
-      <label className="bz-check"><input type="checkbox" checked={only} onChange={() => setOnly(!only)} />바뀐 곳만 보기</label>
-      <div className="bz-vs" aria-hidden="true"><b>2판 · 11월 3일</b><b>3판 · 12월 20일</b></div>
-      <ol className="bz-diff" ref={box}>
-        {DOC.map((d, i) => {
-          const same = d.old === d.now;
-          if (same && only) return null;
-          return (
-            <li key={i} data-n={i} data-now={CHANGED[at] === i || undefined} data-same={same || undefined}>
-              {same ? <p>{d.now}</p> : <>
-                <p data-old>{d.old && <><i aria-hidden="true">−</i><span className="wc-visually-hidden">뺀 글: </span><del>{d.old}</del></>}</p>
-                <p data-new>{d.now && <><i aria-hidden="true">+</i><span className="wc-visually-hidden">넣은 글: </span><ins>{d.now}</ins></>}</p>
-              </>}
-            </li>
-          );
-        })}
-      </ol>
-      <div className="wc-row bz-end"><span className="wc-muted bz-grow" role="status">{say}</span><button className="wc-btn is-outline" onClick={() => setSay('2판 내용으로 4판을 만들었어요. 3판도 그대로 있어요.')}>2판으로 되돌리기</button></div>
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="두 판의 다른 곳" shape="text" title="취업 규칙" />,
+      }}>
+      <div className="wc bz">
+        <BizHead title="취업 규칙" sub={`2판과 3판, 다른 곳 ${CHANGED.length}곳`}>
+          <button className="wc-icon-btn" aria-label="앞의 바뀐 곳" onClick={() => go(-1)}><Icon name="keyboard_arrow_up" size={24} /></button>
+          <button className="wc-icon-btn" aria-label="다음 바뀐 곳" onClick={() => go(1)}><Icon name="keyboard_arrow_down" size={24} /></button>
+        </BizHead>
+        <label className="bz-check"><input type="checkbox" checked={only} onChange={() => setOnly(!only)} />바뀐 곳만 보기</label>
+        <div className="bz-vs" aria-hidden="true"><b>2판 · 11월 3일</b><b>3판 · 12월 20일</b></div>
+        <ol className="bz-diff" ref={box}>
+          {DOC.map((d, i) => {
+            const same = d.old === d.now;
+            if (same && only) return null;
+            return (
+              <li key={i} data-n={i} data-now={CHANGED[at] === i || undefined} data-same={same || undefined}>
+                {same ? <p>{d.now}</p> : <>
+                  <p data-old>{d.old && <><i aria-hidden="true">−</i><span className="wc-visually-hidden">뺀 글: </span><del>{d.old}</del></>}</p>
+                  <p data-new>{d.now && <><i aria-hidden="true">+</i><span className="wc-visually-hidden">넣은 글: </span><ins>{d.now}</ins></>}</p>
+                </>}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="wc-row bz-end"><span className="wc-muted bz-grow" role="status">{say}</span><button className="wc-btn is-outline" onClick={() => setSay('2판 내용으로 4판을 만들었어요. 3판도 그대로 있어요.')}>2판으로 되돌리기</button></div>
+      </div>
+    </States>
   );
 }
 
@@ -439,25 +456,28 @@ export function CommandPalette({ thumb = false, keyStyle = 'ctrl' }: P & { keySt
     if (e.nativeEvent.isComposing) return;
     const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     if (d && list.length) { e.preventDefault(); setAt((at + d + list.length) % list.length); }
-    if (e.key === 'Enter') { e.preventDefault(); run(at); }
+    if (e.key === 'Enter') { e.preventDefault(); if (!demo.is('loading')) run(at); }
   };
+  const demo = useDemoState((s) => { if (s === 'loading') { setAsk(null); setOpen(true); } });
   return (
-    <div className="wc bz bz-cmd" onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen(true); } }}>
-      <button className="bz-open" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="search" size={20} /><span>화면이나 명령 찾기</span>{shortcut('K')}</button>
-      <span className="wc-muted" role="status">{say}</span>
-      {open && <div className="bz-veil" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-        <div className="bz-palette" role="dialog" aria-modal="true" aria-label="명령 찾기" ref={overlay.ref} onKeyDown={overlay.onKeyDown}>
-          {ask
-            ? <div className="bz-ask"><b>{ask}</b><p>임시 저장한 글 3개를 지워요. 되돌릴 수 없어요.</p><div className="wc-row bz-end"><button data-no className="wc-btn is-outline" onClick={() => setAsk(null)}>취소</button><button className="wc-btn is-filled" onClick={() => { close(); setSay('임시 저장한 글 3개를 지웠어요.'); }}>지우기</button></div></div>
-            : <>
-              <div className="bz-type"><Icon name="search" size={22} /><input role="combobox" aria-label="화면이나 명령" aria-expanded="true" aria-controls={`${id}l`} aria-activedescendant={list[at] ? `${id}${at}` : undefined} autoComplete="off" placeholder="이름이나 초성을 써 보세요" value={word} onChange={(e) => { setWord(e.target.value); setAt(0); }} onKeyDown={keys} /><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={20} /></button></div>
-              <ul role="listbox" id={`${id}l`} aria-label={word ? '찾은 것' : '최근 쓴 것'}>
-                {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && shortcut(c.key)}</li>)}
-              </ul>
-              <p className="wc-muted" role="status">{list.length ? (word ? `${list.length}개 찾았어요` : '최근 쓴 것') : '찾는 것이 없어요. 다른 말로 찾아보세요.'}</p>
-            </>}
-        </div>
-      </div>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{ loading: null }}>
+      <div className="wc bz bz-cmd" onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen(true); } }}>
+        <button className="bz-open" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="search" size={20} /><span>화면이나 명령 찾기</span>{shortcut('K')}</button>
+        <span className="wc-muted" role="status">{say}</span>
+        {open && <div className="bz-veil" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+          <div className="bz-palette" role="dialog" aria-modal="true" aria-label="명령 찾기" ref={overlay.ref} onKeyDown={overlay.onKeyDown}>
+            {ask
+              ? <div className="bz-ask"><b>{ask}</b><p>임시 저장한 글 3개를 지워요. 되돌릴 수 없어요.</p><div className="wc-row bz-end"><button data-no className="wc-btn is-outline" onClick={() => setAsk(null)}>취소</button><button className="wc-btn is-filled" onClick={() => { close(); setSay('임시 저장한 글 3개를 지웠어요.'); }}>지우기</button></div></div>
+              : <>
+                <div className="bz-type"><Icon name="search" size={22} /><input role="combobox" aria-label="화면이나 명령" aria-expanded="true" aria-controls={`${id}l`} aria-activedescendant={list[at] ? `${id}${at}` : undefined} autoComplete="off" placeholder="이름이나 초성을 써 보세요" value={word} onChange={(e) => { setWord(e.target.value); setAt(0); }} onKeyDown={keys} /><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={20} /></button></div>
+                {demo.is('loading') ? <Loading what="명령" /> : <><ul role="listbox" id={`${id}l`} aria-label={word ? '찾은 것' : '최근 쓴 것'}>
+                  {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && shortcut(c.key)}</li>)}
+                </ul>
+                <p className="wc-muted" role="status">{list.length ? (word ? `${list.length}개 찾았어요` : '최근 쓴 것') : '찾는 것이 없어요. 다른 말로 찾아보세요.'}</p></>}
+              </>}
+          </div>
+        </div>}
+      </div>
+    </States>
   );
 }

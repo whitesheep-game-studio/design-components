@@ -100,31 +100,31 @@ export function Banner() {
 export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
   const id = useId();
   const [value, setValue] = useState(thumb ? 60 : 0);
-  const [running, setRunning] = useState(false);
+  const [phase, setPhase] = useState<'idle' | 'run' | 'pause' | 'fail' | 'done'>('idle');
   const [loading, setLoading] = useState(thumb);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
-  const start = () => {
-    setRunning(true);
-    setValue(0);
+  // 멈췄거나 끊긴 곳에서 이어서 올린다.
+  const run = (from: number) => {
+    let now = from;
+    setPhase('run');
+    setValue(now);
     clearInterval(timer.current);
-    timer.current = setInterval(
-      () =>
-        setValue((v) => {
-          if (v >= 100) {
-            clearInterval(timer.current);
-            setRunning(false);
-            return 100;
-          }
-          return v + 10;
-        }),
-      300,
-    );
+    timer.current = setInterval(() => {
+      now = Math.min(100, now + 10);
+      setValue(now);
+      if (now < 100) return;
+      clearInterval(timer.current);
+      setPhase('done');
+    }, 300);
   };
-  const cancel = () => {
+  const stop = (to: 'idle' | 'pause' | 'fail') => {
     clearInterval(timer.current);
-    setRunning(false);
+    setPhase(to);
+    if (to === 'idle') setValue(0);
   };
+  const running = phase === 'run';
+  const label = { idle: `${value}%`, run: `${value}%`, pause: `${value}% · 멈춤`, fail: `${value}% · 끊김`, done: '완료' }[phase];
   return (
     <div className="wc wc-progress-sample">
       <div className="wc-card">
@@ -133,14 +133,29 @@ export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
           <div className="wc-bar" role="progressbar" aria-labelledby={id + 'u'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
             <span style={{ width: value + '%' }} />
           </div>
-          <output>{value === 100 ? '완료' : value + '%'}</output>
+          <output>{label}</output>
         </div>
+        {phase === 'fail' && (
+          <p className="wc-error" role="alert">
+            <Icon name="error" size={16} />
+            연결이 끊겨 {Math.round((value * 12) / 100)}장까지만 올렸어요.
+          </p>
+        )}
         <div className="wc-row">
-          <button className="wc-btn is-filled" onClick={start} disabled={running}>
-            올리기 시작
-          </button>
-          <button className="wc-btn is-text" onClick={cancel} disabled={!running}>
+          {running ? (
+            <button className="wc-btn is-tonal" onClick={() => stop('pause')}>
+              잠시 멈춤
+            </button>
+          ) : (
+            <button className="wc-btn is-filled" onClick={() => run(phase === 'pause' || phase === 'fail' ? value : 0)}>
+              {{ idle: '올리기 시작', pause: '이어서 올리기', fail: '다시 시도', done: '한 번 더 올리기' }[phase]}
+            </button>
+          )}
+          <button className="wc-btn is-text" onClick={() => stop('idle')} disabled={phase === 'idle' || phase === 'done'}>
             취소
+          </button>
+          <button className="wc-btn is-text" onClick={() => stop('fail')} disabled={!running}>
+            연결 끊어 보기
           </button>
         </div>
       </div>

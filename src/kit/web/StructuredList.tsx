@@ -1,21 +1,6 @@
-import '../patterns.css';
-import './StructuredList.css';
-export function StructuredList() {
-  return (
-    <div className="ws-pattern ww-structured-list-sample">
-      <dl>
-        {[
-          ['서비스', '칸지결'],
-          ['분류', '교육'],
-          ['지원 환경', 'Android · iOS'],
-        ].map(([k, v]) => (
-          <div className="row" key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
+import { StructuredList } from '../common/Basics';
+
+/** 구조화 목록(web). 동작은 common/Basics.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <StructuredList />;
 }
-export { StructuredList as Demo };

@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import { useOverlay } from '../a11y';
 import { AiHead, useTick } from './Ai';
 import { josa } from './josa';
+import { Loading, Notice, States, useDemoState } from './States';
 import './common.css';
 import './ai.css';
 
@@ -142,7 +143,9 @@ export function AgentTasks({ thumb = false }: P = {}) {
   const title = useRef<HTMLHeadingElement>(null);
   const done = at >= TASKS.length;
   const ask = !done && TASKS[at].ask && !ok;
-  useTick(run && !done && !ask, 1200, () => {
+  const demo = useDemoState((s) => { if (s === 'failed') { setAt(1); setOk(false); setSkip([]); setUndone(false); setSay(''); } });
+  const fail = demo.is('failed');
+  useTick(run && !fail && !done && !ask, 1200, () => {
     const n = at + 1;
     setAt(n);
     if (n === TASKS.length) { setRun(false); setSay('파일 정리가 끝났어요.'); } else if (TASKS[n].ask) setSay('확인이 필요해요.');
@@ -150,21 +153,25 @@ export function AgentTasks({ thumb = false }: P = {}) {
   const answer = (yes: boolean) => { if (yes) setOk(true); else { setSkip([...skip, at]); setAt(at + 1); } setRun(true); setSay(yes ? '이름을 바꾸고 있어요.' : '이름 맞추기를 건너뛰었어요.'); title.current?.focus(); };
   const sum = TASKS.filter((_, i) => i > 1 && !skip.includes(i)).map((t) => t.got).join(', ');
   return (
-    <div className="wc ai">
-      <header className="ai-head"><div><h3 ref={title} tabIndex={-1}>내려받은 파일 정리</h3><p className="wc-muted">{done ? '끝났어요' : ask ? '확인을 기다려요' : `${TASKS.length}단계 가운데 ${at + 1}단계${run ? '' : ', 멈춤'}`}</p></div>
-        {!done && !ask && <button className="wc-btn is-outline" onClick={() => { setRun(!run); setSay(run ? '멈췄어요. 한 일은 그대로예요.' : '이어서 하고 있어요.'); }}><Icon name={run ? 'pause' : 'play_arrow'} size={18} filled />{run ? '멈추기' : '이어 하기'}</button>}
-      </header>
-      {ask && <section className="ai-approve" data-state="wait" aria-label="확인이 필요해요"><b>확인이 필요해요</b><p>{TASKS[at].ask}</p><div className="wc-row ai-end"><button className="wc-btn is-outline" onClick={() => answer(false)}>건너뛰기</button><button className="wc-btn is-filled" onClick={() => answer(true)}>이름 바꾸기</button></div></section>}
-      <ol className="ai-steps is-task">{TASKS.map((t, i) => {
-        const no = skip.includes(i);
-        const s = no ? 'skip' : i < at ? 'done' : i === at ? (ask ? 'ask' : 'now') : 'wait';
-        return <li key={t.name} data-state={s} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true">{s === 'done' ? <Icon name="check" size={14} /> : i + 1}</i><div><b>{t.name}</b><small>{no ? '건너뜀' : i < at ? t.got : i > at ? '기다림' : ask ? '확인 기다림' : run ? '하는 중' : '멈춤'}</small></div></li>;
-      })}</ol>
-      {done
-        ? <section className="ai-box" aria-label="한 일"><b>{undone ? '모두 되돌렸어요' : '한 일'}</b><p>{undone ? '파일이 처음 자리와 이름으로 돌아왔어요.' : `${sum}. 지운 파일은 없어요.`}</p>{!undone && <button className="wc-btn is-outline" onClick={() => { setUndone(true); setSay('모두 되돌렸어요.'); title.current?.focus(); }}><Icon name="undo" size={18} />모두 되돌리기</button>}</section>
-        : <p className="wc-muted">화면을 나가도 이어서 해요. 끝나면 알려 드려요.</p>}
-      {!thumb && <span className="wc-muted" role="status">{say}</span>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <header className="ai-head"><div><h3 ref={title} tabIndex={-1}>내려받은 파일 정리</h3><p className="wc-muted">{fail ? `${at + 1}단계에서 멈췄어요` : done ? '끝났어요' : ask ? '확인을 기다려요' : `${TASKS.length}단계 가운데 ${at + 1}단계${run ? '' : ', 멈춤'}`}</p></div>
+          {!fail && !done && !ask && <button className="wc-btn is-outline" onClick={() => { setRun(!run); setSay(run ? '멈췄어요. 한 일은 그대로예요.' : '이어서 하고 있어요.'); }}><Icon name={run ? 'pause' : 'play_arrow'} size={18} filled />{run ? '멈추기' : '이어 하기'}</button>}
+        </header>
+        {ask && <section className="ai-approve" data-state="wait" aria-label="확인이 필요해요"><b>확인이 필요해요</b><p>{TASKS[at].ask}</p><div className="wc-row ai-end"><button className="wc-btn is-outline" onClick={() => answer(false)}>건너뛰기</button><button className="wc-btn is-filled" onClick={() => answer(true)}>이름 바꾸기</button></div></section>}
+        <ol className="ai-steps is-task">{TASKS.map((t, i) => {
+          const no = skip.includes(i);
+          const s = no ? 'skip' : i < at ? 'done' : i === at ? (fail ? 'fail' : ask ? 'ask' : 'now') : 'wait';
+          return <li key={t.name} data-state={s} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true">{s === 'done' ? <Icon name="check" size={14} /> : i + 1}</i><div><b>{t.name}</b><small>{no ? '건너뜀' : i < at ? t.got : i > at ? '기다림' : fail ? '파일 하나가 다른 앱에서 열려 있어요' : ask ? '확인 기다림' : run ? '하는 중' : '멈춤'}</small></div></li>;
+        })}</ol>
+        {fail
+          ? <Notice title={`${josa(TASKS[at].name, '을/를')} 끝내지 못했어요`} text="앞 단계에서 한 일은 그대로 있어요." action="이 단계 다시 하기" onAction={() => { demo.back(); setRun(true); setSay('이 단계를 다시 하고 있어요.'); }} />
+          : done
+          ? <section className="ai-box" aria-label="한 일"><b>{undone ? '모두 되돌렸어요' : '한 일'}</b><p>{undone ? '파일이 처음 자리와 이름으로 돌아왔어요.' : `${sum}. 지운 파일은 없어요.`}</p>{!undone && <button className="wc-btn is-outline" onClick={() => { setUndone(true); setSay('모두 되돌렸어요.'); title.current?.focus(); }}><Icon name="undo" size={18} />모두 되돌리기</button>}</section>
+          : <p className="wc-muted">화면을 나가도 이어서 해요. 끝나면 알려 드려요.</p>}
+        {!thumb && <span className="wc-muted" role="status">{say}</span>}
+      </div>
+    </States>
   );
 }
 
@@ -231,29 +238,35 @@ export function VoiceMode({ thumb = false }: P = {}) {
   const [text, setText] = useState('');
   const main = useRef<HTMLButtonElement>(null);
   const id = useId();
-  useTick(!thumb && !mute && (state === 'listen' || state === 'think'), 1800, () => { if (state === 'listen') { setLines([...lines, LINES[0]]); setState('think'); } else { setLines([...lines, LINES[1]]); setState('speak'); } });
+  const demo = useDemoState((s) => { setState(s === 'failed' ? 'listen' : 'ready'); setMute(false); });
+  const fail = demo.is('failed');
+  useTick(!thumb && !fail && !mute && (state === 'listen' || state === 'think'), 1800, () => { if (state === 'listen') { setLines([...lines, LINES[0]]); setState('think'); } else { setLines([...lines, LINES[1]]); setState('speak'); } });
   const live = state !== 'ready';
-  const word = !live ? '눌러서 말하기' : mute ? '음소거, 듣지 않아요' : { listen: '듣고 있어요', think: '생각하고 있어요', speak: '말하고 있어요' }[state as 'listen'];
+  const word = fail ? '연결이 끊겼어요' : !live ? '눌러서 말하기' : mute ? '음소거, 듣지 않아요' : { listen: '듣고 있어요', think: '생각하고 있어요', speak: '말하고 있어요' }[state as 'listen'];
   const end = () => { setState('ready'); setMute(false); requestAnimationFrame(() => main.current?.focus()); };
   return (
-    <div className="wc ai">
-      <section className="ai-voice" aria-label="음성 대화" data-state={mute ? 'mute' : state}>
-        <div className="ai-wave" aria-hidden="true">{[3, 6, 9, 5, 8, 4, 7].map((h, i) => <i key={i} style={{ '--h': h, '--i': i } as CSSProperties} />)}</div>
-        <b role={thumb ? undefined : 'status'}>{word}</b>
-        {!live && <p className="wc-muted">말을 글로 바꾸려고 마이크를 써요. 소리는 저장하지 않아요.</p>}
-        {!live
-          ? <button ref={main} className="wc-btn is-filled" onClick={() => { setState('listen'); setLines([]); }}><Icon name="mic" size={20} />마이크 켜고 시작</button>
-          : <div className="ai-calls">
-              <button aria-pressed={mute} onClick={() => setMute(!mute)}><Icon name={mute ? 'mic_off' : 'mic'} size={24} filled />음소거</button>
-              <button disabled={state !== 'speak'} onClick={() => setState('listen')}><Icon name="stop" size={24} filled />끼어들기</button>
-              <button data-end onClick={end}><Icon name="call_end" size={24} filled />끝내기</button>
-            </div>}
-      </section>
-      {lines.length > 0 && <section aria-label="자막"><h4>자막</h4><ul className="ai-lines-text">{lines.map((l, i) => <li key={i}><b>{l.who}</b><span>{l.text}</span></li>)}</ul></section>}
-      {type
-        ? <form className="ai-line-form" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; setLines([...lines, { who: '나', text: text.trim() }]); setText(''); }}><label className="wc-visually-hidden" htmlFor={id}>글로 말하기</label><input id={id} className="wc-input" autoFocus placeholder="글로 써 주세요" value={text} onChange={(e) => setText(e.target.value)} /><button className="wc-btn is-tonal" disabled={!text.trim()}>보내기</button></form>
-        : <button className="wc-btn is-outline" onClick={() => setType(true)}><Icon name="keyboard" size={18} />글로 쓰기</button>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <section className="ai-voice" aria-label="음성 대화" data-state={mute || fail ? 'mute' : state}>
+          <div className="ai-wave" aria-hidden="true">{[3, 6, 9, 5, 8, 4, 7].map((h, i) => <i key={i} style={{ '--h': h, '--i': i } as CSSProperties} />)}</div>
+          <b role={thumb ? undefined : 'status'}>{word}</b>
+          {!live && <p className="wc-muted">말을 글로 바꾸려고 마이크를 써요. 소리는 저장하지 않아요.</p>}
+          {fail
+            ? <Notice title="음성으로 이어 가지 못했어요" text="나눈 말은 자막에 남아 있어요. 글로도 이어 쓸 수 있어요." action="다시 연결" onAction={() => { demo.back(); setState('listen'); }} />
+            : !live
+            ? <button ref={main} className="wc-btn is-filled" onClick={() => { setState('listen'); setLines([]); }}><Icon name="mic" size={20} />마이크 켜고 시작</button>
+            : <div className="ai-calls">
+                <button aria-pressed={mute} onClick={() => setMute(!mute)}><Icon name={mute ? 'mic_off' : 'mic'} size={24} filled />음소거</button>
+                <button disabled={state !== 'speak'} onClick={() => setState('listen')}><Icon name="stop" size={24} filled />끼어들기</button>
+                <button data-end onClick={end}><Icon name="call_end" size={24} filled />끝내기</button>
+              </div>}
+        </section>
+        {lines.length > 0 && <section aria-label="자막"><h4>자막</h4><ul className="ai-lines-text">{lines.map((l, i) => <li key={i}><b>{l.who}</b><span>{l.text}</span></li>)}</ul></section>}
+        {type
+          ? <form className="ai-line-form" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; setLines([...lines, { who: '나', text: text.trim() }]); setText(''); }}><label className="wc-visually-hidden" htmlFor={id}>글로 말하기</label><input id={id} className="wc-input" autoFocus placeholder="글로 써 주세요" value={text} onChange={(e) => setText(e.target.value)} /><button className="wc-btn is-tonal" disabled={!text.trim()}>보내기</button></form>
+          : <button className="wc-btn is-outline" onClick={() => setType(true)}><Icon name="keyboard" size={18} />글로 쓰기</button>}
+      </div>
+    </States>
   );
 }
 
@@ -267,6 +280,7 @@ const DOCS: Doc[] = [
 
 /** 처음에는 아무것도 넣지 않는다. 넣은 자료는 늘 보인다. */
 export function ContextPicker({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [pick, setPick] = useState<string[]>(thumb ? ['a', 'b'] : []);
   const [say, setSay] = useState('');
   const root = useRef<HTMLDivElement>(null);
@@ -275,14 +289,18 @@ export function ContextPicker({ thumb = false }: P = {}) {
   const sum = on.reduce((n, d) => n + d.page, 0);
   const set = (next: string[]) => { setPick(next); const n = DOCS.filter((d) => next.includes(d.id)).reduce((a, d) => a + d.page, 0); setSay(next.length ? `자료 ${next.length}개, ${n}쪽을 골랐어요.${n > MAX ? ` ${n - MAX}쪽 줄여 주세요.` : ''}` : '고른 자료가 없어요.'); };
   return (
-    <div className="wc ai" ref={root}>
-      <AiHead title="AI가 볼 자료" sub="고른 자료만 보고, 이번 대화에만 써요." />
-      {on.length > 0 && <div className="wc-row"><ul className="ai-files ai-grow" aria-label="고른 자료">{on.map((d) => <li key={d.id} className="ai-pill">{d.name}<button className="wc-icon-btn" aria-label={`${d.name} 빼기`} onClick={() => { set(pick.filter((x) => x !== d.id)); root.current?.querySelector<HTMLElement>(`[data-doc="${d.id}"]`)?.focus(); }}><Icon name="close" size={18} /></button></li>)}</ul><button className="wc-btn is-text" onClick={() => { set([]); root.current?.querySelector<HTMLElement>('[data-doc]')?.focus(); }}>모두 빼기</button></div>}
-      <fieldset className="ai-docs"><legend>자료</legend>{DOCS.map((d) => <label key={d.id} className="ai-doc-row"><input type="checkbox" data-doc={d.id} disabled={!!d.no} checked={pick.includes(d.id)} onChange={() => set(pick.includes(d.id) ? pick.filter((x) => x !== d.id) : [...pick, d.id])} /><span className="ai-grow"><b>{d.name}</b><small>{d.no ?? `${d.info}, ${d.page}쪽`}</small></span>{d.own && <span className="ai-own"><Icon name="shield" size={16} />개인정보 있음</span>}</label>)}</fieldset>
-      <div className="ai-box"><div className="wc-row"><b className="ai-grow">{sum}쪽 / {MAX}쪽</b>{sum > MAX && <span className="wc-error">{sum - MAX}쪽 줄여 주세요</span>}</div><Meter label="담은 양" value={sum} max={MAX} text={`${MAX}쪽 가운데 ${sum}쪽`} state={sum > MAX ? 'full' : undefined} /></div>
-      <button className="wc-btn is-filled" disabled={!on.length || sum > MAX} onClick={() => setSay(`자료 ${on.length}개로 대화를 시작해요.`)}>이 자료로 묻기</button>
-      {!thumb && <span className="wc-muted" role="status">{say}</span>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="자료" shape="list" title="AI가 볼 자료" />,
+      }}>
+      <div className="wc ai" ref={root}>
+        <AiHead title="AI가 볼 자료" sub="고른 자료만 보고, 이번 대화에만 써요." />
+        {on.length > 0 && <div className="wc-row"><ul className="ai-files ai-grow" aria-label="고른 자료">{on.map((d) => <li key={d.id} className="ai-pill">{d.name}<button className="wc-icon-btn" aria-label={`${d.name} 빼기`} onClick={() => { set(pick.filter((x) => x !== d.id)); root.current?.querySelector<HTMLElement>(`[data-doc="${d.id}"]`)?.focus(); }}><Icon name="close" size={18} /></button></li>)}</ul><button className="wc-btn is-text" onClick={() => { set([]); root.current?.querySelector<HTMLElement>('[data-doc]')?.focus(); }}>모두 빼기</button></div>}
+        <fieldset className="ai-docs"><legend>자료</legend>{DOCS.map((d) => <label key={d.id} className="ai-doc-row"><input type="checkbox" data-doc={d.id} disabled={!!d.no} checked={pick.includes(d.id)} onChange={() => set(pick.includes(d.id) ? pick.filter((x) => x !== d.id) : [...pick, d.id])} /><span className="ai-grow"><b>{d.name}</b><small>{d.no ?? `${d.info}, ${d.page}쪽`}</small></span>{d.own && <span className="ai-own"><Icon name="shield" size={16} />개인정보 있음</span>}</label>)}</fieldset>
+        <div className="ai-box"><div className="wc-row"><b className="ai-grow">{sum}쪽 / {MAX}쪽</b>{sum > MAX && <span className="wc-error">{sum - MAX}쪽 줄여 주세요</span>}</div><Meter label="담은 양" value={sum} max={MAX} text={`${MAX}쪽 가운데 ${sum}쪽`} state={sum > MAX ? 'full' : undefined} /></div>
+        <button className="wc-btn is-filled" disabled={!on.length || sum > MAX} onClick={() => setSay(`자료 ${on.length}개로 대화를 시작해요.`)}>이 자료로 묻기</button>
+        {!thumb && <span className="wc-muted" role="status">{say}</span>}
+      </div>
+    </States>
   );
 }
 

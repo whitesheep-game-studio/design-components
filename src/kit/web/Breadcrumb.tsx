@@ -1,24 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Breadcrumb() {
-  const [n, set] = useState(3);
-  return (
-    <div className="ws-pattern ww-breadcrumb-sample">
-      <nav aria-label="현재 경로">
-        {['홈', '게임', '칸지결'].slice(0, n).map((x, i) =>
-          i === n - 1 ? (
-            <strong aria-current="page" key={x}>
-              {x}
-            </strong>
-          ) : (
-            <span key={x}>
-              <button onClick={() => set(i + 1)}>{x}</button> /{' '}
-            </span>
-          ),
-        )}
-      </nav>
-      <button onClick={() => set(3)}>칸지결로 이동</button>
-    </div>
-  );
+import { Breadcrumb } from '../common/Structure';
+
+/** WSDS 0.1.7 명세의 web 예제. 동작은 common/Structure.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <Breadcrumb />;
 }
-export { Breadcrumb as Demo };

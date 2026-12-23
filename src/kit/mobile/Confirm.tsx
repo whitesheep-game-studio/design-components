@@ -1,16 +1,6 @@
-import { ActionDialog, type ActionProps } from '../ActionDialog';
+import { Dialog } from '../common/Basics';
 
-export function Confirm(props: ActionProps = {}) {
-  return (
-    <ActionDialog
-      className="wm-confirm-sample"
-      trigger="기록 초기화"
-      title="학습 기록을 초기화할까요?"
-      description="외운 단어 128개와 복습 기록이 모두 지워져요. 되돌릴 수 없어요."
-      actions={['초기화']}
-      danger
-      {...props}
-    />
-  );
+/** 컨펌(mobile). 동작은 common/Basics.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Dialog thumb={thumb} opener="기록 초기화" title="학습 기록을 초기화할까요?" text="공부한 날과 점수가 모두 지워지고 되돌릴 수 없어요." choices={[{ label: '초기화', kind: 'danger', done: '학습 기록을 초기화했어요.' }]} />;
 }
-export { Confirm as Demo };

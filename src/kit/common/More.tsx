@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
+import { LoadError, Loading, States, useDemoState } from './States';
 import './common.css';
 import { josa } from './josa';
 
@@ -286,7 +287,8 @@ const COLS: { key: keyof Row; label: string; num?: boolean }[] = [
   { key: 'status', label: '상태' },
 ];
 /** 열로 비교하고 정렬·선택한다. 정렬은 머리글 버튼, 선택은 행 체크박스. */
-export function DataTable() {
+export function DataTable({ thumb = false }: { thumb?: boolean } = {}) {
+  const demo = useDemoState();
   const [sort, setSort] = useState<{ key: keyof Row; asc: boolean }>({ key: 'hours', asc: false });
   const [sel, setSel] = useState<number[]>([]);
   const rows = [...ROWS].sort((a, b) => {
@@ -297,72 +299,77 @@ export function DataTable() {
   });
   const all = sel.length === ROWS.length;
   return (
-    <div className="wc wc-table-sample">
-      <div className="wc-row wc-table-bar">
-        <span role="status">{sel.length ? `${sel.length}명 선택됨` : `${ROWS.length}명`}</span>
-        <button className="wc-btn is-outline" disabled={!sel.length} onClick={() => setSel([])}>
-          선택 해제
-        </button>
-      </div>
-      <div className="wc-card is-list wc-table-wrap">
-        <table className="wc-table">
-          <caption className="wc-visually-hidden">
-            12월 작업 시간, {COLS.find((c) => c.key === sort.key)!.label} {sort.asc ? '오름차순' : '내림차순'} 정렬
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className="is-check">
-                <label className="wc-tick">
-                  <input
-                  type="checkbox"
-                  aria-label="모두 선택"
-                  checked={all}
-                  ref={(el) => {
-                    if (el) el.indeterminate = sel.length > 0 && !all;
-                  }}
-                  onChange={() => setSel(all ? [] : ROWS.map((r) => r.id))}
-                />
-                </label>
-              </th>
-              {COLS.map((c) => (
-                <th
-                  key={c.key}
-                  scope="col"
-                  className={c.num ? 'is-num' : undefined}
-                  aria-sort={sort.key === c.key ? (sort.asc ? 'ascending' : 'descending') : undefined}
-                >
-                  <button onClick={() => setSort((s) => ({ key: c.key, asc: s.key === c.key ? !s.asc : true }))}>
-                    {c.label}
-                    {sort.key === c.key && <Icon name={sort.asc ? 'arrow_upward' : 'arrow_downward'} size={16} />}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} aria-selected={sel.includes(r.id)}>
-                <td className="is-check">
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="작업 시간" shape="table" title="12월 작업 시간" />,
+        error: <LoadError what="작업 시간을" heading="12월 작업 시간" retry={demo.back} />,
+      }}>
+      <div className="wc wc-table-sample">
+        <div className="wc-row wc-table-bar">
+          <span role="status">{sel.length ? `${sel.length}명 선택됨` : `${ROWS.length}명`}</span>
+          <button className="wc-btn is-outline" disabled={!sel.length} onClick={() => setSel([])}>
+            선택 해제
+          </button>
+        </div>
+        <div className="wc-card is-list wc-table-wrap">
+          <table className="wc-table">
+            <caption className="wc-visually-hidden">
+              12월 작업 시간, {COLS.find((c) => c.key === sort.key)!.label} {sort.asc ? '오름차순' : '내림차순'} 정렬
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className="is-check">
                   <label className="wc-tick">
                     <input
                     type="checkbox"
-                    aria-label={`${r.name} 선택`}
-                    checked={sel.includes(r.id)}
-                    onChange={() => setSel((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))}
+                    aria-label="모두 선택"
+                    checked={all}
+                    ref={(el) => {
+                      if (el) el.indeterminate = sel.length > 0 && !all;
+                    }}
+                    onChange={() => setSel(all ? [] : ROWS.map((r) => r.id))}
                   />
                   </label>
-                </td>
-                <th scope="row">{r.name}</th>
-                <td>{r.team}</td>
-                <td className="is-num">{r.hours}</td>
-                <td>
-                  <span className={`wc-status is-${r.status === '완료' ? 'done' : r.status === '진행' ? 'doing' : 'wait'}`}>{r.status}</span>
-                </td>
+                </th>
+                {COLS.map((c) => (
+                  <th
+                    key={c.key}
+                    scope="col"
+                    className={c.num ? 'is-num' : undefined}
+                    aria-sort={sort.key === c.key ? (sort.asc ? 'ascending' : 'descending') : undefined}
+                  >
+                    <button onClick={() => setSort((s) => ({ key: c.key, asc: s.key === c.key ? !s.asc : true }))}>
+                      {c.label}
+                      {sort.key === c.key && <Icon name={sort.asc ? 'arrow_upward' : 'arrow_downward'} size={16} />}
+                    </button>
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} aria-selected={sel.includes(r.id)}>
+                  <td className="is-check">
+                    <label className="wc-tick">
+                      <input
+                      type="checkbox"
+                      aria-label={`${r.name} 선택`}
+                      checked={sel.includes(r.id)}
+                      onChange={() => setSel((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))}
+                    />
+                    </label>
+                  </td>
+                  <th scope="row">{r.name}</th>
+                  <td>{r.team}</td>
+                  <td className="is-num">{r.hours}</td>
+                  <td>
+                    <span className={`wc-status is-${r.status === '완료' ? 'done' : r.status === '진행' ? 'doing' : 'wait'}`}>{r.status}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </States>
   );
 }

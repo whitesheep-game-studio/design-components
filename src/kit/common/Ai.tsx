@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { useOverlay } from '../a11y';
 import { josa } from './josa';
+import { Notice, States, useDemoState } from './States';
 import './common.css';
 import './ai.css';
 
@@ -184,28 +185,34 @@ export function ReasoningTrace({ thumb = false }: P = {}) {
   const [skip, setSkip] = useState(false);
   const [open, setOpen] = useState(true);
   const [say, setSay] = useState('');
-  const run = at < THINK.length;
+  const demo = useDemoState((s) => { setSkip(false); setAt(s === 'failed' ? 1 : THINK.length); setSay(''); });
+  const fail = demo.is('failed');
+  const run = at < THINK.length && !fail;
   useTick(run && !thumb, 1000, () => { setSec(sec + 1); if ((sec + 1) % 2 === 0) { setAt(at + 1); if (at + 1 === THINK.length) setSay('답이 준비됐어요.'); } });
   return (
-    <div className="wc ai">
-      <section className="ai-think">
-        <button className="ai-think-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <Icon name={run ? 'pending' : 'check_circle'} size={22} />
-          <span className="ai-grow">{run ? <><b>{THINK[at].what}</b> · {sec}초</> : skip ? '과정을 줄이고 답했어요' : `${sec}초 동안 ${THINK.length}단계를 했어요`}</span>
-          <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={22} />
-        </button>
-        {open && <><ol className="ai-steps">{THINK.map((t, i) => <li key={t.what} data-state={i < at ? 'done' : i === at ? 'now' : 'wait'}>
-          <i aria-hidden="true">{i < at && <Icon name="check" size={14} />}</i>
-          <div><b>{t.what}</b><small>{skip && i >= 1 ? '건너뜀' : i < at ? t.got : i === at ? '하는 중' : '기다림'}</small></div>
-        </li>)}</ol>
-        <p className="wc-muted">요약한 과정이라 실제와 조금 다를 수 있어요.</p></>}
-      </section>
-      {run
-        ? <button className="wc-btn is-outline" onClick={() => { setSkip(true); setAt(THINK.length); setSay('답이 준비됐어요.'); }}>바로 답 받기</button>
-        : <><p className="ai-text">새 화면은 1월 12일에 열어요. 안내 글은 이민지 님이 맡았어요.</p>
-          <button className="wc-btn is-outline" onClick={() => { setAt(0); setSec(0); setSkip(false); setSay('생각하고 있어요.'); }}><Icon name="replay" size={18} />다시 생각하기</button></>}
-      {!thumb && <span className="wc-muted" role="status">{say}</span>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <section className="ai-think">
+          <button className="ai-think-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Icon name={fail ? 'error' : run ? 'pending' : 'check_circle'} size={22} />
+            <span className="ai-grow">{fail ? `${THINK[at].what}에서 멈췄어요` : run ? <><b>{THINK[at].what}</b> · {sec}초</> : skip ? '과정을 줄이고 답했어요' : `${sec}초 동안 ${THINK.length}단계를 했어요`}</span>
+            <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={22} />
+          </button>
+          {open && <><ol className="ai-steps">{THINK.map((t, i) => <li key={t.what} data-state={i < at ? 'done' : i === at ? (fail ? 'fail' : 'now') : 'wait'}>
+            <i aria-hidden="true">{i < at && <Icon name="check" size={14} />}</i>
+            <div><b>{t.what}</b><small>{skip && i >= 1 ? '건너뜀' : i < at ? t.got : i === at ? (fail ? '파일을 열지 못했어요.' : '하는 중') : '기다림'}</small></div>
+          </li>)}</ol>
+          <p className="wc-muted">요약한 과정이라 실제와 조금 다를 수 있어요.</p></>}
+        </section>
+        {fail
+          ? <Notice title="답을 만들지 못했어요" text="회의록을 열지 못했어요. 질문은 그대로 있어요." action="다시 생각하기" onAction={() => { demo.back(); setAt(0); setSec(0); setSay('생각하고 있어요.'); }} />
+          : run
+          ? <button className="wc-btn is-outline" onClick={() => { setSkip(true); setAt(THINK.length); setSay('답이 준비됐어요.'); }}>바로 답 받기</button>
+          : <><p className="ai-text">새 화면은 1월 12일에 열어요. 안내 글은 이민지 님이 맡았어요.</p>
+            <button className="wc-btn is-outline" onClick={() => { setAt(0); setSec(0); setSkip(false); setSay('생각하고 있어요.'); }}><Icon name="replay" size={18} />다시 생각하기</button></>}
+        {!thumb && <span className="wc-muted" role="status">{say}</span>}
+      </div>
+    </States>
   );
 }
 
@@ -307,23 +314,27 @@ export function InlineRewrite({ thumb = false }: P = {}) {
   const done = text !== BEFORE;
   const start = (w: Way) => { setWay(w); setWait(true); setSay(`${w.label} 고치고 있어요.`); };
   const close = (next: string, t: string) => { setText(next); setWay(null); setSay(t); requestAnimationFrame(() => body.current?.focus()); };
+  const demo = useDemoState(() => { setText(BEFORE); setWay(null); setWait(false); setSay(''); });
   return (
-    <div className="wc ai">
-      <AiHead title="회의 안내 메일" sub={done ? 'AI가 고친 글' : '고른 문장 1개'} />
-      <p ref={body} tabIndex={-1} className="ai-doc">안녕하세요, 김하루입니다.<br />{done ? text : <mark>{text}</mark>}</p>
-      {done
-        ? <button className="wc-btn is-outline" onClick={() => close(BEFORE, '원래 글로 되돌렸어요.')}><Icon name="undo" size={18} />되돌리기</button>
-        : <div className="ai-box" role="group" aria-label="글 다듬기">
-            <div className="ai-ways">{WAYS.map((w) => <button key={w.id} className="ai-chip" aria-pressed={way?.id === w.id} disabled={wait} onClick={() => start(w)}>{w.label}</button>)}</div>
-            {way && !wait && <>
-              <p className="ai-diff">{way.parts.map(([t, k], i) => (k === 'add' ? <ins key={i}><span className="wc-visually-hidden">넣음: </span>{t}</ins> : k === 'del' ? <del key={i}><span className="wc-visually-hidden">뺌: </span>{t}</del> : <span key={i}>{t}</span>))}</p>
-              {way.warn && <p className="ai-warn"><Icon name="warning" size={18} />{way.warn}</p>}
-              <div className="wc-row ai-end"><button className="wc-btn is-text" onClick={() => close(BEFORE, '바꾼 글을 버렸어요. 원래 글은 그대로예요.')}>버리기</button><button className="wc-btn is-filled" onClick={() => close(way.parts.filter((x) => x[1] !== 'del').map((x) => x[0]).join(''), '바꾼 글을 받았어요.')}>받기</button></div>
-            </>}
-            {wait && <div className="ai-lines" aria-hidden="true"><i /><i /></div>}
-          </div>}
-      {!thumb && <span className="wc-muted" role="status">{say}</span>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <AiHead title="회의 안내 메일" sub={done ? 'AI가 고친 글' : '고른 문장 1개'} />
+        <p ref={body} tabIndex={-1} className="ai-doc">안녕하세요, 김하루입니다.<br />{done ? text : <mark>{text}</mark>}</p>
+        {done
+          ? <button className="wc-btn is-outline" onClick={() => close(BEFORE, '원래 글로 되돌렸어요.')}><Icon name="undo" size={18} />되돌리기</button>
+          : <div className="ai-box" role="group" aria-label="글 다듬기">
+              <div className="ai-ways">{WAYS.map((w) => <button key={w.id} className="ai-chip" aria-pressed={way?.id === w.id} disabled={wait} onClick={() => { demo.back(); start(w); }}>{w.label}</button>)}</div>
+              {demo.is('failed') && <Notice title="글을 고치지 못했어요" text="원래 글은 그대로 있어요." action="다시 고치기" onAction={() => { demo.back(); start(WAYS[0]); }} />}
+              {way && !wait && <>
+                <p className="ai-diff">{way.parts.map(([t, k], i) => (k === 'add' ? <ins key={i}><span className="wc-visually-hidden">넣음: </span>{t}</ins> : k === 'del' ? <del key={i}><span className="wc-visually-hidden">뺌: </span>{t}</del> : <span key={i}>{t}</span>))}</p>
+                {way.warn && <p className="ai-warn"><Icon name="warning" size={18} />{way.warn}</p>}
+                <div className="wc-row ai-end"><button className="wc-btn is-text" onClick={() => close(BEFORE, '바꾼 글을 버렸어요. 원래 글은 그대로예요.')}>버리기</button><button className="wc-btn is-filled" onClick={() => close(way.parts.filter((x) => x[1] !== 'del').map((x) => x[0]).join(''), '바꾼 글을 받았어요.')}>받기</button></div>
+              </>}
+              {wait && <div className="ai-lines" aria-hidden="true"><i /><i /></div>}
+            </div>}
+        {!thumb && <span className="wc-muted" role="status">{say}</span>}
+      </div>
+    </States>
   );
 }
 
@@ -342,21 +353,25 @@ export function ImageGenerator({ thumb = false }: P = {}) {
   const id = useId();
   useTick(run, 600, () => { const n = made.n + 1; setMade({ ...made, n }); if (n === made.total) { setRun(false); setSay(`그림 ${n}장을 만들었어요.`); } });
   const start = () => { setMade({ text: text.trim(), ratio, n: 0, total: 4 }); setPick(0); setRun(true); setSay('그림을 만들고 있어요.'); };
+  const demo = useDemoState((s) => { setRun(false); setSay(''); setMade({ ...made, n: s === 'failed' ? 0 : 4, total: s === 'failed' ? 0 : 4 }); });
   return (
-    <div className="wc ai">
-      <form className="ai-make" onSubmit={(e) => { e.preventDefault(); if (text.trim() && !run) start(); }}>
-        <label htmlFor={id}>어떤 그림을 만들까요?</label>
-        <input id={id} className="wc-input" value={text} onChange={(e) => setText(e.target.value)} />
-        <fieldset><legend>비율</legend><div className="ai-ways">{RATIOS.map((r) => <label key={r.id} className="ai-chip" data-on={ratio === r.id || undefined}><input type="radio" className="wc-visually-hidden" name={`${id}r`} checked={ratio === r.id} onChange={() => setRatio(r.id)} /><Icon name={r.icon} size={18} />{r.label}</label>)}</div></fieldset>
-        {run
-          ? <button key="stop" type="button" className="wc-btn is-outline" onClick={() => { setRun(false); setMade({ ...made, total: made.n }); setSay(made.n ? `멈췄어요. 만든 ${made.n}장은 남겨 두었어요.` : '멈췄어요.'); }}><Icon name="stop" size={18} filled />멈추기</button>
-          : <button key="go" className="wc-btn is-filled" disabled={!text.trim()}><Icon name="wand_stars" size={18} />만들기</button>}
-      </form>
-      {made.total > 0 && <ul className="ai-pics" aria-label="만든 그림">{Array.from({ length: made.total }, (_, i) => <li key={i}>{i < made.n
-        ? <button className="ai-pic" data-v={i} style={{ aspectRatio: made.ratio }} aria-pressed={pick === i} aria-label={`그림 ${i + 1}, ${made.text}`} onClick={() => setPick(i)}><i /><i /><i />{pick === i && <span><Icon name="check" size={18} /></span>}</button>
-        : <div className="ai-pic is-wait" style={{ aspectRatio: made.ratio }} aria-hidden="true" />}</li>)}</ul>}
-      {!run && made.n > 0 && <div className="wc-row"><button className="wc-btn is-outline" onClick={() => { setMade({ ...made, n: 0, total: 4 }); setPick(0); setRun(true); setSay(`그림 ${josa(String(pick + 1), '과/와')} 비슷하게 만들고 있어요.`); }}><Icon name="refresh" size={18} />비슷하게</button><button className="wc-btn is-tonal" onClick={() => setSay(`${josa(`그림 ${pick + 1}`, '을/를')} 저장했어요. AI 생성 표시도 함께 남겼어요.`)}><Icon name="download" size={18} />저장</button></div>}
-      {!thumb && <span className="wc-muted" role="status">{say}</span>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <form className="ai-make" onSubmit={(e) => { e.preventDefault(); if (text.trim() && !run) { demo.back(); start(); } }}>
+          <label htmlFor={id}>어떤 그림을 만들까요?</label>
+          <input id={id} className="wc-input" value={text} onChange={(e) => setText(e.target.value)} />
+          <fieldset><legend>비율</legend><div className="ai-ways">{RATIOS.map((r) => <label key={r.id} className="ai-chip" data-on={ratio === r.id || undefined}><input type="radio" className="wc-visually-hidden" name={`${id}r`} checked={ratio === r.id} onChange={() => setRatio(r.id)} /><Icon name={r.icon} size={18} />{r.label}</label>)}</div></fieldset>
+          {run
+            ? <button key="stop" type="button" className="wc-btn is-outline" onClick={() => { setRun(false); setMade({ ...made, total: made.n }); setSay(made.n ? `멈췄어요. 만든 ${made.n}장은 남겨 두었어요.` : '멈췄어요.'); }}><Icon name="stop" size={18} filled />멈추기</button>
+            : <button key="go" className="wc-btn is-filled" disabled={!text.trim()}><Icon name="wand_stars" size={18} />만들기</button>}
+        </form>
+        {demo.is('failed') && <Notice title="그림을 만들지 못했어요" text="쓴 글과 비율은 그대로 있어요. 횟수도 줄지 않았어요." action="다시 만들기" onAction={() => { demo.back(); start(); }} />}
+        {made.total > 0 && <ul className="ai-pics" aria-label="만든 그림">{Array.from({ length: made.total }, (_, i) => <li key={i}>{i < made.n
+          ? <button className="ai-pic" data-v={i} style={{ aspectRatio: made.ratio }} aria-pressed={pick === i} aria-label={`그림 ${i + 1}, ${made.text}`} onClick={() => setPick(i)}><i /><i /><i />{pick === i && <span><Icon name="check" size={18} /></span>}</button>
+          : <div className="ai-pic is-wait" style={{ aspectRatio: made.ratio }} aria-hidden="true" />}</li>)}</ul>}
+        {!run && made.n > 0 && <div className="wc-row"><button className="wc-btn is-outline" onClick={() => { setMade({ ...made, n: 0, total: 4 }); setPick(0); setRun(true); setSay(`그림 ${josa(String(pick + 1), '과/와')} 비슷하게 만들고 있어요.`); }}><Icon name="refresh" size={18} />비슷하게</button><button className="wc-btn is-tonal" onClick={() => setSay(`${josa(`그림 ${pick + 1}`, '을/를')} 저장했어요. AI 생성 표시도 함께 남겼어요.`)}><Icon name="download" size={18} />저장</button></div>}
+        {!thumb && <span className="wc-muted" role="status">{say}</span>}
+      </div>
+    </States>
   );
 }
