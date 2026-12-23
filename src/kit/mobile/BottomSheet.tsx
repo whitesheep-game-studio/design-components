@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from 'react';
-import type { PointerEvent, ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useOverlay } from '../a11y';
+import { SPRING, project, rubberBand, useDrag, useSpring } from '../common/physics';
 import './BottomSheet.css';
 
 export type BottomSheetProps = {
@@ -12,46 +13,61 @@ export type BottomSheetProps = {
   footer?: ReactNode;
 };
 
-/** 아래에서 올라오는 모달 판. 딤을 누르거나 손잡이를 아래로 끌거나 Esc 로 닫는다. */
+/** 아래에서 올라오는 모달 판. 딤을 누르거나 손잡이·제목을 아래로 끌거나 Esc 로 닫는다. 올라오는 중에도 잡을 수 있다. */
 export function BottomSheet({ open, onClose, title, children, footer }: BottomSheetProps) {
   const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open, onClose);
   const titleId = useId();
-  const dragStart = useRef<number | null>(null);
-  const [offset, setOffset] = useState(0);
-  if (!open) return null;
-
-  const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    dragStart.current = event.clientY;
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: PointerEvent) => {
-    if (dragStart.current !== null) setOffset(Math.max(0, event.clientY - dragStart.current));
-  };
-  const onPointerUp = () => {
-    if (dragStart.current === null) return;
-    dragStart.current = null;
-    const distance = offset;
-    setOffset(0);
-    if (distance > 96) onClose();
-  };
+  const scrim = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(open);
+  if (open && !shown) setShown(true);
+  const height = () => ref.current?.offsetHeight ?? 0;
+  const y = useSpring(0, (value) => {
+    if (ref.current) ref.current.style.transform = value ? `translateY(${value}px)` : '';
+    if (scrim.current) scrim.current.style.opacity = String(Math.max(0, Math.min(1, 1 - value / (height() || 1))));
+  });
+  // 처음부터 열려 있으면(축소 미리보기) 움직임 없이 그 자리에 둔다.
+  const wasOpen = useRef(open);
+  const mounted = useRef(open);
+  useLayoutEffect(() => {
+    if (open && !wasOpen.current) {
+      // 닫히는 중에 다시 열면 지금 위치에서 되돌아간다.
+      if (!mounted.current) y.set(height());
+      y.to(0);
+    }
+    if (!open && wasOpen.current) y.to(height(), { onRest: () => { mounted.current = false; setShown(false); } });
+    if (open) mounted.current = true;
+    wasOpen.current = open;
+  }, [open]);
+  const drag = useDrag({
+    axis: 'y',
+    onStart: () => { y.stop(); return y.value; },
+    onMove: (at) => y.set(rubberBand(at, 0, Infinity, height())),
+    onEnd: (at, velocity) => {
+      y.to(0, { velocity, spring: velocity ? SPRING.momentum : SPRING.settle });
+      if (project(at, velocity) > height() / 2) onClose();
+    },
+  });
+  if (!open && !shown) return null;
 
   return (
     <>
-      <div className="wm-scrim" onClick={onClose} />
+      <div ref={scrim} className="wm-scrim" style={{ animation: 'none', pointerEvents: open ? undefined : 'none' }} onClick={onClose} />
       <div
         ref={ref}
-        className={`wm-sheet${offset ? ' is-dragging' : ''}`}
-        style={offset ? { transform: `translateY(${offset}px)` } : undefined}
+        className="wm-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        inert={!open}
         onKeyDown={onKeyDown}
       >
-        <button className="wm-sheet-grabber" aria-label="닫기" onClick={onClose} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-          <span />
-        </button>
-        <h2 id={titleId} className="wm-sheet-title">{title}</h2>
+        <div className="wm-sheet-drag" {...drag}>
+          <button className="wm-sheet-grabber" aria-label="닫기" onClick={onClose}>
+            <span />
+          </button>
+          <h2 id={titleId} className="wm-sheet-title">{title}</h2>
+        </div>
         <div className="wm-sheet-body">{children}</div>
         {footer && <div className="wm-sheet-footer">{footer}</div>}
       </div>

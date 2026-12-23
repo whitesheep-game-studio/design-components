@@ -12,13 +12,19 @@
   background: var(--ws-surface);
   box-shadow: var(--ws-shadow-3);
   outline: 0;
-  animation: wm-sheet-in var(--ws-dur-2) var(--ws-ease) both;
-  transition: transform var(--ws-dur-2) var(--ws-ease);
 }
-.wm-sheet.is-dragging { transition: none; }
-@keyframes wm-sheet-in {
-  from { transform: translateY(100%); }
+/* 위로 더 끌었을 때 판 아래가 비지 않게 바탕을 이어 그린다. */
+.wm-sheet::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  background: inherit;
 }
+.wm-sheet-drag { flex: none; touch-action: none; user-select: none; cursor: grab; }
+.wm-sheet-drag:active { cursor: grabbing; }
 .wm-sheet-grabber {
   flex: none;
   display: flex;
@@ -26,8 +32,7 @@
   justify-content: center;
   width: 100%;
   height: 28px;
-  cursor: grab;
-  touch-action: none;
+  cursor: inherit;
 }
 .wm-sheet-grabber span {
   width: 36px;
