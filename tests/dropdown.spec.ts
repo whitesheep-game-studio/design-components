@@ -7,6 +7,7 @@ const LISTS = [
   ['web', 'menu', '[aria-haspopup=menu]'],
   ['web', 'context-menu', '[aria-haspopup=menu]'],
   ['web', 'block-editor', '[aria-haspopup=menu]'],
+  ['web', 'conversation-history', '[data-menu]'],
   ['mobile', 'long-press-menu', '[aria-haspopup=menu]'],
   ['windows', 'combo-box', '[aria-haspopup=listbox]'],
   ['windows', 'menu-bar', '[aria-haspopup=menu]'],

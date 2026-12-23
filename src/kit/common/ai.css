@@ -146,9 +146,7 @@
 .ai-talk[data-on] { background: var(--ws-surface-high); font-weight: 600; }
 .ai-talk > form { display: flex; flex: 1; gap: 8px; padding: 4px; }
 .wc .ai-talk-name { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.ai-menu { position: absolute; top: 48px; right: 4px; z-index: 5; display: grid; min-width: 180px; padding: 6px; border-radius: var(--wc-pop-r); background: var(--ws-surface); box-shadow: 0 0 0 1px var(--ws-outline-variant), 0 8px 24px rgb(0 0 0 / 0.18); font-weight: 400; }
-.wc .ai-menu button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 8px; }
-.ai-menu button:hover { background: var(--ws-surface-high); }
+.ws .ai-menu.ws-pop { position: absolute; top: 48px; right: 4px; z-index: 5; min-width: 180px; }
 
 /* 음성 */
 .ai-voice { display: grid; justify-items: center; gap: 16px; padding: 28px 16px 20px; border-radius: var(--wc-card-r); background: var(--ws-surface-high); text-align: center; }
