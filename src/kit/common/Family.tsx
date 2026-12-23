@@ -62,7 +62,7 @@ export function BabyLog({ thumb = false }: P = {}) {
 
 /* ── 성장 곡선 ── */
 
-const GROW = { tall: { name: '키', unit: 'cm', lo: 62, step: 0.62, pts: [[6, 66.8, 41], [9, 71.4, 43], [12, 75.2, 42], [15, 78.6, 44], [18, 81.2, 42]] }, heavy: { name: '몸무게', unit: 'kg', lo: 5, step: 0.19, pts: [[6, 7.6, 38], [9, 8.7, 40], [12, 9.5, 41], [15, 10.2, 40], [18, 10.8, 40]] } } as const;
+const GROW = { tall: { name: '키', unit: 'cm', half: 5, mid: [62, 67.3, 71.8, 75.7, 78.9, 81.7, 84.2], pts: [[6, 66.8, 41], [9, 71.4, 43], [12, 75.2, 42], [15, 78.6, 44], [18, 81.2, 42]] }, heavy: { name: '몸무게', unit: 'kg', half: 2, mid: [6.2, 7.9, 9, 9.8, 10.5, 11.1, 11.6], pts: [[6, 7.6, 38], [9, 8.7, 40], [12, 9.5, 41], [15, 10.2, 40], [18, 10.8, 40]] } } as const;
 
 /** 순위처럼 보이지 않게 말로 쓴다. 견주는 표의 이름과 해를 쓴다. */
 export function GrowthChart({ thumb = false }: P = {}) {
@@ -71,8 +71,8 @@ export function GrowthChart({ thumb = false }: P = {}) {
   const [at, setAt] = useState(4);
   const [table, setTable] = useState(false);
   const g = GROW[k];
-  const mid = (m: number) => g.lo + (m - 3) * g.step * 2 - (m - 3) * (m - 3) * g.step * 0.024;
-  const half = g.step * 6;
+  const mid = (m: number) => g.mid[m / 3 - 1];
+  const half = g.half;
   const top = mid(21) + half * 1.2, low = mid(3) - half * 1.2;
   const x = (m: number) => 34 + ((m - 3) / 18) * 276;
   const y = (v: number) => 160 - ((v - low) / (top - low)) * 146;
