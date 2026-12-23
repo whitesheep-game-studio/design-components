@@ -58,7 +58,7 @@ export function KanbanBoard({ thumb = false }: P = {}) {
                   <li key={c.id} data-card={c.id} draggable={!thumb} onDragStart={(e) => e.dataTransfer.setData('text/plain', String(c.id))}>
                     <b>{c.title}</b>
                     <span className="wc-muted">{c.meta}</span>
-                    <select aria-label={`${c.title} 옮기기`} value={i} onChange={(e) => move(c.id, Number(e.target.value))}>
+                    <select className="ws-select" aria-label={`${c.title} 옮기기`} value={i} onChange={(e) => move(c.id, Number(e.target.value))}>
                       {COLUMNS.map((x, j) => <option key={x} value={j}>{x}</option>)}
                     </select>
                   </li>

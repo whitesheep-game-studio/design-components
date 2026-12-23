@@ -78,7 +78,7 @@ export function Banner() {
       <label>
         상태
         <select
-          className="wc-input"
+          className="ws-select"
           value={tone}
           onChange={(e) => {
             setTone(e.target.value as Tone);

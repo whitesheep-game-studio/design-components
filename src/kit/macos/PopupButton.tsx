@@ -8,7 +8,7 @@ export function PopupButton({
     <div className="ws-pattern wx-popup-button-sample" onChange={onChange}>
       <label>
         정렬
-        <select onChange={(e) => set(e.target.value)}>
+        <select className="ws-select" onChange={(e) => set(e.target.value)}>
           <option>가나다순</option>
           <option>역순</option>
         </select>

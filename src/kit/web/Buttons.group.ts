@@ -55,7 +55,8 @@ export default {
       behavior: ['목록을 열어 한 항목을 고른다.', '선택한 값을 유지한다.'],
       specs: [
         { label: '기본 간격', value: '12px' },
-        { label: '기본 버튼 최소 높이', value: '40px' },
+        { label: '칸 높이', value: '44px' },
+        { label: '목록 줄 높이', value: '40px' },
       ],
       a11y: [
         '읽기 순서가 시각적 순서와 맞아야 한다.',
@@ -127,7 +128,8 @@ export default {
       behavior: ['목록에서 제안을 고른다.', '목록에 없는 값도 허용한다.'],
       specs: [
         { label: '기본 간격', value: '12px' },
-        { label: '기본 버튼 최소 높이', value: '40px' },
+        { label: '칸 높이', value: '44px' },
+        { label: '목록 줄 높이', value: '40px' },
       ],
       a11y: [
         '입력 목적을 레이블로 알린다.',

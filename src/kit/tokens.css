@@ -245,3 +245,163 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * 드롭다운 목록 — 선택 상자·콤보박스·검색 제안·메뉴·컨텍스트 메뉴가 같은 표면(.ws-pop)과 줄(.ws-opt)을 쓴다.
+ * 플랫폼마다 다른 것은 아래 값뿐이다. 모양을 바꿀 때는 컴포넌트가 아니라 여기를 고친다.
+ */
+.ws {
+  --ws-pop-radius: var(--ws-radius-md);
+  --ws-pop-pad: 4px;
+  --ws-pop-shadow: 0 0 0 1px var(--ws-outline-variant), var(--ws-shadow-2);
+  --ws-opt-h: 40px;
+  --ws-opt-pad: 12px;
+  --ws-opt-radius: var(--ws-radius-sm);
+  --ws-opt-font: 15px;
+  --ws-opt-hover: var(--ws-hover);
+  --ws-opt-hover-on: var(--ws-on);
+  --ws-opt-ring: inset 0 0 0 2px var(--ws-primary);
+  --ws-select-h: 44px;
+  --ws-select-pad: 12px;
+  --ws-select-radius: var(--ws-radius-md);
+  --ws-select-line: var(--ws-outline);
+  --ws-select-shadow: none;
+  --ws-select-focus: inset 0 0 0 1px var(--ws-primary);
+}
+.ws.wm { --ws-opt-h: 48px; --ws-opt-font: 16px; --ws-select-h: 56px; --ws-select-pad: 16px; }
+.ws.wn { --ws-pop-radius: 8px; --ws-opt-h: 32px; --ws-opt-pad: 10px; --ws-opt-radius: 4px; --ws-opt-font: 14px; --ws-select-h: 32px; --ws-select-pad: 10px; --ws-select-radius: 4px; --ws-select-line: transparent; --ws-select-shadow: 0 0 0 1px var(--wn-stroke), 0 1px 0 var(--wn-stroke-strong); --ws-select-focus: 0 0 0 1px var(--wn-stroke), inset 0 -1px 0 var(--ws-primary); }
+.ws.wx {
+  --ws-pop-radius: 8px;
+  --ws-opt-h: 28px;
+  --ws-opt-pad: 10px;
+  --ws-opt-radius: 4px;
+  --ws-opt-font: 13px;
+  --ws-opt-hover: var(--ws-primary);
+  --ws-opt-hover-on: var(--ws-on-primary);
+  --ws-opt-ring: none;
+  --ws-select-h: 28px;
+  --ws-select-pad: 8px;
+  --ws-select-radius: 6px;
+  --ws-select-line: transparent;
+  --ws-select-shadow: inset 0 0 0 0.5px var(--wx-stroke);
+  --ws-select-focus: inset 0 0 0 0.5px var(--wx-stroke), var(--wx-ring);
+}
+/* 여는 칸 바로 아래에 겹쳐 띄운다. */
+.ws-pop-anchor { position: relative; }
+.ws-pop-anchor > .ws-pop { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: 100%; }
+.ws-pop-anchor > .ws-pop.is-end { left: auto; right: 0; width: max-content; }
+.ws .ws-pop.ws-pop {
+  box-sizing: border-box;
+  min-width: min(200px, 100%);
+  max-height: 280px;
+  margin: 0;
+  padding: var(--ws-pop-pad);
+  overflow: auto;
+  border: 0;
+  border-radius: var(--ws-pop-radius);
+  background: var(--ws-surface);
+  color: var(--ws-on);
+  box-shadow: var(--ws-pop-shadow);
+  list-style: none;
+}
+.ws .ws-opt.ws-opt {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--ws-opt-h);
+  padding: 4px var(--ws-opt-pad);
+  border: 0;
+  border-radius: var(--ws-opt-radius);
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: var(--ws-opt-font);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.ws .ws-opt.ws-opt:is([aria-checked='true'], [data-value='true']) { background: var(--ws-selected); font-weight: 600; }
+.ws .ws-opt.ws-opt:is(:hover, :focus-visible, .is-active):not(:disabled) { outline: 0; background: var(--ws-opt-hover); color: var(--ws-opt-hover-on); }
+.ws .ws-opt.ws-opt:is(:focus-visible, .is-active) { box-shadow: var(--ws-opt-ring); }
+.ws .ws-opt.ws-opt:disabled { opacity: 0.38; cursor: not-allowed; }
+.ws .ws-opt.ws-opt.is-danger:not(:hover, :focus-visible) { color: var(--ws-danger); }
+.ws:not(.wx) .ws-opt.ws-opt.is-danger { color: var(--ws-danger); }
+.ws .ws-opt > .ws-opt-end { flex: none; margin-left: auto; }
+.ws .ws-opt > kbd { margin-left: auto; padding-left: 12px; color: inherit; font: inherit; font-size: 0.85em; opacity: 0.75; }
+.ws .ws-opt-sep { height: 1px; min-height: 0; margin: 4px var(--ws-opt-pad); padding: 0; border: 0; background: var(--ws-hairline); }
+
+/* 네이티브 select 의 닫힌 칸. 목록까지 꾸밀 수 없는 브라우저에서는 칸만 통일되고 목록은 운영체제 모양으로 열린다. */
+.ws .ws-select.ws-select.ws-select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--ws-select-h);
+  padding: 0 var(--ws-select-pad);
+  border: 1px solid var(--ws-select-line);
+  border-radius: var(--ws-select-radius);
+  background-color: var(--ws-surface);
+  box-shadow: var(--ws-select-shadow);
+  color: var(--ws-on);
+  font-size: var(--ws-opt-font);
+  font-weight: 400;
+  cursor: pointer;
+}
+.ws .ws-select.ws-select.ws-select:focus-visible { outline: 0; border-color: var(--ws-primary); box-shadow: var(--ws-select-focus); }
+.ws .ws-select.ws-select.ws-select[aria-expanded='true'] { border-color: var(--ws-primary); box-shadow: var(--ws-select-focus); }
+.ws .ws-select.ws-select.ws-select[aria-invalid='true'] { border-color: var(--ws-danger); }
+.ws .ws-select.ws-select.ws-select:disabled { opacity: 0.38; cursor: not-allowed; }
+@supports (appearance: base-select) {
+  .ws select.ws-select, .ws select.ws-select::picker(select) { appearance: base-select; }
+  .ws select.ws-select:open:open:open { border-color: var(--ws-primary); box-shadow: var(--ws-select-focus); }
+  .ws select.ws-select.ws-select.ws-select { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ws .ws-select::picker-icon {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 5px;
+    background: var(--ws-on-variant);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .ws .ws-select::picker(select) {
+    box-sizing: border-box;
+    min-width: max(anchor-size(self-inline), 140px);
+    max-height: 280px;
+    margin: 4px 0;
+    padding: var(--ws-pop-pad);
+    border: 0;
+    border-radius: var(--ws-pop-radius);
+    background: var(--ws-surface);
+    color: var(--ws-on);
+    box-shadow: var(--ws-pop-shadow);
+  }
+  .ws .ws-select option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ws-opt-h);
+    padding: 4px var(--ws-opt-pad);
+    border-radius: var(--ws-opt-radius);
+    font-size: var(--ws-opt-font);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .ws .ws-select option:checked { background: var(--ws-selected); font-weight: 600; }
+  .ws .ws-select option:is(:hover, :focus-visible):not(:disabled) { outline: 0; background: var(--ws-opt-hover); color: var(--ws-opt-hover-on); }
+  .ws .ws-select option:focus-visible { box-shadow: var(--ws-opt-ring); }
+  .ws .ws-select option:disabled { opacity: 0.38; cursor: not-allowed; }
+  .ws .ws-select option::checkmark {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 6px;
+    height: 11px;
+    margin: 0 4px 3px auto;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+}

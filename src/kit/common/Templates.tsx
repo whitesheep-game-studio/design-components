@@ -34,7 +34,7 @@ function Template({
         <div className="tp-tools">
           <label>
             상태
-            <select aria-label="상태" value={state} disabled={wrong} onChange={(e) => setState(e.target.value as TemplateState)}>
+            <select className="ws-select" aria-label="상태" value={state} disabled={wrong} onChange={(e) => setState(e.target.value as TemplateState)}>
               {states.map((s) => (
                 <option key={s} value={s}>
                   {STATE_NAMES[s]}
@@ -291,7 +291,7 @@ export function ListTemplate({ thumb }: Props) {
           <div className="tp-body">
             <div className="tp-bad-selects">
               {['품사', '난이도', '정렬'].map((name) => (
-                <select key={name} className="wc-input" aria-label={name}>
+                <select key={name} className="ws-select" aria-label={name}>
                   <option>{name}</option>
                 </select>
               ))}
@@ -519,7 +519,7 @@ export function FormTemplate({ thumb }: Props) {
             </div>
             <div className="tp-field">
               <label htmlFor={`${id}-goal`}>하루 목표</label>
-              <select id={`${id}-goal`} className="wc-input" defaultValue="10">
+              <select id={`${id}-goal`} className="ws-select" defaultValue="10">
                 {[5, 10, 20, 30].map((n) => (
                   <option key={n} value={n}>
                     {n}개

@@ -501,50 +501,13 @@
 .hg-mb-top:hover {
   background: var(--ws-selected);
 }
-.hg-mb-drop {
+.ws .hg-mb-drop.hg-mb-drop {
   position: absolute;
   top: 26px;
   left: 0;
-  min-width: 220px;
-  margin: 0;
-  padding: 5px;
-  list-style: none;
-  border-radius: 8px;
-  background: var(--ws-surface);
-  box-shadow: var(--ws-shadow-3), 0 0 0 1px var(--ws-outline-variant);
   z-index: 20;
-}
-.hg-mb-sample.is-win .hg-mb-drop {
-  border-radius: 6px;
-}
-.hg-mb-drop li[role='separator'] {
-  height: 1px;
-  margin: 5px 8px;
-  background: var(--ws-divider);
-}
-.hg-mb-drop button {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  width: 100%;
-  min-height: 24px;
-  padding: 2px 10px;
-  border-radius: 4px;
-  text-align: left;
-}
-.hg-mb-drop button:hover:not(:disabled),
-.hg-mb-drop button:focus-visible {
-  background: var(--ws-primary);
-  color: var(--ws-on-primary);
-  outline: 0;
-}
-.hg-mb-drop button:disabled {
-  opacity: var(--ws-opacity-disabled);
-}
-.hg-mb-drop kbd {
-  font: inherit;
-  color: inherit;
-  opacity: 0.7;
+  width: max-content;
+  min-width: 220px;
 }
 .hg-mb-body {
   display: flex;

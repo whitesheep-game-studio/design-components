@@ -330,7 +330,7 @@ export function WorkflowBuilder({ thumb = false }: P = {}) {
             <div className="bz-step" data-kind={f.kind} data-lack={!f.text || undefined}>
               <i aria-hidden="true"><Icon name={f.kind === '언제' ? 'bolt' : f.kind === '조건' ? 'question_mark' : 'task_alt'} size={20} /></i>
               <label><span>{i + 1}단계 · {f.kind}</span>
-                <select className="wc-input" value={f.text} aria-invalid={!f.text || undefined} onChange={(e) => change(flow.map((x) => (x === f ? { ...x, text: e.target.value } : x)), '')}>{!f.text && <option value="">고르기</option>}{f.opts.map((o) => <option key={o}>{o}</option>)}</select>
+                <select className="ws-select" value={f.text} aria-invalid={!f.text || undefined} onChange={(e) => change(flow.map((x) => (x === f ? { ...x, text: e.target.value } : x)), '')}>{!f.text && <option value="">고르기</option>}{f.opts.map((o) => <option key={o}>{o}</option>)}</select>
               </label>
               {i > 0 && <span className="bz-tools">
                 <button className="wc-icon-btn" aria-label={`${i + 1}단계 위로`} disabled={i === 1} onClick={() => move(i, -1)}><Icon name="arrow_upward" size={20} /></button>
@@ -451,7 +451,7 @@ export function CommandPalette({ thumb = false }: P = {}) {
             : <>
               <div className="bz-type"><Icon name="search" size={22} /><input role="combobox" aria-label="화면이나 명령" aria-expanded="true" aria-controls={`${id}l`} aria-activedescendant={list[at] ? `${id}${at}` : undefined} autoComplete="off" placeholder="이름이나 초성을 써 보세요" value={word} onChange={(e) => { setWord(e.target.value); setAt(0); }} onKeyDown={keys} /><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={20} /></button></div>
               <ul role="listbox" id={`${id}l`} aria-label={word ? '찾은 것' : '최근 쓴 것'}>
-                {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && <kbd>{c.key}</kbd>}</li>)}
+                {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && <kbd>{c.key}</kbd>}</li>)}
               </ul>
               <p className="wc-muted" role="status">{list.length ? (word ? `${list.length}개 찾았어요` : '최근 쓴 것') : '찾는 것이 없어요. 다른 말로 찾아보세요.'}</p>
             </>}
