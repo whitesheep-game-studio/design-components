@@ -3,13 +3,14 @@
 플랫폼별 동작 예제, 코드, AI 구현 명세를 제공하는 컴포넌트 카탈로그.
 
 - 공개 주소: https://whitesheep-game-studio.github.io/design-components/
-- 현재 Web 194개, Mobile 190개, Windows 135개, macOS 132개의 React 예제를 제공합니다. 목차는 네 플랫폼이 같은 컴포넌트(common/Toc.tsx, WSDS 0.3.4 Table of contents)를 씁니다. 플랫폼마다 맨 앞 「파운데이션」 묶음에 WSDS 0.2.0 토큰 킷과 아이콘 세트(Material Symbols 102개)가 있습니다. 이 중 98개는 WSDS 0.1.3~0.1.9 명세(Toast, Switch, Slider, Date picker, Snackbar, Filter chips, Data table, Text field, Breadcrumb, Pagination, Badge, Skeleton, 설정 템플릿, Context menu, File upload, Rating, OTP, Tree view 등)를 따릅니다. 모바일에는 다이내믹 아일랜드 4종과 폴더블(아이폰 듀오·갤럭시 폴드) 2종이, 웹에는 번외 터미널 스타일 4종이 있습니다.
+- 현재 Web 226개, Mobile 222개, Windows 167개, macOS 164개의 React 예제를 제공합니다. 목차는 네 플랫폼이 같은 컴포넌트(common/Toc.tsx, WSDS 0.3.4 Table of contents)를 씁니다. 플랫폼마다 맨 앞 「파운데이션」 묶음에 WSDS 0.2.0 토큰 킷과 아이콘 세트(Material Symbols 102개)가 있습니다. 이 중 98개는 WSDS 0.1.3~0.1.9 명세(Toast, Switch, Slider, Date picker, Snackbar, Filter chips, Data table, Text field, Breadcrumb, Pagination, Badge, Skeleton, 설정 템플릿, Context menu, File upload, Rating, OTP, Tree view 등)를 따릅니다. 모바일에는 다이내믹 아일랜드 4종과 폴더블(아이폰 듀오·갤럭시 폴드) 2종이, 웹에는 번외 터미널 스타일 4종이 있습니다.
 - Web과 Mobile의 「화면 템플릿」 묶음에는 화면 8종(홈·목록·상세·검색·폼·온보딩·구매·통계)이 있습니다. 화면마다 상태(로딩·빈 상태·오류)를 바꾸고 나쁜 예와 비교할 수 있습니다.
 - 네 플랫폼의 「일정 · 학습 · 소통」 묶음(14종)과 Web·Mobile의 「게임 화면」 묶음(10종)은 WSDS 1.2.0 명세를 따릅니다.
 - 네 플랫폼의 「업무 · 상거래」 묶음(10종)과 Web·Mobile의 「학습 문제 · 게임 성장」 묶음(10종)은 WSDS 1.3.0 명세를 따릅니다.
 - 「소통 · 업무 화면」, 「대시보드」, 「생활 · 미디어」, 「게임 전투 · 상점」 묶음은 WSDS 1.4.0, 네 플랫폼의 「업무 시스템」 묶음(16종)은 WSDS 1.5.0 명세를 따릅니다.
 - 네 플랫폼의 「AI 기능」 묶음(16종)은 WSDS 1.6.0 명세를 따릅니다. 답과 자료는 미리 써 둔 예시이고 실제 모델을 부르지 않습니다.
 - Web·Mobile의 「유동 동작 · 초점 구성」 묶음(4종)은 WSDS 1.7.0 패턴을 따릅니다. 끌기·스프링·관성 계산은 `src/kit/common/physics.ts` 한 곳에 있고 모바일 바텀시트도 같은 것을 씁니다.
+- 네 플랫폼의 「장소 · 예약 · 배송」 묶음(8종)과 「결제 · 구독 · 계정」 묶음(8종)은 WSDS 1.9.0 명세를 따릅니다. 장소·카드·금액·사람은 예시이고 실제로 결제하거나 위치를 읽지 않습니다.
 - 모바일 앱 셸 7개 화면에서는 React와 Flutter 구현을 모두 실행할 수 있습니다.
 - [카탈로그 구조와 내보내기](docs/catalog-expansion.md)
 

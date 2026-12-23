@@ -238,6 +238,10 @@ export function App() {
                     ['battle', '게임 전투·상점'],
                     ['biz', '업무 시스템'],
                     ['ai', 'AI 기능'],
+                    ['place', '장소·예약·배송'],
+                    ['billing', '결제·구독·계정'],
+                    ['finance', '회계·금융'],
+                    ['exam', '시험·자격증 학습'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

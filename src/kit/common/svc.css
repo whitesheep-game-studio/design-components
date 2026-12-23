@@ -1,0 +1,131 @@
+/* WSDS 1.9.0 장소·예약·배송, 결제·구독·계정 16종. 바탕은 ai.css 의 .wc.ai 를 함께 쓴다. */
+.ai-answer > .ai-mark { justify-self: start; }
+.ai-mark:is([data-state='on']) { color: var(--ws-success); }
+.ai-mark:is([data-state='fail'], [data-state='end']) { color: var(--ws-danger); }
+.wc .wc-btn.sv-danger { color: var(--ws-danger); }
+.sv-bad { display: flex !important; align-items: center; gap: 4px; }
+.wc.ai small.sv-bad { color: var(--ws-danger); font-weight: 600; }
+.sv-good { color: var(--ws-success); }
+.wc.ai fieldset > legend { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+
+/* 고르는 줄 */
+.wc .sv-picks { display: grid; gap: 8px; }
+.sv-pick { border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.sv-pick[data-on] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc .sv-pick > label { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; cursor: pointer; }
+.sv-pick b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+.sv-pick[data-off] > label { cursor: default; }
+.sv-pick[data-off] :is(b, .sv-end) { color: var(--ws-on-variant); }
+.sv-end { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sv-acts, .sv-ask { padding: 0 12px 12px 48px; }
+
+/* 장소 */
+.sv-place { display: flex; align-items: center; gap: 12px; }
+.sv-mark { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.wc .sv-hours { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; text-align: left; }
+.wc.ai .sv-week { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 4px 0 4px 28px; }
+.wc.ai .sv-week[hidden] { display: none; }
+.sv-week > div { display: grid; grid-template-columns: 110px 1fr; min-height: 28px; align-items: center; }
+.sv-week > [data-now] :is(dt, dd) { color: var(--ws-on); font-weight: 700; }
+
+/* 주소 */
+.sv-find { display: flex; gap: 8px; }
+.sv-find .wc-btn { flex: none; }
+.sv-rows li { border-bottom: 1px solid var(--ws-outline-variant); }
+.wc .sv-rows button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px; text-align: left; }
+.wc .sv-rows button:hover { background: var(--ws-surface-high); }
+.sv-rows b { font-weight: 600; }
+.sv-picked { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sv-picked > .ai-grow { flex-basis: 200px; }
+.ai-field > .wc-btn { justify-self: start; }
+
+/* 길, 도착 */
+.wc .sv-ways { display: flex; flex-flow: row wrap; gap: 8px; }
+.sv-route i { width: 32px; height: 32px; }
+.ai-steps.sv-route li { min-height: 64px; }
+.ai-steps.sv-route li:not(:last-child)::before { top: 34px; left: 15px; }
+.sv-route li[data-state='now'] b { font-size: 18px; }
+.sv-no { display: grid; flex: none; place-items: center; min-width: 52px; height: 32px; padding: 0 8px; border-radius: 8px; background: var(--ws-surface-high); font-variant-numeric: tabular-nums; }
+.sv-bus strong { flex: none; font-size: 17px; font-variant-numeric: tabular-nums; }
+.sv-bus strong[data-soon] { color: var(--ws-success); }
+.sv-bus li[data-off] :is(b, strong) { color: var(--ws-on-variant); font-weight: 500; }
+.wc.ai .sv-low { display: flex; align-items: center; gap: 4px; }
+
+/* 예약 */
+.sv-count { display: flex; align-items: center; gap: 12px; }
+.sv-count b { min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
+.wc .sv-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 480px; }
+.wc .sv-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+:is(.sv-days, .sv-times) > legend { grid-column: 1 / -1; }
+.wc :is(.sv-days, .sv-times) > label { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 60px; padding: 6px 4px; border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); text-align: center; cursor: pointer; }
+.wc .sv-days > label { min-height: 76px; }
+.wc :is(.sv-days, .sv-times) > label[data-on] { background: var(--ws-selected); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc :is(.sv-days, .sv-times) > label[data-off] { background: none; color: var(--ws-on-variant); cursor: default; }
+.sv-times [data-off] b { font-weight: 400; text-decoration: line-through; }
+:is(.sv-days, .sv-times) > label:has(:focus-visible) { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+
+/* 표 */
+.sv-pass { width: 100%; max-width: 380px; align-self: center; overflow: hidden; border-radius: 20px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.sv-pass > header { display: grid; justify-items: start; gap: 6px; padding: 20px 20px 12px; }
+.wc .sv-pass > dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px 20px; }
+.sv-pass dt { color: var(--ws-on-variant); font-size: 13px; }
+.sv-pass dd { font-weight: 600; }
+.sv-pass del { color: var(--ws-on-variant); font-weight: 400; }
+.sv-stub { display: grid; justify-items: center; gap: 8px; padding: 20px; border-top: 2px dashed var(--ws-outline); font-size: 18px; letter-spacing: 0.06em; }
+.sv-stub p { font-size: 15px; letter-spacing: 0; text-align: center; }
+.sv-code { width: 160px; height: 160px; border-radius: 8px; }
+.sv-stub[data-bright] { background: #fff; color: #000; }
+.sv-stub[data-bright] .sv-code { width: 240px; height: 240px; }
+.sv-pass[data-used] h3 { color: var(--ws-on-variant); }
+.sv-pages { justify-content: center; }
+
+/* 대기 */
+.sv-queue { display: grid; justify-items: center; gap: 8px; padding: 28px 20px; border-radius: var(--wc-card-r); background: var(--ws-surface-high); text-align: center; }
+.sv-queue strong { font-size: 34px; line-height: 1.25; }
+.sv-queue .ai-meter { width: 100%; max-width: 320px; margin-top: 8px; }
+.sv-queue[data-state='near'] { box-shadow: inset 0 0 0 2px var(--ws-outline); }
+.sv-queue[data-state='called'] { background: var(--ws-primary); color: var(--ws-on-primary); }
+.sv-queue:is([data-state='in'], [data-state='off']) strong { font-size: 22px; }
+
+/* 돈 */
+.wc.ai .sv-sum { display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+.sv-sum > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.wc.ai .sv-sum small { display: inline; }
+.sv-sum > [data-cut] { color: var(--ws-success); }
+.sv-sum > [data-total] { padding-top: 12px; border-top: 1px solid var(--ws-outline-variant); font-size: 18px; font-weight: 700; }
+.sv-code-on { background: var(--ws-surface); }
+.wc .wc-btn[aria-disabled] { opacity: 0.6; cursor: default; }
+.wc .wc-btn.is-wide { align-self: stretch; }
+.sv-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.sv-two li { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.sv-two section:first-child .ws-icon { color: var(--ws-danger); }
+.sv-two section:last-child .ws-icon { color: var(--ws-success); }
+.sv-same { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; }
+
+/* 표로 된 내역과 알림 */
+.sv-bills, .sv-bell { width: 100%; border-collapse: collapse; font-size: 15px; }
+:is(.sv-bills, .sv-bell) :is(th, td) { padding: 8px; border-bottom: 1px solid var(--ws-outline-variant); text-align: left; font-weight: 400; }
+:is(.sv-bills, .sv-bell) thead th { color: var(--ws-on-variant); font-size: 13px; }
+.sv-bills :is(td, thead th):nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-bills :is(td, thead th):last-child { text-align: right; }
+.sv-bills td > b { font-weight: 600; }
+.sv-bills [data-state='fail'] td > b { color: var(--ws-danger); }
+.sv-bills [data-state='back'] td:nth-child(3) { color: var(--ws-on-variant); text-decoration: line-through; }
+.sv-bell tbody th { font-weight: 600; }
+.sv-bell :is(td, thead th:not(:first-child)) { width: 64px; padding: 4px; text-align: center; }
+.wc .sv-bell label { display: grid; place-items: center; width: 48px; height: 48px; margin: auto; cursor: pointer; }
+.wc .sv-quiet { display: flex; align-items: center; gap: 12px; }
+.ai-pill[data-bad] { background: none; box-shadow: inset 0 0 0 1px var(--ws-danger); }
+.ai-pill[data-bad] > .ws-icon, .wc.ai .ai-pill[data-bad] small { color: var(--ws-danger); }
+.wc.ai .ai-pill[data-bad] small { line-height: 1.2; }
+
+@container (max-width: 560px) {
+  .sv-bills thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sv-bills tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+  .sv-bills :is(tbody th, td) { padding: 2px 0; border: 0; }
+  .sv-bills tbody th { color: var(--ws-on-variant); font-size: 13px; grid-column: 1; }
+  .sv-bills td:nth-child(2) { grid-column: 1; grid-row: 2; font-weight: 600; }
+  .sv-bills td:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .sv-bills td:nth-child(4) { grid-column: 1; grid-row: 3; }
+  .sv-bills td:last-child { grid-column: 2; grid-row: 3; align-self: center; }
+}
