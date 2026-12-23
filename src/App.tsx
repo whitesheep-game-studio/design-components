@@ -246,6 +246,10 @@ export function App() {
                     ['stock', '재고·창고'],
                     ['support', '고객 상담'],
                     ['health', '건강·운동'],
+                    ['travel', '여행·숙박'],
+                    ['food', '음식 주문·배달'],
+                    ['estate', '부동산'],
+                    ['community', '커뮤니티 운영'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
