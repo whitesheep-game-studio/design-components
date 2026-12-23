@@ -9,7 +9,7 @@ const open = async (page: import('@playwright/test').Page, id: string, platform 
 test('kanban moves a card without dragging, warns over the limit and undoes', async ({ page }) => {
   const v = await open(page, 'kanban-board');
   await v.getByLabel('문제 50개 검수 옮기기').selectOption({ label: '하는 중' });
-  await expect(v.getByRole('status')).toHaveText('문제 50개 검수, 하는 중(으)로 이동');
+  await expect(v.getByRole('status')).toHaveText('문제 50개 검수, 하는 중으로 이동');
   await expect(v.getByLabel('문제 50개 검수 옮기기')).toBeFocused();
   await expect(v.getByText('정한 개수를 넘었어요.')).toBeVisible();
   await v.getByRole('button', { name: '되돌리기' }).click();
@@ -127,7 +127,7 @@ test('cloze fills in order, gives words back and shows the answer', async ({ pag
   await v.getByRole('button', { name: '빈칸 1, 먹는다' }).click();
   await v.getByRole('button', { name: '따뜻한' }).click();
   await v.getByRole('button', { name: '확인' }).click();
-  await expect(v.getByRole('status')).toHaveText('빈칸 2이 남았어요.');
+  await expect(v.getByRole('status')).toHaveText('빈칸 2가 남았어요.');
   await v.getByRole('button', { name: '먹는다' }).click();
   await v.getByRole('button', { name: '확인' }).click();
   await expect(v.getByRole('button', { name: '빈칸 2, 먹는다, 틀림, 정답 마신다' })).toBeVisible();

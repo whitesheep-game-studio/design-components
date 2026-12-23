@@ -122,12 +122,13 @@
 .wc.cm-compose { gap: 0; }
 .cm-compose > h3 { padding-bottom: 8px; }
 .cm-to, .wc .cm-line { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--ws-outline-variant); }
+.cm-to { align-items: flex-start; } .wc .cm-to > label { display: flex; align-items: center; min-height: 52px; } .wm .wc .cm-to > label { min-height: 56px; }
 .wc .cm-to > label, .wc .cm-line { color: var(--ws-on-variant); font-size: 14px; white-space: nowrap; }
 .cm-to > div { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; padding: 4px 0; }
 .cm-to span, .cm-chip { display: inline-flex; align-items: center; gap: 4px; padding-left: 12px; border-radius: var(--ws-radius-full); background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-size: 14px; }
 .wc :is(.cm-to span, .cm-chip) button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .wm .wc :is(.cm-to span, .cm-chip) button { width: 48px; height: 48px; }
-.cm-to input, .cm-line input { flex: 1; min-width: 80px; min-height: 44px; border: 0; background: none; color: var(--ws-on); font: inherit; font-size: 16px; }
+.cm-to input, .cm-line input { flex: 1; min-width: 80px; min-height: 48px; border: 0; background: none; color: var(--ws-on); font: inherit; font-size: 16px; }
 .cm-compose textarea { width: 100%; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.6; resize: vertical; }
 .cm-compose .cm-file { margin-bottom: 12px; }
 .cm-ask { display: grid; gap: 8px; padding: 16px; border-radius: var(--ws-radius-md); background: var(--ws-warning-container); color: var(--ws-on-warning-container); }
@@ -194,6 +195,7 @@
 .wc.cm .cm-block > .wc-icon-btn { width: 40px; color: var(--ws-on-variant); }
 .wm .wc.cm .cm-block > .wc-icon-btn { width: 48px; }
 .cm-block > textarea { flex: 1; min-width: 0; field-sizing: content; padding: 8px; border: 0; border-radius: var(--ws-radius-xs); background: none; color: inherit; font: inherit; line-height: 1.6; resize: none; }
+.wm .cm-block > textarea { min-height: 48px; padding-block: 11px; }
 .cm-block[data-kind='head'] > textarea { font-size: 24px; font-weight: 700; }
 .cm-block[data-kind='quote'] > textarea { border-left: 3px solid var(--ws-primary); border-radius: 0; padding-left: 16px; }
 .cm-block[data-done] > textarea { color: var(--ws-on-variant); text-decoration: line-through; }

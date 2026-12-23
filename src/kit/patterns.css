@@ -55,6 +55,9 @@
   color: var(--ws-on);
   max-width: 100%;
 }
+.ws-pattern label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 24px; }
+.wm .ws-pattern label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 48px; }
+.wm .ws-pattern button { min-width: 48px; }
 .ws-pattern label {
   display: flex;
   align-items: center;
@@ -80,6 +83,8 @@
   color: var(--ws-on-primary);
   border-color: transparent;
 }
+.ws-pattern button.primary.danger { background: var(--ws-danger); color: var(--ws-on-danger); }
+.ws-pattern button.danger-text { color: var(--ws-danger); border-color: currentColor; }
 .ws-pattern :is(.tag, mark) {
   border-radius: var(--ws-radius-full);
   background: var(--ws-primary-container);

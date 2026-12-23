@@ -2,5 +2,5 @@ import { EditMenu } from '../common/Hig';
 
 /** WSDS 0.3.2 명세의 mobile 예제. 동작은 common/Hig.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
-  return <EditMenu thumb={thumb} />;
+  return <EditMenu thumb={thumb} touch />;
 }

@@ -1026,7 +1026,7 @@
   justify-content: center;
   align-items: center;
   height: 24px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: var(--ws-weight-semibold);
   color: var(--ws-on-variant);
   box-shadow: inset 0 -1px 0 var(--ws-hairline);
@@ -1172,3 +1172,8 @@
 .hg-panel-body input[type='range'] {
   accent-color: var(--ws-primary);
 }
+
+/* 모바일 누르는 영역 48 (나머지는 common.css 의 누르는 영역 규칙) */
+.wm .hg-sentence { row-gap: 14px; }
+.wm .hg-search-box input { min-height: 48px; }
+.wm .hg-token.is-add { min-height: 48px; }

@@ -112,20 +112,20 @@ export function OrgChart(_: P = {}) {
   const at = DEPTS.find((x) => x.dept.id === pick)!;
   const go = (x: { dept: Dept; path: Dept[] }) => { setOpen([...new Set([...open, ...x.path.map((p) => p.id)])]); setPick(x.dept.id); };
   const keys = (e: KeyboardEvent<HTMLUListElement>) => {
-    const me = DEPTS.find((x) => x.dept.id === (document.activeElement as HTMLElement)?.dataset.dept);
+    const me = DEPTS.find((x) => x.dept.id === (document.activeElement as HTMLElement)?.closest<HTMLElement>('[data-dept]')?.dataset.dept);
     if (!me) return;
     const focus = (id?: string) => id && requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-dept="${id}"]`)?.focus());
     const isOpen = open.includes(me.dept.id);
     if (e.key === 'ArrowRight' && me.dept.kids) { e.preventDefault(); if (isOpen) focus(me.dept.kids[0].id); else setOpen([...open, me.dept.id]); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (isOpen && me.dept.kids) setOpen(open.filter((x) => x !== me.dept.id)); else focus(me.path[me.path.length - 1]?.id); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(me.dept.id); }
-    else rovingKeyDown(e, { selector: '[role="treeitem"] > [data-dept]', orientation: 'vertical', loop: false });
+    else rovingKeyDown(e, { selector: '[role="treeitem"]', orientation: 'vertical', loop: false });
   };
   const node = (d: Dept, level: number): ReactNode => {
     const isOpen = open.includes(d.id);
     return (
-      <li key={d.id} role="treeitem" aria-level={level} aria-expanded={d.kids ? isOpen : undefined} aria-selected={pick === d.id} aria-label={`${d.name}, ${d.head}, ${count(d)}명`}>
-        <div className="bz-dept" data-dept={d.id} tabIndex={pick === d.id ? 0 : -1} onClick={() => setPick(d.id)}>
+      <li key={d.id} role="treeitem" data-dept={d.id} tabIndex={pick === d.id ? 0 : -1} aria-level={level} aria-expanded={d.kids ? isOpen : undefined} aria-selected={pick === d.id} aria-label={`${d.name}, ${d.head}, ${count(d)}명`}>
+        <div className="bz-dept" onClick={() => setPick(d.id)}>
           <span><b>{d.name}</b><small>{d.head} · {count(d)}명</small></span>
           {d.kids && <button className="wc-icon-btn" tabIndex={-1} aria-label={`${d.name} ${isOpen ? '접기' : '펼치기'}`} onClick={(e) => { e.stopPropagation(); setOpen(isOpen ? open.filter((x) => x !== d.id) : [...open, d.id]); }}><Icon name={isOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={20} /></button>}
         </div>
@@ -405,7 +405,7 @@ export function VersionCompare(_: P = {}) {
 /* ── 명령 찾기 ── */
 
 const COMMANDS: { name: string; group: string; icon: IconName; key?: string; ask?: boolean }[] = [
-  { name: '새 견적서 쓰기', group: '명령', icon: 'add', key: 'Ctrl N' },
+  { name: '새 견적서 쓰기', group: '명령', icon: 'add', key: 'N' },
   { name: '전표 찾기', group: '화면', icon: 'receipt' },
   { name: '결재 문서함', group: '화면', icon: 'inbox' },
   { name: '회의실 예약', group: '화면', icon: 'calendar_month' },
@@ -417,7 +417,8 @@ const initials = (s: string) => [...s].map((c) => { const n = c.charCodeAt(0) - 
 const hits = (word: string) => { const w = word.replace(/\s/g, '').toLowerCase(); return COMMANDS.filter((c) => { const n = c.name.replace(/\s/g, '').toLowerCase(); return n.includes(w) || initials(n).includes(w); }); };
 
 /** Ctrl/⌘+K 와 단추로 연다. 초성으로도 찾는다. 지우는 명령은 한 번 묻는다. */
-export function CommandPalette({ thumb = false }: P = {}) {
+export function CommandPalette({ thumb = false, keyStyle = 'ctrl' }: P & { keyStyle?: 'ctrl' | 'mac' | 'none' } = {}) {
+  const shortcut = (k: string) => (keyStyle === 'none' ? null : <kbd>{keyStyle === 'mac' ? '⌘' : 'Ctrl '}{k}</kbd>);
   const [open, setOpen] = useState(thumb);
   const [word, setWord] = useState('');
   const [at, setAt] = useState(0);
@@ -442,7 +443,7 @@ export function CommandPalette({ thumb = false }: P = {}) {
   };
   return (
     <div className="wc bz bz-cmd" onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen(true); } }}>
-      <button className="bz-open" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="search" size={20} /><span>화면이나 명령 찾기</span><kbd>Ctrl K</kbd></button>
+      <button className="bz-open" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="search" size={20} /><span>화면이나 명령 찾기</span>{shortcut('K')}</button>
       <span className="wc-muted" role="status">{say}</span>
       {open && <div className="bz-veil" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
         <div className="bz-palette" role="dialog" aria-modal="true" aria-label="명령 찾기" ref={overlay.ref} onKeyDown={overlay.onKeyDown}>
@@ -451,7 +452,7 @@ export function CommandPalette({ thumb = false }: P = {}) {
             : <>
               <div className="bz-type"><Icon name="search" size={22} /><input role="combobox" aria-label="화면이나 명령" aria-expanded="true" aria-controls={`${id}l`} aria-activedescendant={list[at] ? `${id}${at}` : undefined} autoComplete="off" placeholder="이름이나 초성을 써 보세요" value={word} onChange={(e) => { setWord(e.target.value); setAt(0); }} onKeyDown={keys} /><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={20} /></button></div>
               <ul role="listbox" id={`${id}l`} aria-label={word ? '찾은 것' : '최근 쓴 것'}>
-                {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && <kbd>{c.key}</kbd>}</li>)}
+                {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && shortcut(c.key)}</li>)}
               </ul>
               <p className="wc-muted" role="status">{list.length ? (word ? `${list.length}개 찾았어요` : '최근 쓴 것') : '찾는 것이 없어요. 다른 말로 찾아보세요.'}</p>
             </>}

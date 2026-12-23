@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import './Terminal.css';
 
@@ -155,10 +155,11 @@ const TOOLS = [
 
 /** 1px 간격 머리카락 격자. 칸 전체가 링크가 되면 칸이 누르기 영역이다. */
 export function Tools() {
+  const headingId = useId();
   return (
-    <section className="wt-sec" id="wt-tools" aria-labelledby="wt-tools-h">
+    <section className="wt-sec" id="wt-tools" aria-labelledby={headingId}>
       <div className="wt-sec-h">
-        <h2 id="wt-tools-h">
+        <h2 id={headingId}>
           tools — <span className="grn">small, sharp, local.</span>
         </h2>
         <span className="wt-stat">
@@ -217,13 +218,14 @@ const LOG: Record<string, { date: string; title: string; code: string; body: str
 
 /** 연도 레일 + 날짜·제목·본문·파일 링크. 비어 있는 연도는 지어내지 않고 비었다고 말한다. */
 export function Changelog() {
+  const headingId = useId();
   const years = ['2026', '2025'];
   const [year, setYear] = useState(years[0]);
   const items = LOG[year];
   return (
-    <section className="wt-sec" id="wt-changelog" aria-labelledby="wt-log-h">
+    <section className="wt-sec" id="wt-changelog" aria-labelledby={headingId}>
       <div className="wt-sec-h">
-        <h2 id="wt-log-h">
+        <h2 id={headingId}>
           changelog — <span className="amb">things we shipped.</span>
         </h2>
         <span className="wt-stat">
@@ -274,10 +276,11 @@ const PEOPLE = [
   { name: 'gale', role: 'qa · a11y', bio: 'turns on 200% text and reduced motion before reading your PR.', key: '24BD 8E61 F390 1C7D', tone: 'is-dim' },
 ];
 export function People() {
+  const headingId = useId();
   return (
-    <section className="wt-sec" id="wt-team" aria-labelledby="wt-team-h">
+    <section className="wt-sec" id="wt-team" aria-labelledby={headingId}>
       <div className="wt-sec-h">
-        <h2 id="wt-team-h">
+        <h2 id={headingId}>
           team — <span className="grn">@four_humans</span>
         </h2>
         <span className="wt-stat">
@@ -308,12 +311,13 @@ export function People() {
 }
 
 export function End() {
+  const headingId = useId();
   return (
-    <section className="wt-end" aria-labelledby="wt-end-h">
+    <section className="wt-end" aria-labelledby={headingId}>
       <pre className="wt-art" aria-hidden="true">
         {'-----  end of file  -----\n[########################]'}
       </pre>
-      <h2 id="wt-end-h">
+      <h2 id={headingId}>
         found a bad token? <span className="grn">open an issue.</span>
       </h2>
       <p className="wt-p">or send a patch with the contrast numbers. either way: thanks for reading this far.</p>

@@ -3,6 +3,8 @@ import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
 import './common.css';
 import './hig.css';
+import { josa } from './josa';
+import { useOverlay } from '../a11y';
 
 /*
  * WSDS 0.3.2 명세(Popover, Chart, Gauge, Share sheet, Edit menu, Menu bar, Image view, Color picker, Widget, Notification)의 공통 예제.
@@ -227,12 +229,13 @@ export function ShareSheet({ thumb = false, native = true }: { thumb?: boolean; 
     btn.current?.focus();
     if (msg) show(msg);
   };
+  const sheet = useOverlay<HTMLDivElement>(open && !thumb, () => close(), { trap: native });
   const people = ['민지', '하루', '소라', '지훈'];
   const apps: { name: string; icon: 'chat' | 'mail' | 'link' | 'download' }[] = [
     { name: '메시지', icon: 'chat' }, { name: '메일', icon: 'mail' }, { name: '메모', icon: 'download' },
   ];
   return (
-    <div className={`wc hg-share-sample${native ? ' is-native' : ''}`} onKeyDown={(e) => e.key === 'Escape' && open && close()}>
+    <div className={`wc hg-share-sample${native ? ' is-native' : ''}`} >
       <div className="hg-appbar">
         <strong>단어장 · N3 동사</strong>
         <button ref={btn} className="hg-icon-btn" aria-label="공유" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="ios_share" size={22} /></button>
@@ -245,7 +248,7 @@ export function ShareSheet({ thumb = false, native = true }: { thumb?: boolean; 
       {open && (
         <>
           {native && <div className="hg-scrim" onClick={() => close()} />}
-          <div className={native ? 'hg-sheet' : 'hg-pop is-share'} role="dialog" aria-label="공유">
+          <div className={native ? 'hg-sheet' : 'hg-pop is-share'} role="dialog" aria-modal={native || undefined} aria-label="공유" ref={sheet.ref} onKeyDown={sheet.onKeyDown}>
             <div className="hg-share-preview">
               <span className="hg-thumb" aria-hidden="true" />
               <div><strong>단어장 · N3 동사</strong><p className="wc-muted">32개 단어 · 링크</p></div>
@@ -257,7 +260,7 @@ export function ShareSheet({ thumb = false, native = true }: { thumb?: boolean; 
               </div>
             )}
             <div className="hg-share-row" aria-label="앱">
-              {apps.map((a) => <button key={a.name} className="hg-share-app" onClick={() => close(`${a.name}(으)로 보냈어요`)}><span className="hg-app-icon" aria-hidden="true"><Icon name={a.icon} size={22} /></span>{a.name}</button>)}
+              {apps.map((a) => <button key={a.name} className="hg-share-app" onClick={() => close(`${josa(a.name, '으로/로')} 보냈어요`)}><span className="hg-app-icon" aria-hidden="true"><Icon name={a.icon} size={22} /></span>{a.name}</button>)}
             </div>
             <ul className="wc-card is-list hg-share-actions">
               <li><button className="wc-menu-item" onClick={() => close('링크를 복사했어요')}>링크 복사 <Icon name="content_copy" size={18} /></button></li>
@@ -276,7 +279,7 @@ export function ShareSheet({ thumb = false, native = true }: { thumb?: boolean; 
 const SENTENCE = ['桜', 'が', '咲く', '季節', 'に', '会いましょう', '。'];
 
 /** 편집할 수 없는 예문도 선택·복사한다. 앱 명령(단어장에 추가)은 복사 옆에 짧게. */
-export function EditMenu({ thumb = false, vertical = false }: { thumb?: boolean; vertical?: boolean } = {}) {
+export function EditMenu({ thumb = false, vertical = false, touch = false, mac = false }: { thumb?: boolean; vertical?: boolean; touch?: boolean; mac?: boolean } = {}) {
   const [sel, setSel] = useState<number | null>(thumb ? 0 : null);
   const [toast, show] = useToast();
   const word = sel === null ? '' : SENTENCE[sel];
@@ -284,7 +287,7 @@ export function EditMenu({ thumb = false, vertical = false }: { thumb?: boolean;
     setSel(null);
     show(msg);
   };
-  const items: [string, string][] = [['복사', `"${word}"을(를) 복사했어요`], ['찾아보기', `"${word}" 뜻을 열었어요`], ['번역', '번역을 열었어요'], ['단어장에 추가', `"${word}"을(를) 단어장에 넣었어요`]];
+  const items: [string, string][] = [['복사', `복사했어요: ${word}`], ['찾아보기', `"${word}" 뜻을 열었어요`], ['번역', '번역을 열었어요'], ['단어장에 추가', `단어장에 넣었어요: ${word}`]];
   return (
     <div className="wc hg-edit-sample" onKeyDown={(e) => e.key === 'Escape' && setSel(null)}>
       <p className="wc-muted">{vertical ? '단어에서 오른쪽 클릭하거나 선택 후 메뉴 키를 누르세요.' : '단어를 길게 눌러 선택하세요(예제는 탭).'}</p>
@@ -300,7 +303,7 @@ export function EditMenu({ thumb = false, vertical = false }: { thumb?: boolean;
           </span>
         ))}
       </div>
-      <p className="wc-muted">⌘C·Ctrl+C는 메뉴 없이도 동작한다. 같은 요소에 컨텍스트 메뉴를 함께 두지 않는다.</p>
+      <p className="wc-muted">{!touch && `${mac ? '⌘C는' : 'Ctrl+C는'} 메뉴 없이도 동작한다. `}같은 요소에 컨텍스트 메뉴를 함께 두지 않는다.</p>
       <Toast text={toast} />
     </div>
   );
@@ -437,6 +440,7 @@ const SWATCHES = [
 /** 견본 묶음은 radio 처럼. 선택은 고리 + 체크(색만으로 구분 안 함), 이름 라벨, 화살표 이동. */
 export function ColorPicker(_: { thumb?: boolean } = {}) {
   const [i, setI] = useState(0);
+  const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent) => {
     const n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
@@ -449,8 +453,8 @@ export function ColorPicker(_: { thumb?: boolean } = {}) {
   return (
     <div className="wc hg-color-sample">
       <div className="wc-card hg-color-card">
-        <strong id="hg-color-l">강조 색</strong>
-        <div className="hg-swatches" role="radiogroup" aria-labelledby="hg-color-l" onKeyDown={onKey}>
+        <strong id={id}>강조 색</strong>
+        <div className="hg-swatches" role="radiogroup" aria-labelledby={id} onKeyDown={onKey}>
           {SWATCHES.map(([name, hex], k) => (
             <button key={name} ref={(el) => {
               refs.current[k] = el;
@@ -678,7 +682,7 @@ export function SearchScope({ thumb = false }: { thumb?: boolean } = {}) {
             </ul>
           ) : (
             <div className="wc-card hg-noresult">
-              <p>“{term}”을(를) {scope}{token ? `·${token}` : ''}에서 찾지 못했어요.</p>
+              <p>{scope}{token ? `·${token}` : ''}에서 찾지 못했어요: {term}</p>
               <p className="wc-muted">철자를 확인하거나 범위를 넓혀 보세요.</p>
               {(scope !== '전체' || token) && <button className="wc-btn is-tonal" onClick={() => (setScope('전체'), setToken(null))}>전체에서 찾기</button>}
             </div>

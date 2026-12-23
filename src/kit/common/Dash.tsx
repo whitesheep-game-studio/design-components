@@ -180,7 +180,7 @@ function Funnel({ steps, unit = '명' }: { steps: typeof STEPS; unit?: string })
           return <li key={s.name}><button aria-pressed={at === i} onClick={() => setAt(i)}><span>{s.name}{i === worst && <em>가장 많이 빠짐</em>}</span><b>{num(s.n)}{unit}</b><i aria-hidden="true"><u style={{ width: `${(s.n / steps[0].n) * 100}%` }} /></i><small>{i ? `앞 단계의 ${rate}%` : '처음'}</small></button></li>;
         })}
       </ol>
-      <p className="ds-why" role="status">{at ? <><b>{num(steps[at - 1].n - steps[at].n)}{unit}이 {steps[at].name} 전에 나갔어요.</b> {steps[at].why}</> : '첫 단계를 100%로 봐요.'}</p>
+      <p className="ds-why" role="status">{at ? <><b>{josa(num(steps[at - 1].n - steps[at].n) + unit, '이/가')} {steps[at].name} 전에 나갔어요.</b> {steps[at].why}</> : '첫 단계를 100%로 봐요.'}</p>
     </>
   );
 }

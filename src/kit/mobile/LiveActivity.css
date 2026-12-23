@@ -55,6 +55,7 @@
 .la-bar i { display: block; height: 100%; border-radius: inherit; background: var(--la-accent); transition: width var(--la-speed) ease; }
 
 .la-root .la-hit { position: absolute; inset: 0; border-radius: inherit; }
+.la-root .la-hit::after { content: ''; position: absolute; top: 50%; right: 0; left: 0; height: max(100%, 48px); transform: translateY(-50%); }
 .la-root .la-hit:focus-visible { outline-offset: 3px; }
 .la-root .la-scrim { position: absolute; inset: 0; z-index: 9; cursor: default; }
 .la-status .la-island { z-index: 10; }
@@ -68,9 +69,9 @@
 .la-ex-title small { font-size: 13px; color: var(--la-on-2); }
 .la-ex-value { font-size: 30px; font-weight: 500; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; color: var(--la-accent); }
 .la-actions { display: flex; gap: 10px; }
-.la-root .la-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600; background: rgb(255 255 255 / 0.14); color: var(--la-on); }
+.la-root .la-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; border-radius: 24px; font-size: 15px; font-weight: 600; background: rgb(255 255 255 / 0.14); color: var(--la-on); }
 .la-root .la-pill.is-accent { background: var(--la-accent); color: var(--la-black); }
-.la-root .la-pill.is-round { flex: none; width: 44px; padding: 0; }
+.la-root .la-pill.is-round { flex: none; width: 48px; padding: 0; }
 
 /* 섬 아래 앱 화면(배경 역할) */
 .la-app { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 32px; }
@@ -81,7 +82,7 @@
 .la-app-card small, .la-note { color: var(--ws-on-variant); font-size: 14px; }
 .la-note { padding: 0 4px; line-height: 1.6; }
 .la-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-.la-root .la-chip { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 14px; }
+.la-root .la-chip { min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 14px; }
 .la-root .la-chip[aria-pressed='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); box-shadow: none; font-weight: 600; }
 
 /* 잠금 화면 */

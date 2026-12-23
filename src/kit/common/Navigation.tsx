@@ -129,7 +129,7 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
 }
 
 /** 자주 쓰지 않는 동작을 접어 둔다. 파괴적 동작은 맨 아래 구분. */
-export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
+export function Menu({ thumb = false, mac = false }: { thumb?: boolean; mac?: boolean } = {}) {
   const id = useId();
   const [open, setOpen] = useState(thumb);
   const [last, setLast] = useState('');
@@ -144,11 +144,11 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
     close();
   };
   const items: { label: string; key?: string; danger?: boolean; disabled?: boolean }[] = [
-    { label: '이름 바꾸기', key: 'F2' },
-    { label: '복제', key: 'Ctrl+D' },
+    { label: '이름 바꾸기', key: mac ? '↩' : 'F2' },
+    { label: '복제', key: mac ? '⌘D' : 'Ctrl+D' },
     { label: '공유 링크 복사' },
     { label: '보관함으로 이동', disabled: true },
-    { label: '삭제', key: 'Del', danger: true },
+    { label: '삭제', key: mac ? '⌘⌫' : 'Del', danger: true },
   ];
   return (
     <div className="wc wc-menu-sample">

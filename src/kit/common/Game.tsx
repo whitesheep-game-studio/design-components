@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown, useOverlay } from '../a11y';
 import './common.css';
 import './game.css';
+import { josa } from './josa';
 
 /*
  * WSDS 1.2.0 명세 가운데 게임 화면용 10종의 공통 예제.
@@ -84,7 +85,7 @@ export function InventoryGrid({ thumb = false }: P = {}) {
     const next = [...bag];
     [next[moving], next[i]] = [next[i], next[moving]];
     setBag(next);
-    setSay(`${bag[moving]?.name}을(를) ${i + 1}번 칸으로 옮겼어요.`);
+    setSay(`${josa(bag[moving]!.name, '을/를')} ${i + 1}번 칸으로 옮겼어요.`);
     setMoving(null);
   };
   return (
@@ -109,7 +110,7 @@ export function InventoryGrid({ thumb = false }: P = {}) {
           <>
             <b>{item.name}{item.rare && ' · 희귀 ★'}</b>
             <p>{moving !== null ? '놓을 칸을 골라 주세요.' : item.text}</p>
-            {!thumb && <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay(`${item.name}을(를) 사용했어요.`)}>사용</button><button className="wc-btn is-text" aria-pressed={moving !== null} onClick={() => setMoving(moving === null ? on : null)}>{moving === null ? '옮기기' : '취소'}</button></div>}
+            {!thumb && <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay(`${josa(item.name, '을/를')} 사용했어요.`)}>사용</button><button className="wc-btn is-text" aria-pressed={moving !== null} onClick={() => setMoving(moving === null ? on : null)}>{moving === null ? '옮기기' : '취소'}</button></div>}
           </>
         ) : <p className="wc-muted">빈 칸이에요.</p>}
       </div>
@@ -221,7 +222,7 @@ export function StageMap({ thumb = false }: P = {}) {
           return (
             <li key={x.n} data-state={state}>
               <button aria-current={state === 'now' ? 'step' : undefined} aria-disabled={state === 'lock' || undefined} aria-label={`${i + 1}단계 ${x.n}, ${state === 'clear' ? `끝냄, 별 ${x.s}개` : state === 'now' ? '지금 할 단계' : '잠김'}`}
-                onClick={() => setSay(state === 'lock' ? `${STAGES[i - 1].n}을(를) 끝내면 열려요.` : `${x.n} 단계를 시작해요.`)}>
+                onClick={() => setSay(state === 'lock' ? `${josa(STAGES[i - 1].n, '을/를')} 끝내면 열려요.` : `${x.n} 단계를 시작해요.`)}>
                 {state === 'lock' ? <Icon name="lock" size={22} /> : i + 1}
               </button>
               <span><b>{x.n}</b><small>{state === 'clear' ? '★'.repeat(x.s) + '☆'.repeat(3 - x.s) : state === 'now' ? '지금 여기' : '잠김'}</small></span>
@@ -242,6 +243,7 @@ export function RewardPopup({ thumb = false }: P = {}) {
   const [got, setGot] = useState(false);
   const close = useCallback(() => { setOpen(false); setGot(true); }, []);
   const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open, close);
+  const id = useId();
   return (
     <div className="wc gm gm-stagebox">
       <h3>숲 입구</h3>
@@ -249,10 +251,10 @@ export function RewardPopup({ thumb = false }: P = {}) {
       <button className="wc-btn is-filled" onClick={() => setOpen(true)}>보상 보기</button>
       {open && (
         <div className="gm-dim">
-          <div ref={ref} role="dialog" aria-modal="true" aria-label="스테이지 완료" aria-describedby="gm-reward" className="gm-reward" onKeyDown={onKeyDown}>
+          <div ref={ref} role="dialog" aria-modal="true" aria-label="스테이지 완료" aria-describedby={id} className="gm-reward" onKeyDown={onKeyDown}>
             <Icon name="trophy" size={48} filled />
             <h3>스테이지 완료!</h3>
-            <ul id="gm-reward" className="gm-plain">{REWARDS.map((r, i) => <li key={r.name} style={{ animationDelay: `${i * 150}ms` }}><Icon name={r.icon} size={32} filled /><span>{r.name}</span><b>{r.n}개</b></li>)}</ul>
+            <ul id={id} className="gm-plain">{REWARDS.map((r, i) => <li key={r.name} style={{ animationDelay: `${i * 150}ms` }}><Icon name={r.icon} size={32} filled /><span>{r.name}</span><b>{r.n}개</b></li>)}</ul>
             <button className="wc-btn is-filled is-wide" onClick={close}>받기</button>
           </div>
         </div>
@@ -273,8 +275,8 @@ export function Leaderboard({ thumb = false }: P = {}) {
     <div className="wc gm">
       <div className="gm-head"><h3>학습 순위</h3><div className="wc-row" role="group" aria-label="기간">{[['week', '이번 주'], ['all', '전체']].map(([k, t]) => <button key={k} className="wc-btn is-text" aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div></div>
       <p className="wc-muted">{tab === 'week' ? '일요일 자정에 끝나요.' : '처음부터 모은 점수예요.'}</p>
-      <table className="wc-card is-list gm-board">
-        <thead className="wc-visually-hidden"><tr><th>순위</th><th>이름</th><th>변화</th><th>점수</th></tr></thead>
+      <table className="wc-card is-list gm-board" aria-label={`학습 순위, ${tab === 'week' ? '이번 주' : '전체'}`}>
+        <thead className="wc-visually-hidden"><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">변화</th><th scope="col">점수</th></tr></thead>
         <tbody>
           {rows.map(([n, s, d], i) => (
             <tr key={n} data-me={n === '나' || undefined}><td data-top={i < 3 || undefined}>{i + 1}</td><td>{n}</td><td data-dir={Math.sign(d)}><span aria-hidden="true">{d === 0 ? '–' : `${d > 0 ? '▲' : '▼'}${Math.abs(d)}`}</span><span className="wc-visually-hidden">{move(d)}</span></td><td>{s.toLocaleString('ko-KR')}</td></tr>

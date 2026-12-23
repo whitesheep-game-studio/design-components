@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Icon } from '../Icon';
 import { DeviceStage, IconButton, KANJI, KanjiDetail, KanjiList, Segmented, TabBar } from './Foldable';
 
@@ -27,6 +27,7 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   const [saved, setSaved] = useState<Set<number>>(new Set([1]));
   const [timer, setTimer] = useState(false);
   const [alert, setAlert] = useState(false);
+  const alertId = useId();
   const [w, h] = SIZE[pose];
   const k = KANJI[sel];
   const isSaved = saved.has(sel);
@@ -117,8 +118,8 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
           )}
           {alert && (
             <div className={`duo-alert-layer${pose === 'book' ? ' is-trailing' : ''}`}>
-              <div className="duo-alert" role="alertdialog" aria-modal="true" aria-labelledby="duo-alert-t">
-                <b id="duo-alert-t">단어장에서 뺄까요?</b>
+              <div className="duo-alert" role="alertdialog" aria-modal="true" aria-labelledby={alertId}>
+                <b id={alertId}>단어장에서 뺄까요?</b>
                 <p>{k.ch} 를 오늘 복습 목록에서 뺍니다.</p>
                 <div>
                   <button type="button" onClick={() => setAlert(false)}>

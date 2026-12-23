@@ -258,7 +258,7 @@ export function MailComposer(_: P = {}) {
   const add = () => {
     const v = typing.trim().replace(/,$/, '');
     if (!v) return true;
-    if (!okMail(v)) { setError(`${v}는 메일 주소가 아니에요.`); return false; }
+    if (!okMail(v)) { setError(`메일 주소가 아니에요: ${v}`); return false; }
     if (!to.includes(v)) setTo([...to, v]);
     setTyping(''); setError(''); return true;
   };
@@ -366,6 +366,7 @@ const PEOPLE = ['김하루', '이민지', '박도윤'];
 
 /** 메시지 입력. @로 사람을 부르고, 보내지 못한 글은 남긴다. 조합 중 Enter 로 보내지 않는다. */
 export function MessageComposer({ thumb = false }: P = {}) {
+  const id = useId();
   const [text, setText] = useState(thumb ? '@' : '');
   const [file, setFile] = useState(false);
   const [on, setOn] = useState(0);
@@ -388,9 +389,9 @@ export function MessageComposer({ thumb = false }: P = {}) {
     <div className="wc cm cm-write">
       <ul className="cm-mine" aria-live="polite">{log.slice(-3).map((m, i) => <li key={i} data-fail={m.fail || undefined}><p>{m.text}</p>{m.fail && <span><Icon name="error" size={16} />보내지 못했어요<button className="wc-btn is-text" onClick={() => setLog(log.map((x) => (x === m ? { text: x.text } : x)))}>다시 보내기</button></span>}</li>)}</ul>
       <div className="cm-box">
-        {names.length > 0 && <ul role="listbox" className="ws-pop cm-people" id="cm-people" aria-label="부를 사람">{names.map((n, i) => <li key={n} id={`cm-p${i}`} role="option" aria-selected={on === i} className={'ws-opt' + (on === i ? ' is-active' : '')} onMouseDown={(e) => { e.preventDefault(); call(n); }}><Face name={n} />{n}</li>)}</ul>}
+        {names.length > 0 && <ul role="listbox" className="ws-pop cm-people" id={`${id}people`} aria-label="부를 사람">{names.map((n, i) => <li key={n} id={`${id}p${i}`} role="option" aria-selected={on === i} className={'ws-opt' + (on === i ? ' is-active' : '')} onMouseDown={(e) => { e.preventDefault(); call(n); }}><Face name={n} />{n}</li>)}</ul>}
         {file && <span className="cm-chip"><Icon name="image" size={18} />표지.png<button aria-label="표지.png 빼기" onClick={() => setFile(false)}><Icon name="close" size={16} /></button></span>}
-        <textarea ref={area} rows={2} aria-label="메시지, 단어장-제작" placeholder="# 단어장-제작에 쓰기" value={text} role="combobox" aria-expanded={names.length > 0} aria-controls="cm-people" aria-activedescendant={names.length ? `cm-p${on}` : undefined} onChange={(e) => { setText(e.target.value); setOn(0); }} onKeyDown={key} />
+        <textarea ref={area} rows={2} aria-label="메시지, 단어장-제작" placeholder="# 단어장-제작에 쓰기" value={text} role="combobox" aria-expanded={names.length > 0} aria-controls={`${id}people`} aria-activedescendant={names.length ? `${id}p${on}` : undefined} onChange={(e) => { setText(e.target.value); setOn(0); }} onKeyDown={key} />
         <div><button className="wc-icon-btn" aria-label="파일 첨부" onClick={() => setFile(true)}><Icon name="add" /></button><button className="wc-icon-btn" aria-label="사람 부르기" onClick={() => { setText(`${text}@`); area.current?.focus(); }}><Icon name="alternate_email" /></button><small>Enter 보내기 · Shift+Enter 줄 바꿈</small><button className="wc-icon-btn is-send" aria-label="보내기" disabled={!text.trim() && !file} onClick={send}><Icon name="send" filled /></button></div>
       </div>
     </div>
@@ -463,7 +464,7 @@ export function BlockEditor({ thumb = false }: P = {}) {
       {blocks.map((b, i) => (
         <div key={b.id} className="cm-block" data-block={b.id} data-kind={b.kind} data-done={b.done || undefined}>
           {!thumb && <button className="wc-icon-btn" aria-label={`${i + 1}번째 블록 메뉴`} aria-haspopup="menu" aria-expanded={menu?.id === b.id} onClick={() => setMenu({ id: b.id, slash: false })}><Icon name="drag_indicator" size={20} /></button>}
-          {b.kind === 'todo' && <input type="checkbox" aria-label={`${b.text || '할 일'} 끝냄`} checked={!!b.done} onChange={(e) => patch(b.id, { done: e.target.checked })} />}
+          {b.kind === 'todo' && <label className="wc-tick"><input type="checkbox" aria-label={`${b.text || '할 일'} 끝냄`} checked={!!b.done} onChange={(e) => patch(b.id, { done: e.target.checked })} /></label>}
           {b.kind === 'list' && <i aria-hidden="true">•</i>}
           <textarea rows={1} value={b.text} aria-label={`${KINDS.find((k) => k.kind === b.kind)!.name} 블록`} placeholder="글을 쓰거나 / 로 종류 고르기"
             onChange={(e) => { const v = e.target.value; if (v === '/') { setMenu({ id: b.id, slash: true }); return; } patch(b.id, { text: v }); }}

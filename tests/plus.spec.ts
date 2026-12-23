@@ -170,7 +170,7 @@ test('quest finishes, locked stage explains itself, reward focuses claim', async
   await expect(v.getByRole('button', { name: /꺼진 등대 완료/ })).toBeVisible();
   v = await open(page, 'stage-map');
   await v.getByRole('button', { name: '4단계 등대 앞, 잠김' }).click({ force: true });
-  await expect(v.getByRole('status')).toHaveText('낡은 다리을(를) 끝내면 열려요.');
+  await expect(v.getByRole('status')).toHaveText('낡은 다리를 끝내면 열려요.');
   v = await open(page, 'reward-popup');
   await v.getByRole('button', { name: '보상 보기' }).click();
   await expect(v.getByRole('button', { name: '받기' })).toBeFocused();
