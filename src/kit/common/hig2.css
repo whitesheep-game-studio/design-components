@@ -48,9 +48,6 @@
 .wc .h2-tok button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .h2-tok button:hover { background: var(--ws-hover, var(--ws-surface)); }
 .h2-tokbox input { flex: 1; min-width: 80px; border: 0; outline: 0; background: transparent; color: var(--ws-on); font: inherit; padding: 4px; }
-.h2-sugg { margin: 0; padding: 4px; list-style: none; }
-.wc .h2-sugg button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border: 0; background: transparent; color: var(--ws-on); font: inherit; cursor: pointer; border-radius: var(--ws-radius-md, 8px); }
-.h2-sugg button:hover { background: var(--ws-hover, var(--ws-surface-low)); }
 
 .h2-pc { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .h2-page { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-height: 150px; padding: 16px; width: 100%; border-radius: var(--ws-radius-xl, 16px); background: var(--ws-surface-low); color: var(--ws-primary); }

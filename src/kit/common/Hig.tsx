@@ -348,9 +348,9 @@ export function MenuBar({ mac = true }: { thumb?: boolean; mac?: boolean } = {})
           <div key={title} className="hg-mb-menu">
             <button className={`hg-mb-top${i === 0 && mac ? ' is-app' : ''}`} role="menuitem" aria-haspopup="menu" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} onMouseEnter={() => open !== null && setOpen(i)}>{title}</button>
             {open === i && (
-              <ul className="hg-mb-drop" role="menu" aria-label={title}>
-                {items.map((it, j) => it.sep ? <li key={j} role="separator" /> : (
-                  <li key={j}><button role="menuitem" disabled={it.disabled} onClick={() => pick(it)}><span>{it.label}</span>{it.key && <kbd>{it.key}</kbd>}</button></li>
+              <ul className="ws-pop hg-mb-drop" role="menu" aria-label={title}>
+                {items.map((it, j) => it.sep ? <li key={j} role="separator" className="ws-opt-sep" /> : (
+                  <li key={j}><button role="menuitem" className="ws-opt" disabled={it.disabled} onClick={() => pick(it)}><span>{it.label}</span>{it.key && <kbd>{it.key}</kbd>}</button></li>
                 ))}
               </ul>
             )}

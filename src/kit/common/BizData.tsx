@@ -56,11 +56,11 @@ export function QueryBuilder(_: P = {}) {
         {rules.map((r, i) => (
           <fieldset key={r.id} data-rule={i}>
             <legend className="wc-visually-hidden">조건 {i + 1}</legend>
-            <select className="wc-input" aria-label="항목" value={r.field} onChange={(e) => { const field = e.target.value as Field; set(r, { field, op: FIELDS[field].ops[0], value: '' }); }}>{Object.keys(FIELDS).map((f) => <option key={f}>{f}</option>)}</select>
+            <select className="ws-select" aria-label="항목" value={r.field} onChange={(e) => { const field = e.target.value as Field; set(r, { field, op: FIELDS[field].ops[0], value: '' }); }}>{Object.keys(FIELDS).map((f) => <option key={f}>{f}</option>)}</select>
             {FIELDS[r.field].values
-              ? <select className="wc-input" aria-label="값" value={r.value} onChange={(e) => set(r, { value: e.target.value })}>{!r.value && <option value="">고르기</option>}{FIELDS[r.field].values!.map((v) => <option key={v}>{v}</option>)}</select>
+              ? <select className="ws-select" aria-label="값" value={r.value} onChange={(e) => set(r, { value: e.target.value })}>{!r.value && <option value="">고르기</option>}{FIELDS[r.field].values!.map((v) => <option key={v}>{v}</option>)}</select>
               : <input className="wc-input" aria-label="값, 원" inputMode="numeric" placeholder="금액" value={r.value} aria-invalid={(r.value !== '' && whole(r.value) === null) || undefined} onChange={(e) => set(r, { value: e.target.value })} />}
-            <select className="wc-input" aria-label="비교" value={r.op} onChange={(e) => set(r, { op: e.target.value })}>{FIELDS[r.field].ops.map((o) => <option key={o}>{o}</option>)}</select>
+            <select className="ws-select" aria-label="비교" value={r.op} onChange={(e) => set(r, { op: e.target.value })}>{FIELDS[r.field].ops.map((o) => <option key={o}>{o}</option>)}</select>
             <button className="wc-icon-btn" aria-label={`조건 ${i + 1} 빼기`} onClick={() => drop(i)}><Icon name="close" size={20} /></button>
             {!usable(r) && <p className="wc-error">{r.value ? '금액은 숫자로 써 주세요.' : '값을 채우면 걸려요.'}</p>}
           </fieldset>
@@ -158,7 +158,7 @@ export function ImportMapper(_: P = {}) {
               <div><b>{s.col}</b><small>예: {s.eg}</small></div>
               <Icon name="arrow_forward" size={20} />
               <label><span className="wc-visually-hidden">{s.col} 열을 넣을 항목</span>
-                <select className="wc-input" value={map[i]} onChange={(e) => setMap(map.map((m, j) => (j === i ? e.target.value : m)))}><option value="">넣지 않음</option>{[...NEED, '메모'].map((n) => <option key={n} disabled={map.includes(n) && map[i] !== n}>{n}</option>)}</select>
+                <select className="ws-select" value={map[i]} onChange={(e) => setMap(map.map((m, j) => (j === i ? e.target.value : m)))}><option value="">넣지 않음</option>{[...NEED, '메모'].map((n) => <option key={n} disabled={map.includes(n) && map[i] !== n}>{n}</option>)}</select>
               </label>
               <small>{map[i] ? (map[i] === s.guess ? '자동으로 맞춤' : '맞춤') : '넣지 않음'}</small>
             </li>
@@ -201,8 +201,8 @@ export function PivotTable(_: P = {}) {
     <div className="wc bz">
       <BizHead title="매출 모아 보기" sub={`${row}별, ${col}별 매출 ${how} · 단위 ${unit}`} />
       <div className="bz-axes">
-        {(['row', 'col'] as const).map((w) => <label key={w}>{w === 'row' ? '줄' : '열'}<select className="wc-input" value={w === 'row' ? row : col} onChange={(e) => choose(w, e.target.value as Axis)}>{AXES.map((a) => <option key={a}>{a}</option>)}</select></label>)}
-        <label>값<select className="wc-input" value={how} onChange={(e) => setHow(e.target.value)}><option>합계</option><option>건수</option></select></label>
+        {(['row', 'col'] as const).map((w) => <label key={w}>{w === 'row' ? '줄' : '열'}<select className="ws-select" value={w === 'row' ? row : col} onChange={(e) => choose(w, e.target.value as Axis)}>{AXES.map((a) => <option key={a}>{a}</option>)}</select></label>)}
+        <label>값<select className="ws-select" value={how} onChange={(e) => setHow(e.target.value)}><option>합계</option><option>건수</option></select></label>
       </div>
       <div className="bz-scroll" tabIndex={0} role="region" aria-label="매출 표">
         <table className="bz-table bz-pivot">
@@ -242,7 +242,7 @@ export function JournalEntry(_: P = {}) {
         <thead><tr><th scope="col">계정과목</th><th scope="col" data-num>차변</th><th scope="col" data-num>대변</th><th scope="col"><span className="wc-visually-hidden">빼기</span></th></tr></thead>
         <tbody>{rows.map((r, i) => (
           <tr key={r.id}>
-            <td><select className="wc-input" aria-label={`${i + 1}번째 줄 계정과목`} disabled={posted} value={r.account} onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, account: e.target.value } : x)))}>{ACCOUNTS.map((a) => <option key={a}>{a}</option>)}</select></td>
+            <td><select className="ws-select" aria-label={`${i + 1}번째 줄 계정과목`} disabled={posted} value={r.account} onChange={(e) => setRows(rows.map((x) => (x === r ? { ...x, account: e.target.value } : x)))}>{ACCOUNTS.map((a) => <option key={a}>{a}</option>)}</select></td>
             {(['debit', 'credit'] as const).map((k) => <td key={k} data-label={k === 'debit' ? '차변' : '대변'}><input className="wc-input" inputMode="numeric" aria-label={`${i + 1}번째 줄 ${k === 'debit' ? '차변' : '대변'}`} readOnly={posted} value={r[k]} aria-invalid={whole(r[k]) === null || undefined} onChange={(e) => set(r, k, e.target.value)} onBlur={() => tidy(r, k)} /></td>)}
             <td><button className="wc-icon-btn" aria-label={`${i + 1}번째 줄 빼기`} disabled={posted || rows.length <= 2} onClick={() => setRows(rows.filter((x) => x !== r))}><Icon name="close" size={20} /></button></td>
           </tr>

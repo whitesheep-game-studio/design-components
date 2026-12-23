@@ -172,9 +172,7 @@
 .cm-box small { margin-left: auto; padding: 0 8px; }
 .wm .cm-box small { visibility: hidden; flex: 1; width: 0; overflow: hidden; white-space: nowrap; }
 .wc.cm .is-send { color: var(--ws-primary); }
-.cm-box [role='listbox'] { position: absolute; bottom: calc(100% + 8px); left: 0; min-width: 220px; padding: 8px !important; border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: 0 0 0 1px var(--ws-outline-variant), 0 12px 32px -8px var(--ws-scrim); }
-.cm-box [role='option'] { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--ws-radius-sm); cursor: pointer; }
-.cm-box [aria-selected='true'] { background: var(--ws-selected); font-weight: 700; }
+.cm-box .cm-people { position: absolute; bottom: calc(100% + 8px); left: 0; min-width: 220px; }
 .cm-chip { justify-self: start; margin: 8px 8px 0; }
 
 /* 쪽지 */
@@ -199,7 +197,4 @@
 .cm-block[data-kind='head'] > textarea { font-size: 24px; font-weight: 700; }
 .cm-block[data-kind='quote'] > textarea { border-left: 3px solid var(--ws-primary); border-radius: 0; padding-left: 16px; }
 .cm-block[data-done] > textarea { color: var(--ws-on-variant); text-decoration: line-through; }
-.cm-kinds { position: absolute; z-index: 3; top: 44px; left: 0; display: grid; min-width: 200px; max-height: 280px; overflow: auto; padding: 8px; border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: 0 0 0 1px var(--ws-outline-variant), 0 12px 32px -8px var(--ws-scrim); }
-.wc .cm-kinds button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--ws-radius-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.wc .cm-kinds button:hover { background: var(--ws-hover); }
-.wc .cm-kinds [aria-checked='true'] { background: var(--ws-selected); font-weight: 700; }
+.cm-kinds { position: absolute; z-index: 5; top: 44px; left: 0; }

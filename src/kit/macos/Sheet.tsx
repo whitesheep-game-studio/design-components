@@ -64,7 +64,7 @@ export function Demo({ thumb = false }: { thumb?: boolean }) {
       >
         <label className="wx-sheet-row"><span>이름</span><input className="wx-input" value={name} onChange={event => setName(event.target.value)} /></label>
         <label className="wx-sheet-row"><span>형식</span>
-          <select className="wx-input" defaultValue="csv"><option value="csv">CSV (쉼표로 구분)</option><option value="json">JSON</option><option value="pdf">PDF 인쇄용</option></select>
+          <select className="ws-select" defaultValue="csv"><option value="csv">CSV (쉼표로 구분)</option><option value="json">JSON</option><option value="pdf">PDF 인쇄용</option></select>
         </label>
       </Sheet>
     </div>

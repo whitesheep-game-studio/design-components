@@ -2,7 +2,6 @@
 .wc.tp { gap: 0; padding: 0; height: 100%; }
 .tp-tools { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 16px; background: var(--ws-surface-high); font-size: 13px; }
 .wc .tp-tools label { gap: 8px; min-height: 48px; }
-.tp-tools select { min-height: 40px; padding: 0 8px; border: 1px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); }
 .tp-why { flex: none; display: flex; gap: 8px; padding: 12px 16px; background: var(--ws-danger-container); color: var(--ws-on-danger-container); font-size: 14px; }
 .tp-why > svg { color: var(--ws-danger); }
 .tp-why ul { display: grid; gap: 4px; padding: 0; }
