@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown } from '../a11y';
+import { LoadError, Loading, Notice, States, useDemoState } from './States';
 import './common.css';
 import './life.css';
 
@@ -17,7 +18,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 const LENGTH = 180;
 const LINES = ['안녕하세요. 오늘은 인사말을 배워요.', '아침에는 이렇게 말해요.', '따라 말해 볼까요?'];
 /** 저절로 재생하지 않는다. 재생 중 3초가 지나면 조작 줄을 숨기고 초점이 오면 다시 보인다. */
-export function VideoPlayer(_: P = {}) {
+export function VideoPlayer({ thumb = false }: P = {}) {
   const [on, setOn] = useState(false);
   const [at, setAt] = useState(42);
   const [cc, setCc] = useState(true);
@@ -32,48 +33,61 @@ export function VideoPlayer(_: P = {}) {
   useEffect(() => { if (at >= LENGTH) { setOn(false); setHide(false); } }, [at]);
   const wake = () => { idle.current = 0; setHide(false); };
   const end = at >= LENGTH;
+  const demo = useDemoState(() => setOn(false));
   return (
-    <div className="wc lf">
-      <h3>1과 인사말</h3>
-      <div className="lf-video" onPointerMove={wake} onFocus={wake} onPointerDown={wake} data-hide={(hide && on) || undefined}>
-        <div className="lf-frame" aria-hidden="true"><Icon name="school" size={64} /></div>
-        {cc && <p className="lf-cc">{LINES[Math.floor(at / 20) % LINES.length]}</p>}
-        <div className="lf-ctl" role="group" aria-label="영상 조작">
-          <input type="range" min={0} max={LENGTH} value={at} aria-label="재생 위치" aria-valuetext={`${clock(at)}, 전체 ${clock(LENGTH)}`} onChange={(e) => setAt(Number(e.target.value))} />
-          <div>
-            <button className="wc-icon-btn" aria-label={end ? '처음부터 재생' : on ? '일시정지' : '재생'} onClick={() => { if (end) setAt(0); setOn(!on); }}><Icon name={end ? 'replay' : on ? 'pause' : 'play_arrow'} filled /></button>
-            <button className="wc-icon-btn" aria-label="10초 뒤로" onClick={() => setAt(Math.max(0, at - 10))}><Icon name="replay_10" /></button>
-            <button className="wc-icon-btn" aria-label="10초 앞으로" onClick={() => setAt(Math.min(LENGTH, at + 10))}><Icon name="forward_10" /></button>
-            <span>{clock(at)} / {clock(LENGTH)}</span>
-            <button className="wc-icon-btn" aria-label="자막" aria-pressed={cc} onClick={() => setCc(!cc)}><Icon name="closed_caption" filled={cc} /></button>
-            <button className="wc-btn is-text" aria-label={`재생 속도 ${speed}배`} onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 0.75 : 1)}>{speed}배</button>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="영상" shape="media" title="1과 인사말" />,
+        error: <LoadError what="영상을" heading="1과 인사말" retry={demo.back} />,
+      }}>
+      <div className="wc lf">
+        <h3>1과 인사말</h3>
+        <div className="lf-video" onPointerMove={wake} onFocus={wake} onPointerDown={wake} data-hide={(hide && on) || undefined}>
+          <div className="lf-frame" aria-hidden="true"><Icon name="school" size={64} /></div>
+          {cc && <p className="lf-cc">{LINES[Math.floor(at / 20) % LINES.length]}</p>}
+          <div className="lf-ctl" role="group" aria-label="영상 조작">
+            <input type="range" min={0} max={LENGTH} value={at} aria-label="재생 위치" aria-valuetext={`${clock(at)}, 전체 ${clock(LENGTH)}`} onChange={(e) => setAt(Number(e.target.value))} />
+            <div>
+              <button className="wc-icon-btn" aria-label={end ? '처음부터 재생' : on ? '일시정지' : '재생'} onClick={() => { if (end) setAt(0); setOn(!on); }}><Icon name={end ? 'replay' : on ? 'pause' : 'play_arrow'} filled /></button>
+              <button className="wc-icon-btn" aria-label="10초 뒤로" onClick={() => setAt(Math.max(0, at - 10))}><Icon name="replay_10" /></button>
+              <button className="wc-icon-btn" aria-label="10초 앞으로" onClick={() => setAt(Math.min(LENGTH, at + 10))}><Icon name="forward_10" /></button>
+              <span>{clock(at)} / {clock(LENGTH)}</span>
+              <button className="wc-icon-btn" aria-label="자막" aria-pressed={cc} onClick={() => setCc(!cc)}><Icon name="closed_caption" filled={cc} /></button>
+              <button className="wc-btn is-text" aria-label={`재생 속도 ${speed}배`} onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 0.75 : 1)}>{speed}배</button>
+            </div>
           </div>
         </div>
+        <span className="wc-muted" role="status">{end ? '끝까지 봤어요.' : ''}</span>
       </div>
-      <span className="wc-muted" role="status">{end ? '끝까지 봤어요.' : ''}</span>
-    </div>
+    </States>
   );
 }
 
 const PLACES = [{ name: '시청점', text: '걸어서 4분 · 21시까지', x: 28, y: 40 }, { name: '역 앞점', text: '걸어서 9분 · 22시까지', x: 62, y: 26 }, { name: '강변점', text: '걸어서 15분 · 오늘 쉼', x: 74, y: 70 }];
 /** 표시와 목록이 함께 골라진다. 위치를 거절해도 목록은 그대로 쓴다. */
-export function MapView(_: P = {}) {
+export function MapView({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [at, setAt] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [say, setSay] = useState('');
   return (
-    <div className="wc lf">
-      <div className="lf-map" role="group" aria-label="매장 지도">
-        <div style={{ transform: `scale(${zoom})`, transformOrigin: `${PLACES[at].x}% ${PLACES[at].y}%` }}>
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className="lf-river" d="M0 88C30 78 60 98 100 80V100H0Z" /><path d="M0 55H100M45 0V82M0 20L100 42" /></svg>
-          {PLACES.map((p, i) => <button key={p.name} aria-label={`${i + 1}번 ${p.name}`} aria-pressed={at === i} style={{ left: `${p.x}%`, top: `${p.y}%`, transform: `translate(-50%, -100%) scale(${1 / zoom})` }} onClick={() => setAt(i)}><Icon name="location_on" size={44} filled /><b>{i + 1}</b></button>)}
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="매장 지도" shape="media" />,
+        offline: null,
+      }}>
+      <div className="wc lf">
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="받아 둔 지도와 매장만 보여요. 길찾기는 연결된 뒤에 쓸 수 있어요." action="다시 연결" onAction={demo.back} />}
+        <div className="lf-map" role="group" aria-label="매장 지도">
+          <div style={{ transform: `scale(${zoom})`, transformOrigin: `${PLACES[at].x}% ${PLACES[at].y}%` }}>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className="lf-river" d="M0 88C30 78 60 98 100 80V100H0Z" /><path d="M0 55H100M45 0V82M0 20L100 42" /></svg>
+            {PLACES.map((p, i) => <button key={p.name} aria-label={`${i + 1}번 ${p.name}`} aria-pressed={at === i} style={{ left: `${p.x}%`, top: `${p.y}%`, transform: `translate(-50%, -100%) scale(${1 / zoom})` }} onClick={() => setAt(i)}><Icon name="location_on" size={44} filled /><b>{i + 1}</b></button>)}
+          </div>
+          <span className="lf-zoom"><button className="wc-icon-btn" aria-label="확대" disabled={zoom >= 2} onClick={() => setZoom(zoom + 0.5)}><Icon name="add" /></button><button className="wc-icon-btn" aria-label="축소" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}><Icon name="remove" /></button><button className="wc-icon-btn" aria-label="내 위치" onClick={() => setSay('위치를 쓸 수 없어요. 목록에서 골라 주세요.')}><Icon name="my_location" /></button></span>
+          <small>예시 지도</small>
         </div>
-        <span className="lf-zoom"><button className="wc-icon-btn" aria-label="확대" disabled={zoom >= 2} onClick={() => setZoom(zoom + 0.5)}><Icon name="add" /></button><button className="wc-icon-btn" aria-label="축소" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}><Icon name="remove" /></button><button className="wc-icon-btn" aria-label="내 위치" onClick={() => setSay('위치를 쓸 수 없어요. 목록에서 골라 주세요.')}><Icon name="my_location" /></button></span>
-        <small>예시 지도</small>
+        <ul className="lf-places">{PLACES.map((p, i) => <li key={p.name}><button aria-pressed={at === i} onClick={() => setAt(i)}><b>{i + 1}</b><span><strong>{p.name}</strong><small>{p.text}</small></span></button>{at === i && <button className="wc-btn is-tonal" disabled={demo.is('offline')} aria-label={`${p.name} 길찾기`} onClick={() => setSay('지도 앱에서 길을 찾아요.')}>길찾기</button>}</li>)}</ul>
+        <span className="wc-muted" role="status">{say}</span>
       </div>
-      <ul className="lf-places">{PLACES.map((p, i) => <li key={p.name}><button aria-pressed={at === i} onClick={() => setAt(i)}><b>{i + 1}</b><span><strong>{p.name}</strong><small>{p.text}</small></span></button>{at === i && <button className="wc-btn is-tonal" aria-label={`${p.name} 길찾기`} onClick={() => setSay('지도 앱에서 길을 찾아요.')}>길찾기</button>}</li>)}</ul>
-      <span className="wc-muted" role="status">{say}</span>
-    </div>
+    </States>
   );
 }
 
@@ -167,18 +181,22 @@ export function Poll({ thumb = false }: P = {}) {
   const [at, setAt] = useState(0);
   const [done, setDone] = useState(thumb);
   const total = VOTES.reduce((s, v) => s + v.n, 0) + 1;
+  const demo = useDemoState(() => setDone(false));
   return (
-    <form className="wc lf" onSubmit={(e) => { e.preventDefault(); setDone(true); }}>
-      <fieldset className="lf-poll"><legend>스터디는 언제가 좋을까요?</legend>
-        {VOTES.map((v, i) => {
-          const n = v.n + Number(at === i); const rate = Math.floor((n / total) * 100);
-          return done ? <div key={v.name} data-mine={at === i || undefined}><i style={{ width: `${rate}%` }} aria-hidden="true" /><span>{at === i && <Icon name="check" size={18} />}{v.name}{at === i && <span className="wc-visually-hidden">, 내가 고름</span>}</span><b>{rate}%</b><small>{n}표</small></div>
-            : <label key={v.name}><input type="radio" name="poll" checked={at === i} onChange={() => setAt(i)} />{v.name}</label>;
-        })}
-      </fieldset>
-      <p className="wc-muted" role="status">{done ? `${total}명이 골랐어요 · 내일 18시에 끝나요` : '투표하면 결과를 볼 수 있어요. 끝날 때까지 바꿀 수 있고 이름은 보이지 않아요.'}</p>
-      {done ? <button key="again" type="button" className="wc-btn is-text" onClick={() => setDone(false)}>다시 고르기</button> : <button key="vote" className="wc-btn is-filled">투표하기</button>}
-    </form>
+    <States demo={demo} thumb={thumb} show={{ error: null }}>
+      <form className="wc lf" onSubmit={(e) => { e.preventDefault(); demo.back(); setDone(true); }}>
+        {demo.is('error') && <Notice title="투표하지 못했어요" text="고른 것은 그대로 있어요." action="다시 투표하기" onAction={() => { demo.back(); setDone(true); }} />}
+        <fieldset className="lf-poll"><legend>스터디는 언제가 좋을까요?</legend>
+          {VOTES.map((v, i) => {
+            const n = v.n + Number(at === i); const rate = Math.floor((n / total) * 100);
+            return done ? <div key={v.name} data-mine={at === i || undefined}><i style={{ width: `${rate}%` }} aria-hidden="true" /><span>{at === i && <Icon name="check" size={18} />}{v.name}{at === i && <span className="wc-visually-hidden">, 내가 고름</span>}</span><b>{rate}%</b><small>{n}표</small></div>
+              : <label key={v.name}><input type="radio" name="poll" checked={at === i} onChange={() => setAt(i)} />{v.name}</label>;
+          })}
+        </fieldset>
+        <p className="wc-muted" role="status">{done ? `${total}명이 골랐어요 · 내일 18시에 끝나요` : '투표하면 결과를 볼 수 있어요. 끝날 때까지 바꿀 수 있고 이름은 보이지 않아요.'}</p>
+        {done ? <button key="again" type="button" className="wc-btn is-text" onClick={() => setDone(false)}>다시 고르기</button> : <button key="vote" className="wc-btn is-filled">투표하기</button>}
+      </form>
+    </States>
   );
 }
 
@@ -201,21 +219,28 @@ export function StoryViewer({ thumb = false }: P = {}) {
   useEffect(() => { if (p >= 100) { if (at + 1 < STORY.length) { setAt(at + 1); setP(0); } else { setRun(false); setP(100); } } }, [p, at]);
   if (!open) return <div className="wc lf"><button ref={back} className="wc-btn is-outline lf-open" onClick={() => setOpen(true)}><Icon name="auto_stories" />새 소식 3장 보기</button></div>;
   const s = STORY[at];
+  const demo = useDemoState((s) => setHold(s !== 'normal'));
   return (
-    <div className="wc lf">
-      <section className="lf-story" aria-label="새 소식" onPointerDown={() => setHold(true)} onPointerUp={() => setHold(false)} onPointerLeave={() => setHold(false)} onFocus={(e) => { if (e.target.matches(':focus-visible')) setHold(true); }} onBlur={() => setHold(false)} onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'Escape') close(); }}>
-        <div className="lf-steps" aria-hidden="true">{STORY.map((_x, i) => <i key={i}><u style={{ width: `${i < at ? 100 : i === at ? (run || p ? p : 100) : 0}%` }} /></i>)}</div>
-        <div className="lf-top"><span>{at + 1} / {STORY.length}</span><button className="wc-icon-btn" aria-label={run ? '멈추기' : '저절로 넘기기'} onClick={() => { if (p >= 100) setP(0); setRun(!run); }}><Icon name={run ? 'pause' : 'play_arrow'} filled /></button><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" /></button></div>
-        <div className="lf-page" aria-live={run ? 'off' : 'polite'}><Icon name={s.icon} size={88} filled /><h3>{s.title}</h3><p>{s.text}</p></div>
-        <div className="lf-move"><button className="wc-btn is-tonal" disabled={!at} onClick={() => go(-1)}>이전</button><button className="wc-btn is-filled" onClick={() => go(1)}>{at + 1 === STORY.length ? '끝내기' : '다음'}</button></div>
-      </section>
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="새 소식" shape="media" />,
+      }}>
+      <div className="wc lf">
+        <section className="lf-story" aria-label="새 소식" onPointerDown={() => setHold(true)} onPointerUp={() => setHold(false)} onPointerLeave={() => setHold(false)} onFocus={(e) => { if (e.target.matches(':focus-visible')) setHold(true); }} onBlur={() => setHold(false)} onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'Escape') close(); }}>
+          <div className="lf-steps" aria-hidden="true">{STORY.map((_x, i) => <i key={i}><u style={{ width: `${i < at ? 100 : i === at ? (run || p ? p : 100) : 0}%` }} /></i>)}</div>
+          <div className="lf-top"><span>{at + 1} / {STORY.length}</span><button className="wc-icon-btn" aria-label={run ? '멈추기' : '저절로 넘기기'} onClick={() => { if (p >= 100) setP(0); setRun(!run); }}><Icon name={run ? 'pause' : 'play_arrow'} filled /></button><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" /></button></div>
+          <div className="lf-page" aria-live={run ? 'off' : 'polite'}><Icon name={s.icon} size={88} filled /><h3>{s.title}</h3><p>{s.text}</p></div>
+          <div className="lf-move"><button className="wc-btn is-tonal" disabled={!at} onClick={() => go(-1)}>이전</button><button className="wc-btn is-filled" onClick={() => go(1)}>{at + 1 === STORY.length ? '끝내기' : '다음'}</button></div>
+        </section>
+      </div>
+    </States>
   );
 }
 
 const MARKS: { cmd: string; name: string; icon: IconName; arg?: string }[] = [{ cmd: 'bold', name: '굵게', icon: 'format_bold' }, { cmd: 'italic', name: '기울임', icon: 'format_italic' }, { cmd: 'formatBlock', name: '제목', icon: 'title', arg: 'h4' }, { cmd: 'insertUnorderedList', name: '목록', icon: 'format_list_bulleted' }];
 /** 서식 도구 줄과 쓰는 칸. 붙여 넣은 글은 서식을 지우고 글자만 받는다. */
-export function RichTextEditor(_: P = {}) {
+export function RichTextEditor({ thumb = false }: P = {}) {
+  const demo = useDemoState();
+  const locked = demo.is('readonly');
   const box = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState<string[]>([]);
   const [count, setCount] = useState(0);
@@ -225,15 +250,19 @@ export function RichTextEditor(_: P = {}) {
   const look = () => { try { setOn(MARKS.filter((m) => (m.arg ? document.queryCommandValue(m.cmd) === m.arg : document.queryCommandState(m.cmd))).map((m) => m.cmd)); } catch { setOn([]); } };
   const run = (cmd: string, arg?: string) => { box.current?.focus(); document.execCommand(cmd, false, arg && on.includes(cmd) ? 'p' : arg); look(); };
   return (
-    <div className="wc lf">
-      <div className="lf-edit">
-        <div role="toolbar" aria-label="글 서식" onKeyDown={(e) => rovingKeyDown(e, { selector: 'button' })}>{MARKS.map((m, i) => <button key={m.cmd} tabIndex={i ? -1 : 0} className="wc-icon-btn" aria-label={m.name} aria-pressed={on.includes(m.cmd)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(m.cmd, m.arg)}><Icon name={m.icon} /></button>)}<button tabIndex={-1} className="wc-icon-btn" aria-label="되돌리기" onMouseDown={(e) => e.preventDefault()} onClick={() => run('undo')}><Icon name="undo" /></button></div>
-        <div ref={box} className="lf-paper" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="내용" onKeyUp={look} onMouseUp={look} onInput={() => { setCount(box.current!.innerText.replace(/\n/g, '').length); setSaved(false); }} onPaste={(e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }}>
-          <h4>오늘 배운 것</h4><p>조사 <b>は</b>와 <b>が</b>는 이렇게 달라요.</p><ul><li>이미 아는 것은 は</li><li>새로 말하는 것은 が</li></ul>
+    <States demo={demo} thumb={thumb} show={{ error: null, readonly: null }}>
+      <div className="wc lf">
+        {demo.is('error') && <Notice title="저장하지 못했어요" text="쓴 글은 이 화면에 그대로 있어요." action="다시 저장" onAction={() => { demo.back(); setSaved(false); }} />}
+        {locked && <Notice kind="info" title="보기만 할 수 있어요" text="고치려면 글쓴이에게 권한을 받아 주세요." />}
+        <div className="lf-edit">
+          {!locked && <div role="toolbar" aria-label="글 서식" onKeyDown={(e) => rovingKeyDown(e, { selector: 'button' })}>{MARKS.map((m, i) => <button key={m.cmd} tabIndex={i ? -1 : 0} className="wc-icon-btn" aria-label={m.name} aria-pressed={on.includes(m.cmd)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(m.cmd, m.arg)}><Icon name={m.icon} /></button>)}<button tabIndex={-1} className="wc-icon-btn" aria-label="되돌리기" onMouseDown={(e) => e.preventDefault()} onClick={() => run('undo')}><Icon name="undo" /></button></div>}
+          <div ref={box} className="lf-paper" contentEditable={!locked} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-readonly={locked || undefined} tabIndex={0} aria-label="내용" onKeyUp={look} onMouseUp={look} onInput={() => { setCount(box.current!.innerText.replace(/\n/g, '').length); setSaved(false); }} onPaste={(e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }}>
+            <h4>오늘 배운 것</h4><p>조사 <b>は</b>와 <b>が</b>는 이렇게 달라요.</p><ul><li>이미 아는 것은 は</li><li>새로 말하는 것은 が</li></ul>
+          </div>
         </div>
+        <div className="lf-foot"><span className="wc-muted" role="status">{locked ? '' : demo.is('error') ? '저장 안 됨' : saved ? '저장했어요' : '저장하는 중'}</span><span className="wc-muted">{count} / 1,000자</span></div>
       </div>
-      <div className="lf-foot"><span className="wc-muted" role="status">{saved ? '저장했어요' : '저장하는 중'}</span><span className="wc-muted">{count} / 1,000자</span></div>
-    </div>
+    </States>
   );
 }
 

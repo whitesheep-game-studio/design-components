@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
+import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
 import './common.css';
 import './hig.css';
 import { josa } from './josa';
@@ -100,6 +101,7 @@ const GOAL = 40;
 
 /** 요약 문장 먼저, 막대는 0부터, 목표는 점선+라벨(색만으로 구분 안 함), 화살표 키로 값 보기, 표 보기 제공. */
 export function Chart({ thumb = false }: { thumb?: boolean } = {}) {
+  const demo = useDemoState();
   const [kind, setKind] = useState<'bar' | 'line'>('bar');
   const [sel, setSel] = useState<number | null>(thumb ? 5 : null);
   const [table, setTable] = useState(false);
@@ -124,58 +126,64 @@ export function Chart({ thumb = false }: { thumb?: boolean } = {}) {
     e.preventDefault();
   };
   return (
-    <div className="wc hg-chart-sample">
-      <div className="wc-card hg-chart">
-        <div className="hg-chart-head">
-          <div>
-            <strong>이번 주 학습 시간</strong>
-            <p className="wc-muted">합계 {total}분, 지난주보다 20% 늘었어요. 목표({GOAL}분)를 4일 넘겼어요.</p>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="이번 주 학습 시간" shape="chart" title="이번 주 학습 시간" />,
+        empty: <Message icon="bar_chart" heading="이번 주 학습 시간" title="이번 주 기록이 없어요" text="한 번이라도 공부하면 요일별 시간이 그려져요." />,
+        error: <LoadError what="학습 시간을" heading="이번 주 학습 시간" retry={demo.back} />,
+      }}>
+      <div className="wc hg-chart-sample">
+        <div className="wc-card hg-chart">
+          <div className="hg-chart-head">
+            <div>
+              <strong>이번 주 학습 시간</strong>
+              <p className="wc-muted">합계 {total}분, 지난주보다 20% 늘었어요. 목표({GOAL}분)를 4일 넘겼어요.</p>
+            </div>
+            <div className="hg-seg is-small" role="radiogroup" aria-label="차트 종류">
+              <button role="radio" aria-checked={kind === 'bar'} onClick={() => setKind('bar')}>막대</button>
+              <button role="radio" aria-checked={kind === 'line'} onClick={() => setKind('line')}>선</button>
+            </div>
           </div>
-          <div className="hg-seg is-small" role="radiogroup" aria-label="차트 종류">
-            <button role="radio" aria-checked={kind === 'bar'} onClick={() => setKind('bar')}>막대</button>
-            <button role="radio" aria-checked={kind === 'line'} onClick={() => setKind('line')}>선</button>
-          </div>
+          {table ? (
+            <table className="hg-table">
+              <caption className="wc-muted">요일별 학습 시간(분)</caption>
+              <thead><tr><th scope="col">요일</th><th scope="col">분</th><th scope="col">목표 달성</th></tr></thead>
+              <tbody>{WEEK.map((w) => <tr key={w.d}><th scope="row">{w.d}</th><td>{w.v}</td><td>{w.v >= GOAL ? '예' : '아니요'}</td></tr>)}</tbody>
+            </table>
+          ) : (
+            <div ref={plot} className="hg-plot" tabIndex={0} role="group" aria-label={`이번 주 학습 시간 ${kind === 'bar' ? '막대' : '선'} 차트, 7일. 화살표 키로 요일별 값을 들어요.`} onKeyDown={onKey}>
+              <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                {[0, 30, 60].map((t) => (
+                  <g key={t}>
+                    <line x1={pad} x2={W - 4} y1={y(t)} y2={y(t)} className="hg-grid" />
+                    <text x={pad - 6} y={y(t) + 4} className="hg-axis" textAnchor="end">{t}</text>
+                  </g>
+                ))}
+                <line x1={pad} x2={W - 4} y1={y(GOAL)} y2={y(GOAL)} className="hg-goal" />
+                <text x={W - 4} y={y(GOAL) - 4} className="hg-axis" textAnchor="end">목표 {GOAL}</text>
+                {kind === 'bar'
+                  ? WEEK.map((w, i) => (
+                      <rect key={w.d} x={x(i) - bw / 2} y={y(w.v)} width={bw} height={y(0) - y(w.v)} rx="4" className={`hg-bar${sel === i ? ' is-sel' : ''}`} onClick={() => setSel(i)} />
+                    ))
+                  : (
+                    <>
+                      <polyline className="hg-line" points={WEEK.map((w, i) => `${x(i)},${y(w.v)}`).join(' ')} />
+                      {WEEK.map((w, i) => <circle key={w.d} cx={x(i)} cy={y(w.v)} r={sel === i ? 6 : 4} className={`hg-dot${sel === i ? ' is-sel' : ''}`} onClick={() => setSel(i)} />)}
+                    </>
+                  )}
+                {WEEK.map((w, i) => <text key={w.d} x={x(i)} y={H - 6} className="hg-axis" textAnchor="middle">{w.d}</text>)}
+              </svg>
+              {sel !== null && (
+                <span className="hg-bubble" style={{ left: `${(x(sel) / W) * 100}%`, top: `${(y(WEEK[sel].v) / H) * 100}%` }}>
+                  {WEEK[sel].d}요일 {WEEK[sel].v}분
+                </span>
+              )}
+              <span className="hg-sr" aria-live="polite">{sel !== null ? `${WEEK[sel].d}요일, ${WEEK[sel].v}분${WEEK[sel].v >= GOAL ? ', 목표 달성' : ''}` : ''}</span>
+            </div>
+          )}
+          <button className="wc-btn is-text hg-self-start" aria-pressed={table} onClick={() => setTable(!table)}>{table ? '차트로 보기' : '표로 보기'}</button>
         </div>
-        {table ? (
-          <table className="hg-table">
-            <caption className="wc-muted">요일별 학습 시간(분)</caption>
-            <thead><tr><th scope="col">요일</th><th scope="col">분</th><th scope="col">목표 달성</th></tr></thead>
-            <tbody>{WEEK.map((w) => <tr key={w.d}><th scope="row">{w.d}</th><td>{w.v}</td><td>{w.v >= GOAL ? '예' : '아니요'}</td></tr>)}</tbody>
-          </table>
-        ) : (
-          <div ref={plot} className="hg-plot" tabIndex={0} role="group" aria-label={`이번 주 학습 시간 ${kind === 'bar' ? '막대' : '선'} 차트, 7일. 화살표 키로 요일별 값을 들어요.`} onKeyDown={onKey}>
-            <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-              {[0, 30, 60].map((t) => (
-                <g key={t}>
-                  <line x1={pad} x2={W - 4} y1={y(t)} y2={y(t)} className="hg-grid" />
-                  <text x={pad - 6} y={y(t) + 4} className="hg-axis" textAnchor="end">{t}</text>
-                </g>
-              ))}
-              <line x1={pad} x2={W - 4} y1={y(GOAL)} y2={y(GOAL)} className="hg-goal" />
-              <text x={W - 4} y={y(GOAL) - 4} className="hg-axis" textAnchor="end">목표 {GOAL}</text>
-              {kind === 'bar'
-                ? WEEK.map((w, i) => (
-                    <rect key={w.d} x={x(i) - bw / 2} y={y(w.v)} width={bw} height={y(0) - y(w.v)} rx="4" className={`hg-bar${sel === i ? ' is-sel' : ''}`} onClick={() => setSel(i)} />
-                  ))
-                : (
-                  <>
-                    <polyline className="hg-line" points={WEEK.map((w, i) => `${x(i)},${y(w.v)}`).join(' ')} />
-                    {WEEK.map((w, i) => <circle key={w.d} cx={x(i)} cy={y(w.v)} r={sel === i ? 6 : 4} className={`hg-dot${sel === i ? ' is-sel' : ''}`} onClick={() => setSel(i)} />)}
-                  </>
-                )}
-              {WEEK.map((w, i) => <text key={w.d} x={x(i)} y={H - 6} className="hg-axis" textAnchor="middle">{w.d}</text>)}
-            </svg>
-            {sel !== null && (
-              <span className="hg-bubble" style={{ left: `${(x(sel) / W) * 100}%`, top: `${(y(WEEK[sel].v) / H) * 100}%` }}>
-                {WEEK[sel].d}요일 {WEEK[sel].v}분
-              </span>
-            )}
-            <span className="hg-sr" aria-live="polite">{sel !== null ? `${WEEK[sel].d}요일, ${WEEK[sel].v}분${WEEK[sel].v >= GOAL ? ', 목표 달성' : ''}` : ''}</span>
-          </div>
-        )}
-        <button className="wc-btn is-text hg-self-start" aria-pressed={table} onClick={() => setTable(!table)}>{table ? '차트로 보기' : '표로 보기'}</button>
       </div>
-    </div>
+    </States>
   );
 }
 
@@ -234,43 +242,47 @@ export function ShareSheet({ thumb = false, native = true }: { thumb?: boolean; 
   const apps: { name: string; icon: 'chat' | 'mail' | 'link' | 'download' }[] = [
     { name: '메시지', icon: 'chat' }, { name: '메일', icon: 'mail' }, { name: '메모', icon: 'download' },
   ];
+  const demo = useDemoState(() => setOpen(false));
   return (
-    <div className={`wc hg-share-sample${native ? ' is-native' : ''}`} >
-      <div className="hg-appbar">
-        <strong>단어장 · N3 동사</strong>
-        <button ref={btn} className="hg-icon-btn" aria-label="공유" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="ios_share" size={22} /></button>
-      </div>
-      <div className="wc-card hg-share-body">
-        <p>食べる · 먹다</p>
-        <p>飲む · 마시다</p>
-        <p className="wc-muted">32개 단어</p>
-      </div>
-      {open && (
-        <>
-          {native && <div className="hg-scrim" onClick={() => close()} />}
-          <div className={native ? 'hg-sheet' : 'hg-pop is-share'} role="dialog" aria-modal={native || undefined} aria-label="공유" ref={sheet.ref} onKeyDown={sheet.onKeyDown}>
-            <div className="hg-share-preview">
-              <span className="hg-thumb" aria-hidden="true" />
-              <div><strong>단어장 · N3 동사</strong><p className="wc-muted">32개 단어 · 링크</p></div>
-              {native && <button className="hg-icon-btn" aria-label="닫기" onClick={() => close()}><Icon name="close" size={20} /></button>}
-            </div>
-            {native && (
-              <div className="hg-share-row" aria-label="받는 사람">
-                {people.map((p) => <button key={p} className="hg-share-app" onClick={() => close(`${p}에게 보냈어요`)}><span className="hg-avatar" aria-hidden="true">{p[0]}</span>{p}</button>)}
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className={`wc hg-share-sample${native ? ' is-native' : ''}`} >
+        <div className="hg-appbar">
+          <strong>단어장 · N3 동사</strong>
+          <button ref={btn} className="hg-icon-btn" aria-label="공유" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="ios_share" size={22} /></button>
+        </div>
+        {demo.is('failed') && <Notice title="민지에게 보내지 못했어요" text="단어장은 그대로 있어요." action="다시 보내기" onAction={() => { demo.back(); show('민지에게 보냈어요'); }} />}
+        <div className="wc-card hg-share-body">
+          <p>食べる · 먹다</p>
+          <p>飲む · 마시다</p>
+          <p className="wc-muted">32개 단어</p>
+        </div>
+        {open && (
+          <>
+            {native && <div className="hg-scrim" onClick={() => close()} />}
+            <div className={native ? 'hg-sheet' : 'hg-pop is-share'} role="dialog" aria-modal={native || undefined} aria-label="공유" ref={sheet.ref} onKeyDown={sheet.onKeyDown}>
+              <div className="hg-share-preview">
+                <span className="hg-thumb" aria-hidden="true" />
+                <div><strong>단어장 · N3 동사</strong><p className="wc-muted">32개 단어 · 링크</p></div>
+                {native && <button className="hg-icon-btn" aria-label="닫기" onClick={() => close()}><Icon name="close" size={20} /></button>}
               </div>
-            )}
-            <div className="hg-share-row" aria-label="앱">
-              {apps.map((a) => <button key={a.name} className="hg-share-app" onClick={() => close(`${josa(a.name, '으로/로')} 보냈어요`)}><span className="hg-app-icon" aria-hidden="true"><Icon name={a.icon} size={22} /></span>{a.name}</button>)}
+              {native && (
+                <div className="hg-share-row" aria-label="받는 사람">
+                  {people.map((p) => <button key={p} className="hg-share-app" onClick={() => close(`${p}에게 보냈어요`)}><span className="hg-avatar" aria-hidden="true">{p[0]}</span>{p}</button>)}
+                </div>
+              )}
+              <div className="hg-share-row" aria-label="앱">
+                {apps.map((a) => <button key={a.name} className="hg-share-app" onClick={() => close(`${josa(a.name, '으로/로')} 보냈어요`)}><span className="hg-app-icon" aria-hidden="true"><Icon name={a.icon} size={22} /></span>{a.name}</button>)}
+              </div>
+              <ul className="wc-card is-list hg-share-actions">
+                <li><button className="wc-menu-item" onClick={() => close('링크를 복사했어요')}>링크 복사 <Icon name="content_copy" size={18} /></button></li>
+                {native && <li><button className="wc-menu-item" onClick={() => close('인쇄를 열었어요')}>인쇄 <Icon name="print" size={18} /></button></li>}
+              </ul>
             </div>
-            <ul className="wc-card is-list hg-share-actions">
-              <li><button className="wc-menu-item" onClick={() => close('링크를 복사했어요')}>링크 복사 <Icon name="content_copy" size={18} /></button></li>
-              {native && <li><button className="wc-menu-item" onClick={() => close('인쇄를 열었어요')}>인쇄 <Icon name="print" size={18} /></button></li>}
-            </ul>
-          </div>
-        </>
-      )}
-      <Toast text={toast} />
-    </div>
+          </>
+        )}
+        <Toast text={toast} />
+      </div>
+    </States>
   );
 }
 
@@ -400,33 +412,39 @@ export function ImageView({ thumb = false }: { thumb?: boolean } = {}) {
     else if (e.key === 'ArrowRight') setOpen((open + 1) % PICS.length);
     else if (e.key === 'ArrowLeft') setOpen((open - 1 + PICS.length) % PICS.length);
   };
+  const demo = useDemoState((s) => { if (s !== 'normal') setOpen(null); });
   return (
-    <div className="wc hg-img-sample" onKeyDown={onKey}>
-      <div className="hg-hero" style={{ background: PICS[1].g }} role="img" aria-label={PICS[1].alt}>
-        <span className="hg-hero-dim" aria-hidden="true" />
-        <strong>오늘의 풍경 단어</strong>
-        <span>鳥居 · 도리이</span>
-      </div>
-      <div className="hg-grid-img">
-        {PICS.map((p, i) => (
-          <button key={p.alt} className="hg-img" style={{ background: p.g }} aria-label={`${p.alt}, 크게 보기`} onClick={(e) => ((last.current = e.currentTarget), setOpen(i))} />
-        ))}
-      </div>
-      {open !== null && (
-        <div ref={dlg} className="hg-viewer" role="dialog" aria-modal="true" aria-label={PICS[open].alt}>
-          <div className="hg-viewer-bar">
-            <button className="hg-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={22} /></button>
-            <span>{open + 1} / {PICS.length}</span>
-            <span className="hg-row-gap">
-              <button className="hg-icon-btn" aria-label="축소" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}><Icon name="remove" size={22} /></button>
-              <button className="hg-icon-btn" aria-label="확대" disabled={zoom >= 3} onClick={() => setZoom(zoom + 0.5)}><Icon name="add" size={22} /></button>
-            </span>
-          </div>
-          <div className="hg-viewer-stage"><div className="hg-viewer-img" style={{ background: PICS[open].g, transform: `scale(${zoom})` }} role="img" aria-label={PICS[open].alt} /></div>
-          <p className="hg-viewer-cap">{PICS[open].alt} · {Math.round(zoom * 100)}%</p>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="그림" shape="media" />,
+        error: <Message icon="image" title="그림을 불러오지 못했어요" text="눈 덮인 산과 호수 그림이에요. 연결을 확인한 뒤 다시 시도해 주세요." action="다시 시도" onAction={demo.back} />,
+      }}>
+      <div className="wc hg-img-sample" onKeyDown={onKey}>
+        <div className="hg-hero" style={{ background: PICS[1].g }} role="img" aria-label={PICS[1].alt}>
+          <span className="hg-hero-dim" aria-hidden="true" />
+          <strong>오늘의 풍경 단어</strong>
+          <span>鳥居 · 도리이</span>
         </div>
-      )}
-    </div>
+        <div className="hg-grid-img">
+          {PICS.map((p, i) => (
+            <button key={p.alt} className="hg-img" style={{ background: p.g }} aria-label={`${p.alt}, 크게 보기`} onClick={(e) => ((last.current = e.currentTarget), setOpen(i))} />
+          ))}
+        </div>
+        {open !== null && (
+          <div ref={dlg} className="hg-viewer" role="dialog" aria-modal="true" aria-label={PICS[open].alt}>
+            <div className="hg-viewer-bar">
+              <button className="hg-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={22} /></button>
+              <span>{open + 1} / {PICS.length}</span>
+              <span className="hg-row-gap">
+                <button className="hg-icon-btn" aria-label="축소" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}><Icon name="remove" size={22} /></button>
+                <button className="hg-icon-btn" aria-label="확대" disabled={zoom >= 3} onClick={() => setZoom(zoom + 0.5)}><Icon name="add" size={22} /></button>
+              </span>
+            </div>
+            <div className="hg-viewer-stage"><div className="hg-viewer-img" style={{ background: PICS[open].g, transform: `scale(${zoom})` }} role="img" aria-label={PICS[open].alt} /></div>
+            <p className="hg-viewer-cap">{PICS[open].alt} · {Math.round(zoom * 100)}%</p>
+          </div>
+        )}
+      </div>
+    </States>
   );
 }
 

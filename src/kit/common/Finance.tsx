@@ -3,6 +3,7 @@ import { Icon } from '../Icon';
 import { AiHead } from './Ai';
 import { josa } from './josa';
 import { Say, won } from './Place';
+import { LoadError, Loading, States, useDemoState } from './States';
 import './common.css';
 import './study.css';
 
@@ -66,6 +67,7 @@ const MOVES: Move[] = [
 
 /** 부호와 말을 함께 쓴다. 합계에서 무엇을 뺐는지 밝힌다. */
 export function TransactionList({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [word, setWord] = useState('');
   const [way, setWay] = useState('모두');
   const id = useId();
@@ -75,24 +77,29 @@ export function TransactionList({ thumb = false }: P = {}) {
   const days = [...new Set(hit.map((m) => m.day))];
   const cut = word.trim() || way !== '모두';
   return (
-    <div className="wc ai">
-      <AiHead title="12월 거래 내역" sub="생활비 통장" />
-      <label htmlFor={id} className="wc-visually-hidden">보낸 곳이나 분류 찾기</label>
-      <input id={id} type="search" className="wc-input" value={word} placeholder="예: 편의점, 월급" onChange={(e) => setWord(e.target.value)} />
-      <div className="ai-ways" role="group" aria-label="들어옴과 나감">{['모두', '들어옴', '나감'].map((w) => <button key={w} className="ai-chip" aria-pressed={way === w} onClick={() => setWay(w)}>{w}</button>)}</div>
-      <dl className="st-inout"><div><dt>들어온 돈</dt><dd className="sv-good">+{won(add(1))}</dd></div><div><dt>나간 돈</dt><dd>−{won(add(-1))}</dd></div></dl>
-      <p className="wc-muted" role="status">{cut ? `찾은 ${hit.length}건만 더했어요. ` : ''}처리 중이거나 취소한 돈은 합계에서 뺐어요.</p>
-      {days.map((d, i) => (
-        <section key={d} aria-labelledby={`${id}d${i}`}>
-          <h4 id={`${id}d${i}`}>{d}</h4>
-          <ul className="ai-list st-moves">{hit.filter((m) => m.day === d).map((m) => (
-            <li key={m.id} data-state={m.state}><span className="ai-grow"><b>{m.who}</b><small>{m.kind}{m.note && ` · ${m.note}`}</small></span><span className="st-sum"><b className={m.sum > 0 ? 'sv-good' : undefined}><span className="wc-visually-hidden">{m.sum > 0 ? '들어옴' : '나감'} </span>{m.sum > 0 ? '+' : '−'}{won(Math.abs(m.sum))}</b>{m.left ? <small>남은 돈 {won(m.left)}</small> : null}</span></li>
-          ))}</ul>
-        </section>
-      ))}
-      {!hit.length && <div className="ai-box"><p>찾는 거래가 없어요.</p><button className="wc-btn is-outline" onClick={() => { setWord(''); setWay('모두'); }}>모두 보기</button></div>}
-      {!thumb && <p className="wc-muted">12월 20일 앞의 거래는 예시에 넣지 않았어요.</p>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="거래 내역" shape="list" title="12월 거래 내역" />,
+        failed: <LoadError what="거래 내역을" heading="12월 거래 내역" retry={demo.back} />,
+      }}>
+      <div className="wc ai">
+        <AiHead title="12월 거래 내역" sub="생활비 통장" />
+        <label htmlFor={id} className="wc-visually-hidden">보낸 곳이나 분류 찾기</label>
+        <input id={id} type="search" className="wc-input" value={word} placeholder="예: 편의점, 월급" onChange={(e) => setWord(e.target.value)} />
+        <div className="ai-ways" role="group" aria-label="들어옴과 나감">{['모두', '들어옴', '나감'].map((w) => <button key={w} className="ai-chip" aria-pressed={way === w} onClick={() => setWay(w)}>{w}</button>)}</div>
+        <dl className="st-inout"><div><dt>들어온 돈</dt><dd className="sv-good">+{won(add(1))}</dd></div><div><dt>나간 돈</dt><dd>−{won(add(-1))}</dd></div></dl>
+        <p className="wc-muted" role="status">{cut ? `찾은 ${hit.length}건만 더했어요. ` : ''}처리 중이거나 취소한 돈은 합계에서 뺐어요.</p>
+        {days.map((d, i) => (
+          <section key={d} aria-labelledby={`${id}d${i}`}>
+            <h4 id={`${id}d${i}`}>{d}</h4>
+            <ul className="ai-list st-moves">{hit.filter((m) => m.day === d).map((m) => (
+              <li key={m.id} data-state={m.state}><span className="ai-grow"><b>{m.who}</b><small>{m.kind}{m.note && ` · ${m.note}`}</small></span><span className="st-sum"><b className={m.sum > 0 ? 'sv-good' : undefined}><span className="wc-visually-hidden">{m.sum > 0 ? '들어옴' : '나감'} </span>{m.sum > 0 ? '+' : '−'}{won(Math.abs(m.sum))}</b>{m.left ? <small>남은 돈 {won(m.left)}</small> : null}</span></li>
+            ))}</ul>
+          </section>
+        ))}
+        {!hit.length && <div className="ai-box"><p>찾는 거래가 없어요.</p><button className="wc-btn is-outline" onClick={() => { setWord(''); setWay('모두'); }}>모두 보기</button></div>}
+        {!thumb && <p className="wc-muted">12월 20일 앞의 거래는 예시에 넣지 않았어요.</p>}
+      </div>
+    </States>
   );
 }
 
@@ -249,6 +256,7 @@ const BOOKS: [string, [string, string, number, number][]][] = [
 
 /** 합계를 늘 보이고, 맞지 않으면 차액과 볼 곳을 함께 쓴다. */
 export function TrialBalance({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [shut, setShut] = useState<string[]>([]);
   const [thousand, setThousand] = useState(false);
   const [fixed, setFixed] = useState(false);
@@ -259,24 +267,28 @@ export function TrialBalance({ thumb = false }: P = {}) {
   const cell = (n: number) => <td>{n ? f(n) : <span className="wc-visually-hidden">없음</span>}</td>;
   const gap = Math.abs(sum(2) - sum(3));
   return (
-    <div className="wc ai">
-      <AiHead title="12월 잔액 시산표" sub={`단위 ${thousand ? '천 원, 반올림했어요' : '원'} · 잔액 0인 계정 4개는 숨겼어요`}><button className="wc-btn is-outline" aria-pressed={thousand} onClick={() => setThousand(!thousand)}>천 원으로 보기</button></AiHead>
-      <div className={gap ? 'ai-box sv-picked' : 'ai-box'} role="status">{gap
-        ? <><span className="ai-grow"><b className="sv-bad"><Icon name="error" size={18} />차변이 {won(gap)} 모자라요</b><small>12월 21일 운반비 전표의 차변이 대변보다 {won(gap)} 적어요.</small></span><button className="wc-btn is-outline" onClick={() => setFixed(true)}>전표 고치기</button></>
-        : <b className="st-who"><Icon name="check" size={18} />차변과 대변이 맞아요</b>}</div>
-      <table className="st-table st-trial">
-        <caption className="wc-visually-hidden">계정마다 차변과 대변 잔액</caption>
-        <thead><tr><th scope="col">계정</th><th scope="col">차변</th><th scope="col">대변</th></tr></thead>
-        {books.map(([g, rows]) => { const off = shut.includes(g); return (
-          <tbody key={g}>
-            <tr data-group=""><th scope="rowgroup"><button aria-expanded={!off} onClick={() => setShut(off ? shut.filter((s) => s !== g) : [...shut, g])}><Icon name={off ? 'keyboard_arrow_right' : 'keyboard_arrow_down'} size={20} />{g}</button></th>{cell(sum(2, g))}{cell(sum(3, g))}</tr>
-            {!off && rows.map(([no, name, d, c]) => <tr key={no}><th scope="row"><span className="wc-muted">{no}</span> {name}</th>{cell(d)}{cell(c)}</tr>)}
-          </tbody>
-        ); })}
-        <tfoot><tr><th scope="row">합계</th><td>{f(sum(2))}</td><td>{f(sum(3))}</td></tr></tfoot>
-      </table>
-      {!thumb && <p className="wc-muted" id={id}>묶음 이름을 누르면 접을 수 있어요.</p>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="잔액 시산표" shape="table" title="12월 잔액 시산표" />,
+      }}>
+      <div className="wc ai">
+        <AiHead title="12월 잔액 시산표" sub={`단위 ${thousand ? '천 원, 반올림했어요' : '원'} · 잔액 0인 계정 4개는 숨겼어요`}><button className="wc-btn is-outline" aria-pressed={thousand} onClick={() => setThousand(!thousand)}>천 원으로 보기</button></AiHead>
+        <div className={gap ? 'ai-box sv-picked' : 'ai-box'} role="status">{gap
+          ? <><span className="ai-grow"><b className="sv-bad"><Icon name="error" size={18} />차변이 {won(gap)} 모자라요</b><small>12월 21일 운반비 전표의 차변이 대변보다 {won(gap)} 적어요.</small></span><button className="wc-btn is-outline" onClick={() => setFixed(true)}>전표 고치기</button></>
+          : <b className="st-who"><Icon name="check" size={18} />차변과 대변이 맞아요</b>}</div>
+        <table className="st-table st-trial">
+          <caption className="wc-visually-hidden">계정마다 차변과 대변 잔액</caption>
+          <thead><tr><th scope="col">계정</th><th scope="col">차변</th><th scope="col">대변</th></tr></thead>
+          {books.map(([g, rows]) => { const off = shut.includes(g); return (
+            <tbody key={g}>
+              <tr data-group=""><th scope="rowgroup"><button aria-expanded={!off} onClick={() => setShut(off ? shut.filter((s) => s !== g) : [...shut, g])}><Icon name={off ? 'keyboard_arrow_right' : 'keyboard_arrow_down'} size={20} />{g}</button></th>{cell(sum(2, g))}{cell(sum(3, g))}</tr>
+              {!off && rows.map(([no, name, d, c]) => <tr key={no}><th scope="row"><span className="wc-muted">{no}</span> {name}</th>{cell(d)}{cell(c)}</tr>)}
+            </tbody>
+          ); })}
+          <tfoot><tr><th scope="row">합계</th><td>{f(sum(2))}</td><td>{f(sum(3))}</td></tr></tfoot>
+        </table>
+        {!thumb && <p className="wc-muted" id={id}>묶음 이름을 누르면 접을 수 있어요.</p>}
+      </div>
+    </States>
   );
 }
 

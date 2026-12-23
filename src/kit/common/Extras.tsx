@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
+import { States, useDemoState } from './States';
 import './common.css';
 
 /*
@@ -448,17 +449,22 @@ const TREE: TNode[] = [
   { id: 'notes', name: '메모' },
 ];
 
+/** 로딩 상태에서 하위를 불러오는 중으로 보일 폴더. */
+const WAIT = 'dev';
+
 /** 화살표로 펼침, 행은 선택. 키보드: 위·아래 이동, 오른쪽 펼침/첫 하위, 왼쪽 접기/부모. */
-export function TreeView() {
+export function TreeView({ thumb = false }: { thumb?: boolean } = {}) {
   const [open, setOpen] = useState<Set<string>>(new Set(['design', 'app']));
   const [sel, setSel] = useState('settings');
   const [focus, setFocus] = useState('settings');
   const root = useRef<HTMLUListElement>(null);
+  const demo = useDemoState((s) => { if (s === 'loading') setOpen((o) => new Set([...o, WAIT])); });
+  const waiting = (id: string) => demo.is('loading') && id === WAIT;
   const flat: { n: TNode; level: number; parent?: string }[] = [];
   const walk = (list: TNode[], level: number, parent?: string) =>
     list.forEach((n) => {
       flat.push({ n, level, parent });
-      if (n.kids && open.has(n.id)) walk(n.kids, level + 1, n.id);
+      if (n.kids && open.has(n.id) && !waiting(n.id)) walk(n.kids, level + 1, n.id);
     });
   walk(TREE, 1);
   useEffect(() => {
@@ -514,44 +520,48 @@ export function TreeView() {
     return out.join(' › ');
   })();
   return (
-    <div className="wc wc-tree-sample">
-      <ul ref={root} role="tree" aria-label="폴더" className="wc-card is-list wc-tree" onKeyDown={onKey}>
-        {flat.map(({ n, level }) => (
-          <li
-            key={n.id}
-            role="treeitem"
-            data-id={n.id}
-            tabIndex={focus === n.id ? 0 : -1}
-            aria-level={level}
-            aria-expanded={n.kids ? open.has(n.id) : undefined}
-            aria-selected={sel === n.id}
-            style={{ paddingInlineStart: 8 + (level - 1) * 20 }}
-            onClick={() => (setSel(n.id), setFocus(n.id))}
-          >
-            {n.kids ? (
-              <span
-                className="wc-tree-arrow"
-                aria-hidden="true"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggle(n.id);
-                  setFocus(n.id);
-                }}
-              >
-                <Icon name="chevron_right" size={18} />
-              </span>
-            ) : (
-              <span className="wc-tree-arrow" />
-            )}
-            <Icon name={n.kids ? 'folder' : 'description'} size={18} />
-            <span>{n.name}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="wc-muted" role="status">
-        선택: {path}
-      </p>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ loading: null }}>
+      <div className="wc wc-tree-sample">
+        <ul ref={root} role="tree" aria-label="폴더" className="wc-card is-list wc-tree" onKeyDown={onKey}>
+          {flat.map(({ n, level }) => (
+            <li
+              key={n.id}
+              role="treeitem"
+              data-id={n.id}
+              tabIndex={focus === n.id ? 0 : -1}
+              aria-level={level}
+              aria-expanded={n.kids ? open.has(n.id) : undefined}
+              aria-selected={sel === n.id}
+              aria-busy={waiting(n.id) || undefined}
+              style={{ paddingInlineStart: 8 + (level - 1) * 20 }}
+              onClick={() => (setSel(n.id), setFocus(n.id))}
+            >
+              {n.kids ? (
+                <span
+                  className="wc-tree-arrow"
+                  aria-hidden="true"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(n.id);
+                    setFocus(n.id);
+                  }}
+                >
+                  <Icon name="chevron_right" size={18} />
+                </span>
+              ) : (
+                <span className="wc-tree-arrow" />
+              )}
+              <Icon name={n.kids ? 'folder' : 'description'} size={18} />
+              <span>{n.name}</span>
+              {waiting(n.id) && open.has(n.id) && <span className="wc-muted">불러오는 중…</span>}
+            </li>
+          ))}
+        </ul>
+        <p className="wc-muted" role="status">
+          선택: {path}
+        </p>
+      </div>
+    </States>
   );
 }
 

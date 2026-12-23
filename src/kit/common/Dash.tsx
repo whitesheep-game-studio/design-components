@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown } from '../a11y';
 import { josa } from './josa';
+import { Loading, States, useDemoState } from './States';
 import './common.css';
 import './dash.css';
 
@@ -145,25 +146,28 @@ export function DashboardGrid({ thumb = false }: P = {}) {
 
 const WHERE = ['서울', '부산', '온라인'];
 /** 기간·비교·조건을 한 줄에서 바꾼다. 걸린 조건은 칩으로 보이고 하나씩 뺀다. */
-export function FilterBar(_: P = {}) {
+export function FilterBar({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [at, setAt] = useState(1);
   const [vs, setVs] = useState('지난 기간');
   const [on, setOn] = useState(['서울']);
   const total = RANGES[at].k * (on.length ? on.length * 180 : 540);
   return (
-    <div className="wc ds">
-      <div className="ds-filter" role="group" aria-label="대시보드 조건">
-        <Range at={at} set={setAt} />
-        <label>비교<select className="ws-select" value={vs} onChange={(e) => setVs(e.target.value)}>{['지난 기간', '지난해 같은 기간', '비교 안 함'].map((x) => <option key={x}>{x}</option>)}</select></label>
-        <label>매장<select className="ws-select" value="" onChange={(e) => setOn([...on, e.target.value])} disabled={on.length === WHERE.length}><option value="" disabled>더하기</option>{WHERE.filter((x) => !on.includes(x)).map((x) => <option key={x}>{x}</option>)}</select></label>
+    <States demo={demo} thumb={thumb} show={{ loading: null }}>
+      <div className="wc ds">
+        <div className="ds-filter" role="group" aria-label="대시보드 조건">
+          <Range at={at} set={setAt} />
+          <label>비교<select className="ws-select" value={vs} onChange={(e) => setVs(e.target.value)}>{['지난 기간', '지난해 같은 기간', '비교 안 함'].map((x) => <option key={x}>{x}</option>)}</select></label>
+          <label>매장<select className="ws-select" value="" onChange={(e) => setOn([...on, e.target.value])} disabled={on.length === WHERE.length}><option value="" disabled>더하기</option>{WHERE.filter((x) => !on.includes(x)).map((x) => <option key={x}>{x}</option>)}</select></label>
+        </div>
+        <div className="wc-row ds-chips">
+          {on.map((x) => <button key={x} aria-label={`${x}, 빼기`} onClick={() => setOn(on.filter((y) => y !== x))}>{x}<Icon name="close" size={16} /></button>)}
+          {on.length > 0 ? <button className="wc-btn is-text" onClick={() => setOn([])}>모두 빼기</button> : <span className="wc-muted">모든 매장</span>}
+        </div>
+        <p className="wc-muted" role="status">{RANGES[at].days} · {on.join(', ') || '모든 매장'} · {vs}</p>
+        {demo.is('loading') ? <Loading what="고른 조건의 값" shape="tiles" /> : <div className="ds-grid"><section className="ds-panel" aria-label="매출"><Tile label="매출" value={num(total)} unit="만원" diff={vs === '비교 안 함' ? undefined : 12} /></section><section className="ds-panel" aria-label="재고"><Tile label="재고" value="1,284" unit="개" note="기간을 따르지 않아요" /></section></div>}
       </div>
-      <div className="wc-row ds-chips">
-        {on.map((x) => <button key={x} aria-label={`${x}, 빼기`} onClick={() => setOn(on.filter((y) => y !== x))}>{x}<Icon name="close" size={16} /></button>)}
-        {on.length > 0 ? <button className="wc-btn is-text" onClick={() => setOn([])}>모두 빼기</button> : <span className="wc-muted">모든 매장</span>}
-      </div>
-      <p className="wc-muted" role="status">{RANGES[at].days} · {on.join(', ') || '모든 매장'} · {vs}</p>
-      <div className="ds-grid"><section className="ds-panel" aria-label="매출"><Tile label="매출" value={num(total)} unit="만원" diff={vs === '비교 안 함' ? undefined : 12} /></section><section className="ds-panel" aria-label="재고"><Tile label="재고" value="1,284" unit="개" note="기간을 따르지 않아요" /></section></div>
-    </div>
+    </States>
   );
 }
 
@@ -185,8 +189,13 @@ function Funnel({ steps, unit = '명' }: { steps: typeof STEPS; unit?: string })
   );
 }
 /** 막대는 첫 단계 대비 길이다. 가장 많이 빠진 곳을 글자로 짚고, 누르면 까닭을 보인다. */
-export function FunnelChart(_: P = {}) {
-  return <div className="wc ds"><header className="ds-top"><div><h2>구매 과정</h2><p className="wc-muted">12월 16일~22일</p></div></header><Funnel steps={STEPS} /></div>;
+export function FunnelChart({ thumb = false }: P = {}) {
+  const demo = useDemoState();
+  return (
+    <States demo={demo} thumb={thumb} show={{ loading: <Loading what="구매 과정" shape="list" title="구매 과정" /> }}>
+      <div className="wc ds"><header className="ds-top"><div><h2>구매 과정</h2><p className="wc-muted">12월 16일~22일</p></div></header><Funnel steps={STEPS} /></div>
+    </States>
+  );
 }
 
 type State = 'ok' | 'slow' | 'down' | 'fix' | 'lost';

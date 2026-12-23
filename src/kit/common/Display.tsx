@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { rovingKeyDown, useOverlay } from '../a11y';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
+import { States, useDemoState } from './States';
 import './common.css';
 
 const HUES = [210, 150, 30, 280, 350, 90];
@@ -13,12 +14,14 @@ export function Avatar({
   size = 'md',
   presence,
   decorative = false,
+  loading = false,
 }: {
   name?: string;
   src?: string;
   size?: 'sm' | 'md' | 'lg';
   presence?: 'online' | 'away' | 'offline';
   decorative?: boolean;
+  loading?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const initials = name
@@ -30,51 +33,55 @@ export function Avatar({
   const hue = name ? HUES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length] : 0;
   const label = decorative
     ? undefined
-    : [name ?? '이름 없음', presence && { online: '접속 중', away: '자리 비움', offline: '오프라인' }[presence]].filter(Boolean).join(', ');
+    : [name ?? '이름 없음', presence && { online: '접속 중', away: '자리 비움', offline: '오프라인' }[presence], loading && '사진 불러오는 중'].filter(Boolean).join(', ');
   return (
     <span
-      className={'wc-avatar is-' + size}
+      className={'wc-avatar is-' + size + (loading ? ' is-loading' : '')}
       role={decorative ? undefined : 'img'}
       aria-label={label}
       aria-hidden={decorative || undefined}
       style={{ ['--hue' as string]: hue }}
     >
-      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials ? <span>{initials}</span> : <Icon name="person" size={20} />}
+      {loading ? null : src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials ? <span>{initials}</span> : <Icon name="person" size={20} />}
       {presence && <i className={'wc-presence is-' + presence} />}
     </span>
   );
 }
 
-export function AvatarDemo() {
+export function AvatarDemo({ thumb = false }: { thumb?: boolean } = {}) {
+  const demo = useDemoState();
+  const wait = demo.is('loading');
   const people = ['김하늘', '이도윤', 'Alex Kim', '박서연', '최민준', '정유나'];
   return (
-    <div className="wc wc-avatar-sample">
-      <div className="wc-card">
-        <div className="wc-row">
-          <Avatar name="김하늘" size="lg" presence="online" />
-          <Avatar name="Alex Kim" presence="away" />
-          <Avatar name="이도윤" src="/not-found.png" size="sm" />
-          <Avatar />
-        </div>
-        <div className="wc-row">
-          <div className="wc-avatar-group" role="group" aria-label={`참여자 ${people.length}명: ${people.join(', ')}`}>
-            {people.slice(0, 4).map((p) => (
-              <Avatar key={p} name={p} size="sm" decorative />
-            ))}
-            <span className="wc-avatar is-sm is-more" aria-hidden="true">
-              +{people.length - 4}
+    <States demo={demo} thumb={thumb} show={{ loading: null }}>
+      <div className="wc wc-avatar-sample">
+        <div className="wc-card">
+          <div className="wc-row">
+            <Avatar name="김하늘" size="lg" presence="online" loading={wait} />
+            <Avatar name="Alex Kim" presence="away" loading={wait} />
+            <Avatar name="이도윤" src="/not-found.png" size="sm" loading={wait} />
+            <Avatar />
+          </div>
+          <div className="wc-row">
+            <div className="wc-avatar-group" role="group" aria-label={`참여자 ${people.length}명: ${people.join(', ')}`}>
+              {people.slice(0, 4).map((p) => (
+                <Avatar key={p} name={p} size="sm" decorative />
+              ))}
+              <span className="wc-avatar is-sm is-more" aria-hidden="true">
+                +{people.length - 4}
+              </span>
+            </div>
+            <span className="wc-muted">참여자 {people.length}명</span>
+          </div>
+          <div className="wc-row">
+            <Avatar name="김하늘" decorative />
+            <span>
+              <strong>김하늘</strong> · <span className="wc-muted">접속 중</span>
             </span>
           </div>
-          <span className="wc-muted">참여자 {people.length}명</span>
-        </div>
-        <div className="wc-row">
-          <Avatar name="김하늘" decorative />
-          <span>
-            <strong>김하늘</strong> · <span className="wc-muted">접속 중</span>
-          </span>
         </div>
       </div>
-    </div>
+    </States>
   );
 }
 

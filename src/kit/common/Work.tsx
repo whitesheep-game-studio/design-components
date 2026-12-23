@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown } from '../a11y';
+import { Notice, States, useDemoState } from './States';
 import './common.css';
 import './work.css';
 import { josa } from './josa';
@@ -149,9 +150,11 @@ const NOTES: Note[] = [
   { id: 2, who: '민지', time: '40분 전', text: '예문을 하나 더 넣을게요.', to: 1 },
   { id: 3, who: '도윤', time: '10분 전', text: '그림이 좋아요!' },
 ];
+const LOST = '2번 문제 정답이 두 개로 보여요.';
 
 /** 답글은 한 단계만 들여쓴다. 누구에게 답하는지 입력 칸 위에 보인다. */
 export function CommentThread({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [notes, setNotes] = useState(NOTES);
   const [to, setTo] = useState<Note | null>(null);
   const [text, setText] = useState('');
@@ -173,18 +176,29 @@ export function CommentThread({ thumb = false }: P = {}) {
     </article>
   );
   return (
-    <div className="wc wk wk-notes">
-      <h3>의견 {notes.length}개</h3>
-      {notes.filter((n) => n.to === undefined).map((n) => {
-        const replies = notes.filter((r) => r.to === n.id);
-        return <div key={n.id}>{show(n)}{replies.length > 0 && <div className="wk-replies">{replies.map(show)}</div>}</div>;
-      })}
-      <form onSubmit={(e) => { e.preventDefault(); send(); }}>
-        {to && <p className="wc-muted">{to.who}에게 답글 <button type="button" className="wc-btn is-text" onClick={() => setTo(null)}>취소</button></p>}
-        <div className="wk-send"><input ref={field} aria-label={to ? `${to.who}에게 답글 쓰기` : '의견 쓰기'} placeholder="의견 쓰기" value={text} onChange={(e) => setText(e.target.value)} /><button className="wc-btn is-filled" type="submit">남기기</button></div>
-      </form>
-      <span className="wc-muted" role="status">{say}</span>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc wk wk-notes">
+        <h3>의견 {notes.length}개</h3>
+        {notes.filter((n) => n.to === undefined).map((n) => {
+          const replies = notes.filter((r) => r.to === n.id);
+          return <div key={n.id}>{show(n)}{replies.length > 0 && <div className="wk-replies">{replies.map(show)}</div>}</div>;
+        })}
+        {demo.is('failed') && (
+          <article className="wk-lost" aria-label="보내지 못한 의견">
+            <p className="wk-who"><b>나</b> <span className="wc-muted">방금</span></p>
+            <p>{LOST}</p>
+            <Notice title="의견을 남기지 못했어요" action="다시 남기기" onAction={() => { demo.back(); setNotes([...notes, { id: Date.now(), who: '나', time: '방금', text: LOST }]); setSay('의견을 남겼어요.'); }}>
+              <button type="button" className="wc-btn is-text" onClick={() => { demo.back(); setSay('보내지 못한 의견을 지웠어요.'); }}>지우기</button>
+            </Notice>
+          </article>
+        )}
+        <form onSubmit={(e) => { e.preventDefault(); send(); }}>
+          {to && <p className="wc-muted">{to.who}에게 답글 <button type="button" className="wc-btn is-text" onClick={() => setTo(null)}>취소</button></p>}
+          <div className="wk-send"><input ref={field} aria-label={to ? `${to.who}에게 답글 쓰기` : '의견 쓰기'} placeholder="의견 쓰기" value={text} onChange={(e) => setText(e.target.value)} /><button className="wc-btn is-filled" type="submit">남기기</button></div>
+        </form>
+        <span className="wc-muted" role="status">{say}</span>
+      </div>
+    </States>
   );
 }
 

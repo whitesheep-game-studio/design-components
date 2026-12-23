@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { AiHead } from './Ai';
 import { josa } from './josa';
+import { Notice, States, useDemoState } from './States';
 import './common.css';
 import './svc.css';
 
@@ -155,23 +156,28 @@ const BUSES: Bus[] = [
 
 /** 실시간인지 시간표인지 줄마다 쓰고 기준 시각을 보인다. */
 export function TransitArrivals({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [pin, setPin] = useState(['12']);
   const [n, setN] = useState(0);
   const [say, setSay] = useState('');
-  const rows = [...BUSES].sort((a, b) => Number(pin.includes(b.no)) - Number(pin.includes(a.no)));
+  const down = demo.is('failed');
+  const rows = BUSES.map((b) => (down && !b.end ? { ...b, plan: true } : b)).sort((a, b) => Number(pin.includes(b.no)) - Number(pin.includes(a.no)));
   const left = (b: Bus) => Math.max(1, b.min - n);
   return (
-    <div className="wc ai">
-      <AiHead title="은하역 정류장" sub={`시청 방향 · 오후 2시${n ? ` ${n}분` : ''} 기준`}><button className="wc-btn is-outline" onClick={() => { const k = Math.min(n + 1, 4); setN(k); setSay(`오후 2시 ${k}분 정보로 바꿨어요.`); }}><Icon name="refresh" size={18} />새로고침</button></AiHead>
-      <ul className="ai-list sv-bus" aria-label="곧 올 버스">{rows.map((b) => (
-        <li key={b.no} data-off={b.end ? '' : undefined}>
-          <b className="sv-no">{b.no}<span className="wc-visually-hidden">번</span></b>
-          <span className="ai-grow"><b>{b.to} 방향</b><small>{b.end ? b.end : b.plan ? '시간표로 어림한 시각' : `실시간 · ${b.stops}정류장 전 · ${b.full}`}</small>{b.low && <small className="sv-low"><Icon name="accessible" size={16} />저상 버스</small>}</span>
-          <strong data-soon={!b.end && !b.plan && left(b) < 2 ? '' : undefined}>{b.end ? '운행 끝' : !b.plan && left(b) < 2 ? '곧 도착' : `${b.plan ? '약 ' : ''}${left(b)}분`}</strong>
-          <button className="wc-icon-btn" aria-label={`${b.no}번 위에 고정`} aria-pressed={pin.includes(b.no)} onClick={() => { const on = pin.includes(b.no); setPin(on ? pin.filter((x) => x !== b.no) : [...pin, b.no]); setSay(on ? `${b.no}번 고정을 풀었어요.` : `${b.no}번을 위에 고정했어요.`); }}><Icon name="keep" size={20} filled={pin.includes(b.no)} /></button>
-        </li>))}</ul>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <AiHead title="은하역 정류장" sub={`시청 방향 · 오후 2시${n ? ` ${n}분` : ''} 기준`}><button className="wc-btn is-outline" onClick={() => { const k = Math.min(n + 1, 4); setN(k); setSay(`오후 2시 ${k}분 정보로 바꿨어요.`); }}><Icon name="refresh" size={18} />새로고침</button></AiHead>
+        {down && <Notice title="실시간 정보를 받지 못했어요" text="시간표로 어림한 시각을 보여 드려요. 실제와 다를 수 있어요." action="다시 시도" onAction={() => { demo.back(); setSay('실시간 정보를 다시 받았어요.'); }} />}
+        <ul className="ai-list sv-bus" aria-label="곧 올 버스">{rows.map((b) => (
+          <li key={b.no} data-off={b.end ? '' : undefined}>
+            <b className="sv-no">{b.no}<span className="wc-visually-hidden">번</span></b>
+            <span className="ai-grow"><b>{b.to} 방향</b><small>{b.end ? b.end : b.plan ? '시간표로 어림한 시각' : `실시간 · ${b.stops}정류장 전 · ${b.full}`}</small>{b.low && <small className="sv-low"><Icon name="accessible" size={16} />저상 버스</small>}</span>
+            <strong data-soon={!b.end && !b.plan && left(b) < 2 ? '' : undefined}>{b.end ? '운행 끝' : !b.plan && left(b) < 2 ? '곧 도착' : `${b.plan ? '약 ' : ''}${left(b)}분`}</strong>
+            <button className="wc-icon-btn" aria-label={`${b.no}번 위에 고정`} aria-pressed={pin.includes(b.no)} onClick={() => { const on = pin.includes(b.no); setPin(on ? pin.filter((x) => x !== b.no) : [...pin, b.no]); setSay(on ? `${b.no}번 고정을 풀었어요.` : `${b.no}번을 위에 고정했어요.`); }}><Icon name="keep" size={20} filled={pin.includes(b.no)} /></button>
+          </li>))}</ul>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 
@@ -227,23 +233,28 @@ const PASSES = [{ no: 'HB-2041', seat: '나열 12번', used: false }, { no: 'HB-
 
 /** 코드 옆에 번호를 글자로 둔다. 쓴 표는 코드를 가리고 까닭을 쓴다. */
 export function TicketPass({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [at, setAt] = useState(0);
   const [bright, setBright] = useState(false);
   const [say, setSay] = useState('');
   const p = PASSES[at];
   const move = (n: number) => { setAt(n); setBright(false); setSay(`${PASSES.length}장 가운데 ${n + 1}번째 표, ${PASSES[n].seat}`); };
   return (
-    <div className="wc ai">
-      <article className="sv-pass" data-used={p.used || undefined} aria-label={`겨울 음악회 입장권, ${p.seat}`}>
-        <header><span className="ai-mark">{p.used ? '이미 썼어요' : '오늘 쓸 수 있어요'}</span><h3>겨울 음악회</h3><p>12월 23일 수요일 오후 7시 30분</p></header>
-        <dl><div><dt>장소</dt><dd>은하 문화회관</dd></div><div><dt>문</dt><dd><del aria-label="바뀌기 전 2번 문">2번</del> 4번 <small>바뀌었어요</small></dd></div><div><dt>자리</dt><dd>{p.seat}</dd></div></dl>
-        <div className="sv-stub" data-bright={bright || undefined}>{p.used ? <p>12월 20일 오후 7시 12분에 들어갔어요. 다시 쓸 수 없어요.</p> : <SampleCode />}<b>{p.no}</b></div>
-      </article>
-      <div className="wc-row sv-pages" role="group" aria-label="표 넘기기"><button className="wc-icon-btn" aria-label="앞 표" disabled={at === 0} onClick={() => move(at - 1)}><Icon name="chevron_left" size={22} /></button><span>{PASSES.length}장 가운데 {at + 1}번째</span><button className="wc-icon-btn" aria-label="다음 표" disabled={at === PASSES.length - 1} onClick={() => move(at + 1)}><Icon name="chevron_right" size={22} /></button>
-        <button className="wc-btn is-outline" aria-pressed={bright} disabled={p.used} onClick={() => setBright(!bright)}><Icon name="light_mode" size={18} />코드 크게</button></div>
-      <p className="wc-muted">인터넷이 없어도 열 수 있어요.</p>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ offline: null }}>
+      <div className="wc ai">
+        <article className="sv-pass" data-used={p.used || undefined} aria-label={`겨울 음악회 입장권, ${p.seat}`}>
+          <header><span className="ai-mark">{p.used ? '이미 썼어요' : '오늘 쓸 수 있어요'}</span><h3>겨울 음악회</h3><p>12월 23일 수요일 오후 7시 30분</p></header>
+          <dl><div><dt>장소</dt><dd>은하 문화회관</dd></div><div><dt>문</dt><dd><del aria-label="바뀌기 전 2번 문">2번</del> 4번 <small>바뀌었어요</small></dd></div><div><dt>자리</dt><dd>{p.seat}</dd></div></dl>
+          <div className="sv-stub" data-bright={bright || undefined}>{p.used ? <p>12월 20일 오후 7시 12분에 들어갔어요. 다시 쓸 수 없어요.</p> : <SampleCode />}<b>{p.no}</b></div>
+        </article>
+        <div className="wc-row sv-pages" role="group" aria-label="표 넘기기"><button className="wc-icon-btn" aria-label="앞 표" disabled={at === 0} onClick={() => move(at - 1)}><Icon name="chevron_left" size={22} /></button><span>{PASSES.length}장 가운데 {at + 1}번째</span><button className="wc-icon-btn" aria-label="다음 표" disabled={at === PASSES.length - 1} onClick={() => move(at + 1)}><Icon name="chevron_right" size={22} /></button>
+          <button className="wc-btn is-outline" aria-pressed={bright} disabled={p.used} onClick={() => setBright(!bright)}><Icon name="light_mode" size={18} />코드 크게</button></div>
+        {demo.is('offline')
+          ? <Notice kind="offline" title="인터넷이 끊겼어요" text="표는 이 기기에 저장돼 있어 그대로 보여 주면 돼요. 문이 바뀌었는지는 오후 6시 40분까지 확인했어요." />
+          : <p className="wc-muted">인터넷이 없어도 열 수 있어요.</p>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 

@@ -4,6 +4,7 @@ import type { IconName } from '../Icon';
 import { AiHead } from './Ai';
 import { josa } from './josa';
 import { Pick, Say, won } from './Place';
+import { Loading, Message, Notice, States, useDemoState } from './States';
 import './common.css';
 import './svc.css';
 
@@ -24,6 +25,7 @@ const CARDS: Card[] = [
 
 /** 끝 네 자리만 보인다. 기한이 지난 카드는 숨기지 않고 고치는 길을 준다. */
 export function PaymentMethod({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [cards, setCards] = useState(CARDS);
   const [pick, setPick] = useState('a');
   const [base, setBase] = useState('a');
@@ -34,23 +36,26 @@ export function PaymentMethod({ thumb = false }: P = {}) {
   const spell = (c: Card) => `${c.name}, 끝 번호 ${c.tail.split('').join(' ')}`;
   const focus = (sel: string) => setTimeout(() => document.querySelector<HTMLElement>(sel)?.focus());
   return (
-    <div className="wc ai">
-      <fieldset className="sv-picks"><legend>결제 수단</legend>{cards.map((c) => (
-        <Pick key={c.id} name={id} on={pick === c.id} off={!!c.bad} onPick={() => { setPick(c.id); setSay(''); }}
-          title={<><Icon name={c.icon} size={20} /><span aria-hidden="true">{c.name} ···· {c.tail}</span><span className="wc-visually-hidden">{spell(c)}</span>{base === c.id && <span className="ai-none">기본</span>}</>} note={c.bad ?? c.until}>
-          {ask === c.id
-            ? <div className="wc-row sv-ask" role="group" aria-label={`${c.name} 지우기 확인`}><span className="ai-grow">{josa(c.name, '을/를')} 지울까요?</span><button className="wc-btn is-outline" autoFocus onClick={() => { setAsk(null); focus(`[data-del="${c.id}"]`); }}>그대로 두기</button><button className="wc-btn is-outline sv-danger" onClick={() => { setCards(cards.filter((x) => x !== c)); setGone(c); setAsk(null); if (pick === c.id) setPick(base); setSay(''); focus('[data-undo]'); }}>지우기</button></div>
-            : (c.bad || pick === c.id) && <div className="wc-row sv-acts">
-                {c.bad
-                  ? <button className="wc-btn is-outline" aria-label={`${c.name} 기한 고치기`} onClick={() => { setCards(cards.map((x) => (x === c ? { ...x, bad: undefined, until: '2030년 11월까지' } : x))); setPick(c.id); setSay('기한을 고쳤어요. 이제 쓸 수 있어요.'); }}>기한 고치기</button>
-                  : base !== c.id && <button className="wc-btn is-outline" aria-label={`${josa(c.name, '을/를')} 기본으로 하기`} onClick={() => { setBase(c.id); setSay(`기본 결제 수단을 ${josa(c.name, '으로/로')} 바꿨어요.`); }}>기본으로 하기</button>}
-                {base === c.id ? <span className="wc-muted">구독에 쓰고 있어요. 지우려면 기본을 먼저 바꿔 주세요.</span> : <button className="wc-btn is-text" data-del={c.id} aria-label={`${c.name} 지우기`} onClick={() => setAsk(c.id)}>지우기</button>}
-              </div>}
-        </Pick>))}</fieldset>
-      {gone && <div className="ai-undo"><span className="ai-grow">{josa(gone.name, '을/를')} 지웠어요.</span><button className="wc-btn is-text" data-undo="" onClick={() => { setCards([...cards, gone]); setGone(null); setSay('되돌렸어요.'); }}>되돌리기</button></div>}
-      <button className="wc-btn is-outline" onClick={() => setSay('결제 회사의 입력 화면이 열려요. 앱은 카드 번호를 받지 않아요.')}><Icon name="add" size={18} />새 결제 수단</button>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        {demo.is('failed') && <Notice title="결제하지 못했어요" text="카드사가 거절했어요. 돈은 나가지 않았어요. 다른 수단을 골라도 돼요." action="다시 결제" onAction={() => { demo.back(); setSay('결제했어요.'); }} />}
+        <fieldset className="sv-picks"><legend>결제 수단</legend>{cards.map((c) => (
+          <Pick key={c.id} name={id} on={pick === c.id} off={!!c.bad} onPick={() => { setPick(c.id); setSay(''); }}
+            title={<><Icon name={c.icon} size={20} /><span aria-hidden="true">{c.name} ···· {c.tail}</span><span className="wc-visually-hidden">{spell(c)}</span>{base === c.id && <span className="ai-none">기본</span>}</>} note={c.bad ?? c.until}>
+            {ask === c.id
+              ? <div className="wc-row sv-ask" role="group" aria-label={`${c.name} 지우기 확인`}><span className="ai-grow">{josa(c.name, '을/를')} 지울까요?</span><button className="wc-btn is-outline" autoFocus onClick={() => { setAsk(null); focus(`[data-del="${c.id}"]`); }}>그대로 두기</button><button className="wc-btn is-outline sv-danger" onClick={() => { setCards(cards.filter((x) => x !== c)); setGone(c); setAsk(null); if (pick === c.id) setPick(base); setSay(''); focus('[data-undo]'); }}>지우기</button></div>
+              : (c.bad || pick === c.id) && <div className="wc-row sv-acts">
+                  {c.bad
+                    ? <button className="wc-btn is-outline" aria-label={`${c.name} 기한 고치기`} onClick={() => { setCards(cards.map((x) => (x === c ? { ...x, bad: undefined, until: '2030년 11월까지' } : x))); setPick(c.id); setSay('기한을 고쳤어요. 이제 쓸 수 있어요.'); }}>기한 고치기</button>
+                    : base !== c.id && <button className="wc-btn is-outline" aria-label={`${josa(c.name, '을/를')} 기본으로 하기`} onClick={() => { setBase(c.id); setSay(`기본 결제 수단을 ${josa(c.name, '으로/로')} 바꿨어요.`); }}>기본으로 하기</button>}
+                  {base === c.id ? <span className="wc-muted">구독에 쓰고 있어요. 지우려면 기본을 먼저 바꿔 주세요.</span> : <button className="wc-btn is-text" data-del={c.id} aria-label={`${c.name} 지우기`} onClick={() => setAsk(c.id)}>지우기</button>}
+                </div>}
+          </Pick>))}</fieldset>
+        {gone && <div className="ai-undo"><span className="ai-grow">{josa(gone.name, '을/를')} 지웠어요.</span><button className="wc-btn is-text" data-undo="" onClick={() => { setCards([...cards, gone]); setGone(null); setSay('되돌렸어요.'); }}>되돌리기</button></div>}
+        <button className="wc-btn is-outline" onClick={() => setSay('결제 회사의 입력 화면이 열려요. 앱은 카드 번호를 받지 않아요.')}><Icon name="add" size={18} />새 결제 수단</button>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 
@@ -165,6 +170,7 @@ const BILL = { paid: '냈어요', fail: '내지 못했어요', back: '환불했�
 
 /** 실패와 환불을 숨기지 않는다. 합계가 무엇을 뺀 값인지 쓴다. */
 export function BillingHistory({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [year, setYear] = useState('2026');
   const [bills, setBills] = useState(BILLS);
   const [say, setSay] = useState('');
@@ -172,14 +178,19 @@ export function BillingHistory({ thumb = false }: P = {}) {
   const rows = bills[year];
   const sum = rows.filter((b) => b.state === 'paid').reduce((n, b) => n + b.cost, 0);
   return (
-    <div className="wc ai">
-      <AiHead title="청구 내역" sub={`${year}년에 낸 돈 ${won(sum)} · 환불과 실패는 뺐어요`}><label className="sv-year" htmlFor={id}><span className="wc-visually-hidden">해</span><select id={id} className="ws-select" value={year} onChange={(e) => { setYear(e.target.value); setSay(`${e.target.value}년 결제 ${bills[e.target.value].length}개`); }}>{['2026', '2025'].map((y) => <option key={y} value={y}>{y}년</option>)}</select></label></AiHead>
-      <table className="sv-bills"><caption className="wc-visually-hidden">{year}년 결제</caption><thead><tr><th scope="col">날짜</th><th scope="col">내용</th><th scope="col">금액</th><th scope="col">상태</th><th scope="col"><span className="wc-visually-hidden">할 일</span></th></tr></thead>
-        <tbody>{rows.map((b) => <tr key={b.day} data-state={b.state}><th scope="row">{b.day}</th><td>{b.what}</td><td>{won(b.cost)}</td><td><b>{BILL[b.state]}</b>{b.note && <small>{b.note}</small>}</td><td>{b.state === 'fail'
-          ? <button className="wc-btn is-outline" aria-label={`${b.day} ${b.what} 다시 결제`} onClick={() => { setBills({ ...bills, [year]: rows.map((x) => (x === b ? { ...x, state: 'paid', note: undefined } : x)) }); setSay(`${b.what} ${won(b.cost)}을 냈어요.`); }}>다시 결제</button>
-          : <button className="wc-icon-btn" aria-label={`${year}년 ${b.day} ${b.what} 영수증 받기`} onClick={() => setSay(`예시라서 파일을 만들지 않았어요. 이름은 ${year}-${b.day.replace('월 ', '-').replace('일', '')}-${b.what}.pdf예요.`)}><Icon name="download" size={20} /></button>}</td></tr>)}</tbody></table>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="청구 내역" shape="table" title="청구 내역" />,
+        empty: <Message icon="receipt" heading="청구 내역" title="아직 낸 돈이 없어요" text="처음 결제하면 날짜와 영수증이 여기에 쌓여요." />,
+      }}>
+      <div className="wc ai">
+        <AiHead title="청구 내역" sub={`${year}년에 낸 돈 ${won(sum)} · 환불과 실패는 뺐어요`}><label className="sv-year" htmlFor={id}><span className="wc-visually-hidden">해</span><select id={id} className="ws-select" value={year} onChange={(e) => { setYear(e.target.value); setSay(`${e.target.value}년 결제 ${bills[e.target.value].length}개`); }}>{['2026', '2025'].map((y) => <option key={y} value={y}>{y}년</option>)}</select></label></AiHead>
+        <table className="sv-bills"><caption className="wc-visually-hidden">{year}년 결제</caption><thead><tr><th scope="col">날짜</th><th scope="col">내용</th><th scope="col">금액</th><th scope="col">상태</th><th scope="col"><span className="wc-visually-hidden">할 일</span></th></tr></thead>
+          <tbody>{rows.map((b) => <tr key={b.day} data-state={b.state}><th scope="row">{b.day}</th><td>{b.what}</td><td>{won(b.cost)}</td><td><b>{BILL[b.state]}</b>{b.note && <small>{b.note}</small>}</td><td>{b.state === 'fail'
+            ? <button className="wc-btn is-outline" aria-label={`${b.day} ${b.what} 다시 결제`} onClick={() => { setBills({ ...bills, [year]: rows.map((x) => (x === b ? { ...x, state: 'paid', note: undefined } : x)) }); setSay(`${b.what} ${won(b.cost)}을 냈어요.`); }}>다시 결제</button>
+            : <button className="wc-icon-btn" aria-label={`${year}년 ${b.day} ${b.what} 영수증 받기`} onClick={() => setSay(`예시라서 파일을 만들지 않았어요. 이름은 ${year}-${b.day.replace('월 ', '-').replace('일', '')}-${b.what}.pdf예요.`)}><Icon name="download" size={20} /></button>}</td></tr>)}</tbody></table>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 
@@ -234,19 +245,23 @@ const KINDS: [string, string, boolean[], string?][] = [
 
 /** 종류와 받는 곳마다 켠다. 광고는 처음에 꺼 두고, 끌 수 없는 것은 까닭을 쓴다. */
 export function NotificationSettings({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [on, setOn] = useState(KINDS.map((k) => k[2]));
   const [before, setBefore] = useState<boolean[][] | null>(null);
   const [quiet, setQuiet] = useState(true);
   const [say, setSay] = useState('');
   const id = useId();
   return (
-    <div className="wc ai">
-      <AiHead title="알림 설정"><button className="wc-btn is-outline" onClick={() => { if (before) { setOn(before); setBefore(null); setSay('알림을 앞에 정한 대로 되돌렸어요.'); } else { setBefore(on); setOn(on.map((r, i) => (KINDS[i][3] ? r : [false, false, false]))); setSay('보안 알림을 빼고 모두 껐어요.'); } }}>{before ? '되돌리기' : '모두 끄기'}</button></AiHead>
-      <table className="sv-bell"><caption className="wc-visually-hidden">알림 종류와 받는 곳</caption><thead><tr><th scope="col">종류</th>{WAYS.map((w) => <th key={w} scope="col">{w}</th>)}</tr></thead>
-        <tbody>{KINDS.map(([name, what, , fixed], r) => <tr key={name}><th scope="row">{name}<small id={`${id}${r}`}>{fixed ?? what}</small></th>{WAYS.map((w, c) => <td key={w}><label><input type="checkbox" aria-label={`${name}, ${josa(w, '으로/로')} 받기`} aria-describedby={fixed ? `${id}${r}` : undefined} checked={on[r][c]} disabled={!!fixed} onChange={(e) => { const v = e.target.checked; setOn(on.map((x, i) => (i === r ? x.map((y, j) => (j === c ? v : y)) : x))); setBefore(null); setSay(`${name}, ${w} ${v ? '켰어요' : '껐어요'}.`); }} /></label></td>)}</tr>)}</tbody></table>
-      <label className="ai-toggle sv-quiet"><span className="ai-grow"><b>쉬는 시간</b><small>오후 10시~오전 7시에는 소리 없이 쌓아 둬요. 보안 알림은 그대로 와요.</small></span><input type="checkbox" role="switch" checked={quiet} onChange={(e) => { setQuiet(e.target.checked); setSay(e.target.checked ? '쉬는 시간을 켰어요.' : '쉬는 시간을 껐어요.'); }} /></label>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <AiHead title="알림 설정"><button className="wc-btn is-outline" onClick={() => { if (before) { setOn(before); setBefore(null); setSay('알림을 앞에 정한 대로 되돌렸어요.'); } else { setBefore(on); setOn(on.map((r, i) => (KINDS[i][3] ? r : [false, false, false]))); setSay('보안 알림을 빼고 모두 껐어요.'); } }}>{before ? '되돌리기' : '모두 끄기'}</button></AiHead>
+        {demo.is('failed') && <Notice title="알림 설정을 저장하지 못했어요" text="지금 보이는 것은 앞에 저장한 설정이에요." action="다시 저장" onAction={() => { demo.back(); setSay('알림 설정을 저장했어요.'); }} />}
+        <table className="sv-bell"><caption className="wc-visually-hidden">알림 종류와 받는 곳</caption><thead><tr><th scope="col">종류</th>{WAYS.map((w) => <th key={w} scope="col">{w}</th>)}</tr></thead>
+          <tbody>{KINDS.map(([name, what, , fixed], r) => <tr key={name}><th scope="row">{name}<small id={`${id}${r}`}>{fixed ?? what}</small></th>{WAYS.map((w, c) => <td key={w}><label><input type="checkbox" aria-label={`${name}, ${josa(w, '으로/로')} 받기`} aria-describedby={fixed ? `${id}${r}` : undefined} checked={on[r][c]} disabled={!!fixed} onChange={(e) => { const v = e.target.checked; setOn(on.map((x, i) => (i === r ? x.map((y, j) => (j === c ? v : y)) : x))); setBefore(null); setSay(`${name}, ${w} ${v ? '켰어요' : '껐어요'}.`); }} /></label></td>)}</tr>)}</tbody></table>
+        <label className="ai-toggle sv-quiet"><span className="ai-grow"><b>쉬는 시간</b><small>오후 10시~오전 7시에는 소리 없이 쌓아 둬요. 보안 알림은 그대로 와요.</small></span><input type="checkbox" role="switch" checked={quiet} onChange={(e) => { setQuiet(e.target.checked); setSay(e.target.checked ? '쉬는 시간을 켰어요.' : '쉬는 시간을 껐어요.'); }} /></label>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 
@@ -274,15 +289,19 @@ export function DeviceSessions({ thumb = false }: P = {}) {
     setSay(`${josa(d.name, '을/를')} 로그아웃했어요.${d.odd ? ' 비밀번호도 바꿔 주세요.' : ''}`);
     setTimeout(() => (document.querySelector<HTMLElement>(`[data-out="${next.id}"]`) ?? title.current)?.focus());
   };
+  const demo = useDemoState((s) => { if (s === 'failed') setList(DEVICES); });
   return (
-    <div className="wc ai">
-      <h3 ref={title} tabIndex={-1}>로그인한 기기 {list.length}대</h3>
-      <ul className="ai-list sv-devices">{list.map((d) => <li key={d.id} data-odd={d.odd || undefined}><Icon name={d.icon} size={24} /><span className="ai-grow"><b>{d.name}</b><small>{d.where}(대략) · {d.when}</small>{d.odd && <small className="sv-bad"><Icon name="warning" size={16} />처음 보는 곳이에요</small>}</span>{d.id === 'me' ? <span className="ai-none">이 기기</span> : <button className="wc-btn is-outline" data-out={d.id} aria-label={`${d.name} 로그아웃`} onClick={() => cut(d)}>로그아웃</button>}</li>)}</ul>
-      {others > 0 && (ask
-        ? <div className="ai-box" role="group" aria-label="모두 로그아웃 확인"><p>이 기기를 빼고 {others}대를 로그아웃할까요?</p><div className="wc-row"><button className="wc-btn is-outline" autoFocus onClick={() => setAsk(false)}>그대로 두기</button><button className="wc-btn is-outline sv-danger" onClick={() => { setList(list.slice(0, 1)); setAsk(false); setSay(`${others}대를 로그아웃했어요.`); setTimeout(() => title.current?.focus()); }}>{others}대 로그아웃</button></div></div>
-        : <button className="wc-btn is-outline" onClick={() => setAsk(true)}>다른 기기 모두 로그아웃</button>)}
-      <p className="wc-muted">곳은 인터넷 주소로 어림한 거라 실제와 다를 수 있어요.</p>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc ai">
+        <h3 ref={title} tabIndex={-1}>로그인한 기기 {list.length}대</h3>
+        {demo.is('failed') && <Notice title={`${josa(DEVICES[1].name, '을/를')} 로그아웃하지 못했어요`} text="아직 로그인되어 있어요. 연결을 확인한 뒤 다시 시도해 주세요." action="다시 로그아웃" onAction={() => { demo.back(); cut(DEVICES[1]); }} />}
+        <ul className="ai-list sv-devices">{list.map((d) => <li key={d.id} data-odd={d.odd || undefined}><Icon name={d.icon} size={24} /><span className="ai-grow"><b>{d.name}</b><small>{d.where}(대략) · {d.when}</small>{d.odd && <small className="sv-bad"><Icon name="warning" size={16} />처음 보는 곳이에요</small>}</span>{d.id === 'me' ? <span className="ai-none">이 기기</span> : <button className="wc-btn is-outline" data-out={d.id} aria-label={`${d.name} 로그아웃`} onClick={() => cut(d)}>로그아웃</button>}</li>)}</ul>
+        {others > 0 && (ask
+          ? <div className="ai-box" role="group" aria-label="모두 로그아웃 확인"><p>이 기기를 빼고 {others}대를 로그아웃할까요?</p><div className="wc-row"><button className="wc-btn is-outline" autoFocus onClick={() => setAsk(false)}>그대로 두기</button><button className="wc-btn is-outline sv-danger" onClick={() => { setList(list.slice(0, 1)); setAsk(false); setSay(`${others}대를 로그아웃했어요.`); setTimeout(() => title.current?.focus()); }}>{others}대 로그아웃</button></div></div>
+          : <button className="wc-btn is-outline" onClick={() => setAsk(true)}>다른 기기 모두 로그아웃</button>)}
+        <p className="wc-muted">곳은 인터넷 주소로 어림한 거라 실제와 다를 수 있어요.</p>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }

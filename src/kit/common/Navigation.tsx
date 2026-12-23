@@ -3,6 +3,7 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import { rovingKeyDown, useOverlay } from '../a11y';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
+import { States, useDemoState } from './States';
 import './common.css';
 
 const ITEMS = [
@@ -20,7 +21,9 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
   const [active, setActive] = useState(-1);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const matches = query ? ITEMS.filter((i) => i.includes(query)) : [];
+  const demo = useDemoState((s) => { setSubmitted(null); setActive(-1); setQuery(s === 'loading' ? '주문' : ''); setOpen(false); });
+  const wait = demo.is('loading');
+  const matches = query && !wait ? ITEMS.filter((i) => i.includes(query)) : [];
   const keys = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' && matches.length) {
       e.preventDefault();
@@ -45,86 +48,93 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
     setOpen(false);
     setSubmitted(query);
   };
-  const results = submitted === null ? null : ITEMS.filter((i) => i.includes(submitted));
+  const results = wait || submitted === null ? null : ITEMS.filter((i) => i.includes(submitted));
   return (
-    <div className="wc wc-search-sample">
-      <form role="search" aria-label="주문 검색" className="ws-pop-anchor" onSubmit={submit}>
-        <div className="wc-search">
-          <Icon name="search" />
-          <input
-            ref={input}
-            type="search"
-            role="combobox"
-            aria-label="주문 검색"
-            aria-expanded={open && matches.length > 0}
-            aria-controls={id + 'l'}
-            aria-autocomplete="list"
-            aria-activedescendant={active >= 0 && open ? id + 'o' + active : undefined}
-            placeholder="주문 번호, 상품명"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOpen(true);
-              setActive(-1);
-            }}
-            onKeyDown={keys}
-          />
-          {query && (
+    <States demo={demo} thumb={thumb} show={{ loading: null }}>
+      <div className="wc wc-search-sample">
+        <form role="search" aria-label="주문 검색" className="ws-pop-anchor" onSubmit={submit}>
+          <div className="wc-search">
+            <Icon name="search" />
+            <input
+              ref={input}
+              type="search"
+              role="combobox"
+              aria-label="주문 검색"
+              aria-expanded={open && matches.length > 0}
+              aria-controls={id + 'l'}
+              aria-autocomplete="list"
+              aria-activedescendant={active >= 0 && open ? id + 'o' + active : undefined}
+              placeholder="주문 번호, 상품명"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+                setActive(-1);
+              }}
+              onKeyDown={keys}
+            />
+            {query && (
+              <button
+                type="button"
+                className="wc-icon"
+                aria-label="검색어 지우기"
+                onClick={() => {
+                  setQuery('');
+                  setSubmitted(null);
+                  input.current?.focus();
+                }}
+              >
+                <Icon name="close" size={20} />
+              </button>
+            )}
+          </div>
+          {wait && (
+            <div className="ws-pop ex-wait" role="status">
+              찾는 중…
+            </div>
+          )}
+          {open && matches.length > 0 && (
+            <ul id={id + 'l'} role="listbox" aria-label="검색 제안" className="ws-pop">
+              {matches.map((m, i) => (
+                <li
+                  key={m}
+                  id={id + 'o' + i}
+                  role="option"
+                  aria-selected={i === active}
+                  className={'ws-opt' + (i === active ? ' is-active' : '')}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setQuery(m);
+                    setOpen(false);
+                    setSubmitted(m);
+                  }}
+                >
+                  {m}
+                </li>
+              ))}
+            </ul>
+          )}
+        </form>
+        <p role="status" className="wc-muted">
+          {results === null ? '' : results.length ? `결과 ${results.length}건` : ''}
+        </p>
+        {results !== null && results.length === 0 && (
+          <div className="wc-empty is-compact">
+            <strong>"{submitted}"에 맞는 주문이 없어요</strong>
+            <p>주문 번호의 숫자만 입력하거나 기간 필터를 해제해 보세요.</p>
             <button
-              type="button"
-              className="wc-icon"
-              aria-label="검색어 지우기"
+              className="wc-btn is-tonal"
               onClick={() => {
                 setQuery('');
                 setSubmitted(null);
-                input.current?.focus();
               }}
             >
-              <Icon name="close" size={20} />
+              검색어 지우기
             </button>
-          )}
-        </div>
-        {open && matches.length > 0 && (
-          <ul id={id + 'l'} role="listbox" aria-label="검색 제안" className="ws-pop">
-            {matches.map((m, i) => (
-              <li
-                key={m}
-                id={id + 'o' + i}
-                role="option"
-                aria-selected={i === active}
-                className={'ws-opt' + (i === active ? ' is-active' : '')}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  setQuery(m);
-                  setOpen(false);
-                  setSubmitted(m);
-                }}
-              >
-                {m}
-              </li>
-            ))}
-          </ul>
+          </div>
         )}
-      </form>
-      <p role="status" className="wc-muted">
-        {results === null ? '' : results.length ? `결과 ${results.length}건` : ''}
-      </p>
-      {results !== null && results.length === 0 && (
-        <div className="wc-empty is-compact">
-          <strong>"{submitted}"에 맞는 주문이 없어요</strong>
-          <p>주문 번호의 숫자만 입력하거나 기간 필터를 해제해 보세요.</p>
-          <button
-            className="wc-btn is-tonal"
-            onClick={() => {
-              setQuery('');
-              setSubmitted(null);
-            }}
-          >
-            검색어 지우기
-          </button>
-        </div>
-      )}
-    </div>
+      </div>
+    </States>
   );
 }
 

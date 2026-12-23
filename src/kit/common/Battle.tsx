@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { josa } from './josa';
+import { Message, States, useDemoState } from './States';
 import './common.css';
 import './game.css';
 import './battle.css';
@@ -163,17 +164,22 @@ export function CharacterSelect(_: P = {}) {
 
 const TALK: { who: string; text: string; mine?: boolean }[] = [{ who: '할머니', text: '눈이 많이 오는구나. 먼 길을 왔니?' }, { who: '할머니', text: '난로 앞에 앉으렴.' }, { who: '나', text: '산 너머 마을을 찾고 있어요.', mine: true }, { who: '할머니', text: '그 길은 어제 눈에 막혔단다.' }, { who: '길잡이', text: '강을 따라가면 하루 만에 갈 수 있어.' }];
 /** 가장 최근 대사가 보이게 연다. 고른 답은 표시하고 고르지 않은 답은 보이지 않는다. */
-export function DialogueLog(_: P = {}) {
+export function DialogueLog({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const list = useRef<HTMLOListElement>(null);
   const [say, setSay] = useState('');
   const down = () => { if (list.current) list.current.scrollTop = list.current.scrollHeight; };
   useEffect(down, []);
   return (
-    <div className="wc gm bt">
-      <div className="gm-head"><h3>지난 대사</h3><button className="wc-icon-btn" aria-label="닫기"><Icon name="close" /></button></div>
-      <ol className="gm-plain bt-log" ref={list} tabIndex={0} aria-label="지난 대사">{TALK.map((t, i) => <li key={i} data-mine={t.mine || undefined}>{TALK[i - 1]?.who !== t.who && <b>{t.who}{t.mine && <small>내가 고른 답</small>}</b>}<div><p>{t.text}</p>{!t.mine && <button className="wc-icon-btn" aria-label={`${t.text} 다시 듣기`} onClick={() => setSay(`${t.who}의 대사를 다시 들어요.`)}><Icon name="volume_up" size={20} /></button>}</div></li>)}</ol>
-      <div className="gm-head"><span className="wc-muted" role="status">{say}</span><button className="wc-btn is-tonal" onClick={down}><Icon name="arrow_downward" size={18} />맨 아래로</button></div>
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        empty: <Message icon="chat_bubble" heading="지난 대사" title="아직 나눈 대사가 없어요" text="이야기를 시작하면 지나간 대사를 여기서 다시 볼 수 있어요." />,
+      }}>
+      <div className="wc gm bt">
+        <div className="gm-head"><h3>지난 대사</h3><button className="wc-icon-btn" aria-label="닫기"><Icon name="close" /></button></div>
+        <ol className="gm-plain bt-log" ref={list} tabIndex={0} aria-label="지난 대사">{TALK.map((t, i) => <li key={i} data-mine={t.mine || undefined}>{TALK[i - 1]?.who !== t.who && <b>{t.who}{t.mine && <small>내가 고른 답</small>}</b>}<div><p>{t.text}</p>{!t.mine && <button className="wc-icon-btn" aria-label={`${t.text} 다시 듣기`} onClick={() => setSay(`${t.who}의 대사를 다시 들어요.`)}><Icon name="volume_up" size={20} /></button>}</div></li>)}</ol>
+        <div className="gm-head"><span className="wc-muted" role="status">{say}</span><button className="wc-btn is-tonal" onClick={down}><Icon name="arrow_downward" size={18} />맨 아래로</button></div>
+      </div>
+    </States>
   );
 }
 

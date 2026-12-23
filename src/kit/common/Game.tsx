@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown, useOverlay } from '../a11y';
+import { Loading, States, useDemoState } from './States';
 import './common.css';
 import './game.css';
 import { josa } from './josa';
@@ -189,22 +190,26 @@ export function SkillSlot({ thumb = false }: P = {}) {
 }
 
 /** 목표마다 현재 수와 목표 수. 바뀐 줄만 알리고 모두 끝나면 완료를 보인다. */
-export function QuestTracker(_: P = {}) {
+export function QuestTracker({ thumb = false }: P = {}) {
   const [open, setOpen] = useState(true);
   const [n, setN] = useState(3);
   const [say, setSay] = useState('');
   const goals = [{ t: '촌장과 이야기하기', c: 1, m: 1 }, { t: '버섯 모으기', c: n, m: 5 }];
   const all = goals.every((g) => g.c >= g.m);
+  const demo = useDemoState(() => setN(3));
+  const lost = demo.is('failed');
   return (
-    <div className="wc gm">
-      <section className="wc-card gm-quest" aria-label="진행 중인 임무">
-        <button className="gm-head gm-fold" aria-expanded={open} onClick={() => setOpen(!open)}><b>{all ? '✓ ' : ''}꺼진 등대{all ? ' 완료' : ''}</b><Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} /></button>
-        {open && <ul className="gm-plain">{goals.map((g) => <li key={g.t} data-done={g.c >= g.m || undefined}><Icon name={g.c >= g.m ? 'check_circle' : 'radio_button_unchecked'} size={20} filled={g.c >= g.m} /><span>{g.t}</span><b aria-label={`${g.m}개 중 ${g.c}개`}>{g.c}/{g.m}</b></li>)}</ul>}
-        {open && <p className="wc-muted">보상: 보석 30개</p>}
-        <span className="wc-visually-hidden" role="status">{say}</span>
-      </section>
-      <button className="wc-btn is-tonal" disabled={n >= 5} onClick={() => { setN(n + 1); setSay(n + 1 >= 5 ? '임무를 모두 끝냈어요.' : `버섯 모으기, 5개 중 ${n + 1}개`); }}>버섯 하나 줍기</button>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+      <div className="wc gm">
+        <section className="wc-card gm-quest" aria-label="진행 중인 임무">
+          <button className="gm-head gm-fold" aria-expanded={open} onClick={() => setOpen(!open)}><b>{all ? '✓ ' : ''}꺼진 등대{lost ? ' 실패' : all ? ' 완료' : ''}</b><Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} /></button>
+          {open && <ul className="gm-plain">{goals.map((g) => <li key={g.t} data-done={g.c >= g.m || undefined}><Icon name={g.c >= g.m ? 'check_circle' : 'radio_button_unchecked'} size={20} filled={g.c >= g.m} /><span>{g.t}</span><b aria-label={`${g.m}개 중 ${g.c}개`}>{g.c}/{g.m}</b></li>)}</ul>}
+          {open && <p className="wc-muted">{lost ? '해가 져서 끝났어요. 보상은 받지 못했어요.' : '보상: 보석 30개'}</p>}
+          <span className="wc-visually-hidden" role="status">{say}</span>
+        </section>
+        {lost ? <button key="again" className="wc-btn is-tonal" onClick={() => { demo.back(); setN(0); setSay('임무를 처음부터 다시 해요.'); }}><Icon name="replay" size={18} />다시 도전</button> : <button key="pick" className="wc-btn is-tonal" disabled={n >= 5} onClick={() => { setN(n + 1); setSay(n + 1 >= 5 ? '임무를 모두 끝냈어요.' : `버섯 모으기, 5개 중 ${n + 1}개`); }}>버섯 하나 줍기</button>}
+      </div>
+    </States>
   );
 }
 
@@ -267,24 +272,29 @@ const BOARD = { week: [['하린', 2140, 0], ['준호', 1980, 1], ['민지', 1640
 
 /** 순위표. 내 줄은 "나"로 쓰고 아래에 한 번 더 고정한다. */
 export function Leaderboard({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [tab, setTab] = useState('week');
   const rows = BOARD[tab];
   const me = rows.findIndex((r) => r[0] === '나');
   const move = (d: number) => (d === 0 ? '변화 없음' : `${Math.abs(d)}계단 ${d > 0 ? '올라감' : '내려감'}`);
   return (
-    <div className="wc gm">
-      <div className="gm-head"><h3>학습 순위</h3><div className="wc-row" role="group" aria-label="기간">{[['week', '이번 주'], ['all', '전체']].map(([k, t]) => <button key={k} className="wc-btn is-text" aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div></div>
-      <p className="wc-muted">{tab === 'week' ? '일요일 자정에 끝나요.' : '처음부터 모은 점수예요.'}</p>
-      <table className="wc-card is-list gm-board" aria-label={`학습 순위, ${tab === 'week' ? '이번 주' : '전체'}`}>
-        <thead className="wc-visually-hidden"><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">변화</th><th scope="col">점수</th></tr></thead>
-        <tbody>
-          {rows.map(([n, s, d], i) => (
-            <tr key={n} data-me={n === '나' || undefined}><td data-top={i < 3 || undefined}>{i + 1}</td><td>{n}</td><td data-dir={Math.sign(d)}><span aria-hidden="true">{d === 0 ? '–' : `${d > 0 ? '▲' : '▼'}${Math.abs(d)}`}</span><span className="wc-visually-hidden">{move(d)}</span></td><td>{s.toLocaleString('ko-KR')}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      {!thumb && <p className="gm-me" role="status">내 순위 <b>{me + 1}위</b> · {rows[me][1].toLocaleString('ko-KR')}점</p>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="학습 순위" shape="list" title="학습 순위" />,
+      }}>
+      <div className="wc gm">
+        <div className="gm-head"><h3>학습 순위</h3><div className="wc-row" role="group" aria-label="기간">{[['week', '이번 주'], ['all', '전체']].map(([k, t]) => <button key={k} className="wc-btn is-text" aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div></div>
+        <p className="wc-muted">{tab === 'week' ? '일요일 자정에 끝나요.' : '처음부터 모은 점수예요.'}</p>
+        <table className="wc-card is-list gm-board" aria-label={`학습 순위, ${tab === 'week' ? '이번 주' : '전체'}`}>
+          <thead className="wc-visually-hidden"><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">변화</th><th scope="col">점수</th></tr></thead>
+          <tbody>
+            {rows.map(([n, s, d], i) => (
+              <tr key={n} data-me={n === '나' || undefined}><td data-top={i < 3 || undefined}>{i + 1}</td><td>{n}</td><td data-dir={Math.sign(d)}><span aria-hidden="true">{d === 0 ? '–' : `${d > 0 ? '▲' : '▼'}${Math.abs(d)}`}</span><span className="wc-visually-hidden">{move(d)}</span></td><td>{s.toLocaleString('ko-KR')}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        {!thumb && <p className="gm-me" role="status">내 순위 <b>{me + 1}위</b> · {rows[me][1].toLocaleString('ko-KR')}점</p>}
+      </div>
+    </States>
   );
 }
 

@@ -163,7 +163,7 @@ test('billing keeps failures and refunds, total leaves them out', async ({ page 
   await expect(s.getByText('10월 22일 환불 9,900원')).toBeVisible();
   await s.getByRole('button', { name: '12월 12일 공부 플러스 다시 결제' }).click();
   await expect(s.getByText(/낸 돈 14,700원/)).toBeVisible();
-  await s.getByRole('combobox').selectOption('2025');
+  await s.getByRole('combobox', { name: '해', exact: true }).selectOption('2025');
   await expect(s.getByRole('status')).toHaveText('2025년 결제 1개');
 });
 

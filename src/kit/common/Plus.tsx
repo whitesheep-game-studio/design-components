@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown, useOverlay } from '../a11y';
+import { LoadError, Loading, Message, States, useDemoState } from './States';
 import './common.css';
 import './plus.css';
 
@@ -200,24 +201,30 @@ export function AudioPlayer({ thumb = false }: P = {}) {
   useEffect(() => { if (at >= total) setPlaying(false); }, [at]);
   const seek = (n: number) => setAt((v) => Math.max(0, Math.min(total, v + n)));
   const s = Math.floor(at);
+  const demo = useDemoState(() => setPlaying(false));
   return (
-    <div className="wc pl">
-      <section className="wc-card pl-audio" aria-label="듣기 3번">
-        <h3>듣기 3번. 역에서 길 묻기</h3>
-        <input type="range" min={0} max={total} value={s} aria-label="재생 위치" aria-valuetext={`${spoken(s)} / ${spoken(total)}`} onChange={(e) => setAt(Number(e.target.value))} />
-        <div className="pl-head wc-muted"><span>{mmss(s)}</span><span>{mmss(total)}</span></div>
-        <div className="wc-row pl-center">
-          <button className="wc-icon-btn pl-icon" aria-label="10초 뒤로" onClick={() => seek(-10)}><Icon name="replay_10" /></button>
-          <button className="pl-play" aria-label={playing ? '일시정지' : '재생'} onClick={() => { if (at >= total) setAt(0); setPlaying(!playing); }}><Icon name={playing ? 'pause' : 'play_arrow'} size={32} filled /></button>
-          <button className="wc-icon-btn pl-icon" aria-label="10초 앞으로" onClick={() => seek(10)}><Icon name="forward_10" /></button>
-        </div>
-        <div className="pl-head">
-          <label className="pl-select">속도<select className="ws-select" value={speed} onChange={(e) => setSpeed(e.target.value)}>{['0.75', '1', '1.25', '1.5'].map((x) => <option key={x} value={x}>{x}배</option>)}</select></label>
-          <button className="wc-btn is-text" aria-expanded={script} onClick={() => setScript(!script)}>대본 {script ? '접기' : '보기'}</button>
-        </div>
-        {script && <p lang="ja">すみません、駅はどこですか。まっすぐ行って、右です。</p>}
-      </section>
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="소리" shape="text" title="듣기 3번. 역에서 길 묻기" />,
+        error: <LoadError what="소리를" heading="듣기 3번. 역에서 길 묻기" retry={demo.back} />,
+      }}>
+      <div className="wc pl">
+        <section className="wc-card pl-audio" aria-label="듣기 3번">
+          <h3>듣기 3번. 역에서 길 묻기</h3>
+          <input type="range" min={0} max={total} value={s} aria-label="재생 위치" aria-valuetext={`${spoken(s)} / ${spoken(total)}`} onChange={(e) => setAt(Number(e.target.value))} />
+          <div className="pl-head wc-muted"><span>{mmss(s)}</span><span>{mmss(total)}</span></div>
+          <div className="wc-row pl-center">
+            <button className="wc-icon-btn pl-icon" aria-label="10초 뒤로" onClick={() => seek(-10)}><Icon name="replay_10" /></button>
+            <button className="pl-play" aria-label={playing ? '일시정지' : '재생'} onClick={() => { if (at >= total) setAt(0); setPlaying(!playing); }}><Icon name={playing ? 'pause' : 'play_arrow'} size={32} filled /></button>
+            <button className="wc-icon-btn pl-icon" aria-label="10초 앞으로" onClick={() => seek(10)}><Icon name="forward_10" /></button>
+          </div>
+          <div className="pl-head">
+            <label className="pl-select">속도<select className="ws-select" value={speed} onChange={(e) => setSpeed(e.target.value)}>{['0.75', '1', '1.25', '1.5'].map((x) => <option key={x} value={x}>{x}배</option>)}</select></label>
+            <button className="wc-btn is-text" aria-expanded={script} onClick={() => setScript(!script)}>대본 {script ? '접기' : '보기'}</button>
+          </div>
+          {script && <p lang="ja">すみません、駅はどこですか。まっすぐ行って、右です。</p>}
+        </section>
+      </div>
+    </States>
   );
 }
 
@@ -303,25 +310,30 @@ const TILES = [
 ];
 
 /** 큰 숫자 + 단위 + 비교 기준. 값이 없으면 0 대신 글자로 알린다. */
-export function StatTile(_: P = {}) {
+export function StatTile({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   return (
-    <div className="wc pl">
-      <dl className="pl-tiles">
-        {TILES.map((t) => (
-          <div key={t.name} className="wc-card">
-            <dt>{t.name}</dt>
-            {t.value ? (
-              <dd>
-                <strong>{t.value}<small>{t.unit}</small></strong>
-                <span data-down={t.delta < 0 || undefined}><span aria-hidden="true">{t.delta < 0 ? '▼' : '▲'} {Math.abs(t.delta)}{t.unit}</span><span className="wc-visually-hidden">{t.base} {Math.abs(t.delta)}{t.unit} {t.delta < 0 ? '줄었어요' : '늘었어요'}</span></span>
-                <span className="wc-muted" aria-hidden="true">{t.base}</span>
-                <svg viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><polyline points={t.line.map((v, i) => `${i * 10},${20 - v * 2}`).join(' ')} /></svg>
-              </dd>
-            ) : <dd className="wc-muted">기록 없음</dd>}
-          </div>
-        ))}
-      </dl>
-    </div>
+    <States demo={demo} thumb={thumb} show={{
+        loading: <Loading what="학습 기록" shape="tiles" />,
+      }}>
+      <div className="wc pl">
+        <dl className="pl-tiles">
+          {TILES.map((t) => (
+            <div key={t.name} className="wc-card">
+              <dt>{t.name}</dt>
+              {t.value ? (
+                <dd>
+                  <strong>{t.value}<small>{t.unit}</small></strong>
+                  <span data-down={t.delta < 0 || undefined}><span aria-hidden="true">{t.delta < 0 ? '▼' : '▲'} {Math.abs(t.delta)}{t.unit}</span><span className="wc-visually-hidden">{t.base} {Math.abs(t.delta)}{t.unit} {t.delta < 0 ? '줄었어요' : '늘었어요'}</span></span>
+                  <span className="wc-muted" aria-hidden="true">{t.base}</span>
+                  <svg viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><polyline points={t.line.map((v, i) => `${i * 10},${20 - v * 2}`).join(' ')} /></svg>
+                </dd>
+              ) : <dd className="wc-muted">기록 없음</dd>}
+            </div>
+          ))}
+        </dl>
+      </div>
+    </States>
   );
 }
 
@@ -426,20 +438,25 @@ const PEOPLE = ['민지', '준호', '유나', '서준', '하린', '도윤', '지
 
 /** 겹친 이니셜 + "+N". 전체가 버튼 하나이고 누르면 이름 목록을 연다. */
 export function AvatarGroup({ thumb = false }: P = {}) {
+  const demo = useDemoState();
   const [open, setOpen] = useState(false);
   const show = 4;
   const rest = PEOPLE.length - show;
   return (
-    <div className="wc pl">
-      <div className="wc-card pl-people">
-        <h3>주말 스터디</h3>
-        <button className="pl-avatars" aria-expanded={open} aria-label={`참여자 ${PEOPLE.length}명: ${PEOPLE.slice(0, show).join(', ')} 외 ${rest}명`} onClick={() => setOpen(!open)}>
-          {PEOPLE.slice(0, show).map((p, i) => <span key={p} data-tone={i}>{p.slice(0, 1)}</span>)}
-          <span className="is-more">+{rest}</span>
-        </button>
-        {open && !thumb ? <ul className="pl-plain">{PEOPLE.map((p) => <li key={p}>{p}</li>)}</ul> : <p className="wc-muted">{PEOPLE.length}명이 함께해요. 누르면 모두 보여요.</p>}
+    <States demo={demo} thumb={thumb} show={{
+        empty: <Message icon="group" heading="주말 스터디" title="아직 아무도 없어요" text="함께할 사람을 부르면 여기에 얼굴이 보여요." />,
+      }}>
+      <div className="wc pl">
+        <div className="wc-card pl-people">
+          <h3>주말 스터디</h3>
+          <button className="pl-avatars" aria-expanded={open} aria-label={`참여자 ${PEOPLE.length}명: ${PEOPLE.slice(0, show).join(', ')} 외 ${rest}명`} onClick={() => setOpen(!open)}>
+            {PEOPLE.slice(0, show).map((p, i) => <span key={p} data-tone={i}>{p.slice(0, 1)}</span>)}
+            <span className="is-more">+{rest}</span>
+          </button>
+          {open && !thumb ? <ul className="pl-plain">{PEOPLE.map((p) => <li key={p}>{p}</li>)}</ul> : <p className="wc-muted">{PEOPLE.length}명이 함께해요. 누르면 모두 보여요.</p>}
+        </div>
       </div>
-    </div>
+    </States>
   );
 }
 

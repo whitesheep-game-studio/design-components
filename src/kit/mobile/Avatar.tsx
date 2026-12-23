@@ -1,6 +1,6 @@
 import { AvatarDemo } from '../common/Display';
 
 /** WSDS Avatar 명세의 mobile 예제. 동작은 common/Display.tsx 에 있다. */
-export function Demo(_: { thumb?: boolean } = {}) {
-  return <AvatarDemo />;
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <AvatarDemo thumb={thumb} />;
 }

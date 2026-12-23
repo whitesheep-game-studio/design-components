@@ -205,7 +205,7 @@ test('command palette finds by initials, asks before deleting, returns focus', a
   const box = s.getByRole('combobox', { name: '화면이나 명령' });
   await expect(box).toBeFocused();
   await box.fill('ㅎㅇㅅ');
-  await expect(s.getByRole('option')).toHaveCount(1);
+  await expect(s.getByRole('listbox').getByRole('option')).toHaveCount(1);
   await page.keyboard.press('Enter');
   await expect(s.getByText('회의실 예약을 열었어요.')).toBeVisible();
   await expect(opener).toBeFocused();

@@ -49,7 +49,7 @@ test('message composer offers people after @', async ({ page }) => {
   const v = await open(page, 'message-composer');
   const box = v.getByRole('combobox', { name: '메시지, 단어장-제작' });
   await box.fill('@');
-  await expect(v.getByRole('option').first()).toBeVisible();
+  await expect(v.getByRole('listbox').getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(box).toHaveValue(/^@\S+ $/);
 });
