@@ -1,0 +1,105 @@
+/* WSDS 1.7.0 유동 동작·초점 구성 예제. 끄는 요소의 이동은 physics.ts 가 transform 으로 직접 바꾼다. */
+.fl h3 { font-size: 18px; font-weight: 700; }
+.fl small { color: var(--ws-on-variant); }
+.wc .fl-compare { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); font-size: 14px; }
+
+/* 높이 단계 시트 */
+.wc.fl-stage { position: relative; display: block; height: 100%; padding: 0; overflow: hidden; }
+.ww .wc.fl-stage { height: 560px; border-radius: var(--ws-radius-lg); background: var(--ws-bg); }
+.fl-behind { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 16px; text-align: center; }
+.fl-glyph { font-size: 112px; font-weight: 500; line-height: 1.3; }
+.fl-sheet { position: absolute; inset: 56px 0 0; display: flex; flex-direction: column; border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0; background: var(--ws-surface); box-shadow: var(--ws-shadow-3); }
+.ww .fl-sheet { left: 50%; right: auto; width: min(480px, 100%); margin-left: max(-240px, -50%); }
+/* 끝을 넘겨 끌었을 때 아래가 비지 않게 한다. */
+.fl-sheet::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100%; background: inherit; }
+.fl-sheet-head { flex: none; padding-bottom: 12px; text-align: center; touch-action: none; user-select: none; cursor: grab; }
+.fl-sheet-head:active { cursor: grabbing; }
+.wc .fl-grab { display: grid; place-items: center; width: 100%; height: 48px; border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0; cursor: inherit; }
+.wc .fl-grab:focus-visible { outline-offset: -4px; }
+.fl-grab i { width: 36px; height: 5px; border-radius: 3px; background: var(--ws-outline); transition: width var(--ws-dur-1) var(--ws-ease); }
+.fl-sheet-head:active .fl-grab i { width: 48px; }
+.wc .fl-words { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 24px; list-style: none; }
+.wc .fl-words button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 16px; border-radius: var(--ws-radius-md); text-align: left; }
+.wc .fl-words button:hover { background: var(--ws-hover); }
+.wc .fl-words button:active { background: var(--ws-pressed); }
+.fl-words b { font-size: 28px; font-weight: 500; line-height: 1.3; }
+.fl-words span { flex: 1; min-width: 0; }
+.fl-words small { display: block; font-size: 13px; }
+.fl-words svg { color: var(--ws-on-variant); }
+.fl-words [aria-pressed='true'] svg { color: var(--ws-primary); }
+
+/* 던져 넘기기 */
+.fl-carousel { min-width: 0; }
+.fl-carousel-head { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.fl-carousel-head h3 { flex: 1; min-width: 0; }
+.wc .fl-carousel-head .wc-icon-btn { width: 48px; height: 48px; }
+.fl-view { margin: 0 -16px; padding: 0 16px; overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; }
+.ww .fl-view { margin: 0; padding: 0; border-radius: var(--ws-radius-xl); }
+.fl-view:active { cursor: grabbing; }
+.wc .fl-view ul { display: flex; gap: 12px; width: max-content; padding: 0; list-style: none; will-change: transform; }
+.fl-view li { display: flex; flex-direction: column; align-items: center; width: 240px; padding: 32px 16px; border-radius: var(--ws-radius-xl); background: var(--ws-surface); }
+.ww .fl-view li { width: 200px; background: var(--ws-surface-low); }
+.fl-view b { font-size: 96px; font-weight: 500; line-height: 1.3; }
+.fl-view span { font-size: 18px; font-weight: 700; }
+
+/* 누른 곳에서 열리는 메뉴 */
+.fl-books:focus { outline: 0; }
+.wc .fl-books, .wc.fl-books { min-height: 380px; }
+.wc.fl-books > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+.fl-book { position: relative; }
+.wc .fl-press { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 128px; padding: 16px; border-radius: var(--ws-radius-xl); background: var(--ws-surface); text-align: left; transition: transform var(--ws-dur-1) var(--ws-ease), background-color var(--ws-dur-1) var(--ws-ease); }
+.ww .wc .fl-press, .ww .wc.fl .fl-press { background: var(--ws-surface-low); }
+.wc .fl-press:active { transform: scale(0.97); background: var(--ws-surface-high); transition-duration: 0ms; }
+.fl-press > svg { margin-bottom: auto; color: var(--ws-primary); }
+.wc .fl-anchor { position: absolute; top: 4px; right: 4px; }
+.wc .fl-anchor .wc-icon-btn { width: 48px; height: 48px; }
+.fl-book:has([aria-expanded='true']) { z-index: 6; }
+.fl-menu { transform-origin: calc(100% - 24px) 0; }
+/* 오른쪽 자리가 모자란 왼쪽 칸에서는 왼쪽 끝을 맞춘다. */
+.wm .fl-book:nth-child(odd) .fl-menu.ws-pop.is-end { right: auto; left: 0; transform-origin: 24px 0; }
+.fl-undo { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+
+/* 앱 소개 */
+.wc.fl-show { height: 100%; gap: 0; padding: 0; }
+.wc .fl-show > .fl-compare, .fl-show > .fl-compare { border-radius: 0; }
+.fl-page { position: relative; background: var(--ws-bg); word-break: keep-all; flex: 1; min-height: 0; overflow-y: auto; }
+.wc .fl-page:focus-visible { outline-offset: -2px; }
+.fl-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; isolation: isolate; }
+/* 딱딱한 구분선 대신 막대 아래 가장자리만 흐려진다. */
+.fl-top::before { content: ''; position: absolute; inset: 0 0 -16px; z-index: -1; background: linear-gradient(var(--ws-bg) 60%, transparent); }
+.wc .fl-top a { display: inline-flex; align-items: center; min-height: 48px; }
+.fl-hero { display: grid; gap: 32px; padding: 24px 24px 48px; }
+.wc.fl .fl-hero h3 { font-size: 40px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.wc.fl .fl-hero h3 + p { margin: 12px 0 24px; font-size: 18px; color: var(--ws-on-variant); }
+/* 겹친 모서리: 바깥 28 − 여백 8 = 안쪽 20 */
+.fl-shot { padding: 8px; border-radius: var(--ws-radius-2xl); background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.fl-shot > div { display: flex; flex-direction: column; align-items: center; padding: 24px 16px 16px; border-radius: calc(var(--ws-radius-2xl) - 8px); background: var(--ws-surface); color: var(--ws-on); }
+.fl-shot strong { font-size: 144px; font-weight: 500; line-height: 1.2; }
+.fl-shot i { display: flex; gap: 8px; width: 100%; margin-top: 24px; font-style: normal; }
+.fl-shot em { flex: 1; padding: 12px 4px; border-radius: var(--ws-radius-sm); background: var(--ws-surface-low); font-style: normal; text-align: center; }
+.fl-shot em:first-child { background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-weight: 700; }
+.wc .fl-levels { display: flex; gap: 24px; padding: 0 24px 56px; }
+.fl-levels > div { flex: 1; min-width: 0; }
+.fl-levels dt { font-size: 14px; color: var(--ws-on-variant); }
+.fl-levels dd { font-size: 32px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.fl-levels small { margin-left: 2px; font-size: 14px; font-weight: 400; }
+.fl-band { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 24px; padding: 56px 24px; background: var(--ws-surface-high); }
+.fl-ink { font-size: clamp(88px, 30cqi, 176px); line-height: 1.2; text-align: center; color: var(--ws-primary); }
+.wc.fl .fl-band h4 { margin-bottom: 8px; font-size: 22px; font-weight: 700; line-height: 1.35; }
+.wc .fl-open { padding: 40px 24px 24px; list-style: none; }
+.fl-open li { display: flex; gap: 16px; padding: 20px 0; }
+.fl-open li + li { border-top: 1px solid var(--ws-hairline); }
+.fl-open svg { flex: none; color: var(--ws-primary); }
+.fl-end { padding: 8px 24px 56px; }
+.wc.fl .fl-why { margin: 16px; padding: 12px 16px; border-radius: var(--ws-radius-md); background: var(--ws-danger-container); color: var(--ws-on-danger-container); font-size: 14px; }
+.fl-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 16px 32px; }
+.fl-wall .wc-card { display: flex; flex-direction: column; gap: 8px; }
+.fl-wall .wc-btn { margin-top: auto; padding: 0 12px; }
+@container ws (min-width: 600px) {
+  .fl-hero { grid-template-columns: 5fr 4fr; align-items: center; padding: 40px 40px 64px; }
+  .wc.fl .fl-hero h3 { font-size: 48px; }
+  .fl-top { padding: 0 40px; }
+  .wc .fl-levels, .wc .fl-open { padding-left: 40px; padding-right: 40px; }
+  .fl-band { padding: 64px 40px; }
+  .fl-end { padding-left: 40px; }
+}

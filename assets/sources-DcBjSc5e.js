@@ -1,4 +1,4 @@
-import{t as e}from"./index-U2EkAq2q.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
+import{t as e}from"./index-BOds_woV.js";var t=new Map(Object.entries(Object.assign({"./ActionDialog.tsx":`import { useState } from 'react';
 import { useOverlay } from './a11y';
 import './patterns.css';
 export type ActionProps = {
@@ -3977,6 +3977,337 @@ export function ProgressSet({ thumb = false }: { thumb?: boolean } = {}) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+`,"./common/Fluid.tsx":`import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Icon } from '../Icon';
+import { rovingKeyDown, useOverlay } from '../a11y';
+import { SPRING, nearest, project, rubberBand, useDrag, useSpring } from './physics';
+import './common.css';
+import './fluid.css';
+
+/*
+ * WSDS 1.7.0 유동 동작(docs/04-patterns/fluid-motion.md)과 초점 구성(focal-composition.md)의 예제 4종.
+ * 끌기로 되는 일은 모두 버튼과 키보드로도 된다. 색은 --ws-* 의미 색만 쓴다.
+ */
+type P = { thumb?: boolean };
+
+const WORDS = [
+  ['山', 'やま', '산'], ['水', 'みず', '물'], ['火', 'ひ', '불'], ['木', 'き', '나무'], ['金', 'かね', '돈'], ['土', 'つち', '흙'],
+  ['川', 'かわ', '강'], ['空', 'そら', '하늘'],
+] as const;
+
+const DETENTS = ['낮게', '중간', '크게'] as const;
+
+/** 뒤 화면을 막지 않는 시트. 끌거나 던져서, 또는 손잡이 버튼·화살표로 높이 세 단계를 오간다. */
+export function DetentSheet({ thumb = false }: P = {}) {
+  const [level, setLevel] = useState(1);
+  const [done, setDone] = useState<string[]>([]);
+  const stage = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLElement>(null);
+  const titleId = useId();
+  const y = useSpring(0, (value) => { if (sheet.current) sheet.current.style.transform = \`translateY(\${value}px)\`; });
+  const points = () => {
+    const full = sheet.current?.offsetHeight ?? 0;
+    const half = (stage.current?.clientHeight ?? 0) / 2;
+    return [full - 104, full - half, 0];
+  };
+  const go = (next: number, velocity = 0) => {
+    const to = Math.max(0, Math.min(2, next));
+    setLevel(to);
+    y.to(points()[to], velocity ? { velocity, spring: SPRING.momentum } : {});
+  };
+  const now = useRef(level);
+  now.current = level;
+  useLayoutEffect(() => {
+    if (!stage.current) return;
+    const place = () => y.set(points()[now.current]);
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(stage.current);
+    return () => watch.disconnect();
+  }, []);
+  const drag = useDrag({
+    axis: 'y',
+    onStart: () => { y.stop(); return y.value; },
+    onMove: (at) => y.set(rubberBand(at, 0, points()[0], sheet.current?.offsetHeight ?? 0)),
+    onEnd: (at, velocity) => {
+      const all = points();
+      go(all.indexOf(nearest(project(at, velocity), all)), velocity);
+    },
+  });
+  return (
+    <div ref={stage} className="wc fl fl-stage">
+      <div className="fl-behind">
+        <p className="wc-muted">오늘의 한자</p>
+        <strong className="fl-glyph" lang="ja">{WORDS[done.length % WORDS.length][0]}</strong>
+        <p>{done.length ? \`\${done.length}개 외웠어요\` : '아래 목록에서 외운 단어를 눌러요'}</p>
+      </div>
+      <section ref={sheet} className="fl-sheet" aria-labelledby={titleId} data-level={level}>
+        <div className="fl-sheet-head" {...drag}>
+          <button
+            className="fl-grab"
+            aria-label={\`목록 높이 \${DETENTS[level]}, 눌러서 바꾸기\`}
+            onClick={() => go(level === 2 ? 0 : level + 1)}
+            onKeyDown={(e) => {
+              const step = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+              if (step) { e.preventDefault(); go(level + step); }
+            }}
+          >
+            <i />
+          </button>
+          <h3 id={titleId}>복습할 단어 {WORDS.length}개</h3>
+        </div>
+        <ul className="fl-words" inert={level === 0} style={{ paddingBottom: level === 1 ? '45%' : undefined }}>
+          {WORDS.map(([glyph, kana, meaning]) => {
+            const on = done.includes(glyph);
+            return (
+              <li key={glyph}>
+                <button aria-pressed={on} onClick={() => setDone(on ? done.filter((g) => g !== glyph) : [...done, glyph])}>
+                  <b lang="ja">{glyph}</b>
+                  <span>{meaning}<small lang="ja">{kana}</small></span>
+                  <Icon name={on ? 'check_circle' : 'radio_button_unchecked'} filled={on} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      {!thumb && <span className="wc-visually-hidden" role="status">목록 높이 {DETENTS[level]}</span>}
+    </div>
+  );
+}
+
+/** 예제 조작 줄. 설명용이며 실제 앱 화면에는 없다. */
+function Compare({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="fl-compare">
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}
+
+const GAP = 12;
+
+/** 세게 넘기면 관성만큼 여러 장을 건너뛰고, 양 끝에서는 저항한다. */
+export function FlickCarousel({ thumb = false }: P = {}) {
+  const [at, setAt] = useState(0);
+  const [stops, setStops] = useState<number>(WORDS.length);
+  const [plain, setPlain] = useState(false);
+  const view = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLUListElement>(null);
+  const x = useSpring(0, (value) => { if (track.current) track.current.style.transform = \`translateX(\${value}px)\`; });
+  const points = () => {
+    const card = (track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+    const limit = Math.max(0, (track.current?.scrollWidth ?? 0) - (view.current?.clientWidth ?? 0));
+    const all = WORDS.map((_, i) => -Math.min(i * (card + GAP), limit));
+    return all.filter((p, i) => i === 0 || p !== all[i - 1]);
+  };
+  const go = (next: number, velocity = 0) => {
+    const all = points();
+    const to = Math.max(0, Math.min(all.length - 1, next));
+    setAt(to);
+    x.to(all[to], velocity ? { velocity, spring: SPRING.momentum } : {});
+  };
+  const now = useRef(at);
+  now.current = at;
+  useLayoutEffect(() => {
+    if (!view.current) return;
+    const place = () => {
+      const all = points();
+      const to = Math.min(now.current, all.length - 1);
+      setStops(all.length);
+      setAt(to);
+      x.set(all[to]);
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(view.current);
+    return () => watch.disconnect();
+  }, []);
+  const drag = useDrag({
+    axis: 'x',
+    onStart: () => { x.stop(); return x.value; },
+    onMove: (p) => {
+      const all = points();
+      x.set(rubberBand(p, all[all.length - 1], 0, view.current?.clientWidth ?? 0));
+    },
+    onEnd: (p, velocity) => {
+      const all = points();
+      if (plain) go(all.indexOf(nearest(p, all)));
+      else go(all.indexOf(nearest(project(p, velocity), all)), velocity);
+    },
+  });
+  return (
+    <div className="wc fl">
+      <section aria-roledescription="carousel" aria-label="오늘의 한자" className="fl-carousel">
+        <div className="fl-carousel-head">
+          <h3>오늘의 한자</h3>
+          <span className="wc-muted" role="status">{at + 1} / {stops}</span>
+          <button className="wc-icon-btn" aria-label="이전 한자" disabled={at === 0} onClick={() => go(at - 1)}><Icon name="chevron_left" /></button>
+          <button className="wc-icon-btn" aria-label="다음 한자" disabled={at === stops - 1} onClick={() => go(at + 1)}><Icon name="chevron_right" /></button>
+        </div>
+        <div ref={view} className="fl-view" {...drag}>
+          <ul ref={track}>
+            {WORDS.map(([glyph, kana, meaning]) => (
+              <li key={glyph}>
+                <b lang="ja">{glyph}</b>
+                <span>{meaning}</span>
+                <small lang="ja">{kana}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      {!thumb && <Compare label="관성 예측 없이 비교" on={plain} onChange={setPlain} />}
+    </div>
+  );
+}
+
+type Book = { id: number; name: string; count: number; pinned?: boolean };
+const BOOKS: Book[] = [
+  { id: 1, name: 'JLPT N5', count: 80, pinned: true }, { id: 2, name: 'JLPT N4', count: 170 },
+  { id: 3, name: 'JLPT N3', count: 370 }, { id: 4, name: '틀린 단어', count: 24 },
+];
+
+/** 누른 버튼 모서리에서 커지고, 여는 중에 다시 눌러도 그 자리에서 되돌아간다. */
+export function OriginMenu({ thumb = false }: P = {}) {
+  const [books, setBooks] = useState(BOOKS);
+  const [open, setOpen] = useState<number | null>(thumb ? 1 : null);
+  const [undo, setUndo] = useState<{ books: Book[]; name: string } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const run = (book: Book, what: 'pin' | 'copy' | 'remove') => {
+    setOpen(null);
+    setUndo(null);
+    if (what === 'pin') setBooks(books.map((b) => (b === book ? { ...b, pinned: !b.pinned } : b)));
+    if (what === 'copy') setBooks([...books, { ...book, id: Math.max(...books.map((b) => b.id)) + 1, name: \`\${book.name} 사본\`, pinned: false }]);
+    if (what === 'remove') {
+      setUndo({ books, name: book.name });
+      setBooks(books.filter((b) => b !== book));
+      root.current?.focus();
+    }
+  };
+  return (
+    <div ref={root} tabIndex={-1} className="wc fl fl-books">
+      <h3>단어장</h3>
+      {books.length ? (
+        <ul>
+          {books.map((book) => (
+            <li key={book.id} className="fl-book">
+              <button className="fl-press" aria-label={\`\${book.name}, 한자 \${book.count}자\`}>
+                <Icon name={book.pinned ? 'bookmark' : 'menu_book'} filled={book.pinned} />
+                <b>{book.name}</b>
+                <small>{book.count}자</small>
+              </button>
+              <BookMenu book={book} open={open === book.id} onOpen={(on) => setOpen(on ? book.id : null)} onRun={(what) => run(book, what)} />
+            </li>
+          ))}
+        </ul>
+      ) : <p className="wc-muted">단어장이 없어요.</p>}
+      <div role="status" className="fl-undo">
+        {undo && <><span>「{undo.name}」을 지웠어요</span><button className="wc-btn is-text" onClick={() => { setBooks(undo.books); setUndo(null); root.current?.focus(); }}>되돌리기</button></>}
+      </div>
+    </div>
+  );
+}
+
+function BookMenu({ book, open, onOpen, onRun }: { book: Book; open: boolean; onOpen: (open: boolean) => void; onRun: (what: 'pin' | 'copy' | 'remove') => void }) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const { ref, onKeyDown } = useOverlay<HTMLUListElement>(open, () => onOpen(false), { trap: false });
+  const [shown, setShown] = useState(open);
+  if (open && !shown) setShown(true);
+  // 0 닫힘 → 1 열림. 버튼 모서리(오른쪽 위)를 기준으로 커진다.
+  const grow = useSpring(open ? 1 : 0, (value) => {
+    if (!ref.current) return;
+    ref.current.style.transform = \`scale(\${0.5 + value / 2})\`;
+    ref.current.style.opacity = String(Math.min(1, value * 1.5));
+  });
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (open) grow.set(grow.value);
+    grow.to(open ? 1 : 0, { precision: 0.002, onRest: () => { if (!open) setShown(false); } });
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: globalThis.PointerEvent) => { if (!anchor.current?.contains(e.target as Node)) onOpen(false); };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  });
+  const item = (what: 'pin' | 'copy' | 'remove', icon: 'bookmark' | 'content_copy' | 'delete', label: string) => (
+    <li role="none"><button role="menuitem" tabIndex={-1} className={\`ws-opt\${what === 'remove' ? ' is-danger' : ''}\`} onClick={() => onRun(what)}><Icon name={icon} size={20} />{label}</button></li>
+  );
+  return (
+    <div ref={anchor} className="ws-pop-anchor fl-anchor">
+      <button className="wc-icon-btn" aria-label={\`\${book.name} 메뉴\`} aria-haspopup="menu" aria-expanded={open} onClick={() => onOpen(!open)}><Icon name="more_vert" /></button>
+      {(open || shown) && (
+        <ul ref={ref} role="menu" aria-label={\`\${book.name} 동작\`} className="ws-pop is-end fl-menu" inert={!open}
+          onKeyDown={(e) => {
+            if (e.key === 'Tab') { onOpen(false); return; }
+            onKeyDown(e);
+            rovingKeyDown(e, { selector: '[role="menuitem"]', orientation: 'vertical' });
+          }}>
+          {item('pin', 'bookmark', book.pinned ? '고정 풀기' : '고정')}
+          {item('copy', 'content_copy', '사본 만들기')}
+          {item('remove', 'delete', '삭제')}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const LEVELS = [['N5', '80', '기초'], ['N4', '170', '생활'], ['N3', '370', '일상']] as const;
+const FEATURES = [
+  ['volume_up', '읽는 소리', '음독과 훈독을 나눠 들어요'],
+  ['schedule', '다시 볼 때', '잊을 즈음에 복습 목록에 올라와요'],
+  ['cloud_off', '연결 없이', '내려받은 단어장은 어디서나 열려요'],
+] as const;
+
+/** 초점 하나, 상자 없는 숫자 줄, 비대칭 배치, 구분선 목록으로 짠 앱 소개 화면. 나쁜 예와 비교한다. */
+export function ShowcasePage({ thumb = false }: P = {}) {
+  const [wrong, setWrong] = useState(false);
+  const [started, setStarted] = useState(false);
+  const start = (kind: string, label: ReactNode) => <button className={\`wc-btn \${kind}\`} onClick={() => setStarted(true)}>{label}</button>;
+  return (
+    <div className="wc fl fl-show">
+      {!thumb && <Compare label="나쁜 예 보기" on={wrong} onChange={setWrong} />}
+      {wrong ? (
+        <div className="fl-page" data-example="bad" tabIndex={0} role="region" aria-label="앱 소개 나쁜 예">
+          <p className="fl-why" role="note">같은 크기 상자 6개와 채운 버튼 6개라 무엇부터 볼지 알 수 없다.</p>
+          <div className="fl-wall">
+            {[...LEVELS.map(([n, c]) => [n, \`\${c}자\`] as const), ...FEATURES.map(([, t, d]) => [t, d] as const)].map(([t, d]) => (
+              <div className="wc-card" key={t}><h4>{t}</h4><p className="wc-muted">{d}</p><button className="wc-btn is-filled">더 보기</button></div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="fl-page" data-example="good" tabIndex={0} role="region" aria-label="앱 소개">
+          <header className="fl-top"><b>칸지결</b><a className="wc-link" href="#levels" onClick={(e) => { e.preventDefault(); const page = e.currentTarget.closest('.fl-page'); page?.querySelector('.fl-levels')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }}>단계 보기</a></header>
+          <section className="fl-hero">
+            <div>
+              <h3>하루 열 자,<br />한자가 읽힌다</h3>
+              <p>보고, 듣고, 써 보면서 외워요.</p>
+              {start('is-filled', 'N5부터 시작')}
+              <p role="status" className="wc-muted">{started ? 'N5 단어장을 열었어요.' : ''}</p>
+            </div>
+            <div className="fl-shot" aria-hidden="true"><div><strong lang="ja">山</strong><span lang="ja">やま</span><i><em>산</em><em>강</em><em>하늘</em></i></div></div>
+          </section>
+          <dl className="fl-levels">
+            {LEVELS.map(([n, c, d]) => <div key={n}><dt>{n} {d}</dt><dd>{c}<small>자</small></dd></div>)}
+          </dl>
+          <section className="fl-band">
+            <div className="fl-ink" aria-hidden="true" lang="ja">水</div>
+            <div><h4>손으로 쓰면 오래 남아요</h4><p>획 순서를 따라 쓰고, 틀린 획만 다시 연습해요.</p></div>
+          </section>
+          <ul className="fl-open">
+            {FEATURES.map(([icon, t, d]) => <li key={t}><Icon name={icon} /><div><b>{t}</b><p className="wc-muted">{d}</p></div></li>)}
+          </ul>
+          <div className="fl-end">{start('is-tonal', '첫 단어장 열기')}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -13182,6 +13513,111 @@ export function ComparisonTable({ thumb = false }: P = {}) {
 :is(.ds-heat, .ds-scale) [data-v='2'] { background: color-mix(in srgb, var(--ws-primary) 50%, var(--ws-surface)); }
 :is(.ds-heat, .ds-scale) [data-v='3'] { background: color-mix(in srgb, var(--ws-primary) 75%, var(--ws-surface)); }
 :is(.ds-heat, .ds-scale) [data-v='4'] { background: var(--ws-primary); }
+`,"./common/fluid.css":`/* WSDS 1.7.0 유동 동작·초점 구성 예제. 끄는 요소의 이동은 physics.ts 가 transform 으로 직접 바꾼다. */
+.fl h3 { font-size: 18px; font-weight: 700; }
+.fl small { color: var(--ws-on-variant); }
+.wc .fl-compare { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); font-size: 14px; }
+
+/* 높이 단계 시트 */
+.wc.fl-stage { position: relative; display: block; height: 100%; padding: 0; overflow: hidden; }
+.ww .wc.fl-stage { height: 560px; border-radius: var(--ws-radius-lg); background: var(--ws-bg); }
+.fl-behind { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 16px; text-align: center; }
+.fl-glyph { font-size: 112px; font-weight: 500; line-height: 1.3; }
+.fl-sheet { position: absolute; inset: 56px 0 0; display: flex; flex-direction: column; border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0; background: var(--ws-surface); box-shadow: var(--ws-shadow-3); }
+.ww .fl-sheet { left: 50%; right: auto; width: min(480px, 100%); margin-left: max(-240px, -50%); }
+/* 끝을 넘겨 끌었을 때 아래가 비지 않게 한다. */
+.fl-sheet::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100%; background: inherit; }
+.fl-sheet-head { flex: none; padding-bottom: 12px; text-align: center; touch-action: none; user-select: none; cursor: grab; }
+.fl-sheet-head:active { cursor: grabbing; }
+.wc .fl-grab { display: grid; place-items: center; width: 100%; height: 48px; border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0; cursor: inherit; }
+.wc .fl-grab:focus-visible { outline-offset: -4px; }
+.fl-grab i { width: 36px; height: 5px; border-radius: 3px; background: var(--ws-outline); transition: width var(--ws-dur-1) var(--ws-ease); }
+.fl-sheet-head:active .fl-grab i { width: 48px; }
+.wc .fl-words { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 24px; list-style: none; }
+.wc .fl-words button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 16px; border-radius: var(--ws-radius-md); text-align: left; }
+.wc .fl-words button:hover { background: var(--ws-hover); }
+.wc .fl-words button:active { background: var(--ws-pressed); }
+.fl-words b { font-size: 28px; font-weight: 500; line-height: 1.3; }
+.fl-words span { flex: 1; min-width: 0; }
+.fl-words small { display: block; font-size: 13px; }
+.fl-words svg { color: var(--ws-on-variant); }
+.fl-words [aria-pressed='true'] svg { color: var(--ws-primary); }
+
+/* 던져 넘기기 */
+.fl-carousel { min-width: 0; }
+.fl-carousel-head { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.fl-carousel-head h3 { flex: 1; min-width: 0; }
+.wc .fl-carousel-head .wc-icon-btn { width: 48px; height: 48px; }
+.fl-view { margin: 0 -16px; padding: 0 16px; overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; }
+.ww .fl-view { margin: 0; padding: 0; border-radius: var(--ws-radius-xl); }
+.fl-view:active { cursor: grabbing; }
+.wc .fl-view ul { display: flex; gap: 12px; width: max-content; padding: 0; list-style: none; will-change: transform; }
+.fl-view li { display: flex; flex-direction: column; align-items: center; width: 240px; padding: 32px 16px; border-radius: var(--ws-radius-xl); background: var(--ws-surface); }
+.ww .fl-view li { width: 200px; background: var(--ws-surface-low); }
+.fl-view b { font-size: 96px; font-weight: 500; line-height: 1.3; }
+.fl-view span { font-size: 18px; font-weight: 700; }
+
+/* 누른 곳에서 열리는 메뉴 */
+.fl-books:focus { outline: 0; }
+.wc .fl-books, .wc.fl-books { min-height: 380px; }
+.wc.fl-books > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+.fl-book { position: relative; }
+.wc .fl-press { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 128px; padding: 16px; border-radius: var(--ws-radius-xl); background: var(--ws-surface); text-align: left; transition: transform var(--ws-dur-1) var(--ws-ease), background-color var(--ws-dur-1) var(--ws-ease); }
+.ww .wc .fl-press, .ww .wc.fl .fl-press { background: var(--ws-surface-low); }
+.wc .fl-press:active { transform: scale(0.97); background: var(--ws-surface-high); transition-duration: 0ms; }
+.fl-press > svg { margin-bottom: auto; color: var(--ws-primary); }
+.wc .fl-anchor { position: absolute; top: 4px; right: 4px; }
+.wc .fl-anchor .wc-icon-btn { width: 48px; height: 48px; }
+.fl-book:has([aria-expanded='true']) { z-index: 6; }
+.fl-menu { transform-origin: calc(100% - 24px) 0; }
+/* 오른쪽 자리가 모자란 왼쪽 칸에서는 왼쪽 끝을 맞춘다. */
+.wm .fl-book:nth-child(odd) .fl-menu.ws-pop.is-end { right: auto; left: 0; transform-origin: 24px 0; }
+.fl-undo { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+
+/* 앱 소개 */
+.wc.fl-show { height: 100%; gap: 0; padding: 0; }
+.wc .fl-show > .fl-compare, .fl-show > .fl-compare { border-radius: 0; }
+.fl-page { position: relative; background: var(--ws-bg); word-break: keep-all; flex: 1; min-height: 0; overflow-y: auto; }
+.wc .fl-page:focus-visible { outline-offset: -2px; }
+.fl-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; isolation: isolate; }
+/* 딱딱한 구분선 대신 막대 아래 가장자리만 흐려진다. */
+.fl-top::before { content: ''; position: absolute; inset: 0 0 -16px; z-index: -1; background: linear-gradient(var(--ws-bg) 60%, transparent); }
+.wc .fl-top a { display: inline-flex; align-items: center; min-height: 48px; }
+.fl-hero { display: grid; gap: 32px; padding: 24px 24px 48px; }
+.wc.fl .fl-hero h3 { font-size: 40px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.wc.fl .fl-hero h3 + p { margin: 12px 0 24px; font-size: 18px; color: var(--ws-on-variant); }
+/* 겹친 모서리: 바깥 28 − 여백 8 = 안쪽 20 */
+.fl-shot { padding: 8px; border-radius: var(--ws-radius-2xl); background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
+.fl-shot > div { display: flex; flex-direction: column; align-items: center; padding: 24px 16px 16px; border-radius: calc(var(--ws-radius-2xl) - 8px); background: var(--ws-surface); color: var(--ws-on); }
+.fl-shot strong { font-size: 144px; font-weight: 500; line-height: 1.2; }
+.fl-shot i { display: flex; gap: 8px; width: 100%; margin-top: 24px; font-style: normal; }
+.fl-shot em { flex: 1; padding: 12px 4px; border-radius: var(--ws-radius-sm); background: var(--ws-surface-low); font-style: normal; text-align: center; }
+.fl-shot em:first-child { background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-weight: 700; }
+.wc .fl-levels { display: flex; gap: 24px; padding: 0 24px 56px; }
+.fl-levels > div { flex: 1; min-width: 0; }
+.fl-levels dt { font-size: 14px; color: var(--ws-on-variant); }
+.fl-levels dd { font-size: 32px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.fl-levels small { margin-left: 2px; font-size: 14px; font-weight: 400; }
+.fl-band { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 24px; padding: 56px 24px; background: var(--ws-surface-high); }
+.fl-ink { font-size: clamp(88px, 30cqi, 176px); line-height: 1.2; text-align: center; color: var(--ws-primary); }
+.wc.fl .fl-band h4 { margin-bottom: 8px; font-size: 22px; font-weight: 700; line-height: 1.35; }
+.wc .fl-open { padding: 40px 24px 24px; list-style: none; }
+.fl-open li { display: flex; gap: 16px; padding: 20px 0; }
+.fl-open li + li { border-top: 1px solid var(--ws-hairline); }
+.fl-open svg { flex: none; color: var(--ws-primary); }
+.fl-end { padding: 8px 24px 56px; }
+.wc.fl .fl-why { margin: 16px; padding: 12px 16px; border-radius: var(--ws-radius-md); background: var(--ws-danger-container); color: var(--ws-on-danger-container); font-size: 14px; }
+.fl-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 16px 32px; }
+.fl-wall .wc-card { display: flex; flex-direction: column; gap: 8px; }
+.fl-wall .wc-btn { margin-top: auto; padding: 0 12px; }
+@container ws (min-width: 600px) {
+  .fl-hero { grid-template-columns: 5fr 4fr; align-items: center; padding: 40px 40px 64px; }
+  .wc.fl .fl-hero h3 { font-size: 48px; }
+  .fl-top { padding: 0 40px; }
+  .wc .fl-levels, .wc .fl-open { padding-left: 40px; padding-right: 40px; }
+  .fl-band { padding: 64px 40px; }
+  .fl-end { padding-left: 40px; }
+}
 `,"./common/game.css":`/* WSDS 1.2.0 게임 화면 10종. 색은 --ws-* 의미 색만 쓴다. */
 .gm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .gm-head > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -14746,6 +15182,176 @@ export function josa(word: string, pair: '을/를' | '이/가' | '으로/로'): 
 .lf-cam > div { position: relative; display: grid; place-items: center; width: 180px; height: 180px; } .lf-cam i { position: absolute; width: 32px; height: 32px; border: 0 solid var(--ws-inverse-primary); }
 .lf-center { justify-content: center; } .wc .lf-num { display: grid; gap: 8px; }
 .wc.lf form > .wc-btn, form.wc.lf > .wc-btn { align-self: flex-start; }
+`,"./common/physics.ts":`import { useEffect, useRef } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
+
+/*
+ * 손을 따라 움직이는 화면의 공용 물리(WSDS 1.7.0 유동 동작).
+ * 값은 design-system tokens/primitives/motion.json 의 spring·gesture 와 같다.
+ */
+export const SPRING = {
+  /** 버튼·키보드로 시작한 이동. 넘침 없음. */
+  settle: { damping: 1, response: 0.35 },
+  /** 손에 속도가 있을 때만. 살짝 넘친다. */
+  momentum: { damping: 0.8, response: 0.3 },
+} as const;
+const DRAG_THRESHOLD = 10;
+const DECELERATION = 0.998;
+const RUBBER_BAND = 0.55;
+/** 속도를 재는 구간(ms). 멈췄다 놓으면 속도가 0이 된다. */
+const VELOCITY_WINDOW = 100;
+
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** 관성으로 도착할 자리. velocity 는 px/s. */
+export const project = (position: number, velocity: number) => position + ((velocity / 1000) * DECELERATION) / (1 - DECELERATION);
+
+/** 범위를 넘으면 점점 덜 따라오게 한다. size 는 움직이는 방향의 크기. */
+export function rubberBand(value: number, min: number, max: number, size: number): number {
+  const edge = value < min ? min : value > max ? max : value;
+  const over = Math.abs(value - edge);
+  if (!over || size <= 0) return edge;
+  return edge + Math.sign(value - edge) * ((over * size * RUBBER_BAND) / (size + RUBBER_BAND * over));
+}
+
+export const nearest = (value: number, points: number[]) => points.reduce((best, p) => (Math.abs(p - value) < Math.abs(best - value) ? p : best));
+
+export class Spring {
+  value: number;
+  velocity = 0;
+  private frame = 0;
+  private render: (value: number) => void;
+
+  constructor(value: number, render: (value: number) => void) {
+    this.value = value;
+    this.render = render;
+  }
+
+  stop() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
+
+  /** 끄는 동안처럼 값을 바로 놓는다. */
+  set(value: number) {
+    this.stop();
+    this.velocity = 0;
+    this.value = value;
+    this.render(value);
+  }
+
+  /** 지금 값과 속도에서 목표로 간다. 움직이는 중에 다시 부르면 그 자리에서 방향만 바꾼다. */
+  to(target: number, { velocity = this.velocity, spring = SPRING.settle, precision = 0.5, onRest }: { velocity?: number; spring?: { damping: number; response: number }; precision?: number; onRest?: () => void } = {}) {
+    this.stop();
+    if (prefersReducedMotion()) {
+      this.set(target);
+      onRest?.();
+      return;
+    }
+    this.velocity = velocity;
+    const stiffness = (2 * Math.PI / spring.response) ** 2;
+    const friction = (4 * Math.PI * spring.damping) / spring.response;
+    let last = performance.now();
+    const tick = (now: number) => {
+      // 탭을 떠났다 돌아온 뒤 한 번에 튀지 않게 한 프레임을 64ms로 제한한다.
+      let left = Math.max(0, Math.min(now - last, 64)) / 1000;
+      last = now;
+      while (left > 0) {
+        const dt = Math.min(left, 0.004);
+        this.velocity += (stiffness * (target - this.value) - friction * this.velocity) * dt;
+        this.value += this.velocity * dt;
+        left -= dt;
+      }
+      if (Math.abs(target - this.value) < precision && Math.abs(this.velocity) < precision * 20) {
+        this.set(target);
+        onRest?.();
+        return;
+      }
+      this.render(this.value);
+      this.frame = requestAnimationFrame(tick);
+    };
+    this.frame = requestAnimationFrame(tick);
+  }
+}
+
+/** 컴포넌트가 사는 동안 하나만 쓰는 스프링. render 에서 style 을 직접 바꿔 다시 그리기를 피한다. */
+export function useSpring(initial: number, render: (value: number) => void): Spring {
+  const latest = useRef(render);
+  latest.current = render;
+  const spring = useRef<Spring | null>(null);
+  spring.current ??= new Spring(initial, (value) => latest.current(value));
+  useEffect(() => () => spring.current?.stop(), []);
+  return spring.current;
+}
+
+type Drag = {
+  axis: 'x' | 'y';
+  /** 끌기로 정해진 순간. 움직이던 것을 멈추고 현재 위치를 돌려준다. */
+  onStart: () => number;
+  onMove: (position: number) => void;
+  /** velocity 는 px/s. */
+  onEnd: (position: number, velocity: number) => void;
+};
+
+/**
+ * 한 방향 끌기. 10px 를 넘으면 방향을 정하고, 반대 방향이면 브라우저 스크롤에 맡긴다.
+ * 끈 뒤에 따라오는 click 은 막는다. 붙이는 요소에 touch-action(pan-y / pan-x / none)을 준다.
+ */
+export function useDrag({ axis, onStart, onMove, onEnd }: Drag) {
+  const state = useRef<{ id: number; x: number; y: number; base: number | null; origin: number; trail: { p: number; t: number }[] } | null>(null);
+  const dragged = useRef(false);
+
+  const end = (event: PointerEvent, cancelled: boolean) => {
+    const s = state.current;
+    if (!s || s.id !== event.pointerId) return;
+    state.current = null;
+    if (s.base === null) return;
+    // click 은 pointerup 바로 뒤에 온다. 그 뒤의 키보드 실행까지 막지 않게 되돌린다.
+    setTimeout(() => { dragged.current = false; });
+    const now = event.timeStamp;
+    const recent = s.trail.filter((point) => now - point.t <= VELOCITY_WINDOW);
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const span = first ? now - first.t : 0;
+    const velocity = cancelled || !first || span < 1 ? 0 : ((last.p - first.p) / span) * 1000;
+    const p = s.trail[s.trail.length - 1].p;
+    onEnd(s.base + p - s.origin, velocity);
+  };
+
+  return {
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      dragged.current = false;
+      if (!event.isPrimary || event.button !== 0) return;
+      state.current = { id: event.pointerId, x: event.clientX, y: event.clientY, base: null, origin: 0, trail: [] };
+    },
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      const s = state.current;
+      if (!s || s.id !== event.pointerId) return;
+      const p = axis === 'x' ? event.clientX : event.clientY;
+      if (s.base === null) {
+        const dx = Math.abs(event.clientX - s.x);
+        const dy = Math.abs(event.clientY - s.y);
+        if (Math.max(dx, dy) < DRAG_THRESHOLD) return;
+        if ((axis === 'x') !== dx > dy) { state.current = null; return; }
+        event.currentTarget.setPointerCapture(event.pointerId);
+        dragged.current = true;
+        s.base = onStart();
+        s.origin = p;
+      }
+      s.trail.push({ p, t: event.timeStamp });
+      if (s.trail.length > 20) s.trail.shift();
+      onMove(s.base + p - s.origin);
+    },
+    onPointerUp: (event: PointerEvent<HTMLElement>) => end(event, false),
+    onPointerCancel: (event: PointerEvent<HTMLElement>) => end(event, true),
+    onClickCapture: (event: MouseEvent) => {
+      if (!dragged.current) return;
+      dragged.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+  };
+}
 `,"./common/plus.css":`/* WSDS 1.2.0 일반 14종. 색은 --ws-* 의미 색만 쓴다. 누르는 곳은 모바일 48, 그 밖은 40 이상. */
 .wc.pl { --pl-touch: 40px; }
 .wm .wc.pl { --pl-touch: 48px; }
@@ -16453,13 +17059,19 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   background: var(--ws-surface);
   box-shadow: var(--ws-shadow-3);
   outline: 0;
-  animation: wm-sheet-in var(--ws-dur-2) var(--ws-ease) both;
-  transition: transform var(--ws-dur-2) var(--ws-ease);
 }
-.wm-sheet.is-dragging { transition: none; }
-@keyframes wm-sheet-in {
-  from { transform: translateY(100%); }
+/* 위로 더 끌었을 때 판 아래가 비지 않게 바탕을 이어 그린다. */
+.wm-sheet::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  background: inherit;
 }
+.wm-sheet-drag { flex: none; touch-action: none; user-select: none; cursor: grab; }
+.wm-sheet-drag:active { cursor: grabbing; }
 .wm-sheet-grabber {
   flex: none;
   display: flex;
@@ -16467,8 +17079,7 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   justify-content: center;
   width: 100%;
   height: 28px;
-  cursor: grab;
-  touch-action: none;
+  cursor: inherit;
 }
 .wm-sheet-grabber span {
   width: 36px;
@@ -16516,9 +17127,10 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   line-height: 1.5;
   color: var(--ws-on-variant);
 }
-`,"./mobile/BottomSheet.tsx":`import { useId, useRef, useState } from 'react';
-import type { PointerEvent, ReactNode } from 'react';
+`,"./mobile/BottomSheet.tsx":`import { useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useOverlay } from '../a11y';
+import { SPRING, project, rubberBand, useDrag, useSpring } from '../common/physics';
 import './BottomSheet.css';
 
 export type BottomSheetProps = {
@@ -16530,46 +17142,61 @@ export type BottomSheetProps = {
   footer?: ReactNode;
 };
 
-/** 아래에서 올라오는 모달 판. 딤을 누르거나 손잡이를 아래로 끌거나 Esc 로 닫는다. */
+/** 아래에서 올라오는 모달 판. 딤을 누르거나 손잡이·제목을 아래로 끌거나 Esc 로 닫는다. 올라오는 중에도 잡을 수 있다. */
 export function BottomSheet({ open, onClose, title, children, footer }: BottomSheetProps) {
   const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open, onClose);
   const titleId = useId();
-  const dragStart = useRef<number | null>(null);
-  const [offset, setOffset] = useState(0);
-  if (!open) return null;
-
-  const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    dragStart.current = event.clientY;
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: PointerEvent) => {
-    if (dragStart.current !== null) setOffset(Math.max(0, event.clientY - dragStart.current));
-  };
-  const onPointerUp = () => {
-    if (dragStart.current === null) return;
-    dragStart.current = null;
-    const distance = offset;
-    setOffset(0);
-    if (distance > 96) onClose();
-  };
+  const scrim = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(open);
+  if (open && !shown) setShown(true);
+  const height = () => ref.current?.offsetHeight ?? 0;
+  const y = useSpring(0, (value) => {
+    if (ref.current) ref.current.style.transform = value ? \`translateY(\${value}px)\` : '';
+    if (scrim.current) scrim.current.style.opacity = String(Math.max(0, Math.min(1, 1 - value / (height() || 1))));
+  });
+  // 처음부터 열려 있으면(축소 미리보기) 움직임 없이 그 자리에 둔다.
+  const wasOpen = useRef(open);
+  const mounted = useRef(open);
+  useLayoutEffect(() => {
+    if (open && !wasOpen.current) {
+      // 닫히는 중에 다시 열면 지금 위치에서 되돌아간다.
+      if (!mounted.current) y.set(height());
+      y.to(0);
+    }
+    if (!open && wasOpen.current) y.to(height(), { onRest: () => { mounted.current = false; setShown(false); } });
+    if (open) mounted.current = true;
+    wasOpen.current = open;
+  }, [open]);
+  const drag = useDrag({
+    axis: 'y',
+    onStart: () => { y.stop(); return y.value; },
+    onMove: (at) => y.set(rubberBand(at, 0, Infinity, height())),
+    onEnd: (at, velocity) => {
+      y.to(0, { velocity, spring: velocity ? SPRING.momentum : SPRING.settle });
+      if (project(at, velocity) > height() / 2) onClose();
+    },
+  });
+  if (!open && !shown) return null;
 
   return (
     <>
-      <div className="wm-scrim" onClick={onClose} />
+      <div ref={scrim} className="wm-scrim" style={{ animation: 'none', pointerEvents: open ? undefined : 'none' }} onClick={onClose} />
       <div
         ref={ref}
-        className={\`wm-sheet\${offset ? ' is-dragging' : ''}\`}
-        style={offset ? { transform: \`translateY(\${offset}px)\` } : undefined}
+        className="wm-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        inert={!open}
         onKeyDown={onKeyDown}
       >
-        <button className="wm-sheet-grabber" aria-label="닫기" onClick={onClose} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-          <span />
-        </button>
-        <h2 id={titleId} className="wm-sheet-title">{title}</h2>
+        <div className="wm-sheet-drag" {...drag}>
+          <button className="wm-sheet-grabber" aria-label="닫기" onClick={onClose}>
+            <span />
+          </button>
+          <h2 id={titleId} className="wm-sheet-title">{title}</h2>
+        </div>
         <div className="wm-sheet-body">{children}</div>
         {footer && <div className="wm-sheet-footer">{footer}</div>}
       </div>
@@ -16900,6 +17527,12 @@ export function Demo({ thumb }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <DetailTemplate thumb={thumb} />;
 }
+`,"./mobile/DetentSheet.tsx":`import { DetentSheet } from '../common/Fluid';
+
+/** WSDS 1.7.0 유동 동작 패턴의 mobile 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <DetentSheet thumb={thumb} />;
+}
 `,"./mobile/DialogueBox.tsx":`import { DialogueBox } from '../common/Game';
 
 /** WSDS 1.2.0 Dialogue box 명세의 mobile 예제. 동작은 common/Game.tsx 에 있다. */
@@ -16997,6 +17630,12 @@ export { FilterChips as Demo };
 /** WSDS 1.2.0 Flash card 명세의 mobile 예제. 동작은 common/Plus.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlashCard thumb={thumb} />;
+}
+`,"./mobile/FlickCarousel.tsx":`import { FlickCarousel } from '../common/Fluid';
+
+/** WSDS 1.7.0 유동 동작 패턴의 mobile 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlickCarousel thumb={thumb} />;
 }
 `,"./mobile/FloatingButton.css":`.wm-floating-button-sample {
   justify-content: safe center !important;
@@ -18475,6 +19114,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <OrgChart thumb={thumb} />;
 }
+`,"./mobile/OriginMenu.tsx":`import { OriginMenu } from '../common/Fluid';
+
+/** WSDS 1.7.0 유동 동작 패턴의 mobile 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <OriginMenu thumb={thumb} />;
+}
 `,"./mobile/Otp.css":`.wm-otp-sample input {
   font: 24px monospace;
   letter-spacing: 12px;
@@ -18730,6 +19375,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.4.0 Shop grid 명세의 mobile 예제. 동작은 common/Battle.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ShopGrid thumb={thumb} />;
+}
+`,"./mobile/ShowcasePage.tsx":`import { ShowcasePage } from '../common/Fluid';
+
+/** WSDS 1.7.0 초점 구성 패턴의 mobile 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ShowcasePage thumb={thumb} />;
 }
 `,"./mobile/SignaturePad.tsx":`import { SignaturePad } from '../common/Work';
 
@@ -20339,6 +20990,12 @@ export { DateInput as Demo };
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <DetailTemplate thumb={thumb} />;
 }
+`,"./web/DetentSheet.tsx":`import { DetentSheet } from '../common/Fluid';
+
+/** WSDS 1.7.0 유동 동작 패턴의 web 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <DetentSheet thumb={thumb} />;
+}
 `,"./web/DialogueBox.tsx":`import { DialogueBox } from '../common/Game';
 
 /** WSDS 1.2.0 Dialogue box 명세의 web 예제. 동작은 common/Game.tsx 에 있다. */
@@ -20432,6 +21089,12 @@ export function Demo(_: { thumb?: boolean } = {}) {
 /** WSDS 1.2.0 Flash card 명세의 web 예제. 동작은 common/Plus.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlashCard thumb={thumb} />;
+}
+`,"./web/FlickCarousel.tsx":`import { FlickCarousel } from '../common/Fluid';
+
+/** WSDS 1.7.0 유동 동작 패턴의 web 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlickCarousel thumb={thumb} />;
 }
 `,"./web/Footer.tsx":`import '../patterns.css';
 export function Footer() {
@@ -20786,6 +21449,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <OrgChart thumb={thumb} />;
 }
+`,"./web/OriginMenu.tsx":`import { OriginMenu } from '../common/Fluid';
+
+/** WSDS 1.7.0 유동 동작 패턴의 web 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <OriginMenu thumb={thumb} />;
+}
 `,"./web/OtpInput.tsx":`import { OtpInput } from '../common/Extras';
 
 /** WSDS 0.1.9 명세의 web 예제. 동작은 common/Extras.tsx 에 있다. */
@@ -21001,6 +21670,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.4.0 Shop grid 명세의 web 예제. 동작은 common/Battle.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ShopGrid thumb={thumb} />;
+}
+`,"./web/ShowcasePage.tsx":`import { ShowcasePage } from '../common/Fluid';
+
+/** WSDS 1.7.0 초점 구성 패턴의 web 예제. 동작은 common/Fluid.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ShowcasePage thumb={thumb} />;
 }
 `,"./web/SideNav.tsx":`import { SelectionPanel, type PanelProps } from '../SelectionPanel';
 
