@@ -197,10 +197,10 @@ export function ConversationHistory({ thumb = false }: P = {}) {
         ? <form onSubmit={(e) => { e.preventDefault(); save(); }}><input className="wc-input" autoFocus aria-label="대화 이름" value={name.text} onChange={(e) => setName({ ...name, text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') { setName(null); focus(`[data-menu="${t.id}"]`); } }} /><button className="wc-btn is-tonal">저장</button></form>
         : <><button className="ai-talk-name" aria-current={now === t.id ? 'page' : undefined} onClick={() => setNow(t.id)}>{t.name}</button>
           <button className="wc-icon-btn" data-menu={t.id} aria-label={`${t.name} 메뉴`} aria-expanded={menu === t.id} onClick={() => setMenu(menu === t.id ? null : t.id)}><Icon name="more_horiz" size={20} /></button></>}
-      {menu === t.id && <div {...pop} className="ai-menu" role="group" aria-label={`${t.name} 할 일`}>
-        <button onClick={() => { setName({ id: t.id, text: t.name }); setMenu(null); }}><Icon name="edit" size={18} />이름 바꾸기</button>
-        <button onClick={() => { setList(list.map((x) => (x === t ? { ...x, pin: !x.pin } : x))); setMenu(null); setSay(t.pin ? '고정을 풀었어요.' : '맨 위에 고정했어요.'); focus(`[data-menu="${t.id}"]`); }}><Icon name="keep" size={18} />{t.pin ? '고정 풀기' : '고정하기'}</button>
-        <button onClick={() => remove(t)}><Icon name="delete" size={18} />지우기</button>
+      {menu === t.id && <div {...pop} className="ai-menu ws-pop" role="group" aria-label={`${t.name} 할 일`}>
+        <button className="ws-opt" onClick={() => { setName({ id: t.id, text: t.name }); setMenu(null); }}><Icon name="edit" size={18} />이름 바꾸기</button>
+        <button className="ws-opt" onClick={() => { setList(list.map((x) => (x === t ? { ...x, pin: !x.pin } : x))); setMenu(null); setSay(t.pin ? '고정을 풀었어요.' : '맨 위에 고정했어요.'); focus(`[data-menu="${t.id}"]`); }}><Icon name="keep" size={18} />{t.pin ? '고정 풀기' : '고정하기'}</button>
+        <button className="ws-opt" onClick={() => remove(t)}><Icon name="delete" size={18} />지우기</button>
       </div>}
     </li>
   );
