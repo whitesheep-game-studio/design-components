@@ -1,27 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function CodeBlock() {
-  const code = 'npm install\nnpm run dev';
-  const [msg, set] = useState('');
-  return (
-    <div className="ws-pattern ww-code-block-sample">
-      <pre className="toast">
-        <code>{code}</code>
-      </pre>
-      <button
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(code);
-            set('복사했습니다.');
-          } catch {
-            set('코드를 직접 선택해 주세요.');
-          }
-        }}
-      >
-        코드 복사
-      </button>
-      <output>{msg}</output>
-    </div>
-  );
+import { CodeBlock } from '../common/Life';
+
+/** WSDS 1.4.0 Code block 명세의 web 예제. 동작은 common/Life.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CodeBlock thumb={thumb} />;
 }
-export { CodeBlock as Demo };
