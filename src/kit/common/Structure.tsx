@@ -181,6 +181,7 @@ export function Pagination({ simple = false }: { thumb?: boolean; simple?: boole
   const total = 248;
   const per = 20;
   const last = Math.ceil(total / per);
+  const id = useId();
   const [cur, setCur] = useState(3);
   const head = useRef<HTMLHeadingElement>(null);
   const go = (n: number) => {
@@ -191,8 +192,8 @@ export function Pagination({ simple = false }: { thumb?: boolean; simple?: boole
   const rows = Array.from({ length: 4 }, (_, i) => from + i);
   return (
     <div className="wc">
-      <section className="wc-card is-list" aria-labelledby="wc-pg-h">
-        <h3 id="wc-pg-h" ref={head} tabIndex={-1} className="wc-line wc-title">
+      <section className="wc-card is-list" aria-labelledby={id}>
+        <h3 id={id} ref={head} tabIndex={-1} className="wc-line wc-title">
           검색 결과 {from}–{Math.min(from + per - 1, total)} / {total}
         </h3>
         {rows.map((n) => (
@@ -383,7 +384,7 @@ export function SkeletonList({ thumb = false }: { thumb?: boolean } = {}) {
 }
 
 /** 입력 태그는 Enter·쉼표로 더하고 지우기 버튼·Backspace로 지운다. 표시 태그는 누르지 않는다. */
-export function TagInput() {
+export function TagInput({ touch = false }: { touch?: boolean } = {}) {
   const id = useId();
   const [tags, setTags] = useState(['디자인', '모바일', '접근성']);
   const [text, setText] = useState('');
@@ -413,10 +414,10 @@ export function TagInput() {
               </li>
             ))}
           </ul>
-          <input id={id} value={text} placeholder="입력 후 Enter" aria-describedby={`${id}-h`} onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
+          <input id={id} value={text} placeholder={touch ? '태그 입력' : '입력 후 Enter'} aria-describedby={`${id}-h`} onChange={(e) => setText(e.target.value)} onKeyDown={onKey} />
         </div>
         <span id={`${id}-h`} className="wc-muted">
-          Enter나 쉼표로 추가, Backspace로 마지막 태그 삭제
+          {touch ? '쉼표를 찍으면 추가돼요.' : 'Enter나 쉼표로 추가, Backspace로 마지막 태그 삭제'}
         </span>
       </div>
       <article className="wc-card">

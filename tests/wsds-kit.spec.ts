@@ -95,7 +95,7 @@ test('snackbar undo restores the archived item in place', async ({ page }) => {
   await page.goto('#/web/snackbar');
   const stage = page.locator('.stage');
   await stage.getByRole('button', { name: '보관' }).first().click();
-  await expect(stage.getByText('‘12월 정산 보고서’을 보관했어요.')).toBeVisible();
+  await expect(stage.getByText('‘12월 정산 보고서’를 보관했어요.')).toBeVisible();
   await stage.getByRole('button', { name: '실행 취소' }).click();
   await expect(stage.getByRole('listitem').first()).toContainText('12월 정산 보고서');
 });
@@ -339,7 +339,7 @@ test('collection selects several cells and reorders with menu instead of drag', 
   await stage.getByRole('gridcell', { name: /계절 단어/ }).click();
   await expect(stage.getByRole('gridcell', { name: /계절 단어/ })).toHaveAttribute('aria-selected', 'true');
   await stage.getByRole('button', { name: '앞으로 이동' }).click();
-  await expect(stage.getByRole('status')).toHaveText('계절 단어을(를) 2번째로 옮겼어요.');
+  await expect(stage.getByRole('status')).toHaveText('계절 단어를 2번째로 옮겼어요.');
   await stage.getByRole('gridcell', { name: /N5/ }).click();
   await expect(stage.getByText('2개 선택')).toBeVisible();
   await expect(stage.getByRole('button', { name: '앞으로 이동' })).toBeDisabled();

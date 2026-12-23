@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useOverlay } from '../a11y';
 import { Icon } from '../Icon';
 import './Sheet.css';
+import { josa } from '../common/josa';
 
 export type SheetProps = {
   open: boolean;
@@ -59,7 +60,7 @@ export function Demo({ thumb = false }: { thumb?: boolean }) {
         title="단어장 내보내기"
         message="고른 형식으로 파일을 만들어 다운로드 폴더에 저장합니다."
         confirmLabel="내보내기"
-        onConfirm={() => { setStatus(`「${name}」을(를) 내보냈습니다.`); setOpen(false); }}
+        onConfirm={() => { setStatus(`${josa(`「${name}」`, '을/를')} 내보냈습니다.`); setOpen(false); }}
         onCancel={() => setOpen(false)}
       >
         <label className="wx-sheet-row"><span>이름</span><input className="wx-input" value={name} onChange={event => setName(event.target.value)} /></label>

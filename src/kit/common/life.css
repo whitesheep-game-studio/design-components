@@ -15,6 +15,7 @@
 .lf-ctl { position: absolute; inset: auto 0 0; padding: 4px 8px; background: var(--ws-inverse); transition: opacity 200ms; }
 .lf-video[data-hide] .lf-ctl { opacity: 0; }
 .lf-video[data-hide] .lf-cc { bottom: 16px; }
+.wm .lf-ctl input { height: 48px; }
 .lf-ctl input { display: block; width: calc(100% - 16px); height: 24px; margin: 0 8px; accent-color: var(--ws-inverse-primary); }
 .lf-ctl > div { display: flex; align-items: center; }
 .lf-ctl span { font-size: 14px; font-variant-numeric: tabular-nums; }

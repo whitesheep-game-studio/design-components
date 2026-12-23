@@ -9,8 +9,8 @@ export function DataTable() {
         <caption>릴리스 이력</caption>
         <thead>
           <tr>
-            <th>항목</th>
-            <th aria-sort={asc ? 'ascending' : 'descending'}>
+            <th scope="col">항목</th>
+            <th scope="col" aria-sort={asc ? 'ascending' : 'descending'}>
               <button onClick={() => set(!asc)}>날짜 {asc ? '↑' : '↓'}</button>
             </th>
           </tr>

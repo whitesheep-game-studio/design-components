@@ -151,13 +151,13 @@ export function ListItem() {
           </li>
         ))}
         <li>
-          <a href="#" className="wc-list-link" onClick={(e) => e.preventDefault()}>
+          <button type="button" className="wc-list-link">
             <div className="wc-list-text">
               <span className="wc-list-title">차단 목록</span>
               <span>3명</span>
             </div>
             <Icon name="chevron_right" />
-          </a>
+          </button>
         </li>
       </ul>
     </div>
@@ -203,9 +203,9 @@ export function EmptyState() {
         <p>{e.text}</p>
         <button className="wc-btn is-filled">{e.action}</button>
         {e.extra && (
-          <a href="#" className="wc-link" onClick={(ev) => ev.preventDefault()}>
+          <button type="button" className="wc-link">
             {e.extra}
-          </a>
+          </button>
         )}
       </div>
     </div>
@@ -343,7 +343,7 @@ export function DatePicker({ thumb = false, sheet = false }: { thumb?: boolean; 
               <Icon name="chevron_right" />
             </button>
           </div>
-          <table role="grid" ref={grid} onKeyDown={keys}>
+          <table role="grid" aria-label={`${focus.getFullYear()}년 ${focus.getMonth() + 1}월`} ref={grid} onKeyDown={keys}>
             <thead>
               <tr>
                 {['일', '월', '화', '수', '목', '금', '토'].map((d) => (

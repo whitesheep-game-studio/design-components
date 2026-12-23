@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import './common.css';
 import './hig2.css';
+import { josa } from './josa';
 
 /*
  * WSDS 0.3.5 명세(Collection, Split view, Token field, Page control)의 공통 예제.
@@ -36,7 +37,7 @@ export function Collection({ thumb = false, desktop = false }: { thumb?: boolean
     const next = [...items];
     [next[i], next[j]] = [next[j], next[i]];
     setItems(next);
-    setMoved(`${next[j].title}을(를) ${j + 1}번째로 옮겼어요.`);
+    setMoved(`${josa(next[j].title, '을/를')} ${j + 1}번째로 옮겼어요.`);
   };
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const cols = layout === 'row' ? 1 : 3;
@@ -149,7 +150,8 @@ export function SplitView({ thumb = false, platform = 'web' }: { thumb?: boolean
 const PEOPLE = ['민지', '서준', '하린', '도윤', '유나'];
 
 /** Token field: Return·쉼표로 토큰, 붙여넣기 분리, Backspace 두 번 삭제, IME 조합 보호, 형식 오류 표시. */
-export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
+export function TokenField({ thumb = false, touch = false }: { thumb?: boolean; touch?: boolean } = {}) {
+  const id = useId();
   const [tokens, setTokens] = useState<string[]>(thumb ? ['민지', '서준'] : ['민지']);
   const [text, setText] = useState('');
   const [armed, setArmed] = useState(false);
@@ -172,7 +174,7 @@ export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
   const sugg = text.trim() ? PEOPLE.filter((p) => p.includes(text.trim()) && !tokens.includes(p)) : [];
   return (
     <div className="wc h2-token">
-      <label className="h2-label" htmlFor="h2-token-input">함께 공부할 사람</label>
+      <label className="h2-label" htmlFor={id}>함께 공부할 사람</label>
       <div className="ws-pop-anchor">
       <div className="h2-tokbox" onClick={() => input.current?.focus()}>
         <ul className="h2-toks" aria-label={`추가한 사람 ${tokens.length}명`}>
@@ -183,7 +185,7 @@ export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
             </li>
           ))}
         </ul>
-        <input id="h2-token-input" ref={input} value={text} placeholder={tokens.length ? '' : '이름 또는 이메일'}
+        <input id={id} aria-describedby={`${id}h`} ref={input} value={text} placeholder={tokens.length ? '' : '이름 또는 이메일'}
           onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}
           onChange={(e) => { setText(e.target.value); setArmed(false); }}
           onPaste={(e) => { const v = e.clipboardData.getData('text'); if (/[,\n]/.test(v)) { e.preventDefault(); add(v.split(/[,\n]/)); } }}
@@ -202,7 +204,7 @@ export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
         </ul>
       )}
       </div>
-      <small className="wc-muted">Return·쉼표로 추가, 여러 명은 쉼표로 붙여 넣기. 빈 칸에서 Backspace 두 번이면 마지막 사람을 지워요.</small>
+      <small id={`${id}h`} className="wc-muted">{touch ? '이름을 쓰고 쉼표를 찍으면 추가돼요. 여러 명은 쉼표로 이어 붙여 넣으세요.' : 'Return·쉼표로 추가, 여러 명은 쉼표로 붙여 넣기. 빈 칸에서 Backspace 두 번이면 마지막 사람을 지워요.'}</small>
       <p className="h2-sr" role="status" aria-live="polite">{live}</p>
     </div>
   );

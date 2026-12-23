@@ -61,3 +61,10 @@
 .wc .h2-dots.is-count button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--ws-on); cursor: pointer; }
 .h2-pc-actions { display: flex; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .h2-cell, .h2-dot { transition: none; } }
+
+/* 모바일 누르는 영역 48 */
+.wm .h2-tokbox { padding-block: 0; }
+.wm .h2-tok { margin-block: 8px; min-height: 32px; gap: 8px; padding-right: 8px; }
+.wm .h2-tokbox input { min-height: 48px; }
+.wm .h2-dots { min-height: 48px; }
+.wm .wc .h2-dots.is-count button { width: 48px; height: 48px; }

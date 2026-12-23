@@ -205,7 +205,7 @@ export function PivotTable(_: P = {}) {
         <label>값<select className="ws-select" value={how} onChange={(e) => setHow(e.target.value)}><option>합계</option><option>건수</option></select></label>
       </div>
       <div className="bz-scroll" tabIndex={0} role="region" aria-label="매출 표">
-        <table className="bz-table bz-pivot">
+        <table className="bz-table bz-pivot" aria-label={`${row}별, ${col}별 매출 ${how}`}>
           <thead><tr><th scope="col">{row}</th>{cols.map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col">합계</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r}><th scope="row">{r}</th>{cols.map((c) => { const v = of(r, c); return <td key={c}>{v === null ? <span aria-label="없음">–</span> : <button aria-pressed={pick === `${r}|${c}`} aria-label={`${r}, ${c}, ${num(v)}${unit}`} onClick={() => setPick(`${r}|${c}`)}><i aria-hidden="true" style={{ width: `${(v / top) * 100}%` }} />{num(v)}</button>}</td>; })}<td><b>{num(of(r)!)}</b></td></tr>)}</tbody>
           <tfoot><tr><th scope="row">합계</th>{cols.map((c) => <td key={c}>{num(of(undefined, c)!)}</td>)}<td>{num(of()!)}</td></tr></tfoot>
@@ -356,7 +356,7 @@ export function RoomBooking(_: P = {}) {
       <div className="wc-row bz-end">
         <span className="bz-grow">{pick ? <><b>{ROOMS[pick.room].name}</b> {pick.from}시~{pick.to}시</> : '빈 시간을 골라 주세요.'}</span>
         {mine && <button className="wc-btn is-text" onClick={() => { setBooks(books.filter((b) => b !== mine)); setSay(`${ROOMS[mine.room].name} ${mine.from}시 예약을 뺐어요.`); }}>{mine.from}시 내 예약 빼기</button>}
-        <button className="wc-btn is-filled" disabled={!pick} onClick={() => { setBooks([...books, { ...pick!, who: '내 예약', mine: true }]); setSay(`${ROOMS[pick!.room].name}을 ${pick!.from}시부터 ${pick!.to}시까지 잡았어요.`); setPick(null); }}>예약</button>
+        <button className="wc-btn is-filled" disabled={!pick} onClick={() => { setBooks([...books, { ...pick!, who: '내 예약', mine: true }]); setSay(`${josa(ROOMS[pick!.room].name, '을/를')} ${pick!.from}시부터 ${pick!.to}시까지 잡았어요.`); setPick(null); }}>예약</button>
       </div>
     </div>
   );

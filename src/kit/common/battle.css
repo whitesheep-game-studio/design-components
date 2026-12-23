@@ -61,7 +61,7 @@
 @media (prefers-reduced-motion: reduce) { .bt-field b { animation-name: bt-show; } .wc.bt .bt-hand button { transition: none; } }
 .wc .bt-opt { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 
-.wc.bt-end { align-items: center; justify-content: center; text-align: center; } .wc.bt-end h3 { font-size: 30px; } .bt-end > .is-wide, .bt-end > .bt-read { width: 100%; max-width: 360px; }
+.wc.bt-end { align-items: center; justify-content: center; text-align: center; } .wc.bt-end h3 { font-size: 30px; } .wc.bt-end > .is-wide { align-self: center; justify-self: center; } .bt-end > .is-wide, .bt-end > .bt-read { width: 100%; max-width: 360px; }
 .bt-stars { color: var(--ws-warning); }
 .bt-rec { display: flex; justify-content: center; gap: 32px; margin: 0; } .bt-rec dt { color: var(--ws-on-variant); font-size: 14px; } .bt-rec dd { display: grid; margin: 0; font-size: 20px; font-weight: 700; } .bt-rec em { color: var(--ws-success); font-size: 14px; font-style: normal; }
 .bt-got { display: flex; justify-content: center; gap: 8px; } .bt-got li { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--ws-radius-full); background: var(--ws-surface-high); }

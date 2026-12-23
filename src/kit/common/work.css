@@ -101,6 +101,7 @@
 .wk-sign path { fill: none; stroke: var(--ws-on); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .wk-input { flex: none; }
 
+.wk-compare small { font-size: 12px; }
 .wk-compare { width: 100%; border-collapse: collapse; }
 .wk-compare :is(th, td) { padding: 12px 8px; border-top: 1px solid var(--ws-hairline); text-align: center; font-weight: 400; font-size: 14px; }
 .wk-compare thead th { border-top: 0; background: var(--ws-surface-high); font-weight: 700; }

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
 import './common.css';
+import { josa } from './josa';
 
 /*
  * WSDS 0.1.4 명세(Snackbar, Segmented control, Filter chips, Tooltip/Popover, Combobox, Data table)의 공통 예제.
@@ -51,7 +52,7 @@ export function Snackbar({ thumb = false }: { thumb?: boolean } = {}) {
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
           >
-            <span>‘{last.name}’을 보관했어요.</span>
+            <span>{josa(`‘${last.name}’`, '을/를')} 보관했어요.</span>
             <button className="wc-snack-action" onClick={undo}>
               실행 취소
             </button>
@@ -311,7 +312,8 @@ export function DataTable() {
           <thead>
             <tr>
               <th scope="col" className="is-check">
-                <input
+                <label className="wc-tick">
+                  <input
                   type="checkbox"
                   aria-label="모두 선택"
                   checked={all}
@@ -320,6 +322,7 @@ export function DataTable() {
                   }}
                   onChange={() => setSel(all ? [] : ROWS.map((r) => r.id))}
                 />
+                </label>
               </th>
               {COLS.map((c) => (
                 <th
@@ -340,12 +343,14 @@ export function DataTable() {
             {rows.map((r) => (
               <tr key={r.id} aria-selected={sel.includes(r.id)}>
                 <td className="is-check">
-                  <input
+                  <label className="wc-tick">
+                    <input
                     type="checkbox"
                     aria-label={`${r.name} 선택`}
                     checked={sel.includes(r.id)}
                     onChange={() => setSel((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))}
                   />
+                  </label>
                 </td>
                 <th scope="row">{r.name}</th>
                 <td>{r.team}</td>

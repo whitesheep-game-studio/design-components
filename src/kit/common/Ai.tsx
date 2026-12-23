@@ -355,7 +355,7 @@ export function ImageGenerator({ thumb = false }: P = {}) {
       {made.total > 0 && <ul className="ai-pics" aria-label="만든 그림">{Array.from({ length: made.total }, (_, i) => <li key={i}>{i < made.n
         ? <button className="ai-pic" data-v={i} style={{ aspectRatio: made.ratio }} aria-pressed={pick === i} aria-label={`그림 ${i + 1}, ${made.text}`} onClick={() => setPick(i)}><i /><i /><i />{pick === i && <span><Icon name="check" size={18} /></span>}</button>
         : <div className="ai-pic is-wait" style={{ aspectRatio: made.ratio }} aria-hidden="true" />}</li>)}</ul>}
-      {!run && made.n > 0 && <div className="wc-row"><button className="wc-btn is-outline" onClick={() => { setMade({ ...made, n: 0, total: 4 }); setPick(0); setRun(true); setSay(`그림 ${pick + 1}과 비슷하게 만들고 있어요.`); }}><Icon name="refresh" size={18} />비슷하게</button><button className="wc-btn is-tonal" onClick={() => setSay(`${josa(`그림 ${pick + 1}`, '을/를')} 저장했어요. AI 생성 표시도 함께 남겼어요.`)}><Icon name="download" size={18} />저장</button></div>}
+      {!run && made.n > 0 && <div className="wc-row"><button className="wc-btn is-outline" onClick={() => { setMade({ ...made, n: 0, total: 4 }); setPick(0); setRun(true); setSay(`그림 ${josa(String(pick + 1), '과/와')} 비슷하게 만들고 있어요.`); }}><Icon name="refresh" size={18} />비슷하게</button><button className="wc-btn is-tonal" onClick={() => setSay(`${josa(`그림 ${pick + 1}`, '을/를')} 저장했어요. AI 생성 표시도 함께 남겼어요.`)}><Icon name="download" size={18} />저장</button></div>}
       {!thumb && <span className="wc-muted" role="status">{say}</span>}
     </div>
   );

@@ -65,7 +65,7 @@
 .ln-land path { fill: none; stroke: var(--ws-outline-variant); stroke-width: 10; }
 .ln-minimap text { fill: var(--ws-warning); font-size: 15px; font-weight: 700; text-anchor: middle; }
 .ln-minimap text[data-far] { fill: var(--ws-danger); }
-.ln-minimap .ln-north { fill: var(--ws-on-variant); font-size: 11px; }
+.ln-minimap .ln-north { fill: var(--ws-on-variant); font-size: 12px; }
 .ln-minimap .ln-me { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 1.5; }
 .ln-mapbox ul { display: grid; gap: 8px; }
 .ln-mapbox li { display: grid; }

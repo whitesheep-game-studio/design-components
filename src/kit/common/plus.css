@@ -54,6 +54,7 @@
 .pl-legend i { width: 12px; }
 
 .pl-audio { display: grid; gap: 8px; }
+.wm .pl-audio input[type='range'] { height: 48px; }
 .pl-audio input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--ws-primary); }
 .wc .pl-play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ws-primary); color: var(--ws-on-primary); }
 .wc .pl-select { gap: 8px; font-size: 14px; }

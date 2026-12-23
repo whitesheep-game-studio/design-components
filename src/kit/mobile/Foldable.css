@@ -10,7 +10,7 @@
 .fd-caption { font-size: 13px; color: var(--ws-on-variant); text-align: center; line-height: 1.6; }
 
 .fd-seg { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 100%; padding: 3px; border-radius: 999px; background: var(--ws-surface-high, var(--ws-bg)); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
-.fd-root .fd-seg button { min-height: 36px; padding: 0 12px; white-space: nowrap; border-radius: 999px; font-size: 14px; color: var(--ws-on-variant); }
+.fd-root .fd-seg button { min-height: 48px; padding: 0 12px; white-space: nowrap; border-radius: 999px; font-size: 14px; color: var(--ws-on-variant); }
 .fd-root .fd-seg button[aria-checked='true'] { background: var(--ws-primary); color: var(--ws-on-primary); font-weight: 600; }
 
 /* 기기 */
@@ -23,8 +23,8 @@
 .fd-list { display: flex; flex-direction: column; background: var(--ws-surface); }
 .fd-list-head { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 8px; }
 .fd-list-head h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
-.fd-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--ws-bg); color: var(--ws-on-variant); }
-.fd-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ws-on); outline: none; }
+.fd-search { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-radius: 12px; background: var(--ws-bg); color: var(--ws-on-variant); }
+.fd-search input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ws-on); outline: none; }
 .fd-list ul { list-style: none; padding: 0 8px 12px; }
 .fd-list li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 10px; border-radius: 14px; cursor: pointer; }
 .fd-list li:hover { background: var(--ws-hover); }
@@ -48,7 +48,7 @@
 .fd-root .fd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ws-primary); color: var(--ws-on-primary); font-weight: 600; font-size: 15px; }
 .fd-root .fd-btn.is-tonal, .fd-root .fd-btn[aria-pressed='true'] { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
 .fd-root .fd-btn:disabled { opacity: 0.55; cursor: default; }
-.fd-root .fd-icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ws-on-variant); }
+.fd-root .fd-icon-btn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--ws-on-variant); }
 .fd-root .fd-icon-btn:hover { background: var(--ws-hover); }
 
 /* 접힘 영역 — 반쯤 접혔을 때만 생긴다. 내용은 이 띠를 피한다. */
@@ -57,7 +57,7 @@
 
 /* 탭 막대: 가로(아래) · 세로(레일) */
 .fd-tabs { display: flex; flex: none; background: var(--ws-surface); box-shadow: inset 0 1px 0 var(--ws-hairline); padding: 6px 8px 18px; }
-.fd-root .fd-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; font-size: 11px; color: var(--ws-on-variant); }
+.fd-root .fd-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; font-size: 12px; color: var(--ws-on-variant); }
 .fd-root .fd-tabs button[aria-current='page'] { color: var(--ws-on); font-weight: 600; }
 .fd-tab-icon { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; }
 .fd-tabs button[aria-current='page'] .fd-tab-icon, .gf-rail button[aria-current='page'] .fd-tab-icon { background: var(--ws-primary-container); color: var(--ws-on-primary-container); }
@@ -95,7 +95,7 @@
 .duo-alert { width: 280px; padding: 20px; border-radius: 26px; background: var(--ws-surface); box-shadow: var(--ws-shadow-2, 0 12px 32px rgb(0 0 0 / 0.2)); text-align: center; display: flex; flex-direction: column; gap: 8px; }
 .duo-alert p { font-size: 14px; color: var(--ws-on-variant); }
 .duo-alert div { display: flex; gap: 8px; margin-top: 8px; }
-.fd-root .duo-alert button { flex: 1; min-height: 44px; border-radius: 999px; background: var(--ws-bg); font-weight: 600; }
+.fd-root .duo-alert button { flex: 1; min-height: 48px; border-radius: 999px; background: var(--ws-bg); font-weight: 600; }
 .fd-root .duo-alert button.is-danger { background: var(--ws-danger); color: var(--ws-on-primary); }
 
 /* 갤럭시 폴드 */

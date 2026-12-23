@@ -81,9 +81,16 @@ const ACTS: Act[] = [
   { id: 'copy', label: '복사', icon: 'content_copy', key: 'Ctrl+C' },
   { id: 'delete', label: '삭제', icon: 'delete', key: 'Del', danger: true },
 ];
+/** 화면에 보이는 표기와 보조 기술에 알리는 표기(aria-keyshortcuts)를 함께 둔다. */
+const KEYS: Record<string, { mac: string; aria: string; macAria: string }> = {
+  open: { mac: '⌘O', aria: 'Enter', macAria: 'Meta+O' },
+  rename: { mac: '↩', aria: 'F2', macAria: 'Enter' },
+  copy: { mac: '⌘C', aria: 'Control+C', macAria: 'Meta+C' },
+  delete: { mac: '⌘⌫', aria: 'Delete', macAria: 'Meta+Backspace' },
+};
 
 /** 오른쪽 클릭·Shift+F10·길게 누르기로 연다. 같은 동작은 행의 ⋯ 버튼에도 있다. */
-export function ContextMenu({ touch = false }: { thumb?: boolean; touch?: boolean } = {}) {
+export function ContextMenu({ touch = false, mac = false }: { thumb?: boolean; touch?: boolean; mac?: boolean } = {}) {
   const [files, setFiles] = useState(['12월 정산.xlsx', '디자인 시안.fig', '회의록.docx']);
   const [menu, setMenu] = useState<{ file: string; x: number; y: number } | null>(null);
   const [log, setLog] = useState('');
@@ -124,7 +131,7 @@ export function ContextMenu({ touch = false }: { thumb?: boolean; touch?: boolea
   };
   return (
     <div className="wc wc-ctx-sample" ref={box} onClick={(e) => menu && !list.current?.contains(e.target as Node) && setMenu(null)}>
-      <p className="wc-muted">{touch ? '항목을 길게 누르세요.' : '항목에서 오른쪽 클릭하거나 Shift+F10을 누르세요.'}</p>
+      <p className="wc-muted">{touch ? '항목을 길게 누르세요.' : mac ? '항목에서 Control을 누른 채 클릭하거나 두 손가락으로 클릭하세요.' : '항목에서 오른쪽 클릭하거나 Shift+F10을 누르세요.'}</p>
       <ul className="wc-card is-list" aria-label="파일">
         {files.map((f) => (
           <li
@@ -175,10 +182,10 @@ export function ContextMenu({ touch = false }: { thumb?: boolean; touch?: boolea
           {ACTS.map((a, i) => (
             <li key={a.id} role="none">
               {a.danger && i > 0 && <hr className="ws-opt-sep" aria-hidden="true" />}
-              <button role="menuitem" className={'ws-opt' + (a.danger ? ' is-danger' : '')} tabIndex={-1} aria-keyshortcuts={a.key} onClick={() => run(a)}>
+              <button role="menuitem" className={'ws-opt' + (a.danger ? ' is-danger' : '')} tabIndex={-1} aria-keyshortcuts={touch ? undefined : KEYS[a.id][mac ? 'macAria' : 'aria']} onClick={() => run(a)}>
                 <Icon name={a.icon} size={18} />
                 <span>{a.label}</span>
-                {!touch && a.key && <kbd>{a.key}</kbd>}
+                {!touch && a.key && <kbd>{mac ? KEYS[a.id].mac : a.key}</kbd>}
               </button>
             </li>
           ))}

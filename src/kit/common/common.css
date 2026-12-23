@@ -129,7 +129,7 @@
 }
 .wc-muted {
   color: var(--ws-on-variant);
-  font-size: 0.875em;
+  font-size: max(12px, 0.875em);
 }
 .wc-muted:empty,
 .wc-error:empty {
@@ -137,7 +137,7 @@
 }
 .wc-error {
   color: var(--ws-danger);
-  font-size: 0.875em;
+  font-size: max(12px, 0.875em);
 }
 .wc-visually-hidden {
   position: absolute;
@@ -591,9 +591,10 @@
   padding: 8px var(--wc-pad);
 }
 .wc-setting + .wc-setting {
-  box-shadow:
-    inset var(--wc-pad) 1px 0 var(--ws-surface),
-    inset 0 1px 0 var(--ws-hairline);
+  background-image: linear-gradient(var(--ws-hairline), var(--ws-hairline));
+  background-position: var(--wc-pad) 0;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
 }
 .wc-setting small {
   display: block;
@@ -1227,7 +1228,7 @@
 }
 .wc-list-text > span:not(.wc-list-title) {
   color: var(--ws-on-variant);
-  font-size: 0.875em;
+  font-size: max(12px, 0.875em);
 }
 .wc-list > li.is-selected .wc-list-text > span,
 .wc-list > li.is-selected time {
@@ -1255,7 +1256,9 @@
   gap: 16px;
   flex: 1;
   align-self: stretch;
+  min-height: var(--wc-hit);
   color: inherit;
+  text-align: left;
   text-decoration: none;
 }
 .wc-list-link > :last-child {
@@ -1486,14 +1489,16 @@
   min-height: var(--wc-row-h);
   padding: 0 8px 0 var(--wc-pad);
 }
-.wc-line > span:first-of-type {
+.wc-line > span:first-of-type:not(.wc-avatar-i, .wc-sk),
+.wc-line > .wc-avatar-i + span {
   flex: 1;
   min-width: 0;
 }
 .wc-line + .wc-line {
-  box-shadow:
-    inset var(--wc-pad) 1px 0 var(--ws-surface),
-    inset 0 1px 0 var(--ws-hairline);
+  background-image: linear-gradient(var(--ws-hairline), var(--ws-hairline));
+  background-position: var(--wc-pad) 0;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
 }
 .wc-line > .ws-icon {
   color: var(--ws-on-variant);
@@ -1954,7 +1959,7 @@
   background: var(--ws-danger);
   color: var(--ws-on-primary);
   box-shadow: 0 0 0 2px var(--ws-surface);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -2056,8 +2061,8 @@
 .wc .wc-tag > button {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
 }
 .wc .wc-tag > button:hover {
@@ -2439,13 +2444,13 @@
 .wc-tk-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--ws-space-1); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); border-radius: var(--ws-radius-md); padding: var(--ws-space-2); font-size: var(--ws-text-caption); }
 .wc-tk-sw .chip { grid-column: 1 / -1; height: 40px; border-radius: var(--ws-radius-sm); border: var(--ws-border-1) solid var(--ws-outline-variant); display: grid; place-items: center; font-weight: var(--ws-weight-bold); font-size: var(--ws-text-body); }
 .wc-tk-sw .name { font-weight: var(--ws-weight-medium); font-size: var(--ws-text-label); }
-.wc-tk-sw code { grid-column: 1; color: var(--ws-on-muted); font-family: var(--ws-font-mono); font-size: 11px; overflow-wrap: anywhere; }
+.wc-tk-sw code { grid-column: 1; color: var(--ws-on-muted); font-family: var(--ws-font-mono); font-size: 12px; overflow-wrap: anywhere; }
 .wc-tk-sw .ratio { grid-column: 2; grid-row: 2 / 4; align-self: center; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: var(--ws-radius-full); background: var(--ws-danger-container); color: var(--ws-on-danger-container); }
 .wc-tk-sw .ratio.mid { background: var(--ws-warning-container); color: var(--ws-on-warning-container); }
 .wc-tk-sw .ratio.ok { background: var(--ws-success-container); color: var(--ws-on-success-container); }
 .wc-tk-bars { display: grid; gap: var(--ws-space-1); }
 .wc-tk-bar { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: var(--ws-space-2); font-size: var(--ws-text-caption); }
-.wc-tk-bar code, .wc-tk-type code, .wc-tk-shapes code { font-family: var(--ws-font-mono); color: var(--ws-on-muted); font-size: 11px; }
+.wc-tk-bar code, .wc-tk-type code, .wc-tk-shapes code { font-family: var(--ws-font-mono); color: var(--ws-on-muted); font-size: 12px; }
 .wc-tk-bar i { display: block; height: 12px; background: var(--ws-primary); border-radius: 2px; min-width: 2px; }
 .wc-tk-type .row { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; gap: var(--ws-space-2); padding: var(--ws-space-1) 0; border-bottom: var(--ws-border-1) solid var(--ws-divider); }
 .wc-tk-type .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2454,7 +2459,7 @@
 .wc-tk-shapes .shape.lift { border-color: transparent; border-radius: var(--ws-radius-md); }
 .wc-tk-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ws-space-2); }
 .wc-tk-controls span { display: inline-grid; place-items: center; padding: 0 var(--ws-space-4); border-radius: var(--ws-radius-full); background: var(--ws-primary-container); color: var(--ws-on-primary-container); font-size: var(--ws-text-label); }
-.wc-tk-controls .touch { width: var(--ws-touch); height: var(--ws-touch); padding: 0; border-radius: var(--ws-radius-md); background: none; border: var(--ws-border-2) dashed var(--ws-outline); color: var(--ws-on-variant); font-size: 10px; text-align: center; }
+.wc-tk-controls .touch { width: var(--ws-touch); height: var(--ws-touch); padding: 0; border-radius: var(--ws-radius-md); background: none; border: var(--ws-border-2) dashed var(--ws-outline); color: var(--ws-on-variant); font-size: 12px; text-align: center; }
 .wc-tk.thumb, .wc-ic.thumb { padding: var(--ws-space-3); gap: var(--ws-space-2); }
 .wc-ic-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-2); }
 .wc-ic-search { flex: 1 1 200px; display: flex; align-items: center; gap: var(--ws-space-2); min-height: var(--ws-control-sm); padding: 0 var(--ws-space-3); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-input-border); border-radius: var(--ws-radius-full); color: var(--ws-on-variant); }
@@ -2465,7 +2470,7 @@
 .wc-ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--ws-space-1); }
 .wc-ic-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ws-space-1); min-height: 76px; padding: var(--ws-space-2) var(--ws-space-1); border-radius: var(--ws-radius-md); color: var(--ws-on); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); }
 .wc-ic-cell:hover { background: var(--ws-surface-high); }
-.wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 10px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 12px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
 
 /* 목차 Table of contents (Toc.tsx) */
@@ -2502,3 +2507,39 @@
 /* RTL 미리보기: 방향 아이콘만 좌우 뒤집기(WSDS iconography "RTL 뒤집기") */
 .wc-ic-cell.is-flip svg { transform: scaleX(-1); }
 .wc-ic-cell.is-flip { border-color: var(--ws-primary); }
+
+/* ── 누르는 영역 ── 보이는 크기는 두고 누르는 자리만 넓힌다. 모바일 48, 데스크톱 24(WCAG 2.5.8). */
+.ws { --wc-hit: 24px; }
+.ws.wm, .wm .ws { --wc-hit: 48px; }
+:is(.wc-switch, .wc-steps button, .wc-tag > button, .h2-tok > button, .hg-panel-close, .wc-link, .hg-w-btn, .hg-accent-btn, .hg-word, .hg-token, .hg-icon-btn, .hg-seg button, .hg-editbar button),
+.wm .wc-tk-mode button,
+.hg-panel-close {
+  position: relative;
+}
+:is(.wc-switch, .wc-steps button, .wc-tag > button, .h2-tok > button, .wc-link, .hg-w-btn, .hg-accent-btn, .hg-word, .hg-icon-btn, .hg-seg button, .hg-editbar button)::after,
+.wm .wc-tk-mode button::after,
+.hg-panel-close::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--wc-hit));
+  height: max(100%, var(--wc-hit));
+  transform: translate(-50%, -50%);
+}
+.hg-panel .hg-panel-close { position: absolute; }
+/* 붙어 있는 단추는 넓힌 자리가 이웃을 덮지 않게 폭을 그대로 둔다. */
+:is(.hg-seg button, .hg-editbar button)::after,
+.wm .wc-tk-mode button::after { width: 100%; }
+:where(.wc label:has(> input:is([type='checkbox'], [type='radio']))) { min-height: var(--wc-hit); }
+.wc .wc-tick { display: grid; place-items: center; flex: none; min-width: 24px; min-height: 24px; }
+.wm .wc .wc-tick { min-width: 48px; min-height: 48px; margin-inline: -8px; }
+.wc .wc-search input { align-self: stretch; height: auto; }
+.wc .wc-table thead button { min-width: 24px; }
+.wx .wc .wc-tablist [role='tab'] { min-height: 24px; }
+/* 여러 줄로 쌓이는 태그는 줄 사이를 벌려 위아래 자리가 겹치지 않게 한다. */
+.wm .wc-tagbox .wc-tag { height: 32px; margin-block: 8px; gap: 8px; padding-right: 8px; }
+.wm .wc .wc-tagbox > input { min-height: 48px; }
+.wm .wc-ic-search { min-height: 48px; }
+.wm .wc-ic-search input { min-height: 46px; }
+.wc-steps small { font-size: 12px; }

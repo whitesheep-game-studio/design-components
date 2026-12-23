@@ -5,6 +5,7 @@ import type { IconName } from '../Icon';
 import { rovingKeyDown } from '../a11y';
 import './common.css';
 import './work.css';
+import { josa } from './josa';
 
 /*
  * WSDS 1.3.0 명세 가운데 업무·상거래 10종의 공통 예제.
@@ -33,7 +34,7 @@ export function KanbanBoard({ thumb = false }: P = {}) {
   const move = (id: number, at: number) => {
     const card = cards.find((c) => c.id === id);
     if (!card || card.at === at) return;
-    setUndo({ cards, say: `${card.title}, ${COLUMNS[at]}(으)로 이동` });
+    setUndo({ cards, say: `${card.title}, ${josa(COLUMNS[at], '으로/로')} 이동` });
     setCards([...cards.filter((c) => c.id !== id), { ...card, at }]);
     setTab(at);
     requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-card="${id}"] select`)?.focus());

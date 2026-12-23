@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import './common.css';
 import './learn.css';
+import { josa } from './josa';
 
 /*
  * WSDS 1.3.0 명세 가운데 학습 문제 5종과 게임 성장 5종의 공통 예제.
@@ -68,7 +69,7 @@ export function Cloze({ thumb = false }: P = {}) {
           <span key={i}>{t}{i < 2 && (
             <button data-at={at === i || undefined} data-ok={done ? fill[i] === KEYS[i] : undefined} disabled={done}
               aria-label={`빈칸 ${i + 1}, ${fill[i] ?? '비어 있음'}${done ? (fill[i] === KEYS[i] ? ', 맞음' : `, 틀림, 정답 ${KEYS[i]}`) : ''}`}
-              onClick={() => { if (fill[i]) { setFill(fill.map((x, j) => (j === i ? null : x))); setSay(`빈칸 ${i + 1}을 비웠어요.`); } }}>
+              onClick={() => { if (fill[i]) { setFill(fill.map((x, j) => (j === i ? null : x))); setSay(`빈칸 ${josa(String(i + 1), '을/를')} 비웠어요.`); } }}>
               {fill[i] ?? i + 1}{done && (fill[i] === KEYS[i] ? ' ✓' : ` ✕ → ${KEYS[i]}`)}
             </button>
           )}</span>
@@ -77,7 +78,7 @@ export function Cloze({ thumb = false }: P = {}) {
       <div className="wc-row" role="group" aria-label="낱말">{BANK.map((w) => <button key={w} className="wc-btn is-outline" disabled={done || at < 0 || fill.includes(w)} onClick={() => put(w)}>{w}</button>)}</div>
       {!thumb && <button className="wc-btn is-filled" onClick={() => {
         if (done) { setFill([null, null]); setDone(false); setSay(''); }
-        else if (at >= 0) setSay(`빈칸 ${at + 1}이 남았어요.`);
+        else if (at >= 0) setSay(`빈칸 ${josa(String(at + 1), '이/가')} 남았어요.`);
         else { setDone(true); setSay(`2개 가운데 ${right}개 맞았어요.`); }
       }}>{done ? '다시 풀기' : '확인'}</button>}
       <span className="wc-muted" role="status">{say}</span>
