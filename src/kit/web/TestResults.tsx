@@ -1,0 +1,6 @@
+import { TestResults } from '../common/Clinic';
+
+/** WSDS 1.13.0 Test results 명세의 web 예제. 동작은 common/Clinic.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TestResults thumb={thumb} />;
+}

@@ -1,0 +1,6 @@
+import { ExportQueue } from '../common/Studio';
+
+/** WSDS 1.13.0 Export queue 명세의 web 예제. 동작은 common/Studio.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExportQueue thumb={thumb} />;
+}

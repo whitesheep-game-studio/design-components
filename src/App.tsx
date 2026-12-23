@@ -250,6 +250,10 @@ export function App() {
                     ['food', '음식 주문·배달'],
                     ['estate', '부동산'],
                     ['community', '커뮤니티 운영'],
+                    ['clinic', '병원·진료'],
+                    ['family', '육아·가족'],
+                    ['studio', '음악·영상 제작'],
+                    ['devtool', '개발자 도구'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
