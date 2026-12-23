@@ -1,7 +1,0 @@
-.wm-action-sheet-sample .shade {
-  align-items: end;
-}
-.wm-action-sheet-sample .shade .row {
-  display: grid;
-  justify-content: stretch;
-}

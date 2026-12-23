@@ -1,11 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Badge() {
-  const [n, set] = useState(3);
-  return (
-    <div className="ws-pattern wm-badge-sample">
-      <button onClick={() => set(n ? n - 1 : 3)}>학습 알림 {n ? <mark>● {n}</mark> : '다시 받기'}</button>
-    </div>
-  );
+import { BadgeIcons } from '../common/Structure';
+
+/** WSDS 0.1.7 명세의 mobile 예제. 동작은 common/Structure.tsx 에 있다. */
+export function Demo(_: { thumb?: boolean } = {}) {
+  return <BadgeIcons />;
 }
-export { Badge as Demo };

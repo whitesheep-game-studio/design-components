@@ -1,16 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Buttons() {
-  const [saved, set] = useState(false);
-  return (
-    <div className="ws-pattern ww-buttons-sample">
-      <div className="row">
-        <button className="primary" disabled={saved} onClick={() => set(true)}>
-          {saved ? '저장됨' : '저장'}
-        </button>
-        <button onClick={() => set(false)}>초기화</button>
-      </div>
-    </div>
-  );
+import { Buttons } from '../common/Basics';
+
+/** 버튼(web). 동작은 common/Basics.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Buttons thumb={thumb} />;
 }
-export { Buttons as Demo };

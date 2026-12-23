@@ -50,8 +50,8 @@ test('web tabs switch with arrow keys and wrap', async ({ page }) => {
   await page.goto('#/web/tabs');
   await page.getByRole('tab').first().focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('tab', { selected: true })).toHaveText('도움말');
-  await expect(page.getByRole('tabpanel')).toContainText('언어');
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('교환·반품');
+  await expect(page.getByRole('tabpanel')).toContainText('7일');
 });
 test('token kit recomputes contrast in dark mode and icon set filters, resizes and copies', async ({ page }) => {
   await page.addInitScript(() => {

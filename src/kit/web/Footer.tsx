@@ -1,15 +1,6 @@
-import '../patterns.css';
-export function Footer() {
-  return (
-    <div className="ws-pattern ww-footer-sample">
-      <footer>
-        <strong>© WhiteSheep</strong>
-        <a href="https://github.com/whitesheep-game-studio">GitHub ↗</a>
-        <details>
-          <summary>개인정보</summary>학습 기록은 기기에 저장됩니다.
-        </details>
-      </footer>
-    </div>
-  );
+import { Footer } from '../common/Shell';
+
+/** 푸터(web). 동작은 common/Shell.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Footer thumb={thumb} />;
 }
-export { Footer as Demo };

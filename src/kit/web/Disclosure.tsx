@@ -1,11 +1,6 @@
-import '../patterns.css';
-export function Disclosure({ thumb = false }: { thumb?: boolean } = {}) {
-  return (
-    <div className="ws-pattern ww-disclosure-sample">
-      <details open={thumb}>
-        <summary>지원하는 언어</summary>한국어 · 日本語 · English
-      </details>
-    </div>
-  );
+import { Disclosure } from '../common/Basics';
+
+/** 디스클로저(web). 동작은 common/Basics.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <Disclosure thumb={thumb} />;
 }
-export { Disclosure as Demo };

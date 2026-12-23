@@ -80,6 +80,15 @@
 .wc button:disabled {
   cursor: default;
 }
+/* 브라우저 기본 초기화(.wc button)가 카드 바탕까지 지우지 않게 한다. */
+button.wc-card {
+  padding: var(--wc-pad);
+  background: var(--ws-surface);
+}
+/* 폭이 글자보다 넓은 짧은 버튼은 글자를 가운데에 둔다. */
+.wc :is([role='tab'], .wc-seg [role='radio'], .wc-page, .wc-tk-mode button, .ln-cloze button) {
+  text-align: center;
+}
 .wc :focus-visible {
   outline: 2px solid var(--ws-primary);
   outline-offset: 2px;

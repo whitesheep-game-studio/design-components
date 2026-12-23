@@ -1,19 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Snackbar({ thumb = false }: { thumb?: boolean } = {}) {
-  const [removed, set] = useState(thumb);
-  return (
-    <div className="ws-pattern wm-snackbar-sample">
-      {removed ? (
-        <div className="toast row" role="status">
-          삭제했어요.<button onClick={() => set(false)}>실행 취소</button>
-        </div>
-      ) : (
-        <article className="row">
-          海 바다 해<button onClick={() => set(true)}>삭제</button>
-        </article>
-      )}
-    </div>
-  );
+import { Snackbar } from '../common/More';
+
+/** WSDS Snackbar 명세의 mobile 예제. 동작은 common/More.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Snackbar thumb={thumb} />;
 }
-export { Snackbar as Demo };

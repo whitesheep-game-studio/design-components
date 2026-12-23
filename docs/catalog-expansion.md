@@ -20,7 +20,7 @@ ZIP을 React 19 + TypeScript 기반 Vite 프로젝트의 src에 풀고 Example�
 ## 항목 추가
 
 1. `src/kit/<platform>/`에 컴포넌트와 Demo를 내보내는 TSX를 추가합니다. 갤러리용 thumb 상태에서는 외부로 초점을 이동하지 않습니다.
-2. 공통 토큰과 플랫폼별 base.css를 사용합니다. 패턴 스타일은 patterns.css에, 개별 스타일은 컴포넌트 옆 CSS에 둡니다.
+2. 공통 토큰과 플랫폼별 base.css를 사용합니다. 공통 동작과 스타일은 `src/kit/common/`에 두고 플랫폼 폴더에는 얇은 Demo 파일만 둡니다.
 3. 같은 폴더의 *.group.ts에 KitGroup 형식으로 항목을 등록합니다. id는 플랫폼 안에서 고유해야 하며 모바일 셸 경로와 중복되지 않아야 합니다.
 4. 아이콘 이름을 추가했다면 `node scripts/build-icons.mjs`를 실행합니다. 내보내기는 상대 경로의 정적 import를 따라갑니다.
 5. tests/catalog.spec.ts의 개수와 관련 상호작용 검사를 갱신하고 로컬 빌드와 브라우저 테스트를 실행합니다. tests/kit.spec.ts는 모든 항목의 좁은 화면과 ZIP 내부 의존성을 확인합니다.

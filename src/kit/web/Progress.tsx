@@ -1,13 +1,6 @@
-import { useState } from 'react';
-import '../patterns.css';
-export function Progress() {
-  const [n, set] = useState(0);
-  return (
-    <div className="ws-pattern ww-progress-sample">
-      <progress aria-label="자료 준비" value={n || undefined} max={100} />
-      <output>{n ? n + '%' : '자료 준비 중…'}</output>
-      <button onClick={() => set((n + 25) % 125)}>{n === 100 ? '초기화' : '다음 단계'}</button>
-    </div>
-  );
+import { ProgressSet } from '../common/Feedback';
+
+/** WSDS Progress · Skeleton 명세의 web 예제. 동작은 common/Feedback.tsx 에 있다. */
+export function Demo({ thumb }: { thumb?: boolean } = {}) {
+  return <ProgressSet thumb={thumb} />;
 }
-export { Progress as Demo };
