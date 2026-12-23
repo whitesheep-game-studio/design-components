@@ -171,11 +171,11 @@ export function ContextMenu({ touch = false }: { thumb?: boolean; touch?: boolea
         {log}
       </p>
       {menu && (
-        <ul ref={list} role="menu" aria-label={`${menu.file} 동작`} className="wc-ctx" style={{ left: Math.max(8, menu.x), top: menu.y }} onKeyDown={onMenuKey}>
+        <ul ref={list} role="menu" aria-label={`${menu.file} 동작`} className="ws-pop wc-ctx" style={{ left: Math.max(8, menu.x), top: menu.y }} onKeyDown={onMenuKey}>
           {ACTS.map((a, i) => (
-            <li key={a.id} role="none" className={a.danger ? 'is-danger' : undefined}>
-              {a.danger && i > 0 && <hr aria-hidden="true" />}
-              <button role="menuitem" tabIndex={-1} aria-keyshortcuts={a.key} onClick={() => run(a)}>
+            <li key={a.id} role="none">
+              {a.danger && i > 0 && <hr className="ws-opt-sep" aria-hidden="true" />}
+              <button role="menuitem" className={'ws-opt' + (a.danger ? ' is-danger' : '')} tabIndex={-1} aria-keyshortcuts={a.key} onClick={() => run(a)}>
                 <Icon name={a.icon} size={18} />
                 <span>{a.label}</span>
                 {!touch && a.key && <kbd>{a.key}</kbd>}

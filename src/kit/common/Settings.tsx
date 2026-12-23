@@ -77,7 +77,7 @@ export function SettingsTemplate({ thumb = false }: { thumb?: boolean } = {}) {
         {many ? (
           <label className="wc-line wc-set-row">
             <span>언어</span>
-            <select className="wc-input" value={lang} onChange={(e) => setLang(e.target.value)}>
+            <select className="ws-select" value={lang} onChange={(e) => setLang(e.target.value)}>
               <option value="system">기기 언어 따르기</option>
               {langs.map(([code, name]) => (
                 <option key={code} value={code} lang={code}>

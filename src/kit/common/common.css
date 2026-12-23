@@ -355,7 +355,8 @@
   font-weight: 500;
   color: var(--ws-on-variant);
 }
-.wc label:has(> .wc-input) {
+.wc label:has(> .wc-input),
+.wc label:has(> .ws-select):not(.pl-select, .ds-filter label, .tp-tools label) {
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
@@ -721,27 +722,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: var(--wc-field-h);
-  padding: 0 12px 0 16px;
-  border-radius: var(--wc-field-r);
-  box-shadow: inset 0 0 0 1px var(--ws-outline);
-  background: var(--ws-surface);
+  width: 100%;
   text-align: left;
-}
-.wc .wc-picker-trigger[aria-expanded='true'] {
-  box-shadow: inset 0 0 0 2px var(--ws-primary);
-}
-.wn .wc .wc-picker-trigger {
-  padding: 0 8px 0 10px;
-  box-shadow:
-    inset 0 0 0 1px var(--wn-stroke),
-    inset 0 -1px 0 var(--wn-stroke-strong);
-}
-.wx .wc .wc-picker-trigger {
-  padding: 0 4px 0 10px;
-  box-shadow:
-    0 0 0 0.5px var(--wx-stroke),
-    0 1px 1px color-mix(in srgb, #000 8%, transparent);
 }
 .wc-picker-pop {
   position: relative;
@@ -751,37 +733,12 @@
   background: var(--ws-surface);
   box-shadow: var(--ws-shadow-2);
 }
-.wc-picker-pop ul,
-.wc-suggest,
-.wc-menu ul {
+.wc-picker-pop ul {
   list-style: none;
   margin: 0;
   padding: 8px 0;
   max-height: 240px;
   overflow: auto;
-}
-.wc-picker-pop li,
-.wc-suggest li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: var(--wc-h);
-  padding: 0 16px;
-  cursor: pointer;
-}
-.wc-picker-pop li:hover,
-.wc-suggest li:hover {
-  background: var(--ws-hover);
-}
-.wc-picker-pop li.is-active,
-.wc-suggest li.is-active {
-  background: var(--ws-hover);
-  box-shadow: inset 3px 0 0 var(--ws-primary);
-}
-.wc-picker-pop li[aria-selected='true'] {
-  background: var(--ws-primary-container);
-  color: var(--ws-on-primary-container);
-  font-weight: 600;
 }
 .wc-picker-sample.is-sheet .wc-picker-pop {
   max-width: none;
@@ -963,82 +920,19 @@
 .wx .wc-search:focus-within {
   box-shadow: var(--wx-ring);
 }
-.wc-suggest {
-  border-radius: var(--wc-pop-r);
-  background: var(--ws-surface);
-  box-shadow: var(--ws-shadow-2);
-}
 
 /* Menu */
-.wc-menu-sample > .wc-card {
+.wc-menu-sample .wc-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 8px 8px var(--wc-pad);
 }
-.wc-menu-sample > .wc-card > span {
+.wc-menu-sample .wc-card > span {
   display: flex;
   align-items: center;
   gap: 12px;
   font-weight: 500;
-}
-.wc-menu {
-  align-self: flex-end;
-  min-width: 220px;
-  max-width: 280px;
-  border-radius: var(--wc-pop-r);
-  background: var(--ws-surface);
-  box-shadow: var(--ws-shadow-2);
-}
-.wc .wc-menu-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  width: 100%;
-  min-height: var(--wc-h);
-  padding: 0 16px;
-  text-align: left;
-}
-.wc .wc-menu-item:hover,
-.wc .wc-menu-item:focus-visible {
-  background: var(--ws-hover);
-  outline: 0;
-}
-.wc .wc-menu-item:disabled {
-  opacity: 0.38;
-}
-.wc-menu li.is-danger {
-  margin-top: 8px;
-  padding-top: 8px;
-  box-shadow: inset 0 1px 0 var(--ws-hairline);
-}
-.wc-menu li.is-danger .wc-menu-item {
-  color: var(--ws-danger);
-}
-.wc-menu kbd {
-  font: inherit;
-  font-size: 0.8em;
-  color: var(--ws-on-variant);
-}
-.wn .wc-menu ul {
-  padding: 4px;
-}
-.wn .wc .wc-menu-item {
-  border-radius: 4px;
-  padding: 0 12px;
-}
-.wx .wc-menu ul {
-  padding: 5px;
-}
-.wx .wc .wc-menu-item {
-  border-radius: 4px;
-  padding: 0 10px;
-}
-.wx .wc .wc-menu-item:hover,
-.wx .wc .wc-menu-item:focus-visible {
-  background: var(--ws-primary);
-  color: var(--ws-on-primary);
 }
 
 /* Tabs — 글자 + 아래 굵은 선 */
@@ -1773,15 +1667,22 @@
   color: var(--ws-on-variant);
   pointer-events: none;
 }
-.wc-combo-sample .wc-suggest {
-  margin-top: -8px;
+.wc-pop-none {
+  padding: 8px var(--ws-opt-pad);
+}
+:is(.wc-combo-sample, .wc-picker-sample) .ws-pop-anchor {
   max-width: 360px;
 }
-.wc .wc-suggest [role='option'][aria-selected='true'] {
-  background: var(--ws-hover);
-  box-shadow: inset 3px 0 0 var(--ws-primary);
+/* 겹쳐 띄운 목록이 예제 틀에서 잘리지 않게 자리를 둔다. */
+:is(.wc-combo-sample, .wc-picker-sample, .wc-menu-sample, .wc-search-sample) {
+  min-height: 400px;
 }
 .wc-combo-sample label {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
   max-width: 360px;
 }
 
@@ -2384,45 +2285,6 @@
 .wc .wc-ctx {
   position: absolute;
   z-index: 5;
-  min-width: 200px;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-  border-radius: var(--wc-pop-r);
-  background: var(--ws-surface);
-  box-shadow:
-    0 0 0 1px var(--ws-hairline),
-    0 8px 24px color-mix(in srgb, #000 20%, transparent);
-}
-.wc .wc-ctx button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: calc(var(--wc-h) - 4px);
-  padding: 0 10px;
-  border-radius: 6px;
-  text-align: left;
-}
-.wc .wc-ctx button > span {
-  flex: 1;
-}
-.wc .wc-ctx button:is(:hover, :focus-visible) {
-  background: var(--ws-hover);
-  outline: 0;
-}
-.wc .wc-ctx kbd {
-  font: inherit;
-  font-size: 0.8em;
-  color: var(--ws-on-variant);
-}
-.wc .wc-ctx .is-danger button {
-  color: var(--ws-danger);
-}
-.wc .wc-ctx hr {
-  border: 0;
-  border-top: 1px solid var(--ws-hairline);
-  margin: 4px 0;
 }
 .wc-drop {
   display: flex;

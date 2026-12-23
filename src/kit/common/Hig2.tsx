@@ -173,6 +173,7 @@ export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
   return (
     <div className="wc h2-token">
       <label className="h2-label" htmlFor="h2-token-input">함께 공부할 사람</label>
+      <div className="ws-pop-anchor">
       <div className="h2-tokbox" onClick={() => input.current?.focus()}>
         <ul className="h2-toks" aria-label={`추가한 사람 ${tokens.length}명`}>
           {tokens.map((t, i) => (
@@ -196,10 +197,11 @@ export function TokenField({ thumb = false }: { thumb?: boolean } = {}) {
           }} />
       </div>
       {sugg.length > 0 && (
-        <ul className="wc-card is-list h2-sugg" role="listbox" aria-label="제안">
-          {sugg.map((s) => <li key={s} role="option" aria-selected={false}><button onClick={() => add([s])}><Icon name="person" size={18} /> {s}</button></li>)}
+        <ul className="ws-pop" role="listbox" aria-label="제안">
+          {sugg.map((s) => <li key={s} role="option" aria-selected={false}><button className="ws-opt" onClick={() => add([s])}><Icon name="person" size={18} /> {s}</button></li>)}
         </ul>
       )}
+      </div>
       <small className="wc-muted">Return·쉼표로 추가, 여러 명은 쉼표로 붙여 넣기. 빈 칸에서 Backspace 두 번이면 마지막 사람을 지워요.</small>
       <p className="h2-sr" role="status" aria-live="polite">{live}</p>
     </div>

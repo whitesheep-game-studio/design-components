@@ -212,7 +212,7 @@ export function AudioPlayer({ thumb = false }: P = {}) {
           <button className="wc-icon-btn pl-icon" aria-label="10초 앞으로" onClick={() => seek(10)}><Icon name="forward_10" /></button>
         </div>
         <div className="pl-head">
-          <label className="pl-select">속도<select value={speed} onChange={(e) => setSpeed(e.target.value)}>{['0.75', '1', '1.25', '1.5'].map((x) => <option key={x} value={x}>{x}배</option>)}</select></label>
+          <label className="pl-select">속도<select className="ws-select" value={speed} onChange={(e) => setSpeed(e.target.value)}>{['0.75', '1', '1.25', '1.5'].map((x) => <option key={x} value={x}>{x}배</option>)}</select></label>
           <button className="wc-btn is-text" aria-expanded={script} onClick={() => setScript(!script)}>대본 {script ? '접기' : '보기'}</button>
         </div>
         {script && <p lang="ja">すみません、駅はどこですか。まっすぐ行って、右です。</p>}

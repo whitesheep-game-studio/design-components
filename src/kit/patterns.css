@@ -46,7 +46,7 @@
   border-radius: var(--ws-radius-md);
   box-shadow: var(--ws-shadow-1);
 }
-.ws-pattern :is(button, select, input:not([type='radio'], [type='checkbox']), textarea) {
+.ws-pattern :is(button, input:not([type='radio'], [type='checkbox']), textarea) {
   border: 1px solid var(--ws-outline-variant);
   border-radius: var(--corner);
   background: var(--ws-surface);

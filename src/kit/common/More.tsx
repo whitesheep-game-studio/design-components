@@ -230,6 +230,7 @@ export function Combobox() {
   };
   return (
     <div className="wc wc-combo-sample">
+      <div className="ws-pop-anchor">
       <label>
         출발 도시
         <span className="wc-combo">
@@ -251,15 +252,17 @@ export function Combobox() {
         </span>
       </label>
       {open && (
-        <ul id={`${id}-list`} role="listbox" className="wc-suggest" aria-label="도시">
+        <ul id={`${id}-list`} role="listbox" className="ws-pop" aria-label="도시">
           {list.map((c, i) => (
-            <li key={c} id={`${id}-${i}`} role="option" aria-selected={i === active} className="wc-option" onMouseDown={(e) => (e.preventDefault(), pick(c))}>
+            <li key={c} id={`${id}-${i}`} role="option" aria-selected={i === active} data-value={c === value} className={'ws-opt' + (i === active ? ' is-active' : '')} onMouseDown={(e) => (e.preventDefault(), pick(c))}>
               {c}
+              {c === value && <Icon name="check" size={18} className="ws-opt-end" />}
             </li>
           ))}
-          {list.length === 0 && <li className="wc-option wc-muted">맞는 도시가 없어요</li>}
+          {list.length === 0 && <li className="wc-pop-none wc-muted">맞는 도시가 없어요</li>}
         </ul>
       )}
+      </div>
       <p className="wc-muted" role="status">
         {open ? `${list.length}개 도시` : value ? `선택: ${value}` : '15개 이상이면 Select 대신 Combobox를 써요.'}
       </p>

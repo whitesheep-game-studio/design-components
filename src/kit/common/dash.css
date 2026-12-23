@@ -61,7 +61,6 @@
 .wc .ds-range [aria-checked='true'] { background: var(--ws-surface); color: var(--ws-primary); box-shadow: 0 0 0 1px var(--ws-outline-variant); }
 .ds-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border-radius: var(--wc-card-r); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
 .wc .ds-filter label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.ds-filter select { min-height: 48px; padding: 0 12px; border: 1px solid var(--ws-outline); border-radius: var(--wc-field-r); background: var(--ws-surface); color: inherit; font: inherit; }
 .wc .ds-chips button:not(.wc-btn) { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ws-primary); border-radius: var(--ws-radius-full); background: var(--ws-selected); color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .wm .wc .ds-chips button:not(.wc-btn) { min-height: 48px; }
 .ds-chips { min-height: 48px; }

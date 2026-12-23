@@ -48,7 +48,7 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
   const results = submitted === null ? null : ITEMS.filter((i) => i.includes(submitted));
   return (
     <div className="wc wc-search-sample">
-      <form role="search" aria-label="주문 검색" onSubmit={submit}>
+      <form role="search" aria-label="주문 검색" className="ws-pop-anchor" onSubmit={submit}>
         <div className="wc-search">
           <Icon name="search" />
           <input
@@ -85,14 +85,14 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
           )}
         </div>
         {open && matches.length > 0 && (
-          <ul id={id + 'l'} role="listbox" aria-label="검색 제안" className="wc-suggest">
+          <ul id={id + 'l'} role="listbox" aria-label="검색 제안" className="ws-pop">
             {matches.map((m, i) => (
               <li
                 key={m}
                 id={id + 'o' + i}
                 role="option"
                 aria-selected={i === active}
-                className={i === active ? 'is-active' : ''}
+                className={'ws-opt' + (i === active ? ' is-active' : '')}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   setQuery(m);
@@ -152,6 +152,7 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
   ];
   return (
     <div className="wc wc-menu-sample">
+      <div className="ws-pop-anchor">
       <div className="wc-card">
         <span>
           <Icon name="table_chart" /> 2026 예산안.xlsx
@@ -170,7 +171,7 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
       </div>
       {open && (
         <div
-          className="wc-menu"
+          className="ws-pop is-end"
           ref={ref}
           onKeyDown={(e) => {
             onKeyDown(e);
@@ -179,8 +180,9 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
         >
           <ul role="menu" id={id} aria-label="파일 동작">
             {items.map((item) => (
-              <li role="none" key={item.label} className={item.danger ? 'is-danger' : ''}>
-                <button role="menuitem" className="wc-menu-item" disabled={item.disabled} onClick={() => run(item.label)}>
+              <li role="none" key={item.label}>
+                {item.danger && <hr className="ws-opt-sep" aria-hidden="true" />}
+                <button role="menuitem" className={'ws-opt' + (item.danger ? ' is-danger' : '')} disabled={item.disabled} onClick={() => run(item.label)}>
                   <span>{item.label}</span>
                   {item.key && <kbd>{item.key}</kbd>}
                 </button>
@@ -189,6 +191,7 @@ export function Menu({ thumb = false }: { thumb?: boolean } = {}) {
           </ul>
         </div>
       )}
+      </div>
       <p role="status" className="wc-muted">
         {last && `실행: ${last}`}
       </p>

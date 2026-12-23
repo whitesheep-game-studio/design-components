@@ -168,9 +168,10 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
   return (
     <div className={'wc wc-picker-sample' + (sheet ? ' is-sheet' : '')}>
       <span id={id + 'l'}>배송 국가</span>
+      <div className={sheet ? undefined : 'ws-pop-anchor'}>
       <button
         ref={trigger}
-        className="wc-picker-trigger"
+        className="ws-select wc-picker-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={id + 'l ' + id + 'v'}
@@ -183,7 +184,7 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
         <Icon name="arrow_drop_down" />
       </button>
       {open && (
-        <div className="wc-picker-pop" ref={ref} onKeyDown={onKeyDown}>
+        <div className={sheet ? 'wc-picker-pop' : 'ws-pop'} ref={ref} onKeyDown={onKeyDown}>
           {sheet && (
             <div className="wc-sheet-head">
               <strong>배송 국가</strong>
@@ -194,14 +195,15 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
           )}
           <ul role="listbox" aria-labelledby={id + 'l'} tabIndex={0} aria-activedescendant={id + 'o' + active} onKeyDown={keys}>
             {COUNTRIES.map((c, i) => (
-              <li key={c} id={id + 'o' + i} role="option" aria-selected={c === value} className={i === active ? 'is-active' : ''} onClick={() => choose(c)}>
+              <li key={c} id={id + 'o' + i} role="option" aria-selected={c === value} data-value={c === value} className={'ws-opt' + (i === active ? ' is-active' : '')} onClick={() => choose(c)}>
                 {c}
-                {c === value && <Icon name="check" size={20} />}
+                {c === value && <Icon name="check" size={18} className="ws-opt-end" />}
               </li>
             ))}
           </ul>
         </div>
       )}
+      </div>
     </div>
   );
 }

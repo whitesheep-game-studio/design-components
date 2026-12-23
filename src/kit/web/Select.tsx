@@ -6,7 +6,7 @@ export function Select({
     <div className="ws-pattern ww-select-sample" onChange={onChange}>
       <label>
         문의 분류
-        <select>
+        <select className="ws-select">
           <option>게임</option>
           <option>학습 앱</option>
           <option>기타</option>
