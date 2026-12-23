@@ -1,0 +1,6 @@
+import { ListingCard } from '../common/Estate';
+
+/** WSDS 1.12.0 Listing card 명세의 mobile 예제. 동작은 common/Estate.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ListingCard thumb={thumb} />;
+}

@@ -1,0 +1,6 @@
+import { ReportForm } from '../common/Community';
+
+/** WSDS 1.12.0 Report form 명세의 macos 예제. 동작은 common/Community.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ReportForm thumb={thumb} />;
+}
