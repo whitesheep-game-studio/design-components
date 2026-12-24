@@ -3,7 +3,6 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { rovingKeyDown, typeAhead, useOverlay } from '../a11y';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
-import type { Platform } from '../types';
 import { AiHead } from './Ai';
 import { copyText } from './copy';
 import { josa } from './josa';
@@ -22,6 +21,8 @@ import './core.css';
  * 나눔 버튼, 버튼 묶음, 여러 개 고르는 선택 상자, 이름과 값 목록, 제자리 편집, 고른 항목 동작 막대.
  * 문서·주문·사람은 모두 지어낸 예시다. 저장하거나 보내지 않는다.
  */
+/** 내려받은 묶음에 목록용 types.ts 가 들어가지 않아 여기에 둔다. */
+export type Platform = 'web' | 'mobile' | 'windows' | 'macos';
 type P = { thumb?: boolean; platform?: Platform };
 
 /* ── 함께 쓰는 것 ── */
