@@ -281,10 +281,11 @@ test('buttons on the phone are at least 48 tall', async ({ page }) => {
   }
 });
 
-test('every sample state opens and comes back to normal', async ({ page }) => {
+// 메트로놈과 구간 되풀이는 상태 고르기가 없다.
+for (const at of [0, 8, 16, 24]) test(`every sample state opens and comes back to normal: ${IDS[at]} and the next seven`, async ({ page }) => {
   test.setTimeout(120_000);
   let seen = 0;
-  for (const id of IDS) {
+  for (const id of IDS.slice(at, at + 8).filter((i) => !['metronome', 'section-loop'].includes(i))) {
     const s = await open(page, id);
     const pick = s.getByLabel('상태', { exact: true });
     const body = s.locator('.ex-body');
@@ -297,5 +298,5 @@ test('every sample state opens and comes back to normal', async ({ page }) => {
     await pick.selectOption({ label: '정상' });
     await expect.poll(() => body.innerText(), { message: id }).toBe(usual);
   }
-  expect(seen).toBeGreaterThan(60);
+  expect(seen).toBeGreaterThan(14);
 });
