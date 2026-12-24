@@ -1,0 +1,6 @@
+import { Thermostat } from '../common/SmartHome';
+
+/** 온도 맞추기(Thermostat)의 macos 예제. 동작은 common/SmartHome.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <Thermostat thumb={thumb} />;
+}
