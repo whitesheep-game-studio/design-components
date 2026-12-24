@@ -8,7 +8,7 @@ import { Demo as StreetReportDemo } from './StreetReport';
 import { Demo as TaxBillDemo } from './TaxBill';
 import { Demo as DisasterAlertDemo } from './DisasterAlert';
 
-// 민원·공공 서비스 예제. 디자인 시스템(WSDS)에는 아직 이 묶음의 명세가 없다.
+// 민원·공공 서비스: WSDS 1.15.0 명세 예제.
 export default {
   platform: 'windows',
   group: '민원·공공 서비스',

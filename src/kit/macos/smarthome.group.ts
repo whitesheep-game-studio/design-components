@@ -8,7 +8,7 @@ import { Demo as HomeAlertDemo } from './HomeAlert';
 import { Demo as DoorAccessDemo } from './DoorAccess';
 import { Demo as DeviceSetupDemo } from './DeviceSetup';
 
-// 스마트홈·에너지 예제. 디자인 시스템(WSDS)에는 아직 이 묶음의 명세가 없다.
+// 스마트홈·에너지: WSDS 1.15.0 명세 예제.
 export default {
   platform: 'macos',
   group: '스마트홈·에너지',
