@@ -220,8 +220,8 @@ export function EnergyUsage({ thumb = false, days = WEEK, month = { kwh: 182, bi
         {table ? <table className="st-table"><caption className="wc-visually-hidden">날마다 쓴 전기</caption><thead><tr><th scope="col">요일</th><th scope="col">이번 주</th><th scope="col">지난주</th></tr></thead><tbody>{days.map((x, i) => <tr key={x.day}><th scope="row">{x.day}요일{i === days.length - 1 && ' (오후 2시까지)'}</th><td>{x.kwh}kWh</td><td>{x.was}kWh</td></tr>)}</tbody></table> : <section>
           <h4>날마다 쓴 전기</h4>
           <ul className="ci-bars">{days.map((x, i) => <li key={x.day}><button aria-pressed={at === i} aria-label={`${x.day}요일 ${x.kwh}kWh, 지난주 ${x.was}kWh`} onClick={() => setAt(i)}><span className="ci-bar" aria-hidden="true"><i style={{ height: `${(x.kwh / top) * 100}%` }} data-part={i === days.length - 1 || undefined} /><b style={{ bottom: `${(x.was / top) * 100}%` }} /></span><span aria-hidden="true">{x.day}</span></button></li>)}</ul>
-          <p className="wc-muted">막대는 이번 주, 가로줄은 지난주 같은 요일이에요.</p>
-          <p role="status"><b>{d.day}요일 {d.kwh}kWh</b>{last ? <small>아직 오후 2시라 지난주 하루와 견주지 않아요</small> : <small>지난주보다 {one(Math.abs(diff))}kWh {diff > 0 ? '더 썼어요' : diff < 0 ? '덜 썼어요' : '차이가 없어요'}</small>}</p></section>}
+          {!thumb && <p className="wc-muted">막대는 이번 주, 가로줄은 지난주 같은 요일이에요.</p>}
+          {!thumb && <p role="status"><b>{d.day}요일 {d.kwh}kWh</b>{last ? <small>아직 오후 2시라 지난주 하루와 견주지 않아요</small> : <small>지난주보다 {one(Math.abs(diff))}kWh {diff > 0 ? '더 썼어요' : diff < 0 ? '덜 썼어요' : '차이가 없어요'}</small>}</p>}</section>}
         {!thumb && <section><h4>어디에 썼나요 · 이번 주</h4><ul className="ai-list">{PARTS.map((p) => <li key={p.name}><span className="ai-grow"><b>{p.name}</b><small>{p.sure ? '콘센트에서 잰 값' : '남은 값으로 어림했어요'}</small><span className="ai-meter ci-meter" aria-hidden="true"><i style={{ width: `${(p.kwh / all) * 100}%` }} /></span></span><b>{p.kwh}kWh</b></li>)}</ul></section>}
       </div>
     </States>
@@ -252,7 +252,7 @@ export function EnergyFlow({ thumb = false, size = 10, flows = FLOWS }: P & { /*
   const need = left < 0 ? -left : 0;
   const fromBat = need > 0 && (!f.grid || f.store > keep) ? need : 0;
   const bought = f.grid ? need - fromBat : 0;
-  const rows = ([['햇빛', '집', Math.min(f.sun, f.home), 'sunny'], ['햇빛', '배터리', inBat, 'sunny'], ['햇빛', '전기 회사에 팔기', sold, 'sunny'], ['배터리', '집', fromBat, 'battery_full'], ['전기 회사', '집', bought, 'bolt']] as [string, string, number, IconName][]).filter((r) => r[2] > 0.04);
+  const rows = ([['햇빛', '집', Math.min(f.sun, f.home), 'sunny'], ['햇빛', '배터리', inBat, 'sunny'], ['햇빛', '전기 회사', sold, 'sunny'], ['배터리', '집', fromBat, 'battery_full'], ['전기 회사', '집', bought, 'bolt']] as [string, string, number, IconName][]).filter((r) => r[2] > 0.04);
   const hours = (pct: number, kw: number) => Math.floor((size * pct) / 100 / kw);
   return (
     <States demo={demo} thumb={thumb} show={{ loading: <Loading what="전기 흐름" title="집 전기 흐름" />, offline: null, error: <LoadError what="전기 흐름을" heading="집 전기 흐름" retry={demo.back} /> }}>

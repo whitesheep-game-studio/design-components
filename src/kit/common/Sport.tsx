@@ -166,7 +166,7 @@ export function BracketView({ thumb = false, rounds = ROUNDS }: P & { rounds?: {
         <AiHead title="별바다 컵 대진표" sub="괄호 안은 승부차기 점수예요" />
         {!thumb && <div className="ai-field ci-short"><label htmlFor={id}>한 팀의 길만 보기</label><select id={id} className="ws-select" value={team} onChange={(e) => setTeam(e.target.value)}><option value="">모든 팀</option>{names.map((n) => <option key={n}>{n}</option>)}</select></div>}
         {!thumb && team && <p role="status">{lost ? `${josa(team, '은/는')} 떨어졌어요.` : next ? `${team}의 다음 경기는 ${next.when}, ${next.where}이에요.` : `${josa(team, '이/가')} 우승했어요.`}</p>}
-        <div className="cr-scroll" role="region" aria-label="대진표" tabIndex={0}><div className="ci-bracket">{filled.slice(0, thumb ? 2 : undefined).map((r) => <section key={r.name}><h4>{r.name}</h4><ol>{r.ties.map((t, i) => <li key={t.id} data-dim={(!!team && t.a !== team && t.b !== team) || undefined}><article aria-label={`${r.name} ${i + 1}경기`}>{line(t, t.a, t.wa, t.sa, t.pa)}{line(t, t.b, t.wb, t.sb, t.pb)}<small>{winner(t) ? t.when : `${t.when} · ${t.where}`}</small></article></li>)}</ol></section>)}</div></div>
+        <div className="cr-scroll" role="region" aria-label="대진표" tabIndex={0}><div className="ci-bracket">{filled.slice(thumb ? -2 : 0).map((r) => <section key={r.name}><h4>{r.name}</h4><ol>{r.ties.map((t, i) => <li key={t.id} data-dim={(!!team && t.a !== team && t.b !== team) || undefined}><article aria-label={`${r.name} ${i + 1}경기`}>{line(t, t.a, t.wa, t.sa, t.pa)}{line(t, t.b, t.wb, t.sb, t.pb)}<small>{winner(t) ? t.when : `${t.when} · ${t.where}`}</small></article></li>)}</ol></section>)}</div></div>
       </div>
     </States>
   );
@@ -312,7 +312,7 @@ export function FixtureList({ thumb = false, team = '달무리 SC', fixtures = F
   const [only, setOnly] = useState(false);
   const [bell, setBell] = useState<string[]>([]);
   const [say, setSay] = useState('');
-  const list = fixtures.filter((f) => !only || f.home === team).slice(0, thumb ? 3 : undefined);
+  const list = fixtures.filter((f) => !only || f.home === team).slice(0, thumb ? 2 : undefined);
   return (
     <States demo={demo} thumb={thumb} show={{ loading: <Loading what="일정" title={`${team} 일정`} />, empty: <Message heading={`${team} 일정`} icon="event_busy" title="남은 경기가 없어요" text="새 시즌 일정은 2월 초에 나와요." />, offline: null, error: <LoadError what="일정을" heading={`${team} 일정`} retry={demo.back} /> }}>
       <div className="wc ai">

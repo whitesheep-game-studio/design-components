@@ -90,6 +90,7 @@ export function ChargeSession({ thumb = false, from = 42, price = 340, battery =
       <div className="wc ai">
         <div><p className="wc-muted">은하 공영주차장 · 2번 충전기 · 1kWh에 {won(price)}</p><h3 ref={title} tabIndex={-1}>{head}</h3></div>
         {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="충전은 그대로 되고 있어요. 지금 값은 충전기 화면에서 봐 주세요." />}
+        {paused && at === 'plug' && <Notice title="충전을 시작하지 못했어요" text="충전선이 끝까지 꽂혔는지 봐 주세요. 돈은 나가지 않았어요." action="다시 해 보기" onAction={demo.back} />}
         {paused && at === 'go' && <Notice title="충전기가 스스로 멈췄어요" text={`${pct}%까지 채웠어요. 충전선을 뽑았다가 다시 꽂아 주세요. 채운 만큼만 돈을 내요.`} action="다시 시작" onAction={demo.back} />}
         <section className="ai-answer"><p className="op-value"><strong>{pct}</strong>%</p><div className="ai-meter cr-meter" role="progressbar" aria-label="배터리" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${pct}%, 목표 ${goal}%`}><i style={{ width: `${pct}%` }} /></div><div className="cr-ends" aria-hidden="true"><span>처음 {from}%</span><span>목표 {goal}%</span></div>
           <dl className="ai-facts"><dt>지금까지</dt><dd>{kwh.toFixed(1)}kWh · {won(cost)}</dd><dt>빠르기</dt><dd>{at === 'go' && !paused ? (pct < 80 ? '70kW' : '23kW · 80%부터는 배터리를 지키려고 느려져요') : '쉬는 중'}</dd></dl></section>
@@ -259,7 +260,7 @@ export type CareItem = { id: string; name: string; why: string; every: number; m
 const CARE: CareItem[] = [
   { id: 'tire', name: '타이어 자리 바꾸기', why: '고르게 닳게 해요', every: 10000, months: 12, doneAt: 21400, ago: 8, icon: 'sync' },
   { id: 'air', name: '실내 공기 거르개', why: '차 안 냄새와 먼지를 막아요', every: 15000, months: 12, doneAt: 18600, ago: 13, icon: 'air' },
-  { id: 'brake', name: '브레이크 물', why: '잘 멈추게 해요', every: 40000, months: 24, doneAt: 12000, ago: 14, icon: 'warning' },
+  { id: 'brake', name: '브레이크 물', why: '잘 멈추게 해요', every: 40000, months: 24, doneAt: 12000, ago: 14, icon: 'build' },
 ];
 
 /** 거리와 달 가운데 먼저 오는 것을 쓴다. 겁주지 않고 까닭을 쓴다. */
@@ -279,7 +280,7 @@ export function CarCare({ thumb = false, now = 31200, items = CARE, onDone }: P 
       <div className="wc ai">
         <AiHead title="차 돌보기" sub={`지금까지 ${km(now)} 달렸어요 · 설명서에 적힌 때를 따라요`} />
         <ul className="tw-cards">{sorted.slice(0, thumb ? 2 : undefined).map((c) => { const [state, icon] = tone(c); return <li key={c.id}><article className="ai-answer">
-          <div className="tw-top"><Icon name={c.icon} size={24} /><div className="ai-grow"><h4 className="cr-name">{c.name}</h4><small>{c.why}</small></div><Mark state={state} icon={icon}>{word(c)}</Mark></div>
+          <div className="tw-top ci-care"><Icon name={c.icon} size={24} /><div className="ai-grow"><h4 className="cr-name">{c.name}</h4><small>{c.why}</small></div><Mark state={state} icon={icon}>{word(c)}</Mark></div>
           <p className="wc-muted">{km(c.every)}나 {c.months}달 가운데 먼저 오는 때 · 지난번 {km(c.doneAt)}{c.ago ? `, ${c.ago}달 전` : ', 오늘'}</p>
           {!thumb && soon(c) <= 2 && <div className="wc-row"><button className="wc-btn is-outline" aria-label={`${c.name} 했다고 적기`} onClick={() => { setLast(c); setList(list.map((x) => (x.id === c.id ? { ...x, doneAt: now, ago: 0 } : x))); setSay(`${josa(c.name, '을/를')} 했다고 적었어요. 다음은 ${km(now + c.every)}나 ${c.months}달 뒤예요.`); onDone?.(c.id); }}>했어요</button><button className="wc-btn is-text" aria-label={`${c.name} 할 곳 찾기`} onClick={() => setSay('가까운 정비소를 열어요. (예시)')}>할 곳 찾기</button></div>}
         </article></li>; })}</ul>

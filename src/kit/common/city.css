@@ -16,6 +16,7 @@
 
 /* 집 */
 .ci-heat, .ci-door { justify-items: center; padding: 24px 16px; text-align: center; }
+.ci-heat { grid-template-columns: minmax(0, 1fr); }
 .ci-set { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; }
 .ci-huge { min-width: 132px; font-size: 44px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .ci-heat[data-off] .ci-huge { color: var(--ws-on-variant); }
@@ -49,6 +50,8 @@
 .wc .ci-now { margin-top: 8px; padding: 12px 16px; border-radius: var(--ws-radius-md); background: var(--ws-danger-container); color: var(--ws-on-danger-container); font-size: 22px; font-weight: 700; line-height: 1.35; }
 
 /* 자동차 */
+.ci-care { flex-wrap: wrap; }
+.ci-care > .ai-grow { flex-basis: 150px; }
 .ci-lot { gap: 12px; }
 .wc .ci-lot-row { display: grid; grid-template-columns: 20px repeat(6, minmax(0, 1fr)); align-items: center; gap: 4px; }
 .wc .ci-lot-row > label { position: relative; display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 64px; border-radius: var(--ws-radius-sm, 8px); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -72,6 +75,7 @@
 .ci-versus > div:last-child { order: 3; }
 .ci-versus::after { content: ':'; content: ':' / ''; order: 2; font-size: 36px; line-height: 1.5; }
 .ci-versus [data-win] :is(dt, dd) { font-weight: 700; }
+.ci-versus .wc-avatar { color: var(--ws-on); }
 .ci-mid { text-align: center; }
 .wc.ai .ci-events { display: grid; }
 .ci-events li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--ws-outline-variant); }
@@ -126,7 +130,10 @@
 .ci-paper dt { color: var(--ws-on-variant); }
 
 @container (max-width: 380px) {
-  .ci-huge { min-width: 108px; font-size: 36px; }
+  .ci-huge { min-width: 0; flex: 1; font-size: 36px; }
+  .ci-set { gap: 8px; }
+  .ci-league :is(td, thead th) { padding-inline: 4px; }
+  .ci-league .ci-team { gap: 6px; min-width: 0; }
   .wc .ci-keep button { min-height: 160px; }
   .ci-keep b { font-size: 56px; }
 }
