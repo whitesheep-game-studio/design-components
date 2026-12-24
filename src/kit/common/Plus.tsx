@@ -28,35 +28,38 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 /** 월 격자 + 고른 날의 목록. 화살표는 하루·한 주, Page Up/Down 은 한 달. */
 export function Calendar({ thumb = false }: P = {}) {
   const [day, setDay] = useState(TODAY);
+  /** 보고 있는 달과 초점이 있는 날. 달을 넘겨도 고른 날은 그대로 둔다. */
+  const [at, setAt] = useState(TODAY);
   const grid = useRef<HTMLDivElement>(null);
-  const move = (next: Date, focus = false) => {
-    setDay(next);
+  const move = (next: Date, focus = false, pick = true) => {
+    setAt(next);
+    if (pick) setDay(next);
     if (focus) requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus());
   };
   const month = (n: number) => {
-    const last = new Date(day.getFullYear(), day.getMonth() + n + 1, 0).getDate();
-    return new Date(day.getFullYear(), day.getMonth() + n, Math.min(day.getDate(), last));
+    const last = new Date(at.getFullYear(), at.getMonth() + n + 1, 0).getDate();
+    return new Date(at.getFullYear(), at.getMonth() + n, Math.min(at.getDate(), last));
   };
   const onKey = (e: KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-    const next = step ? addDays(day, step) : e.key === 'PageUp' ? month(-1) : e.key === 'PageDown' ? month(1) : null;
+    const next = step ? addDays(at, step) : e.key === 'PageUp' ? month(-1) : e.key === 'PageDown' ? month(1) : null;
     if (!next) return;
     e.preventDefault();
-    move(next, true);
+    move(next, true, !!step);
   };
-  const first = new Date(day.getFullYear(), day.getMonth(), 1);
+  const first = new Date(at.getFullYear(), at.getMonth(), 1);
   const start = addDays(first, -first.getDay());
-  const weeks = Math.ceil((first.getDay() + new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate()) / 7);
+  const weeks = Math.ceil((first.getDay() + new Date(at.getFullYear(), at.getMonth() + 1, 0).getDate()) / 7);
   const list = EVENTS[keyOf(day)] ?? [];
   return (
     <div className="wc pl">
       <div className="wc-card pl-cal">
         <div className="pl-head">
-          <button className="wc-icon-btn pl-icon" aria-label="이전 달" onClick={() => move(month(-1))}><Icon name="chevron_left" /></button>
-          <h3 aria-live="polite">{day.getFullYear()}년 {day.getMonth() + 1}월</h3>
-          <button className="wc-icon-btn pl-icon" aria-label="다음 달" onClick={() => move(month(1))}><Icon name="chevron_right" /></button>
+          <button className="wc-icon-btn pl-icon" aria-label="이전 달" onClick={() => move(month(-1), false, false)}><Icon name="chevron_left" /></button>
+          <h3 aria-live="polite">{at.getFullYear()}년 {at.getMonth() + 1}월</h3>
+          <button className="wc-icon-btn pl-icon" aria-label="다음 달" onClick={() => move(month(1), false, false)}><Icon name="chevron_right" /></button>
         </div>
-        <div ref={grid} role="grid" aria-label={`${day.getMonth() + 1}월 달력`} onKeyDown={onKey}>
+        <div ref={grid} role="grid" aria-label={`${at.getMonth() + 1}월 달력`} onKeyDown={onKey}>
           <div role="row" className="pl-week">{DOW.map((d) => <span key={d} role="columnheader">{d}</span>)}</div>
           {Array.from({ length: weeks }, (_, w) => (
             <div role="row" className="pl-week" key={w}>
@@ -66,7 +69,7 @@ export function Calendar({ thumb = false }: P = {}) {
                 const on = keyOf(d) === keyOf(day);
                 const today = keyOf(d) === keyOf(TODAY);
                 return (
-                  <button key={i} role="gridcell" aria-selected={on} tabIndex={on ? 0 : -1} data-today={today || undefined} data-out={d.getMonth() !== day.getMonth() || undefined}
+                  <button key={i} role="gridcell" aria-selected={on} tabIndex={keyOf(d) === keyOf(at) ? 0 : -1} data-today={today || undefined} data-out={d.getMonth() !== at.getMonth() || undefined}
                     aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[i]}요일${today ? ', 오늘' : ''}${n ? `, 일정 ${n}개` : ''}`} onClick={() => move(d)}>
                     {d.getDate()}
                     <i aria-hidden="true">{'•'.repeat(Math.min(n, 3))}</i>

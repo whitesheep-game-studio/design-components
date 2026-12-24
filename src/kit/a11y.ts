@@ -72,3 +72,17 @@ export function rovingKeyDown(
   items[next].focus();
   onMove?.(items[next], next);
 }
+
+/** 글자를 누르면 그 글자로 시작하는 다음 항목으로 옮긴다(메뉴·트리). 옮겼으면 참을 돌려준다. */
+export function typeAhead(event: KeyboardEvent, selector: string): boolean {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing || event.key.length !== 1 || event.key === ' ') return false;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(selector)).filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+  const from = items.indexOf(document.activeElement as HTMLElement) + 1;
+  // 아이콘 글꼴의 이름은 읽는 글자가 아니다.
+  const name = (el: HTMLElement) => (el.dataset.name ?? (el.querySelector('span:not(.ws-icon):not([aria-hidden])')?.textContent || el.textContent || '')).trim().toLowerCase();
+  const next = [...items.slice(from), ...items.slice(0, from)].find(el => name(el).startsWith(event.key.toLowerCase()));
+  if (!next) return false;
+  event.preventDefault();
+  next.focus();
+  return true;
+}

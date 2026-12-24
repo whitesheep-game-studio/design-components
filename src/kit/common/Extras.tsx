@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
+import { typeAhead } from '../a11y';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { States, useDemoState } from './States';
@@ -82,12 +83,12 @@ const ACTS: Act[] = [
   { id: 'copy', label: '복사', icon: 'content_copy', key: 'Ctrl+C' },
   { id: 'delete', label: '삭제', icon: 'delete', key: 'Del', danger: true },
 ];
-/** 화면에 보이는 표기와 보조 기술에 알리는 표기(aria-keyshortcuts)를 함께 둔다. */
-const KEYS: Record<string, { mac: string; aria: string; macAria: string }> = {
-  open: { mac: '⌘O', aria: 'Enter', macAria: 'Meta+O' },
-  rename: { mac: '↩', aria: 'F2', macAria: 'Enter' },
-  copy: { mac: '⌘C', aria: 'Control+C', macAria: 'Meta+C' },
-  delete: { mac: '⌘⌫', aria: 'Delete', macAria: 'Meta+Backspace' },
+/** 보조 기술에 알리는 표기(aria-keyshortcuts). macOS 는 컨텍스트 메뉴에 단축키를 그리지 않는다. */
+const KEYS: Record<string, { aria: string; macAria: string }> = {
+  open: { aria: 'Enter', macAria: 'Meta+O' },
+  rename: { aria: 'F2', macAria: 'Enter' },
+  copy: { aria: 'Control+C', macAria: 'Meta+C' },
+  delete: { aria: 'Delete', macAria: 'Meta+Backspace' },
 };
 
 /** 오른쪽 클릭·Shift+F10·길게 누르기로 연다. 같은 동작은 행의 ⋯ 버튼에도 있다. */
@@ -111,15 +112,28 @@ export function ContextMenu({ touch = false, mac = false }: { thumb?: boolean; t
     setMenu(null);
     returnTo.current?.focus();
   };
-  const run = (a: Act) => {
-    if (!menu) return;
-    if (a.id === 'delete') setFiles((f) => f.filter((x) => x !== menu.file));
-    setLog(`‘${menu.file}’ ${a.label}`);
+  const run = (a: Act, file = menu?.file) => {
+    if (!file) return;
+    if (a.id === 'delete') setFiles((f) => f.filter((x) => x !== file));
+    setLog(`‘${file}’ ${a.label}`);
     setMenu(null);
+    // 지우면 줄이 사라지므로 이웃 줄로, 아니면 부른 줄로 초점을 돌린다.
+    const at = files.indexOf(file);
+    const next = a.id === 'delete' ? files[at + 1] ?? files[at - 1] : file;
+    setTimeout(() => box.current?.querySelector<HTMLElement>(`[data-file="${CSS.escape(next ?? '')}"]`)?.focus());
+  };
+  /** 메뉴를 열지 않아도 줄에서 듣는 단축키. */
+  const shortcut = (e: KeyboardEvent<HTMLLIElement>) => {
+    if (touch || e.target !== e.currentTarget) return '';
+    const cmd = mac ? e.metaKey : e.ctrlKey;
+    if (cmd && e.key.toLowerCase() === 'c') return 'copy';
+    if (mac) return cmd && e.key.toLowerCase() === 'o' ? 'open' : cmd && e.key === 'Backspace' ? 'delete' : !cmd && e.key === 'Enter' ? 'rename' : '';
+    return { Enter: 'open', F2: 'rename', Delete: 'delete' }[e.key] ?? '';
   };
   const onMenuKey = (e: KeyboardEvent<HTMLUListElement>) => {
     const items = [...(list.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])];
     const i = items.indexOf(document.activeElement as HTMLElement);
+    if (typeAhead(e, '[role=menuitem]')) return;
     if (e.key === 'ArrowDown') items[(i + 1) % items.length]?.focus();
     else if (e.key === 'ArrowUp') items[(i - 1 + items.length) % items.length]?.focus();
     else if (e.key === 'Escape' || e.key === 'Tab') return close();
@@ -146,6 +160,12 @@ export function ContextMenu({ touch = false, mac = false }: { thumb?: boolean; t
                 e.preventDefault();
                 const r = e.currentTarget.getBoundingClientRect();
                 open(f, r.left + 40, r.bottom, e.currentTarget);
+                return;
+              }
+              const a = ACTS.find((x) => x.id === shortcut(e));
+              if (a) {
+                e.preventDefault();
+                run(a, f);
               }
             }}
             onPointerDown={(e) => {
@@ -186,7 +206,7 @@ export function ContextMenu({ touch = false, mac = false }: { thumb?: boolean; t
               <button role="menuitem" className={'ws-opt' + (a.danger ? ' is-danger' : '')} tabIndex={-1} aria-keyshortcuts={touch ? undefined : KEYS[a.id][mac ? 'macAria' : 'aria']} onClick={() => run(a)}>
                 <Icon name={a.icon} size={18} />
                 <span>{a.label}</span>
-                {!touch && a.key && <kbd>{mac ? KEYS[a.id].mac : a.key}</kbd>}
+                {!touch && !mac && a.key && <kbd>{a.key}</kbd>}
               </button>
             </li>
           ))}
@@ -507,8 +527,13 @@ export function TreeView({ thumb = false }: { thumb?: boolean } = {}) {
       case ' ':
         setSel(cur.n.id);
         break;
-      default:
-        return;
+      default: {
+        // 글자를 누르면 그 글자로 시작하는 다음 줄로 간다.
+        if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+        const hit = [...flat.slice(i + 1), ...flat.slice(0, i + 1)].find((x) => x.n.name.toLowerCase().startsWith(e.key.toLowerCase()));
+        if (!hit) return;
+        setFocus(hit.n.id);
+      }
     }
     e.preventDefault();
   };

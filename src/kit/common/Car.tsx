@@ -313,7 +313,7 @@ const TROUBLE = ['시동이 안 걸려요', '타이어가 터졌어요', '배터
 
 /** 안전한 곳으로 가는 일을 먼저 시킨다. 위치는 읽어 줄 수 있는 말로 쓴다. */
 export function RoadsideHelp({ thumb = false, place = '별빛고속도로 바다 쪽 176km 지점', onCall }: P & { place?: string; onCall?: (trouble: string) => void } = {}) {
-  const demo = useDemoState();
+  const demo = useDemoState((s) => { setStep(s === 'failed' ? 1 : 0); setAsk(false); setSay(''); });
   const [step, setStep] = useState(0);
   const [safe, setSafe] = useState<string[]>([]);
   const [what, setWhat] = useState('');

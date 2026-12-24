@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { rovingKeyDown } from '../a11y';
@@ -97,6 +97,17 @@ const MAX = 2;
 export function SeatPicker({ thumb = false }: P = {}) {
   const [pick, setPick] = useState<string[]>(thumb ? ['B4', 'B5'] : ['B4']);
   const [say, setSay] = useState('');
+  /** 좌우는 옆자리, 위아래는 앞뒤 줄의 같은 번호. 팔린 자리는 건너뛴다. */
+  const seatKeys = (e: KeyboardEvent<HTMLElement>) => {
+    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+    const rows = [...e.currentTarget.children].map((r) => [...r.querySelectorAll('button')]);
+    let r = rows.findIndex((x) => x.includes(e.target as HTMLButtonElement));
+    if (!step || r < 0) return;
+    e.preventDefault();
+    let c = rows[r].indexOf(e.target as HTMLButtonElement);
+    do { r += step[0]; c += step[1]; } while (rows[r]?.[c]?.disabled);
+    rows[r]?.[c]?.focus();
+  };
   const tap = (s: string) => {
     if (pick.includes(s)) { setPick(pick.filter((x) => x !== s)); setSay(''); return; }
     if (pick.length === MAX) { setSay(`${MAX}자리까지 고를 수 있어요. 다른 자리를 먼저 풀어 주세요.`); return; }
@@ -105,7 +116,7 @@ export function SeatPicker({ thumb = false }: P = {}) {
   return (
     <div className="wc lf">
       <p className="lf-stage">무대</p>
-      <div className="lf-scroll"><div className="lf-seats" role="group" aria-label="자리">
+      <div className="lf-scroll"><div className="lf-seats" onKeyDown={seatKeys} role="group" aria-label="자리">
         {['A', 'B', 'C', 'D'].map((r) => (
           <div key={r}><b aria-hidden="true">{r}</b>{Array.from({ length: 6 }, (_x, i) => {
             const s = `${r}${i + 1}`; const taken = TAKEN.includes(s); const on = pick.includes(s); const wheel = s === 'D1' || s === 'D6';
@@ -217,9 +228,9 @@ export function StoryViewer({ thumb = false }: P = {}) {
   const go = (d: number) => { setP(0); if (at + d >= STORY.length) { close(); return; } setAt(Math.max(0, at + d)); };
   const close = () => { setOpen(false); setAt(0); setP(0); requestAnimationFrame(() => back.current?.focus({ preventScroll: true })); };
   useEffect(() => { if (p >= 100) { if (at + 1 < STORY.length) { setAt(at + 1); setP(0); } else { setRun(false); setP(100); } } }, [p, at]);
+  const demo = useDemoState((s) => setHold(s !== 'normal'));
   if (!open) return <div className="wc lf"><button ref={back} className="wc-btn is-outline lf-open" onClick={() => setOpen(true)}><Icon name="auto_stories" />새 소식 3장 보기</button></div>;
   const s = STORY[at];
-  const demo = useDemoState((s) => setHold(s !== 'normal'));
   return (
     <States demo={demo} thumb={thumb} show={{
         loading: <Loading what="새 소식" shape="media" />,
@@ -285,7 +296,7 @@ export function CodeBlock(_: P = {}) {
 
 const Corner = ({ s }: { s: CSSProperties }): ReactNode => <i style={s} />;
 /** 권한을 묻기 전에 까닭을 알리고, 읽은 주소는 저절로 열지 않는다. */
-export function QrScanner({ thumb = false }: P = {}) {
+export function QrScanner({ thumb = false, desktop = false }: P & { /** 컴퓨터에는 손전등이 없어 그림 파일로 읽는 길을 둔다. */ desktop?: boolean } = {}) {
   const [step, setStep] = useState<'ask' | 'scan' | 'found' | 'code'>(thumb ? 'scan' : 'ask');
   const [light, setLight] = useState(false);
   const [code, setCode] = useState('');
@@ -296,7 +307,7 @@ export function QrScanner({ thumb = false }: P = {}) {
   return (
     <div className="wc lf">
       <div className="lf-cam" data-light={light || undefined}><div aria-hidden="true"><Icon name="qr_code_2" size={96} />{[{ top: 0, left: 0, borderWidth: '4px 0 0 4px' }, { top: 0, right: 0, borderWidth: '4px 4px 0 0' }, { bottom: 0, left: 0, borderWidth: '0 0 4px 4px' }, { bottom: 0, right: 0, borderWidth: '0 4px 4px 0' }].map((s, i) => <Corner key={i} s={s} />)}</div><p role="status">QR을 틀 안에 맞춰 주세요</p></div>
-      <div className="wc-row lf-center"><button className="wc-btn is-outline" aria-pressed={light} onClick={() => setLight(!light)}><Icon name="flashlight_on" size={18} />손전등</button><button className="wc-btn is-outline" onClick={() => setStep('code')}>번호로 입력</button><button className="wc-btn is-tonal" onClick={() => setStep('found')}>읽힌 모습 보기</button></div>
+      <div className="wc-row lf-center">{desktop ? <label className="wc-btn is-outline lf-pick"><Icon name="image" size={18} />그림 파일에서 읽기<input className="wc-visually-hidden" type="file" accept="image/*" onChange={(e) => { if (e.target.files?.length) setStep('found'); }} /></label> : <button className="wc-btn is-outline" aria-pressed={light} onClick={() => setLight(!light)}><Icon name="flashlight_on" size={18} />손전등</button>}<button className="wc-btn is-outline" onClick={() => setStep('code')}>번호로 입력</button><button className="wc-btn is-tonal" onClick={() => setStep('found')}>읽힌 모습 보기</button></div>
     </div>
   );
 }

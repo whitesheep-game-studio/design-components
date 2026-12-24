@@ -159,7 +159,9 @@ export function PickupPlan({ thumb = false }: P = {}) {
   const [say, setSay] = useState('');
   const id = useId();
   const off = demo.is('offline');
-  useWhenOnline(demo, () => { if (got) setSay('이어졌어요. 데리고 왔다고 모두에게 알렸어요.'); });
+  /** 끊긴 동안 적어서 아직 알리지 못했는지. */
+  const [kept, setKept] = useState(false);
+  useWhenOnline(demo, () => { if (kept) { setKept(false); setSay('이어졌어요. 데리고 왔다고 모두에게 알렸어요.'); } });
   const none = who.flatMap((w, i) => (w ? [] : [i]));
   /** 방금 정한 날의 앞 사람. 되돌리기에 쓴다. */
   const [was, setWas] = useState<{ i: number; who: string[] } | null>(null);
@@ -173,8 +175,8 @@ export function PickupPlan({ thumb = false }: P = {}) {
         {demo.is('late') && !got && <div className="ai-box cr-alert" role="status"><h4>20분쯤 늦을 것 같아요</h4><p>어린이집에 먼저 알려 주세요. 오후 7시까지는 돌봐 줘요.</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay('어린이집에 20분 늦는다고 알렸어요. (예시)')}>늦는다고 알리기</button><button className="wc-btn is-outline" onClick={() => setSay('어린이집에 전화를 걸어요. (예시)')}><Icon name="call" size={18} />전화</button></div></div>}
         {none.length > 0 && <div className="ai-box cr-alert"><h4>{DAYS[none[0]]}요일에 갈 사람이 없어요</h4><div className="ai-ways" role="group" aria-label={`${DAYS[none[0]]}요일에 갈 사람`}>{HELP.map((h) => <button key={h} className="ai-chip" disabled={off} onClick={() => put(none[0], h)}>{h}</button>)}</div></div>}
         {!thumb && was && <div className="ai-undo"><span className="ai-grow">{DAYS[was.i]}요일은 {iGa(who[was.i])} 가요</span><button className="wc-btn is-text" onClick={() => { setWho(was.who); setWas(null); setSay('되돌렸어요.'); }}>되돌리기</button></div>}
-        <ol className="ai-list">{DAYS.slice(0, thumb ? 3 : 5).map((d, i) => <li key={d} data-now={i === 2 || undefined}><b className="cr-day">{d}<small>{21 + i}일</small></b><span className="ai-grow"><b>{who[i] || '정한 사람 없음'}</b><small>{i === 0 ? '오후 4시 5분에 데리고 왔어요' : i === 1 ? '오후 4시에 데리고 왔어요' : i === 2 ? (got ? off ? '방금 데리고 왔어요 · 이어지면 모두에게 알려요' : '방금 데리고 왔어요 · 모두에게 알렸어요' : demo.is('going') ? '내가 가는 중이에요 · 오후 3시 55분쯤 닿아요' : demo.is('late') ? '20분 늦어요 · 오후 4시 20분쯤 닿아요' : '오늘') : ask === i ? '바다에게 부탁했어요. 받을 때까지는 내가 가요.' : '오후 4시'}</small></span>
-          {!thumb && i === 2 && <button className="wc-btn is-tonal" onClick={() => { setGot(!got); setSay(got ? '되돌렸어요.' : off ? '적어 두었어요. 아직 아무에게도 알리지 않았어요. 이어지면 알려요.' : '데리고 왔다고 모두에게 알렸어요.'); }}>{got ? '되돌리기' : '데리고 왔어요'}</button>}
+        <ol className="ai-list">{DAYS.slice(0, thumb ? 3 : 5).map((d, i) => <li key={d} data-now={i === 2 || undefined}><b className="cr-day">{d}<small>{21 + i}일</small></b><span className="ai-grow"><b>{who[i] || '정한 사람 없음'}</b><small>{i === 0 ? '오후 4시 5분에 데리고 왔어요' : i === 1 ? '오후 4시에 데리고 왔어요' : i === 2 ? (got ? kept ? '방금 데리고 왔어요 · 이어지면 모두에게 알려요' : '방금 데리고 왔어요 · 모두에게 알렸어요' : demo.is('going') ? '내가 가는 중이에요 · 오후 3시 55분쯤 닿아요' : demo.is('late') ? '20분 늦어요 · 오후 4시 20분쯤 닿아요' : '오늘') : ask === i ? '바다에게 부탁했어요. 받을 때까지는 내가 가요.' : '오후 4시'}</small></span>
+          {!thumb && i === 2 && <button className="wc-btn is-tonal" onClick={() => { setGot(!got); setKept(off && !got); setSay(got ? '되돌렸어요.' : off ? '적어 두었어요. 아직 아무에게도 알리지 않았어요. 이어지면 알려요.' : '데리고 왔다고 모두에게 알렸어요.'); }}>{got ? '되돌리기' : '데리고 왔어요'}</button>}
           {!thumb && i === 3 && who[i] && <button className="wc-btn is-outline" aria-label="목요일 갈 사람 바꾸기" aria-expanded={open === i} disabled={off} onClick={() => setOpen(open === i ? null : i)}>바꾸기</button>}
           {open === i && <div className="ai-ways cr-edit" role="group" aria-label="목요일에 갈 사람">{HELP.map((h) => <button key={h} className="ai-chip" aria-pressed={who[i] === h} onClick={() => put(i, h)}>{h}</button>)}</div>}
           {!thumb && i === 4 && (who[i] !== '나' ? <Mark state="ok" icon="check">바다가 받음</Mark> : ask === i ? <button className="wc-btn is-text" onClick={() => { setAsk(null); setSay('부탁을 거뒀어요.'); }}>거두기</button> : <button className="wc-btn is-outline" aria-label="금요일 바꿔 달라고 하기" disabled={off} onClick={() => { setAsk(i); setSay('바다에게 금요일을 부탁했어요.'); }}>바꿔 줘요</button>)}</li>)}</ol>

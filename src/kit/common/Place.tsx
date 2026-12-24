@@ -128,6 +128,7 @@ const WAYS: { id: string; name: string; icon: IconName; min: number; at: string;
 
 /** 지도 없이 목록만으로 갈 수 있다. 단계가 바뀔 때만 알린다. */
 export function RouteSteps({ thumb = false }: P = {}) {
+  const demo = useDemoState((s) => { setSay(''); if (s === 'off' || s === 'late') setAt(1); if (s === 'none') setAt(-1); });
   const [way, setWay] = useState(WAYS[0]);
   const [at, setAt] = useState(-1);
   const [say, setSay] = useState('');
@@ -135,18 +136,23 @@ export function RouteSteps({ thumb = false }: P = {}) {
   const go = (n: number) => { setAt(n); setSay(`${way.steps[n][1]}, ${way.steps[n][2]}`); };
   const last = at === way.steps.length - 1;
   return (
-    <div className="wc ai">
-      <AiHead title="한빛 도서관까지" sub={`은하역에서 출발 · ${way.at} 도착`} />
-      <fieldset className="sv-ways"><legend className="wc-visually-hidden">가는 방법</legend>{WAYS.map((w) => <label key={w.id} className="ai-chip" data-on={way === w || undefined}><input className="wc-visually-hidden" type="radio" name={id} checked={way === w} onChange={() => { setWay(w); setAt(-1); setSay(`${w.name}, ${w.min}분 걸려요.`); }} /><Icon name={w.icon} size={20} />{w.name} {w.min}분</label>)}</fieldset>
-      <ol className="ai-steps sv-route">{way.steps.map(([icon, what, far], i) => <li key={what} data-state={i < at ? 'done' : i === at ? 'now' : undefined} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true"><Icon name={i < at ? 'check' : icon} size={18} /></i><div><b>{what}</b><small>{far}{i < at && ' · 지났어요'}</small></div></li>)}</ol>
-      <div className="wc-row">
-        {at < 0
-          ? <button key="s" className="wc-btn is-filled" onClick={() => go(0)}>따라가기</button>
-          : <><button key="b" className="wc-btn is-outline" disabled={at === 0} onClick={() => go(at - 1)}>앞 단계</button>{last ? <button key="e" className="wc-btn is-filled" onClick={() => { setAt(-1); setSay('안내를 끝냈어요. 위치를 더 쓰지 않아요.'); }}>안내 끝내기</button> : <button key="n" className="wc-btn is-filled" onClick={() => go(at + 1)}>다음 단계</button>}</>}
+    <States demo={demo} thumb={thumb} show={{}} more={{ off: '길을 벗어남', late: '늦어짐', none: '길 없음' }}>
+      <div className="wc ai">
+        <AiHead title="한빛 도서관까지" sub={demo.is('none') ? '은하역에서 출발' : `은하역에서 출발 · ${demo.is('late') ? way.at.replace(/(\d+)분/, (_, m) => `${Number(m) + 5}분`) : way.at} 도착`} />
+        {demo.is('off') && <Notice kind="info" title="길에서 40m쯤 벗어났어요" text="은하로로 돌아가거나, 지금 있는 곳에서 새 길을 찾을 수 있어요." action="새 길 찾기" onAction={() => { demo.back(); setAt(0); setSay('지금 있는 곳에서 새 길을 찾았어요.'); }} />}
+        {demo.is('late') && <Notice kind="info" title="5분쯤 늦어질 것 같아요" text="도착 시각을 다시 셈했어요. 다른 방법이 더 빠를 수도 있어요." />}
+        {demo.is('none') && <Notice kind="info" title="갈 수 있는 길을 찾지 못했어요" text="오늘은 도서관 앞길을 막고 공사해요. 출발하는 곳이나 때를 바꿔 보세요." action="다시 찾기" onAction={demo.back} />}
+        {!demo.is('none') && <><fieldset className="sv-ways"><legend className="wc-visually-hidden">가는 방법</legend>{WAYS.map((w) => <label key={w.id} className="ai-chip" data-on={way === w || undefined}><input className="wc-visually-hidden" type="radio" name={id} checked={way === w} onChange={() => { setWay(w); setAt(-1); setSay(`${w.name}, ${w.min}분 걸려요.`); }} /><Icon name={w.icon} size={20} />{w.name} {w.min}분</label>)}</fieldset>
+        <ol className="ai-steps sv-route">{way.steps.map(([icon, what, far], i) => <li key={what} data-state={i < at ? 'done' : i === at ? 'now' : undefined} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true"><Icon name={i < at ? 'check' : icon} size={18} /></i><div><b>{what}</b><small>{far}{i < at && ' · 지났어요'}</small></div></li>)}</ol>
+        <div className="wc-row">
+          {at < 0
+            ? <button key="s" className="wc-btn is-filled" onClick={() => go(0)}>따라가기</button>
+            : <><button key="b" className="wc-btn is-outline" disabled={at === 0} onClick={() => go(at - 1)}>앞 단계</button>{last ? <button key="e" className="wc-btn is-filled" onClick={() => { setAt(-1); setSay('안내를 끝냈어요. 위치를 더 쓰지 않아요.'); }}>안내 끝내기</button> : <button key="n" className="wc-btn is-filled" onClick={() => go(at + 1)}>다음 단계</button>}</>}
+        </div>
+        {way.id === 'walk' && <p className="ai-warn"><Icon name="warning" size={18} />우체국 옆길에 계단이 있어요. 버스로 가면 계단이 없어요.</p>}</>}
+        <Say thumb={thumb}>{say}</Say>
       </div>
-      {way.id === 'walk' && <p className="ai-warn"><Icon name="warning" size={18} />우체국 옆길에 계단이 있어요. 버스로 가면 계단이 없어요.</p>}
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    </States>
   );
 }
 
@@ -168,17 +174,19 @@ export function TransitArrivals({ thumb = false }: P = {}) {
   const [n, setN] = useState(0);
   const [say, setSay] = useState('');
   const down = demo.is('failed');
+  const old = demo.is('stale');
   const rows = BUSES.map((b) => (down && !b.end ? { ...b, plan: true } : b)).sort((a, b) => Number(pin.includes(b.no)) - Number(pin.includes(a.no)));
   const left = (b: Bus) => Math.max(1, b.min - n);
   return (
-    <States demo={demo} thumb={thumb} show={{ failed: null }}>
+    <States demo={demo} thumb={thumb} show={{ failed: null }} more={{ stale: '오래된 정보' }}>
       <div className="wc ai">
-        <AiHead title="은하역 정류장" sub={`시청 방향 · 오후 2시${n ? ` ${n}분` : ''} 기준`}><button className="wc-btn is-outline" onClick={() => { const k = Math.min(n + 1, 4); setN(k); setSay(`오후 2시 ${k}분 정보로 바꿨어요.`); }}><Icon name="refresh" size={18} />새로고침</button></AiHead>
+        <AiHead title="은하역 정류장" sub={`시청 방향 · 오후 2시${n ? ` ${n}분` : ''} 기준`}><button className="wc-btn is-outline" onClick={() => { if (down) { setSay('아직 실시간 정보를 받지 못했어요. 시간표로 어림한 시각이에요.'); return; } const k = Math.min(n + 1, 4); if (old) demo.back(); setN(k); setSay(`오후 2시 ${k}분 정보로 바꿨어요.`); }}><Icon name="refresh" size={18} />새로고침</button></AiHead>
+        {old && <Notice kind="info" title="6분 전 정보예요" text="그사이 버스가 지나갔을 수 있어요. 새로고침해 주세요." />}
         {down && <Notice title="실시간 정보를 받지 못했어요" text="시간표로 어림한 시각을 보여 드려요. 실제와 다를 수 있어요." action="다시 시도" onAction={() => { demo.back(); setSay('실시간 정보를 다시 받았어요.'); }} />}
         <ul className="ai-list sv-bus" aria-label="곧 올 버스">{rows.map((b) => (
           <li key={b.no} data-off={b.end ? '' : undefined}>
             <b className="sv-no">{b.no}<span className="wc-visually-hidden">번</span></b>
-            <span className="ai-grow"><b>{b.to} 방향</b><small>{b.end ? b.end : b.plan ? '시간표로 어림한 시각' : `실시간 · ${b.stops}정류장 전 · ${b.full}`}</small>{b.low && <small className="sv-low"><Icon name="accessible" size={16} />저상 버스</small>}</span>
+            <span className="ai-grow"><b>{b.to} 방향</b><small>{b.end ? b.end : b.plan ? '시간표로 어림한 시각' : `${old ? '6분 전' : '실시간'} · ${b.stops}정류장 전 · ${b.full}`}</small>{b.low && <small className="sv-low"><Icon name="accessible" size={16} />저상 버스</small>}</span>
             <strong data-soon={!b.end && !b.plan && left(b) < 2 ? '' : undefined}>{b.end ? '운행 끝' : !b.plan && left(b) < 2 ? '곧 도착' : `${b.plan ? '약 ' : ''}${left(b)}분`}</strong>
             <button className="wc-icon-btn" aria-label={`${b.no}번 위에 고정`} aria-pressed={pin.includes(b.no)} onClick={() => { const on = pin.includes(b.no); setPin(on ? pin.filter((x) => x !== b.no) : [...pin, b.no]); setSay(on ? `${b.no}번 고정을 풀었어요.` : `${b.no}번을 위에 고정했어요.`); }}><Icon name="keep" size={20} filled={pin.includes(b.no)} /></button>
           </li>))}</ul>
@@ -195,6 +203,7 @@ const TIMES: [string, string, number][] = [['점심', '오전 11시 30분', 4], 
 
 /** 인원에 맞는 시간만 고를 수 있고 마감은 숨기지 않는다. */
 export function BookingSlots({ thumb = false }: P = {}) {
+  const demo = useDemoState((s) => { setDone(false); setSay(''); if (s === 'held' || s === 'expired') { setWho(2); setDay(0); setTime('오후 1시'); } });
   const [who, setWho] = useState(2);
   const [day, setDay] = useState(0);
   const [time, setTime] = useState('');
@@ -212,16 +221,21 @@ export function BookingSlots({ thumb = false }: P = {}) {
     setSay(`${w}명, 12월 ${DAYS[d][0]}일에 고를 수 있는 시간은 ${free(w, d)}개예요.${time && !keep ? ' 고른 시간은 자리가 모자라 뺐어요.' : ''}`);
   };
   return (
-    <div className="wc ai">
-      <AiHead title="달빛 식당 예약"><div className="sv-count" role="group" aria-label="인원"><button className="wc-icon-btn is-outline" aria-label="인원 줄이기" disabled={who === 1} onClick={() => change(who - 1, day)}><Icon name="remove" size={20} /></button><b>{who}명</b><button className="wc-icon-btn is-outline" aria-label="인원 늘리기" disabled={who === 6} onClick={() => change(who + 1, day)}><Icon name="add" size={20} /></button></div></AiHead>
-      <fieldset className="sv-days"><legend>12월</legend>{DAYS.map(([d, w], i) => <label key={d} data-on={day === i || undefined} data-off={i === 4 || undefined}><input className="wc-visually-hidden" type="radio" name={`${id}d`} aria-label={`12월 ${d}일 ${w}요일${i === 4 ? ', 쉬는 날' : ''}`} checked={day === i} disabled={i === 4} onChange={() => change(who, i)} /><small>{w}</small><b>{d}</b><small>{i === 4 ? '쉼' : ''}</small></label>)}</fieldset>
-      {['점심', '저녁'].map((g) => <fieldset key={g} className="sv-times"><legend>{g}</legend>{TIMES.filter((t) => t[0] === g).map(([, t, raw]) => { const n = seats(raw); const off = n < who; return <label key={t} data-on={time === t || undefined} data-off={off || undefined}><input className="wc-visually-hidden" type="radio" name={`${id}t`} checked={time === t} disabled={off} onChange={() => { setTime(t); setDone(false); }} /><b>{t}</b><small>{n === 0 ? '마감' : off ? `${n}자리뿐` : `${n}자리 남음`}</small></label>; })}</fieldset>)}
-      <div className="wc-row">
-        <button className="wc-btn is-filled" disabled={!time || done} onClick={() => { setDone(true); setSay('예약했어요. 하루 전까지 바꿀 수 있어요.'); }}>{done ? '예약했어요' : time ? `12월 ${DAYS[day][0]}일 ${time}, ${who}명 예약` : '시간을 골라 주세요'}</button>
-        <button className="wc-btn is-text" aria-pressed={bell} onClick={() => { setBell(!bell); setSay(bell ? '빈자리 알림을 껐어요.' : '마감된 시간에 자리가 나면 알려 드려요.'); }}><Icon name="notifications" size={18} filled={bell} />빈자리 알림</button>
+    <States demo={demo} thumb={thumb} show={{}} more={{ held: '자리 잡아 둠', expired: '잡아 둔 때가 지남' }}>
+      <div className="wc ai">
+        <AiHead title="달빛 식당 예약"><div className="sv-count" role="group" aria-label="인원"><button className="wc-icon-btn is-outline" aria-label="인원 줄이기" disabled={who === 1} onClick={() => change(who - 1, day)}><Icon name="remove" size={20} /></button><b>{who}명</b><button className="wc-icon-btn is-outline" aria-label="인원 늘리기" disabled={who === 6} onClick={() => change(who + 1, day)}><Icon name="add" size={20} /></button></div></AiHead>
+        <fieldset className="sv-days"><legend>12월</legend>{DAYS.map(([d, w], i) => <label key={d} data-on={day === i || undefined} data-off={i === 4 || undefined}><input className="wc-visually-hidden" type="radio" name={`${id}d`} aria-label={`12월 ${d}일 ${w}요일${i === 4 ? ', 쉬는 날' : ''}`} checked={day === i} disabled={i === 4} onChange={() => change(who, i)} /><small>{w}</small><b>{d}</b><small>{i === 4 ? '쉼' : ''}</small></label>)}</fieldset>
+        {['점심', '저녁'].map((g) => <fieldset key={g} className="sv-times"><legend>{g}</legend>{TIMES.filter((t) => t[0] === g).map(([, t, raw]) => { const n = seats(raw); const off = n < who; return <label key={t} data-on={time === t || undefined} data-off={off || undefined}><input className="wc-visually-hidden" type="radio" name={`${id}t`} checked={time === t} disabled={off} onChange={() => { setTime(t); setDone(false); }} /><b>{t}</b><small>{n === 0 ? '마감' : off ? `${n}자리뿐` : `${n}자리 남음`}</small></label>; })}</fieldset>)}
+        {demo.is('held') && time && !done && <Notice kind="info" title={`${time} 자리를 잡아 두었어요`} text="오후 2시 5분까지 예약하면 돼요. 지나면 다른 사람도 고를 수 있어요." />}
+        {demo.is('expired') && <Notice title="잡아 둔 때가 지났어요" text="오후 1시 자리는 아직 남아 있어요. 다시 잡거나 다른 시간을 골라 주세요." action="오후 1시 다시 잡기" onAction={() => { demo.set('held'); setSay('오후 1시 자리를 5분 동안 잡아 두었어요.'); }} />}
+        <div className="wc-row">
+          <button className="wc-btn is-filled" disabled={!time || done || demo.is('expired')} onClick={() => { setDone(true); setSay('예약했어요. 하루 전까지 바꿀 수 있어요.'); }}>{done ? '예약했어요' : time ? `12월 ${DAYS[day][0]}일 ${time}, ${who}명 예약` : '예약하기'}</button>
+          <button className="wc-btn is-text" aria-pressed={bell} onClick={() => { setBell(!bell); setSay(bell ? '빈자리 알림을 껐어요.' : '마감된 시간에 자리가 나면 알려 드려요.'); }}><Icon name="notifications" size={18} filled={bell} />빈자리 알림</button>
+        </div>
+        {!time && <p className="wc-muted">시간을 고르면 예약할 수 있어요.</p>}
+        <Say thumb={thumb}>{say}</Say>
       </div>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    </States>
   );
 }
 

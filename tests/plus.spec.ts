@@ -18,7 +18,11 @@ test('calendar moves by keys, keeps focus and lists the day', async ({ page }) =
   // 31일에서 짧은 달로 가면 그 달의 마지막 날에 멈춘다.
   await v.getByRole('gridcell', { name: /1월 31일/ }).click();
   await v.getByRole('button', { name: '다음 달' }).click();
-  await expect(v.getByRole('gridcell', { name: /2월 28일/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(v.getByRole('gridcell', { name: /2월 28일/ })).toHaveAttribute('tabindex', '0');
+  // 달만 넘기면 고른 날은 그대로다.
+  await expect(v.getByRole('gridcell', { name: /2월 28일/ })).toHaveAttribute('aria-selected', 'false');
+  await v.getByRole('button', { name: '이전 달' }).click();
+  await expect(v.getByRole('gridcell', { name: /1월 31일/ })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('range slider thumbs never cross', async ({ page }) => {

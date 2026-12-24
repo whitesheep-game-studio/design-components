@@ -94,7 +94,7 @@
 .sv-sum > [data-cut] { color: var(--ws-success); }
 .sv-sum > [data-total] { padding-top: 12px; border-top: 1px solid var(--ws-outline-variant); font-size: 18px; font-weight: 700; }
 .sv-code-on { background: var(--ws-surface); }
-.wc .wc-btn[aria-disabled='true'] { background: var(--ws-surface-high); color: var(--ws-on); box-shadow: inset 0 0 0 1px var(--ws-outline); cursor: default; }
+.ws .wc .wc-btn.wc-btn[aria-disabled='true'], .ws .wc .wc-btn.wc-btn[aria-disabled='true']:is(:hover, :active) { background: var(--ws-surface-high); color: var(--ws-on); box-shadow: inset 0 0 0 1px var(--ws-outline); cursor: default; filter: none; }
 .wc .wc-btn.is-wide { align-self: stretch; height: auto; white-space: normal; overflow-wrap: anywhere; }
 .sv-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .sv-two li { display: flex; align-items: center; gap: 8px; min-height: 32px; }

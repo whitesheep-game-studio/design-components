@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
-import { rovingKeyDown, useOverlay } from '../a11y';
+import { rovingKeyDown, typeAhead, useOverlay } from '../a11y';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { States, useDemoState } from './States';
@@ -34,8 +34,10 @@ export function SearchField({ thumb = false }: { thumb?: boolean } = {}) {
       setActive((a) => Math.max(0, a - 1));
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      if (open) setOpen(false);
-      else setQuery('');
+      setQuery('');
+      setSubmitted(null);
+      setActive(-1);
+      setOpen(false);
     } else if (e.key === 'Enter' && open && active >= 0) {
       e.preventDefault();
       setQuery(matches[active]);
@@ -154,14 +156,22 @@ export function Menu({ thumb = false, mac = false }: { thumb?: boolean; mac?: bo
     close();
   };
   const items: { label: string; key?: string; danger?: boolean; disabled?: boolean }[] = [
-    { label: '이름 바꾸기', key: mac ? '↩' : 'F2' },
+    { label: '이름 바꾸기', key: mac ? undefined : 'F2' },
     { label: '복제', key: mac ? '⌘D' : 'Ctrl+D' },
     { label: '공유 링크 복사' },
     { label: '보관함으로 이동', disabled: true },
     { label: '삭제', key: mac ? '⌘⌫' : 'Del', danger: true },
   ];
+  /** 메뉴를 열지 않아도 이 파일 줄에서 듣는다. */
+  const shortcut = (e: KeyboardEvent) => {
+    const cmd = mac ? e.metaKey : e.ctrlKey;
+    const label = !mac && e.key === 'F2' ? '이름 바꾸기' : cmd && e.key.toLowerCase() === 'd' ? '복제' : (mac ? cmd && e.key === 'Backspace' : e.key === 'Delete') ? '삭제' : '';
+    if (!label) return;
+    e.preventDefault();
+    run(label);
+  };
   return (
-    <div className="wc wc-menu-sample">
+    <div className="wc wc-menu-sample" onKeyDown={shortcut}>
       <div className="ws-pop-anchor">
       <div className="wc-card">
         <span>
@@ -185,7 +195,7 @@ export function Menu({ thumb = false, mac = false }: { thumb?: boolean; mac?: bo
           ref={ref}
           onKeyDown={(e) => {
             onKeyDown(e);
-            rovingKeyDown(e, { selector: '[role="menuitem"]', orientation: 'vertical' });
+            if (!typeAhead(e, '[role="menuitem"]')) rovingKeyDown(e, { selector: '[role="menuitem"]', orientation: 'vertical' });
           }}
         >
           <ul role="menu" id={id} aria-label="파일 동작">

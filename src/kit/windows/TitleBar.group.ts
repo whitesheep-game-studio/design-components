@@ -28,7 +28,7 @@ export default {
       description: '파일·편집·보기·윈도우·도움말 표준 순서의 메뉴 막대. 쓸 수 없는 항목은 숨기지 않고 흐리게, 보이기/숨기기 이름은 지금 상태를 따른다.',
       behavior: ['표준 메뉴 순서와 표준 단축키(Ctrl+N·Ctrl+O·Ctrl+Z·Ctrl+F).', '항목은 늘 같은 목록, 쓸 수 없으면 흐리게.', '메뉴가 열린 상태에서 좌우 화살표로 옆 메뉴, Esc로 닫기.', '모든 명령은 화면 안 버튼으로도 할 수 있게(전체 화면에서는 막대가 숨는다).'],
       specs: [{ value: '32', label: '막대 높이' }, { value: '5', label: '메뉴 수' }],
-      a11y: ['role menubar/menu/menuitem, 단축키는 kbd로 함께 표시.', 'Alt·F10으로 막대 진입.'],
+      a11y: ['role menubar/menu/menuitem, 단축키는 kbd로 함께 표시.', 'F10으로 막대 진입.'],
       prompt: 'Windows 단어장 앱 메뉴 막대: 파일·편집·보기·윈도우·도움말, 보기 메뉴에 사이드바 숨기기/보기와 탭 이동 단축키, 다시 실행·붙여넣기는 흐리게.',
       board: '메뉴 막대',
       source: 'windows/MenuBar.tsx',

@@ -58,6 +58,19 @@ html/canvas_resize_policy=2
 html/focus_canvas_on_start=true
 progressive_web_app/enabled=false
 '''
+MISSING = "const missingMsg = 'Error\\nThe following features required to run Godot projects on the Web are missing:\\n';"
+# The engine only says this in English, and without a way on.
+MISSING_KO = ("const missingMsg = '이 브라우저에서는 위젯 갤러리를 그릴 수 없어요.\\n"
+              "WebGL2가 필요해요. 브라우저 설정에서 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.\\n"
+              "This browser cannot draw the gallery. Turn on hardware acceleration or use another browser.\\n\\n';")
+
+
+def explain_missing(page):
+    """Replace the engine's notice for browsers without WebGL2."""
+    html = page.read_text(encoding="utf-8")
+    if html.count(MISSING) != 1:
+        raise SystemExit("The export template changed: the notice for missing features was not found.")
+    page.write_text(html.replace(MISSING, MISSING_KO), encoding="utf-8")
 
 
 def main():
@@ -82,6 +95,7 @@ def main():
         subprocess.run([ENGINE, "--headless", "--path", tmp, "--export-release", "Web", "out/index.html"], check=True, timeout=600)
         shutil.rmtree(OUT, ignore_errors=True)
         shutil.copytree(folder / "out", OUT)
+        explain_missing(OUT / "index.html")
         for family in ("pretendard", "pretendard_jp"):
             shutil.copyfile(SHARED / "fonts" / family / "LICENSE.txt", OUT / f"LICENSE-{family}.txt")
     commit = subprocess.run(["git", "-C", str(SHARED), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()

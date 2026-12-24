@@ -114,7 +114,8 @@ export function ResumeBuilder({ thumb = false, items = CAREER, onSave }: P & { i
   const open = (c: Career) => { setEdit(c); setTried(false); setSay(''); setTimeout(() => document.getElementById(`${id}firm`)?.focus()); };
   const shut = (t: string) => { setEdit(null); setSay(t); setTimeout(() => head.current?.focus()); };
   const wrong = edit && edit.to && edit.from && edit.to < edit.from;
-  const secret = edit && /\d{6}\s*-?\s*[1-8]\d{6}/.test(Object.values(edit).join(' '));
+  /** 사람이 쓴 칸만 본다. 날짜나 줄 번호의 숫자는 주민등록번호로 치지 않는다. */
+  const secret = edit && [edit.firm, edit.role, edit.did].some((t) => /(?<!\d)\d{6}\s*-?\s*[1-8]\d{6}(?!\d)/.test(t));
   const bad = edit ? { firm: !edit.firm.trim(), role: !edit.role.trim(), from: !edit.from } : { firm: false, role: false, from: false };
   const save = () => {
     if (!edit) return;
@@ -247,13 +248,13 @@ export function InterviewSchedule({ thumb = false, slots = SLOTS, least = 2, onS
       <div className="wc ai">
         <div><h3 ref={title} tabIndex={-1}>{state === 'sent' ? '되는 때를 보냈어요 (예시)' : state === 'none' ? '다른 때를 부탁했어요 (예시)' : '언제 만날까요?'}</h3><p className="wc-muted">{state === 'pick' ? '별빛상사 · 45분 · 함께 일할 두 사람과 이야기해요' : '별빛상사가 하루 안에 정해서 알려 줘요. 정해지면 달력에 넣어요.'}</p></div>
         {off && <Notice kind="offline" title="인터넷이 끊겼어요" text="고른 것은 그대로 있어요. 이어지면 보내 주세요." />}
-        {demo.is('failed') && <Notice title="보내지 못했어요" text="고른 것은 그대로 있어요." action="다시 보내기" onAction={() => { demo.back(); if (pick.length >= least) { onSend?.(pick); go('sent'); } else setSay(`되는 때를 ${least}개 넘게 골라 주세요.`); }} />}
+        {demo.is('failed') && <Notice title="보내지 못했어요" text="고른 것은 그대로 있어요." action="다시 보내기" onAction={() => { demo.back(); if (pick.length >= least) { onSend?.(pick); go('sent'); } else setSay(`되는 때를 ${least}개 이상 골라 주세요.`); }} />}
         {state === 'pick' ? <>
           {days.slice(0, thumb ? 1 : undefined).map((d) => <fieldset key={d} className="fa-set"><legend>{d}</legend><ul className="tw-checks">{slots.filter((s) => s.day === d).map((s) => <li key={s.id}><label><input type="checkbox" checked={pick.includes(s.id)} readOnly={thumb} onChange={() => { setPick(pick.includes(s.id) ? pick.filter((x) => x !== s.id) : [...pick, s.id]); setSay(''); }} /><span className="ai-grow"><b>{s.time}</b>{s.busy && <small className="cr-warn">내 일정과 겹쳐요: {s.busy}</small>}</span></label></li>)}</ul></fieldset>)}
           {!thumb && <fieldset className="sv-picks"><legend>어떻게 만날까요?</legend><Pick name={`${id}w`} on={way === 'screen'} onPick={() => setWay('screen')} title="화면으로" note="들어갈 주소를 하루 전에 보내 줘요" /><Pick name={`${id}w`} on={way === 'visit'} onPick={() => setWay('visit')} title="회사에서" note="새벽시 은하로 12, 엘리베이터가 있어요" /></fieldset>}
           {!thumb && <div className="ai-field"><label htmlFor={`${id}n`}>필요한 도움 (안 써도 돼요)</label><input id={`${id}n`} className="wc-input" value={need} placeholder="예: 자막, 휠체어 자리, 쉬는 시간" onChange={(e) => setNeed(e.target.value)} /><small className="wc-muted">평가에는 쓰지 않아요.</small></div>}
           {clash.length > 0 && !thumb && <p className="cr-warn">겹치는 때를 {clash.length}개 골랐어요. 정해지면 내 일정을 옮겨야 해요.</p>}
-          {!thumb && <><div className="wc-row"><button className="wc-btn is-filled" disabled={off || pick.length < least} onClick={() => { onSend?.(pick); go('sent'); }}>{pick.length}개 보내기</button><button className="wc-btn is-text" disabled={off} onClick={() => go('none')}>되는 때가 없어요</button></div>{pick.length < least && <small className="wc-muted">{least}개 넘게 고르면 빨리 정해져요. 지금 {pick.length}개예요.</small>}</>}
+          {!thumb && <><div className="wc-row"><button className="wc-btn is-filled" disabled={off || pick.length < least} onClick={() => { onSend?.(pick); go('sent'); }}>{pick.length}개 보내기</button><button className="wc-btn is-text" disabled={off} onClick={() => go('none')}>되는 때가 없어요</button></div>{pick.length < least && <small className="wc-muted">{least}개 이상 고르면 빨리 정해져요. 지금 {pick.length}개예요.</small>}</>}
         </> : <>{state === 'sent' && <ul className="ai-list">{slots.filter((s) => pick.includes(s.id)).map((s) => <li key={s.id}><span className="ai-grow"><b>{s.day} {s.time}</b><small>{way === 'screen' ? '화면으로' : '회사에서'}{need && ` · ${need}`}</small></span></li>)}</ul>}<button className="wc-btn is-outline tw-start" onClick={() => go('pick')}>다시 고르기</button></>}
         <Say thumb={thumb}>{say}</Say>
       </div>
@@ -275,14 +276,18 @@ export function CandidateReview({ thumb = false, onSubmit }: P & { onSubmit?: (r
   const title = useRef<HTMLHeadingElement>(null);
   const id = useId();
   const off = demo.is('offline');
-  const private_ = Object.values(rate).some((r) => /나이|결혼|임신|외모|고향|종교|키가|몸무게/.test(r.why));
+  /** 낱말로만 가늠하므로 막지 않고 한 번 묻는다. */
+  const [sure, setSure] = useState(false);
+  const private_ = !sure && Object.values(rate).some((r) => /(^|[^가-힣])(나이|결혼|임신|외모|고향|종교|몸무게|키(?=[가는도] ?(크|작)))/.test(r.why));
+  const ask = useRef<HTMLDivElement>(null);
   const send = () => {
     setTried(true);
     const bad = CHECKS.find((c) => rate[c.id].rate < 0 || !rate[c.id].why.trim());
-    if (bad) { document.getElementById(rate[bad.id].rate < 0 ? `${id}${bad.id}0` : `${id}${bad.id}w`)?.focus(); return; }
-    if (private_) return;
-    setSent(true); onSubmit?.(rate); setTimeout(() => title.current?.focus());
+    if (bad) { setTimeout(() => { const at = document.getElementById(rate[bad.id].rate < 0 ? `${id}${bad.id}0` : `${id}${bad.id}w`); at?.focus({ preventScroll: true }); at?.closest('fieldset')?.scrollIntoView({ block: 'nearest' }); }); return; }
+    if (private_) { setTimeout(() => ask.current?.focus()); return; }
+    finish();
   };
+  const finish = () => { setSent(true); onSubmit?.(rate); setTimeout(() => title.current?.focus()); };
   return (
     <States demo={demo} thumb={thumb} show={{ loading: <Loading what="평가표" title="지원자 평가" />, offline: null, readonly: <><h3>지원자 평가</h3><Notice kind="info" lock title="볼 수만 있어요" text="이 면접에 함께한 사람만 평가할 수 있어요." /></>, error: <LoadError what="평가표를" heading="지원자 평가" retry={demo.back} /> }}>
       <div className="wc ai">
@@ -290,8 +295,8 @@ export function CandidateReview({ thumb = false, onSubmit }: P & { onSubmit?: (r
         {off && <Notice kind="offline" title="인터넷이 끊겼어요" text="쓴 것은 이 기기에 있어요. 이어지면 낼 수 있어요." />}
         {sent ? <><ul className="ai-list">{CHECKS.map((c, i) => <li key={c.id}><span className="ai-grow"><b>{c.name}</b><small>나: {RATE[rate[c.id].rate]} · {rate[c.id].why}</small><small>노을: {RATE[i]} · {i ? '맞지 않던 일을 차분히 말했어요.' : '까닭을 묻자 답이 짧았어요.'}</small></span>{RATE[i] !== RATE[rate[c.id].rate] && <Mark state="warn">뜻이 달라요</Mark>}</li>)}</ul><p className="wc-muted">뜻이 다른 것부터 함께 이야기하세요. 합격은 사람이 모여서 정해요.</p></> : <>
           {CHECKS.slice(0, thumb ? 1 : undefined).map((c) => { const r = rate[c.id]; return <fieldset key={c.id} className="fa-set"><legend>{c.name}<small>{c.ask}</small></legend><div className="ai-ways">{RATE.map((t, i) => <label key={t} className="ai-chip"><input id={`${id}${c.id}${i}`} type="radio" className="wc-visually-hidden" name={`${id}${c.id}`} checked={r.rate === i} onChange={() => setRate({ ...rate, [c.id]: { ...r, rate: i } })} />{t}</label>)}</div>{tried && r.rate < 0 && <small className="cr-warn">하나를 골라 주세요.</small>}
-            {!thumb && <div className="ai-field"><label htmlFor={`${id}${c.id}w`}>보고 들은 것</label><textarea id={`${id}${c.id}w`} rows={2} className="wc-input" value={r.why} aria-invalid={(tried && !r.why.trim()) || undefined} aria-describedby={tried && !r.why.trim() ? `${id}${c.id}e` : undefined} placeholder="느낌보다 지원자가 한 말이나 한 일을 써 주세요" onChange={(e) => setRate({ ...rate, [c.id]: { ...r, why: e.target.value } })} />{tried && !r.why.trim() && <small id={`${id}${c.id}e`} className="cr-warn">그렇게 본 까닭을 적어 주세요.</small>}</div>}</fieldset>; })}
-          {private_ && <Notice title="일과 상관없는 내용이 있는 것 같아요" text="나이, 결혼, 겉모습, 고향 같은 것은 평가에 쓸 수 없어요. 지우면 낼 수 있어요." />}
+            {!thumb && <div className="ai-field"><label htmlFor={`${id}${c.id}w`}>보고 들은 것</label><textarea id={`${id}${c.id}w`} rows={2} className="wc-input" value={r.why} aria-invalid={(tried && !r.why.trim()) || undefined} aria-describedby={tried && !r.why.trim() ? `${id}${c.id}e` : undefined} placeholder="느낌보다 지원자가 한 말이나 한 일을 써 주세요" onChange={(e) => { setRate({ ...rate, [c.id]: { ...r, why: e.target.value } }); setSure(false); }} />{tried && !r.why.trim() && <small id={`${id}${c.id}e`} className="cr-warn">그렇게 본 까닭을 적어 주세요.</small>}</div>}</fieldset>; })}
+          {private_ && <div ref={ask} tabIndex={-1}><Notice title="일과 상관없는 내용이 있는 것 같아요" text="나이, 결혼, 겉모습, 고향 같은 것은 평가에 쓸 수 없어요. 그런 뜻이 아니면 그대로 내도 돼요.">{tried && !thumb && <button className="wc-btn is-outline" disabled={off} onClick={() => { setSure(true); finish(); }}>일에 관한 말이에요, 그대로 내기</button>}</Notice></div>}
           {!thumb && <><button className="wc-btn is-filled tw-start" disabled={off} onClick={send}>평가 내기</button><p className="wc-muted">내고 나면 다른 사람의 평가가 보여요.</p></>}</>}
       </div>
     </States>

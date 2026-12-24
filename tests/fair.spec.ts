@@ -334,10 +334,10 @@ test('held seats warn once, extend and are let go', async ({ page }) => {
 
 test('a ticket is mine until it is taken', async ({ page }) => {
   const s = await open(page, 'ticket-transfer');
-  await s.getByRole('button', { name: '1장 넘기기' }).click();
+  await s.getByRole('button', { name: '1층 다열 12번 넘기기' }).click();
   await expect(s.getByLabel('받는 사람')).toBeFocused();
   await s.getByLabel('받는 사람').fill('노을');
-  await s.getByRole('button', { name: '1장 넘기기' }).click();
+  await s.getByRole('button', { name: '1층 다열 12번 넘기기' }).click();
   await s.getByRole('button', { name: '노을 님에게 보내기' }).click();
   await expect(s.getByText(/표가 아직 내 것이에요/)).toBeVisible();
   await s.getByRole('button', { name: '거두기' }).click();

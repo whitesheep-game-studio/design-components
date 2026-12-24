@@ -96,6 +96,8 @@ export function IntervalTimer({ thumb = false }: P = {}) {
   const [at, setAt] = useState(0);
   const [left, setLeft] = useState(PLAN[0].s * 1000);
   const [on, setOn] = useState(false);
+  /** 한 번이라도 시작했는지. 시작하기 전에 건너뛴 것은 멈춘 것이 아니다. */
+  const [begun, setBegun] = useState(false);
   const [sound, setSound] = useState(true);
   const end = useRef(0);
   const done = at >= PLAN.length;
@@ -109,11 +111,11 @@ export function IntervalTimer({ thumb = false }: P = {}) {
   const sec = Math.ceil(left / 1000);
   const next = PLAN[at + 1];
   /** 처음 앞이 아니라 하다가 멈춘 때. */
-  const held = !on && !done && !(at === 0 && left === PLAN[0].s * 1000);
+  const held = begun && !on && !done;
   const all = Math.ceil(left / 1000) + PLAN.slice(at + 1).reduce((s, p) => s + p.s, 0);
   const skip = () => { const i = at + 1; if (i >= PLAN.length) { setAt(i); setOn(false); setLeft(0); return; } end.current = Date.now() + PLAN[i].s * 1000; setAt(i); setLeft(PLAN[i].s * 1000); };
-  const play = () => { if (on) { setLeft(Math.max(0, end.current - Date.now())); setOn(false); } else { end.current = Date.now() + left; setOn(true); } };
-  const reset = () => { setAt(0); setLeft(PLAN[0].s * 1000); setOn(false); };
+  const play = () => { if (on) { setLeft(Math.max(0, end.current - Date.now())); setOn(false); } else { end.current = Date.now() + left; setOn(true); setBegun(true); } };
+  const reset = () => { setAt(0); setLeft(PLAN[0].s * 1000); setOn(false); setBegun(false); };
   return (
     <div className="wc ai">
       <section className="ai-answer op-round" data-kind={done ? 'done' : now.k}>
@@ -124,7 +126,7 @@ export function IntervalTimer({ thumb = false }: P = {}) {
         <p>{done ? '30초씩 3번 움직였어요' : on && sec <= 3 && next ? `곧 ${next.name}` : now.r ? `3번 가운데 ${now.r}번째${now.r === 3 ? ' · 마지막이에요' : ''}` : '자세를 잡아 주세요'}</p>
         {!done && <p className="wc-muted">{next ? `다음: ${next.name} ${next.s}초` : '이것만 하면 끝나요'} · 모두 {all >= 60 && `${Math.floor(all / 60)}분 `}{all % 60}초 남았어요</p>}
       </section>
-      <div className="wc-row op-center">{done ? <button className="wc-btn is-filled op-big" onClick={reset}>다시 하기</button> : <><button className="wc-btn is-filled op-big" onClick={play}>{on ? '멈추기' : at === 0 && left === PLAN[0].s * 1000 ? '시작하기' : '이어 하기'}</button><button className="wc-btn is-text" onClick={reset}>처음부터</button><button className="wc-btn is-text" onClick={skip}>{next ? '다음으로 건너뛰기' : '여기서 끝내기'}</button></>}</div>
+      <div className="wc-row op-center">{done ? <button className="wc-btn is-filled op-big" onClick={reset}>다시 하기</button> : <><button className="wc-btn is-filled op-big" onClick={play}>{on ? '멈추기' : begun ? '이어 하기' : '시작하기'}</button><button className="wc-btn is-text" onClick={reset}>처음부터</button><button className="wc-btn is-text" onClick={skip}>{next ? '다음으로 건너뛰기' : '여기서 끝내기'}</button></>}</div>
       {!thumb && <label className="wc-row st-switch"><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />바뀌기 3초 앞에 소리로 알리기 (예시라 소리는 안 나요)</label>}
     </div>
   );

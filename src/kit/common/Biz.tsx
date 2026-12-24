@@ -168,8 +168,9 @@ export function FileBrowser({ thumb = false }: P = {}) {
   const [grid, setGrid] = useState(false);
   const [undo, setUndo] = useState<{ files: Item[]; say: string } | null>(null);
   const list = files.filter((f) => f.dir === dir);
-  const enter = (to: string) => { setDir(to); setSel([]); setUndo(null); };
-  const change = (next: Item[], say: string) => { setUndo({ files, say }); setFiles(next); setSel([]); };
+  const [got, setGot] = useState('');
+  const enter = (to: string) => { setDir(to); setSel([]); setUndo(null); setGot(''); };
+  const change = (next: Item[], say: string) => { setGot(''); setUndo({ files, say }); setFiles(next); setSel([]); };
   const target = dir ? '' : '계약';
   return (
     <States demo={demo} thumb={thumb} show={{
@@ -184,8 +185,10 @@ export function FileBrowser({ thumb = false }: P = {}) {
         <div className="bz-pick" role="group" aria-label="고른 파일">
           <span role="status">{sel.length ? `${sel.length}개 골랐어요` : `${list.length}개`}</span>
           {sel.length > 0 && <><button className="wc-btn is-tonal" disabled={sel.some((n) => files.find((f) => f.name === n)?.folder)} onClick={() => change(files.map((f) => (sel.includes(f.name) ? { ...f, dir: target } : f)), `${sel.length}개를 ${josa(target || '문서함', '으로/로')} 옮겼어요.`)}><Icon name="folder_open" size={18} />{josa(target || '문서함', '으로/로')} 옮기기</button>
-            <button className="wc-btn is-outline" onClick={() => change(files.filter((f) => !sel.includes(f.name) && !sel.includes(f.dir)), `${sel.length}개를 휴지통에 넣었어요.`)}><Icon name="delete" size={18} />지우기</button></>}
+            <button className="wc-btn is-outline" onClick={() => change(files.filter((f) => !sel.includes(f.name) && !sel.includes(f.dir)), `${sel.length}개를 휴지통에 넣었어요.`)}><Icon name="delete" size={18} />지우기</button>
+            <button className="wc-btn is-outline" disabled={sel.some((n) => files.find((f) => f.name === n)?.folder)} onClick={() => setGot(`${sel.length}개를 내려받아요. (예시)`)}><Icon name="download" size={18} />내려받기</button></>}
         </div>
+        <span className="wc-muted" role="status">{got}</span>
         <ul className="bz-files" data-grid={grid || undefined}>
           {list.map((f) => {
             const on = sel.includes(f.name);
@@ -422,7 +425,7 @@ export function VersionCompare({ thumb = false }: P = {}) {
 /* ── 명령 찾기 ── */
 
 const COMMANDS: { name: string; group: string; icon: IconName; key?: string; ask?: boolean }[] = [
-  { name: '새 견적서 쓰기', group: '명령', icon: 'add', key: 'N' },
+  { name: '새 견적서 쓰기', group: '명령', icon: 'add' },
   { name: '전표 찾기', group: '화면', icon: 'receipt' },
   { name: '결재 문서함', group: '화면', icon: 'inbox' },
   { name: '회의실 예약', group: '화면', icon: 'calendar_month' },
@@ -471,7 +474,7 @@ export function CommandPalette({ thumb = false, keyStyle = 'ctrl' }: P & { keySt
               : <>
                 <div className="bz-type"><Icon name="search" size={22} /><input role="combobox" aria-label="화면이나 명령" aria-expanded="true" aria-controls={`${id}l`} aria-activedescendant={list[at] ? `${id}${at}` : undefined} autoComplete="off" placeholder="이름이나 초성을 써 보세요" value={word} onChange={(e) => { setWord(e.target.value); setAt(0); }} onKeyDown={keys} /><button className="wc-icon-btn" aria-label="닫기" onClick={close}><Icon name="close" size={20} /></button></div>
                 {demo.is('loading') ? <Loading what="명령" /> : <><ul role="listbox" id={`${id}l`} aria-label={word ? '찾은 것' : '최근 쓴 것'}>
-                  {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small>{c.key && shortcut(c.key)}</li>)}
+                  {list.map((c, i) => <li key={c.name} id={`${id}${i}`} role="option" aria-selected={i === at} className={'ws-opt' + (i === at ? ' is-active' : '')} onPointerMove={() => setAt(i)} onClick={() => run(i)}><Icon name={c.icon} size={20} /><span>{c.name}</span><small>{c.group}</small></li>)}
                 </ul>
                 <p className="wc-muted" role="status">{list.length ? (word ? `${list.length}개 찾았어요` : '최근 쓴 것') : '찾는 것이 없어요. 다른 말로 찾아보세요.'}</p></>}
               </>}

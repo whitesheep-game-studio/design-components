@@ -180,13 +180,15 @@ test('review buttons say the next day and overdue cards are spread', async ({ pa
 
 test('study plan recounts when the date or rest days change', async ({ page }) => {
   const s = await open(page, 'study-plan');
-  await expect(s.getByText('하루 18쪽')).toBeVisible();
+  // 다시 나누기 전에는 앞의 몫 그대로다.
+  await expect(s.locator('.st-total strong')).toHaveText('하루 17쪽');
   await s.getByRole('button', { name: '토요일 쉬기' }).click();
   await expect(s.getByText('공부하는 날 23일')).toBeVisible();
   await s.getByLabel('시험 날짜').selectOption('2027-02-20');
   await expect(s.getByRole('heading', { name: '시험까지 59일' })).toBeVisible();
   await s.getByRole('button', { name: '다시 나누기' }).click();
   await expect(s.getByText('다시 짰어요.')).toBeVisible();
+  await expect(s.locator('.st-total strong')).not.toHaveText('하루 17쪽');
 });
 
 test('exam schedule moves on after applying and never makes up a date', async ({ page }) => {

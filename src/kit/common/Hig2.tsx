@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import './common.css';
@@ -21,13 +21,16 @@ const DECKS: { id: string; title: string; count: number; icon: IconName }[] = [
 ];
 
 /** Collection: 격자/줄 전환, 선택 모드(여러 개), 화살표 키 이동, 위/아래 이동 메뉴(끌기 대체). */
-export function Collection({ thumb = false, desktop = false }: { thumb?: boolean; desktop?: boolean } = {}) {
+export function Collection({ thumb = false, desktop = false, mac = false }: { thumb?: boolean; desktop?: boolean; mac?: boolean } = {}) {
   const [items, setItems] = useState(DECKS);
   const [layout, setLayout] = useState<'grid' | 'row'>('grid');
   const [selecting, setSelecting] = useState(thumb);
   const [sel, setSel] = useState<string[]>(thumb ? ['season'] : []);
   const [moved, setMoved] = useState('');
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  /** Shift 로 이어 고를 때의 시작 칸. */
+  const from = useRef(0);
+  const range = (i: number) => setSel(items.slice(Math.min(from.current, i), Math.max(from.current, i) + 1).map((d) => d.id));
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const move = (dir: -1 | 1) => {
     if (sel.length !== 1) return;
@@ -58,7 +61,7 @@ export function Collection({ thumb = false, desktop = false }: { thumb?: boolean
       </div>
       {selecting && (
         <div className="h2-selbar" role="toolbar" aria-label="선택 항목 동작">
-          <span>{sel.length}개 선택{desktop ? ' (⌘/Ctrl·Shift 클릭)' : ''}</span>
+          <span>{sel.length}개 선택{desktop ? ` (${mac ? '⌘' : 'Ctrl'} 클릭, 이어서 고르기는 ${mac ? '⇧' : 'Shift'} 클릭)` : ''}</span>
           <button className="wc-btn is-text" disabled={sel.length !== 1} onClick={() => move(-1)}>앞으로 이동</button>
           <button className="wc-btn is-text" disabled={sel.length !== 1} onClick={() => move(1)}>뒤로 이동</button>
         </div>
@@ -69,7 +72,7 @@ export function Collection({ thumb = false, desktop = false }: { thumb?: boolean
           return (
             <button key={d.id} ref={(el) => { refs.current[i] = el; }} role="gridcell" aria-selected={selecting ? on : undefined}
               className={`h2-cell${on ? ' is-selected' : ''}`} onKeyDown={(e) => onKey(e, i)}
-              onClick={(e) => (selecting || (desktop && (e.metaKey || e.ctrlKey)) ? (setSelecting(true), toggle(d.id)) : setMoved(`${d.title} 열기`))}>
+              onClick={(e) => { if (desktop && e.shiftKey) { setSelecting(true); range(i); return; } from.current = i; return selecting || (desktop && (e.metaKey || e.ctrlKey)) ? (setSelecting(true), toggle(d.id)) : setMoved(`${d.title} 열기`); }}>
               <span className="h2-thumb" aria-hidden="true"><Icon name={d.icon} size={32} /></span>
               <strong>{d.title}</strong>
               <small className="wc-muted">{d.count}장</small>
@@ -102,6 +105,22 @@ export function SplitView({ thumb = false, platform = 'web' }: { thumb?: boolean
     else return;
     e.preventDefault();
   };
+  const panes = useRef<HTMLDivElement>(null);
+  const drag = (e: PointerEvent<HTMLDivElement>) => {
+    const list = e.currentTarget.previousElementSibling;
+    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !panes.current || !list) return;
+    const n = ((e.clientX - list.getBoundingClientRect().left) / panes.current.getBoundingClientRect().width) * 100;
+    setW(Math.round(Math.min(55, Math.max(28, n))));
+  };
+  /** 칸 사이로 초점을 옮긴다: F6, 거꾸로는 Shift+F6. */
+  const hop = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'F6') return;
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('.h2-pane')];
+    const at = all.findIndex((x) => x.contains(e.target as Node));
+    e.preventDefault();
+    const to = all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length];
+    (to?.querySelector<HTMLElement>('[aria-current], button') ?? to)?.focus();
+  };
   const m = MAIL.find((x) => x.id === cur);
   const list = (
     <nav className="h2-pane h2-list" aria-label={`${folder} 목록`}>
@@ -113,13 +132,13 @@ export function SplitView({ thumb = false, platform = 'web' }: { thumb?: boolean
     </nav>
   );
   const detail = (
-    <main className="h2-pane h2-detail">
+    <main className="h2-pane h2-detail" tabIndex={-1}>
       {narrow && <button className="wc-btn is-text" onClick={() => setCur(null)}><Icon name="arrow_back" size={18} /> {folder}</button>}
       {m ? <><h3>{m.title}</h3><small className="wc-muted">{m.from}</small><p lang="ko">{m.body}</p></> : <p className="wc-muted">항목을 선택하세요.</p>}
     </main>
   );
   return (
-    <div className={`wc h2-split is-${platform}`}>
+    <div className={`wc h2-split is-${platform}`} onKeyDown={hop}>
       <div className="h2-bar">
         <button className="hg-icon-btn" aria-label={side ? '사이드바 숨기기' : '사이드바 보기'} aria-pressed={side} onClick={() => setSide(!side)}><Icon name="side_navigation" size={20} /></button>
         <strong className="h2-title">메일</strong>
@@ -128,7 +147,7 @@ export function SplitView({ thumb = false, platform = 'web' }: { thumb?: boolean
       {narrow ? (
         <div className="h2-panes is-stacked">{cur === null ? list : detail}</div>
       ) : (
-        <div className="h2-panes">
+        <div className="h2-panes" ref={panes}>
           {side && (
             <nav className="h2-pane h2-side" aria-label="폴더">
               {['받은 편지함', '별표', '보관함'].map((f) => (
@@ -139,7 +158,7 @@ export function SplitView({ thumb = false, platform = 'web' }: { thumb?: boolean
             </nav>
           )}
           <div style={{ flexBasis: `${w}%` }} className="h2-listwrap">{list}</div>
-          <div className="h2-sep" role="separator" aria-orientation="vertical" aria-label="목록 폭" aria-valuenow={w} aria-valuemin={28} aria-valuemax={55} tabIndex={0} onKeyDown={onSep} />
+          <div className="h2-sep" role="separator" aria-orientation="vertical" aria-label="목록 폭" aria-valuenow={w} aria-valuemin={28} aria-valuemax={55} tabIndex={0} onKeyDown={onSep} onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={drag} />
           {detail}
         </div>
       )}

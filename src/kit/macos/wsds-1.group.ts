@@ -22,7 +22,7 @@ export default {
           label: '컨트롤 높이',
         },
         {
-          value: '52×32',
+          value: '38×22',
           label: '트랙',
         },
       ],

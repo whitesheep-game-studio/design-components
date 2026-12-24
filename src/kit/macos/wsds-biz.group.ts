@@ -223,7 +223,7 @@ export default {
       english: "Command palette",
       description: "메뉴가 많은 업무 화면에서 글자 몇 개로 명령을 찾아 실행한다.",
       behavior: ["Ctrl+K(맥은 ⌘K)와 보이는 버튼으로 연다.", "열면 최근 쓴 것부터 보인다.", "화살표로 고르고 엔터로 실행하며 Esc로 닫고 있던 곳으로 돌아간다.", "초성으로도 찾는다.", "지울 수 있는 명령은 바로 하지 않고 한 번 묻는다."],
-      specs: [{ value: "Ctrl K", label: "열기" }, { value: "초성", label: "찾기" }],
+      specs: [{ value: "⌘K", label: "열기" }, { value: "초성", label: "찾기" }],
       a11y: ["combobox와 listbox로 만든다.", "초점은 찾기 칸에 두고 고른 줄을 알린다.", "결과 수를 알린다.", "단축키는 \"컨트롤 엔\"처럼 읽는다."],
       prompt: "명령 찾기(Command palette): 찾기 칸, 최근 쓴 것, 결과 묶음(화면·명령·자료), 단축키, 결과 없음 안내. 상태는 closed, empty-query, results, no-result, loading. 보이는 여는 버튼을 함께 둔다.",
       source: 'macos/CommandPalette.tsx',

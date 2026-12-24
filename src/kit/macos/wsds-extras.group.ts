@@ -16,7 +16,7 @@ export default {
       id: 'context-menu',
       name: '컨텍스트 메뉴',
       english: 'Context menu',
-      description: '항목에서 오른쪽 클릭·Shift+F10·길게 누르기로 동작을 띄운다. 같은 동작은 행의 ⋯ 버튼에도 있다.',
+      description: '항목에서 Control 클릭이나 두 손가락 클릭으로 동작을 띄운다. 같은 동작은 행의 ⋯ 버튼에도 있다.',
       behavior: ['포인터 위치에 열고 넘치면 안쪽으로.', '화살표 이동, Esc로 닫고 초점 복귀.', '위험 동작은 구분선 아래 맨 끝.'],
       specs: [
         {
@@ -28,7 +28,7 @@ export default {
           label: '길게 누르기',
         },
       ],
-      a11y: ['role menu/menuitem, aria-keyshortcuts.', 'Shift+F10·메뉴 키로 열기.'],
+      a11y: ['role menu/menuitem, aria-keyshortcuts.', '행의 ⋯ 버튼으로 키보드에서도 열기.'],
       prompt: '파일 목록 오른쪽 클릭 메뉴: 열기·이름 바꾸기·복사 / 삭제(빨강), 단축키 표시, 행 ⋯ 버튼에도 같은 동작.',
       board: '컨텍스트 메뉴',
       source: 'macos/ContextMenu.tsx',

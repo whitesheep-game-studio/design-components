@@ -285,7 +285,7 @@ export function MailComposer(_: P = {}) {
   };
   if (step === 'sent') return <div className="wc cm"><div className="cm-sent" role="status"><Icon name="check_circle" size={32} filled /><b>메일을 보내고 있어요</b><span className="wc-muted">10초 안에 취소할 수 있어요.</span><button className="wc-btn is-tonal" onClick={() => setStep('write')}>보내기 취소</button></div></div>;
   return (
-    <form className="wc cm cm-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
+    <form className="wc cm cm-compose" onSubmit={(e) => { e.preventDefault(); send(); }} onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && step === 'write') { e.preventDefault(); send(); } }}>
       <h3>새 메일</h3>
       <div className="cm-to"><label htmlFor={id}>받는 사람</label>
         <div>
@@ -329,11 +329,11 @@ export function ChannelMessage({ thumb = false }: P = {}) {
       <div className="wc cm">
         <div className="cm-head"><h3># 단어장-제작</h3><span className="wc-muted">6명</span></div>
         <p className="cm-cut"><span>오늘</span></p>
-        <ul className="cm-chat">
+        <ul className="cm-chat" onKeyDown={(e) => rovingKeyDown(e, { selector: 'article[tabindex]', orientation: 'vertical', loop: false })}>
           {list.map((m) => (
             <li key={m.id} data-join={m.join || undefined}>
               {m.id === 3 && <p className="cm-cut is-new"><span>여기부터 새 메시지</span></p>}
-              <article aria-label={`${m.by}, ${m.at}`}>
+              <article tabIndex={0} aria-label={`${m.by}, ${m.at}`}>
                 {m.join ? <time>{m.at}</time> : <Face name={m.by} />}
                 <div>
                   {!m.join && <p><b>{m.by}</b> <time>{m.at}</time></p>}
@@ -383,11 +383,16 @@ export function ThreadPanel({ thumb = false }: P = {}) {
   const [say, setSay] = useState('');
   const send = () => { if (!text.trim()) return; setReplies([...replies, { by: '나', at: '지금', text: text.trim() }]); setSay(also ? '답글을 달고 채널에도 보냈어요.' : '답글을 달았어요.'); setText(''); setAlso(false); };
   const demo = useDemoState((s) => setReplies(s === 'empty' ? [] : REPLIES));
+  const [open, setOpen] = useState(true);
+  const again = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const shut = () => { setOpen(false); setSay(''); setTimeout(() => again.current?.focus()); };
+  if (!open) return <div className="wc cm"><button ref={again} className="wc-btn is-outline" onClick={() => { setOpen(true); setTimeout(() => title.current?.focus()); }}><Icon name="forum" size={18} />답글 {replies.length}개 보기</button></div>;
   return (
     <States demo={demo} thumb={thumb} show={{ empty: null }}>
-      <aside className="wc cm cm-thread" aria-label="스레드">
-        <div className="cm-head"><div><h3>스레드</h3><span className="wc-muted"># 단어장-제작</span></div>
-          <button className="wc-icon-btn" aria-label="이 스레드 알림" aria-pressed={watch} onClick={() => setWatch(!watch)}><Icon name={watch ? 'notifications' : 'notifications_off'} filled={watch} /></button><button className="wc-icon-btn" aria-label="스레드 닫기"><Icon name="close" /></button></div>
+      <aside className="wc cm cm-thread" aria-label="스레드" onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) { e.stopPropagation(); shut(); } }}>
+        <div className="cm-head"><div><h3 ref={title} tabIndex={-1}>스레드</h3><span className="wc-muted"># 단어장-제작</span></div>
+          <button className="wc-icon-btn" aria-label="이 스레드 알림" aria-pressed={watch} onClick={() => setWatch(!watch)}><Icon name={watch ? 'notifications' : 'notifications_off'} filled={watch} /></button><button className="wc-icon-btn" aria-label="스레드 닫기" onClick={shut}><Icon name="close" /></button></div>
         <article className="cm-origin"><Face name="김하루" /><div><p><b>김하루</b> <time>10:02</time></p><p>1월 단어장 표지가 나왔어요. 의견 주세요.</p></div></article>
         <p className="cm-cut"><span>답글 {replies.length}개</span></p>
         {!replies.length && <p className="wc-muted">아직 답글이 없어요. 첫 답글을 남겨 보세요.</p>}
