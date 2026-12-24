@@ -508,7 +508,7 @@ export function BlockEditor({ thumb = false }: P = {}) {
   return (
     <States demo={demo} thumb={thumb} show={{ readonly: null }}>
       <div className="wc cm cm-doc" ref={root}>
-        {locked && <Notice kind="info" title="보기만 할 수 있어요" text="고치려면 문서 주인에게 권한을 받아 주세요." />}
+        {locked && <Notice kind="info" lock title="보기만 할 수 있어요" text="고치려면 문서 주인에게 권한을 받아 주세요." />}
         {blocks.map((b, i) => (
           <div key={b.id} className="cm-block" data-block={b.id} data-kind={b.kind} data-done={b.done || undefined}>
             {!thumb && !locked && <button className="wc-icon-btn" aria-label={`${i + 1}번째 블록 메뉴`} aria-haspopup="menu" aria-expanded={menu?.id === b.id} onClick={() => setMenu({ id: b.id, slash: false })}><Icon name="drag_indicator" size={20} /></button>}

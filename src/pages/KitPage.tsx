@@ -6,9 +6,18 @@ import { copyText } from '../mobile/clipboard';
 import { kitSpec, targets } from '../spec';
 import { CodePreview } from './shared';
 
+/** 부품을 옮겨 다녀도 고른 테마를 이어 간다. 탭을 닫으면 잊는다. */
+function useKept(key: string) {
+  const [value, setValue] = useState(() => { try { return sessionStorage.getItem(key) ?? ''; } catch { return ''; } });
+  const keep = (next: string) => { setValue(next); try { sessionStorage.setItem(key, next); } catch { /* 저장소를 막아 두면 이 화면에서만 쓴다. */ } };
+  return [value, keep] as const;
+}
+
 export function KitPage({ item }: { item: KitEntry }) {
-  const [dark, setDark] = useState(false);
-  const [skin, setSkin] = useState<Skin>();
+  const [mode, setMode] = useKept('kit-mode');
+  const [picked, setPicked] = useKept('kit-skin');
+  const dark = mode === 'dark';
+  const skin: Skin | undefined = picked === 'modern' && skinPlatforms.includes(item.platform) ? 'modern' : undefined;
   const [target, setTarget] = useState('React');
   const [bundle, setBundle] = useState({ url: '', code: '' });
   const [notice, setNotice] = useState('');
@@ -64,12 +73,12 @@ export default function Example(){
       <h1>{item.name}</h1>
       <p>{item.description}</p>
       <label>
-        <input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /> 다크 모드
+        <input type="checkbox" checked={dark} onChange={(e) => setMode(e.target.checked ? 'dark' : '')} /> 다크 모드
       </label>
       {skinPlatforms.includes(item.platform) && (
         <span style={{ marginLeft: 16 }}>
           <label htmlFor="skin">테마</label>{' '}
-          <select id="skin" value={skin ?? ''} onChange={(e) => setSkin((e.target.value || undefined) as Skin | undefined)}>
+          <select id="skin" value={skin ?? ''} onChange={(e) => setPicked(e.target.value)}>
             <option value="">기본</option>
             <option value="modern">modern</option>
           </select>

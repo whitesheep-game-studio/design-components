@@ -12,8 +12,10 @@
 .kit-phone-signal{width:14px;height:9px;background:linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 6px,transparent 6px 8px,currentColor 8px 10px,transparent 10px 12px,currentColor 12px 14px);-webkit-mask:linear-gradient(to top right,#000 50%,transparent 50%);mask:linear-gradient(to top right,#000 50%,transparent 50%);opacity:.8}
 .kit-phone-battery{width:20px;height:10px;border:1px solid currentColor;border-radius:3px;position:relative;opacity:.8}
 .kit-phone-battery::before{content:'';position:absolute;inset:1px 5px 1px 1px;background:currentColor;border-radius:1px}
-.kit-phone-screen{position:relative;flex:1;min-height:0;overflow:hidden}
+.kit-phone-screen{position:relative;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
 .kit-phone-screen>*{height:100%}
+/* 화면보다 긴 예제는 틀 안에서 밀어 본다. */
+.kit-phone-screen>:is(.ex,.wc.ai){height:auto;min-height:100%;padding-bottom:28px}
 .kit-phone-home{position:absolute;left:50%;bottom:9px;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:var(--ws-on);opacity:.85;pointer-events:none;z-index:100}
 
 /* 브라우저 */

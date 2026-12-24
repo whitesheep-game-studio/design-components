@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { AiHead } from './Ai';
+import { useKeepFocus } from './focus';
 import { josa } from './josa';
 import { Notice, States, useDemoState } from './States';
 import './common.css';
@@ -26,7 +27,13 @@ export function Pick({ name, on, off, onPick, title, note, end, children }: { na
   );
 }
 
-export const Say = ({ thumb, children }: { thumb: boolean; children: ReactNode }) => (thumb ? null : <span className="wc-muted" role="status">{children}</span>);
+export const Say = ({ thumb, children }: { thumb: boolean; children: ReactNode }) => (thumb ? null : <Told>{children}</Told>);
+
+function Told({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLSpanElement>(null);
+  useKeepFocus(box);
+  return <span ref={box} className="wc-muted" role="status" tabIndex={-1}>{children}</span>;
+}
 
 /* ── 장소 카드 ── */
 

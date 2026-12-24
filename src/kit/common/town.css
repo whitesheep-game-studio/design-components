@@ -2,7 +2,7 @@
 .wc.ai .tw-cards { display: grid; gap: 12px; }
 .tw-stack { display: grid; align-content: start; gap: 6px; min-width: 0; }
 .tw-card { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 16px; }
-.tw-photo { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); color: var(--ws-on-variant); }
+.tw-photo { display: grid; place-items: center; align-content: center; width: 96px; height: 96px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); color: var(--ws-on-variant); }
 .tw-top { display: flex; align-items: flex-start; gap: 12px; }
 .wc.ai .tw-card h4 { margin: 0; font-size: 17px; }
 .wc .tw-link { min-height: 28px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--ws-outline); text-underline-offset: 4px; }
@@ -28,7 +28,7 @@
 .sv-end[data-off] { color: var(--ws-on-variant); font-weight: 400; }
 
 /* 여행 */
-.tw-fares { width: 100%; min-width: 336px; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.tw-fares { width: 100%; min-width: 280px; border-collapse: separate; border-spacing: 1px; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .wc .tw-fares th { padding: 4px 0; text-align: center; color: var(--ws-on-variant); font-size: 13px; font-weight: 400; }
 .wc .tw-fares button { position: relative; display: grid; align-content: center; justify-items: center; gap: 2px; width: 100%; min-height: 60px; border-radius: var(--ws-radius-sm, 8px); }
 .tw-fares button span, .tw-fares button em { font-size: 12px; font-style: normal; }
@@ -63,6 +63,7 @@
 .tw-plan [data-on] rect { fill: var(--ws-selected); }
 .tw-plan text { fill: var(--ws-on); font-size: 0.4px; text-anchor: middle; }
 .tw-plan [data-on] text { font-weight: 700; }
+.tw-plan .tw-door { stroke: var(--ws-surface-high); stroke-width: 0.12; pointer-events: none; }
 .tw-plan .tw-win { stroke: var(--ws-surface); stroke-width: 0.16; }
 .tw-plan .tw-good { fill: var(--ws-primary); fill-opacity: 0.25; stroke: var(--ws-primary); stroke-width: 0.06; pointer-events: none; }
 .tw-plan .tw-good[data-bad] { fill: none; stroke: var(--ws-danger); stroke-dasharray: 0.2 0.12; }
@@ -99,3 +100,12 @@
   .tw-cover { grid-template-columns: auto minmax(0, 1fr); }
   .tw-cover .wc-btn { grid-column: 1 / -1; justify-self: start; }
 }
+
+.wc .tw-check { display: grid; flex: none; place-items: center; min-width: var(--wc-hit, 24px); min-height: var(--wc-hit, 24px); cursor: pointer; }
+.tw-photo[data-none] { box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 12px; }
+.wc .tw-mine { flex: 0 1 160px; margin-left: 36px; }
+.wc.ai .tw-before { flex-basis: 100%; margin-bottom: 8px; }
+.tw-before h5 { margin: 0; font-size: 16px; }
+.tw-before ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tw-before li { display: flex; gap: 8px; border: 0; }
+.wc .tw-trip .wc-btn { height: auto; min-height: var(--wc-h); padding-block: 6px; white-space: normal; }

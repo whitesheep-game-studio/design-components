@@ -49,7 +49,8 @@ test('an urgent symptom stops the form and shows what to do now', async ({ page 
   await expect(s.getByRole('button', { name: '다음' })).toBeDisabled();
   await s.getByLabel('숨쉬기 어려워요').uncheck();
   await s.getByRole('button', { name: '건너뛰기' }).click();
-  await expect(s.getByText('답하지 않음')).toHaveCount(2);
+  await s.getByRole('button', { name: '건너뛰기' }).click();
+  await expect(s.getByText('답하지 않음')).toHaveCount(3);
   await s.getByRole('button', { name: '의사에게 보내기' }).click();
   await expect(s.getByRole('heading', { name: '보냈어요' })).toBeFocused();
 });
@@ -89,7 +90,7 @@ test('test results say how far from the range and work as a table', async ({ pag
   await expect(s.getByRole('img', { name: '혈색소 11.2, 기준 12에서 16, 기준보다 0.8 낮아요' })).toBeVisible();
   await expect(s.getByText('목표 안이에요')).toBeVisible();
   await s.getByRole('button', { name: '표로 보기' }).click();
-  await expect(s.getByRole('row')).toHaveCount(4);
+  await expect(s.getByRole('row')).toHaveCount(5);
 });
 
 test('a vaccine written by hand is marked and can be undone', async ({ page }) => {
@@ -194,7 +195,7 @@ test('clips move by key, button and drag, refuse to overlap, and undo', async ({
   await expect(clip).toHaveAccessibleName('설명, 9.0초에서 18.0초까지');
   await s.getByRole('button', { name: '되돌리기' }).click();
   await expect(clip).toHaveAccessibleName('설명, 8.0초에서 17.0초까지');
-  for (let i = 0; i < 5; i += 1) await s.getByRole('button', { name: '0.5초 앞으로' }).click();
+  for (let i = 0; i < 5; i += 1) await s.getByRole('button', { name: '0.5초 이르게' }).click();
   await expect(s.getByText('인사와 겹쳐서 옮기지 않았어요.')).toBeVisible();
   const box = (await clip.boundingBox())!;
   await page.mouse.move(box.x + 40, box.y + 20);
@@ -260,7 +261,8 @@ test('a fast subtitle gets a fix and dictated lines must be checked', async ({ p
   await s.getByRole('button', { name: '4.6초까지 늘리기' }).click();
   await s.getByRole('button', { name: '두 줄로 나누기' }).click();
   await expect(s.getByText('모든 줄이 읽기 좋아요')).toBeVisible();
-  await expect(s.getByRole('button', { name: /2줄을 확인해/ })).toBeDisabled();
+  await expect(s.getByRole('button', { name: '자막 내보내기' })).toBeDisabled();
+  await expect(s.getByText('받아쓴 2줄을 확인해 주세요.')).toBeVisible();
   await s.getByRole('button', { name: '2번째 줄 확인함' }).click();
   await s.getByRole('button', { name: '3번째 줄 확인함' }).click();
   await expect(s.getByRole('button', { name: '자막 내보내기' })).toBeEnabled();
@@ -371,6 +373,7 @@ test('a flag asks with a head count to grow and turns off at once', async ({ pag
   await s.getByRole('slider').fill('50');
   await expect(s.getByText('약 4,800명이 달라져요')).toBeVisible();
   await s.getByRole('button', { name: '실제 서비스를 50%로 바꾸기' }).click();
+  await expect(s.getByText('50%, 약 6,000명에게 켜짐')).toBeVisible();
   await s.getByRole('button', { name: '바로 끄기' }).click();
   await expect(s.getByText('실제 서비스에서 바로 껐어요.')).toBeVisible();
   await s.getByRole('button', { name: '50%로 되돌리기' }).click();

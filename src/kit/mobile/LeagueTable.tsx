@@ -1,6 +1,6 @@
 import { LeagueTable } from '../common/Sport';
 
-/** 순위표(League table)의 mobile 예제. 동작은 common/Sport.tsx 에 있다. */
+/** 리그 순위(League table)의 mobile 예제. 동작은 common/Sport.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <LeagueTable thumb={thumb} />;
 }

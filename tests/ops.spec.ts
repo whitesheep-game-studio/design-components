@@ -66,7 +66,7 @@ test('a payslip hides every amount until asked and adds up', async ({ page }) =>
 
 test('onboarding counts only my own tasks', async ({ page }) => {
   const s = await open(page, 'onboarding-checklist');
-  await expect(s.getByText('내가 할 일 4개 남았어요')).toBeVisible();
+  await expect(s.getByText('꼭 할 일이 3개 남았어요')).toBeVisible();
   await expect(s.getByRole('checkbox')).toHaveCount(5);
   await s.getByRole('button', { name: '개발 도구 깔기, 막혔어요' }).click();
   await expect(s.getByText('막혔다고 최나무 님에게 알렸어요')).toBeVisible();
@@ -93,7 +93,8 @@ test('stock shows what can be used and a move is fixed by a new line', async ({ 
   await expect(s.getByText('발주서에 담았어요', { exact: true })).toBeVisible();
   s = await open(page, 'stock-movement');
   await expect(s.getByRole('listitem')).toHaveCount(4);
-  await s.getByRole('button', { name: '망가진 1권 바로잡기' }).click();
+  await s.getByRole('button', { name: '수 바로잡기' }).click();
+  await s.getByRole('radio', { name: '망가졌어요' }).check();
   await s.getByRole('button', { name: '1권 빼기' }).click();
   await expect(s.getByRole('listitem')).toHaveCount(5);
   await expect(s.getByText('N-104 · 매장에 19권 있어요')).toBeVisible();
@@ -116,10 +117,14 @@ test('receiving needs a reason for each difference and rejects unknown codes', a
 
 test('picking goes place by place and accepts a short amount', async ({ page }) => {
   const s = await open(page, 'pick-list');
+  await s.getByLabel(/자리에 적힌 번호/).fill('12');
   await s.getByRole('button', { name: '5자루 꺼냈어요' }).click();
   await expect(s.getByRole('heading', { name: '2통로 3칸' })).toBeFocused();
   await s.getByRole('button', { name: '모자라요' }).click();
+  await s.getByLabel(/자리에 적힌 번호/).fill('23');
+  await s.getByRole('button', { name: '자리에 없어요' }).click();
   await s.getByRole('button', { name: '11권만 꺼내고 다음' }).click();
+  await s.getByLabel(/자리에 적힌 번호/).fill('41');
   await s.getByRole('button', { name: '2개 꺼냈어요' }).click();
   await expect(s.getByText(/모자란 물건이 있어요/)).toBeVisible();
   await s.getByRole('button', { name: '방금 것 되돌리기' }).click();
@@ -164,7 +169,8 @@ test('an order below the smallest amount cannot go on', async ({ page }) => {
 test('blocking a lot moves on to the next one, a late lot needs a choice', async ({ page }) => {
   const s = await open(page, 'lot-tracker');
   await s.getByRole('button', { name: '묶음 A12 막기' }).click();
-  await expect(s.getByText('먼저 나갈 묶음은 B03예요')).toBeVisible();
+  await s.getByRole('button', { name: '포장이 상했어요' }).click();
+  await expect(s.getByText('먼저 나갈 묶음은 B03이에요')).toBeVisible();
   await s.getByRole('button', { name: '정리하기' }).click();
   await s.getByRole('radio', { name: '돌려보내기' }).check();
   await s.getByRole('button', { name: '6개 돌려보내기' }).click();
@@ -218,7 +224,7 @@ test('a canned reply is filled in, checked and never sent by itself', async ({ p
   await expect(s.getByRole('button', { name: '답 칸에 넣기' })).toBeDisabled();
   await s.getByLabel(/새 주소/).fill('별빛로 3');
   await s.getByRole('button', { name: '답 칸에 넣기' }).click();
-  await expect(s.getByLabel('구름 손님에게 갈 답')).toHaveValue('구름 손님, 주문 77번의 배송지를 별빛로 3로 바꿨어요.');
+  await expect(s.getByLabel('구름 손님에게 갈 답')).toHaveValue('구름 손님, 주문 77번의 배송지를 별빛로 3으로 바꿨어요.');
   await expect(s.getByLabel('구름 손님에게 갈 답')).toBeFocused();
 });
 
@@ -232,7 +238,7 @@ test('help is found by another word and asking a person stays in sight', async (
   await s.getByRole('button', { name: '도움말 목록' }).click();
   await s.getByLabel('도움말 찾기').fill('우주선');
   await s.getByRole('button', { name: '사람에게 물어보기' }).click();
-  await expect(s.getByRole('status')).toContainText('"우주선"라고 적은 채로');
+  await expect(s.getByRole('status').filter({ hasText: '적은 채로' })).toContainText('"우주선"이라고 적은 채로');
 });
 
 test('the contact form points at what is missing, then says what comes next', async ({ page }) => {
@@ -338,8 +344,8 @@ test('meals keep numbers hidden and take a food without numbers', async ({ page 
 
 test('sleep can be corrected and says so', async ({ page }) => {
   const s = await open(page, 'sleep-report');
-  await s.getByRole('button', { name: '잠든 때 고치기' }).click();
-  await s.getByRole('button', { name: '15분 늦게' }).click();
+  await s.getByRole('button', { name: '잔 때 고치기' }).click();
+  await s.getByLabel('잠든 때').fill('23:30');
   await s.getByRole('button', { name: '저장하기' }).click();
   await expect(s.locator('.op-value')).toHaveText('7시간 10분');
   await expect(s.getByText(/고친 값$/)).toBeVisible();
@@ -355,5 +361,6 @@ test('a mood alone is enough, is private first and offers help quietly', async (
   await s.getByRole('button', { name: '닫기' }).click();
   await expect(s.getByText('요즘 힘든 날이 이어지나요?')).toHaveCount(0);
   await s.getByRole('button', { name: '12월 21일 기록 지우기' }).click();
+  await s.getByRole('button', { name: '지우기', exact: true }).click();
   await expect(s.getByText(/12월 21일$/)).toHaveCount(0);
 });
