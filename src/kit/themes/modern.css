@@ -4,26 +4,71 @@
  * tokens.css 와 부품 CSS 뒤에 불러온다. 모바일(.wm)과 웹(.ww)에만 먹고 Windows·macOS는 건드리지 않는다.
  */
 
-/* 1. 색 (라이트): 흰 바탕, 무채색, 파란 강조색 하나 */
-:is(.wm, .ww)[data-skin='modern'] {
+/* 1. 색: 흰 바탕, 무채색, 파란 강조색 하나. 토큰 킷(.ws)과 아이콘 세트(.wc-ic)처럼 토큰을 다시 까는 예제도 따라온다. */
+/* WSDS:BEGIN modern-light·modern-dark 색. design-system scripts/export_platform.py 가 쓴다. 손으로 고치지 않는다. */
+:is(.wm, .ww)[data-skin='modern'],
+[data-skin='modern'] .ws {
   --ws-bg: #ffffff;
-  --ws-surface: #ffffff;
   --ws-surface-low: #f3f3f6;
-  --ws-surface-high: #e9e9ee;
   --ws-on: #18181b;
   --ws-on-variant: #62626a;
-  --ws-on-muted: #62626a;
   --ws-outline: #82828a;
-  --ws-outline-variant: #d2d2d8;
-  --ws-hairline: #e7e7ea;
   --ws-primary: #0a5fd0;
   --ws-on-primary: #ffffff;
   --ws-primary-container: #dce9f8;
-  --ws-on-primary-container: #083f8c;
   --ws-danger: #c2271b;
-  --ws-on-danger: #ffffff;
+  --ws-danger-container: #fce8e6;
+  --ws-on-danger-container: #18181b;
+  --ws-warning: #855200;
+  --ws-warning-container: #fdf0d6;
+  --ws-on-warning-container: #18181b;
+  --ws-info: #0a5fd0;
+  --ws-info-container: #e3eefb;
+  --ws-on-info-container: #18181b;
+  --ws-success: #1b6e35;
+  --ws-success-container: #e0f2e5;
+  --ws-on-success-container: #18181b;
   --ws-link: #0a5fd0;
   --ws-link-visited: #5b4bb5;
+}
+:is(.wm, .ww)[data-skin='modern'][data-theme='dark'],
+[data-skin='modern'][data-theme='dark'] .wc-ic,
+[data-skin='modern'] .ws[data-theme='dark'] {
+  --ws-bg: #1b1b1d;
+  --ws-surface-low: #252528;
+  --ws-on: #f4f4f6;
+  --ws-on-variant: #b4b4bc;
+  --ws-outline: #85858e;
+  --ws-primary: #71b3ff;
+  --ws-on-primary: #0b1a2e;
+  --ws-primary-container: #273447;
+  --ws-danger: #ff8a80;
+  --ws-danger-container: #4f2724;
+  --ws-on-danger-container: #f4f4f6;
+  --ws-warning: #f5c26b;
+  --ws-warning-container: #453518;
+  --ws-on-warning-container: #f4f4f6;
+  --ws-info: #71b3ff;
+  --ws-info-container: #263a52;
+  --ws-on-info-container: #f4f4f6;
+  --ws-success: #7fd99a;
+  --ws-success-container: #21402b;
+  --ws-on-success-container: #f4f4f6;
+  --ws-link: #71b3ff;
+  --ws-link-visited: #c3b5ff;
+}
+/* WSDS:END */
+
+/* 2. WSDS 역할이 없는 색. 라이트에서 바꾼 색은 다크에서도 모두 다시 정해야 한다. */
+:is(.wm, .ww)[data-skin='modern'],
+[data-skin='modern'] .ws {
+  --ws-surface: #ffffff;
+  --ws-surface-high: #e9e9ee;
+  --ws-on-muted: #62626a;
+  --ws-outline-variant: #d2d2d8;
+  --ws-hairline: #e7e7ea;
+  --ws-on-primary-container: #083f8c;
+  --ws-on-danger: #ffffff;
   --ws-inverse: #2c2c30;
   --ws-on-inverse: #f4f4f6;
   --ws-inverse-primary: #8fc4ff;
@@ -35,27 +80,16 @@
   --ws-shadow-3: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 12px 40px rgba(0, 0, 0, 0.18);
   --ws-glass: #ffffffb8;
 }
-
-/* 2. 색 (다크). 위에서 바꾼 색은 여기서도 모두 다시 정해야 한다. */
-:is(.wm, .ww)[data-skin='modern'][data-theme='dark'] {
-  --ws-bg: #1b1b1d;
+:is(.wm, .ww)[data-skin='modern'][data-theme='dark'],
+[data-skin='modern'][data-theme='dark'] .wc-ic,
+[data-skin='modern'] .ws[data-theme='dark'] {
   --ws-surface: #303034;
-  --ws-surface-low: #252528;
   --ws-surface-high: #3a3a3f;
-  --ws-on: #f4f4f6;
-  --ws-on-variant: #b4b4bc;
   --ws-on-muted: #b4b4bc;
-  --ws-outline: #85858e;
   --ws-outline-variant: #4a4a50;
   --ws-hairline: #38383b;
-  --ws-primary: #71b3ff;
-  --ws-on-primary: #0b1a2e;
-  --ws-primary-container: #273447;
   --ws-on-primary-container: #cfe4ff;
-  --ws-danger: #ff8a80;
   --ws-on-danger: #3a0806;
-  --ws-link: #71b3ff;
-  --ws-link-visited: #c3b5ff;
   --ws-inverse: #f4f4f6;
   --ws-on-inverse: #18181b;
   --ws-inverse-primary: #0a5fd0;
@@ -67,9 +101,11 @@
   --ws-shadow-3: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 40px rgba(0, 0, 0, 0.5);
   --ws-glass: #2c2c30b0;
 }
+[data-skin='modern'][data-theme='dark'] .wc-ic { color-scheme: dark; }
 
 /* 3. 모양·글꼴·움직임 */
-:is(.wm, .ww)[data-skin='modern'] {
+:is(.wm, .ww)[data-skin='modern'],
+[data-skin='modern'] .ws {
   --ws-font: -apple-system, BlinkMacSystemFont, 'Pretendard JP Variable', 'Pretendard JP', 'Malgun Gothic', 'Yu Gothic UI', sans-serif;
   --ws-radius-sm: 10px;
   --ws-radius-md: 10px;
@@ -119,6 +155,14 @@
 :is(.wm, .ww)[data-skin='modern'] button.wc-card { background: var(--ws-surface-low); transition: transform 300ms var(--ws-spring); }
 :is(.wm, .ww)[data-skin='modern'] button.wc-card:active { transform: scale(var(--ws-press-scale)); transition-duration: 0ms; }
 
+/* 따로 만든 카드도 상자를 없앤다. 고르거나 누르는 것, 지금 답해야 하는 것(data-on, .ai-approve)은 그대로 둔다. */
+:is(.wm, .ww)[data-skin='modern'] .wc :is(.ai-answer, .ds-panel, .ds-filter, .tw-law li):not(label, [data-on], [data-edit]) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc .tw-law li { padding: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc .tw-law :is(h4 button, li > div) { padding-inline: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc :is(.cr-log, .cr-file, .cr-tree, .lf-code, .tw-cover[data-open]) { border: 0; background: var(--ws-surface-low); box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc :is(label.ai-answer, .wk-board li:not(.wk-none)) { box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc label.ai-answer { background: var(--ws-surface-low); }
+
 /* 8. 체크 목록: 둥근 체크, 글자에 맞춘 실선, 끝낸 일은 흐리게 */
 :is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']) {
   position: relative;
@@ -143,6 +187,9 @@
 :is(.wm, .ww)[data-skin='modern'] .wc-line:has(> label > input[type='checkbox']:not([role='switch'])) + .wc-line { background-position: 38px 0; }
 :is(.wm, .ww)[data-skin='modern'] .wc-line label { gap: 14px; }
 :is(.wm, .ww)[data-skin='modern'] .wc-line:has(input[type='checkbox']:not([role='switch']):checked) span { color: var(--ws-on-variant); }
+
+/* 고른 강조색을 섞은 칩: 글자를 본문색 쪽으로 당겨 4.5:1을 지킨다. */
+:is(.wm, .ww)[data-skin='modern'] .hg-accent-chip { color: color-mix(in srgb, var(--hg-accent) 45%, var(--ws-on)); }
 
 /* 9. 이동: 넓은 화면은 옆 목록, 휴대폰은 떠 있는 유리 막대 */
 :is(.wm, .ww)[data-skin='modern'] .bs-side nav { padding: 16px 12px; border-right: 0; background: var(--ws-surface-low); }
