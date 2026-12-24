@@ -266,6 +266,10 @@ export function App() {
                     ['library', '도서관·독서'],
                     ['music', '음악·악기'],
                     ['giving', '기부·봉사'],
+                    ['legal', '법률·계약'],
+                    ['moving', '이사·집수리'],
+                    ['occasion', '결혼·경조사'],
+                    ['lang', '언어 배우기'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
