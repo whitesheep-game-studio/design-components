@@ -1,0 +1,6 @@
+import { RepairRequest } from '../common/Moving';
+
+/** 집수리 요청(Repair request)의 web 예제. 동작은 common/Moving.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <RepairRequest thumb={thumb} />;
+}
