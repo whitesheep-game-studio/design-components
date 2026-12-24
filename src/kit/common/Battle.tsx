@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
+import { rovingKeyDown } from '../a11y';
 import { josa } from './josa';
 import { Message, States, useDemoState } from './States';
 import './common.css';
@@ -29,7 +30,7 @@ export function HandCards(_: P = {}) {
     <div className="wc gm bt">
       <div className="gm-head"><span><Icon name="bolt" size={20} filled />남은 비용 <b>{left} / 3</b></span><button className="wc-btn is-text" onClick={() => { setHand([0, 1, 2, 3]); setLeft(3); setAt(null); setSay('새 차례예요. 카드 4장을 뽑았어요.'); }}>차례 끝내기</button></div>
       <div className="bt-read" role="status">{c ? <><b>{c.name} · 비용 {c.cost}</b><p>{c.text}</p>{c.cost > left && <p className="wc-error">비용이 {c.cost - left} 모자라요.</p>}</> : <p>{say || '낼 카드를 골라 주세요.'}</p>}</div>
-      <div className="bt-hand" role="group" aria-label={`손에 든 카드 ${hand.length}장`}>
+      <div className="bt-hand" onKeyDown={(e) => rovingKeyDown(e, { selector: 'button', orientation: 'both', loop: false })} role="group" aria-label={`손에 든 카드 ${hand.length}장`}>
         {hand.map((i) => <button key={i} aria-pressed={at === i} data-poor={HAND[i].cost > left || undefined} aria-label={`${HAND[i].name}, 비용 ${HAND[i].cost}${HAND[i].cost > left ? ', 비용 모자람' : ''}`} onClick={() => setAt(at === i ? null : i)}><i>{HAND[i].cost}</i><Icon name={HAND[i].icon} size={32} filled /><b>{HAND[i].name}</b></button>)}
         {!hand.length && <p className="wc-muted">카드를 모두 냈어요.</p>}
       </div>
@@ -155,7 +156,7 @@ export function CharacterSelect(_: P = {}) {
     <div className="wc gm bt">
       <div className="bt-hero"><i aria-hidden="true"><Icon name={h.icon} size={72} filled /></i><div><h3>{h.name}</h3><p className="wc-muted">{h.role}</p><p>{h.text}</p></div></div>
       <dl className="bt-stat">{['공격', '방어', '빠르기'].map((s, i) => <div key={s}><dt>{s}</dt><dd aria-label={`5칸 가운데 ${h.stat[i]}칸`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={n <= h.stat[i] || undefined} />)}</dd></div>)}</dl>
-      <div className="bt-pick" role="group" aria-label="캐릭터">{HEROES.map((x, i) => <button key={x.name} aria-pressed={at === i} data-lock={!!x.lock || undefined} aria-label={`${x.name}, ${x.role}${x.lock ? ', 잠김' : ''}${done === i ? ', 정함' : ''}`} onClick={() => setAt(i)}><Icon name={x.lock ? 'lock' : x.icon} size={28} filled /><b>{x.name}</b></button>)}</div>
+      <div className="bt-pick" onKeyDown={(e) => rovingKeyDown(e, { selector: 'button', orientation: 'both', loop: false })} role="group" aria-label="캐릭터">{HEROES.map((x, i) => <button key={x.name} aria-pressed={at === i} data-lock={!!x.lock || undefined} aria-label={`${x.name}, ${x.role}${x.lock ? ', 잠김' : ''}${done === i ? ', 정함' : ''}`} onClick={() => setAt(i)}><Icon name={x.lock ? 'lock' : x.icon} size={28} filled /><b>{x.name}</b></button>)}</div>
       <button className="wc-btn is-filled is-wide" disabled={!!h.lock || done === at} onClick={() => setDone(at)}>{done === at ? '정했어요' : `${josa(h.name, '으로/로')} 정하기`}</button>
       <p className="wc-muted" role="status">{h.lock ?? (done === at ? `${josa(h.name, '으로/로')} 시작해요.` : '나중에 마을에서 바꿀 수 있어요.')}</p>
     </div>
@@ -168,14 +169,18 @@ export function DialogueLog({ thumb = false }: P = {}) {
   const demo = useDemoState();
   const list = useRef<HTMLOListElement>(null);
   const [say, setSay] = useState('');
+  const [open, setOpen] = useState(true);
+  const again = useRef<HTMLButtonElement>(null);
+  const shut = () => { setOpen(false); setSay(''); setTimeout(() => again.current?.focus()); };
   const down = () => { if (list.current) list.current.scrollTop = list.current.scrollHeight; };
-  useEffect(down, []);
+  useEffect(down, [open]);
+  if (!open) return <div className="wc gm bt"><button ref={again} className="wc-btn is-outline" onClick={() => { setOpen(true); setTimeout(() => list.current?.focus()); }}><Icon name="chat_bubble" size={18} />지난 대사 보기</button></div>;
   return (
     <States demo={demo} thumb={thumb} show={{
         empty: <Message icon="chat_bubble" heading="지난 대사" title="아직 나눈 대사가 없어요" text="이야기를 시작하면 지나간 대사를 여기서 다시 볼 수 있어요." />,
       }}>
-      <div className="wc gm bt">
-        <div className="gm-head"><h3>지난 대사</h3><button className="wc-icon-btn" aria-label="닫기"><Icon name="close" /></button></div>
+      <div className="wc gm bt" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }}>
+        <div className="gm-head"><h3>지난 대사</h3><button className="wc-icon-btn" aria-label="닫기" onClick={shut}><Icon name="close" /></button></div>
         <ol className="gm-plain bt-log" ref={list} tabIndex={0} aria-label="지난 대사">{TALK.map((t, i) => <li key={i} data-mine={t.mine || undefined}>{TALK[i - 1]?.who !== t.who && <b>{t.who}{t.mine && <small>내가 고른 답</small>}</b>}<div><p>{t.text}</p>{!t.mine && <button className="wc-icon-btn" aria-label={`${t.text} 다시 듣기`} onClick={() => setSay(`${t.who}의 대사를 다시 들어요.`)}><Icon name="volume_up" size={20} /></button>}</div></li>)}</ol>
         <div className="gm-head"><span className="wc-muted" role="status">{say}</span><button className="wc-btn is-tonal" onClick={down}><Icon name="arrow_downward" size={18} />맨 아래로</button></div>
       </div>

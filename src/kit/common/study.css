@@ -25,7 +25,8 @@
 .wc.ai .st-sides h4 { margin-bottom: 4px; color: var(--ws-on-variant); font-size: 13px; font-weight: 400; }
 .st-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .st-table :is(th, td) { padding: 10px 6px; border-bottom: 1px solid var(--ws-outline-variant); font-weight: 400; text-align: right; }
-.st-table :is(th:first-child) { text-align: left; }
+.st-table :is(th:first-child) { text-align: left; white-space: normal; }
+.st-table :is(td, thead th) { overflow-wrap: break-word; word-break: keep-all; }
 .st-table thead th { color: var(--ws-on-variant); font-size: 13px; }
 .st-trial [data-group] > * { padding-block: 0; background: var(--ws-surface-high); font-weight: 700; }
 .wc .st-trial [data-group] button { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 48px; font-weight: 700; text-align: left; }
@@ -61,6 +62,7 @@
 
 /* 시험 */
 .st-exam { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ws-outline-variant); }
+.st-exam > .ai-grow { flex-basis: 160px; }
 .st-clock { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wc.ai .st-of { display: inline; }
 .wc .st-choices { display: grid; gap: 10px; }
@@ -78,7 +80,7 @@
 
 /* 점수 */
 .st-result { display: grid; gap: 4px; padding: 20px; border-radius: var(--wc-card-r); background: var(--ws-surface-high); }
-.st-result h3 { color: var(--ws-danger); }
+.st-result[data-state='fail'] h3 { color: var(--ws-danger); }
 .wc.ai .st-scores { margin-top: 12px; }
 .st-line { position: relative; height: 12px; border-radius: 6px; background: var(--ws-outline-variant); }
 .st-line i { display: block; height: 100%; border-radius: 6px; background: var(--ws-primary); }

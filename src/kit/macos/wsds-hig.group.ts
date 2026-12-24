@@ -49,7 +49,7 @@ export default {
       behavior: ["시스템이 정한 방법(길게 누르기·오른쪽 클릭)으로 연다.", "앱 명령은 관련 시스템 명령 옆에 짧게.", "쓸 수 없는 명령은 빼거나 흐리게.", "같은 요소에 컨텍스트 메뉴를 함께 두지 않는다."],
       specs: [{ value: "36", label: "항목 높이" }, { value: "4", label: "명령 수" }],
       a11y: ["role menu/menuitem, Esc로 닫기.", "단축키는 메뉴 없이도 동작."],
-      prompt: "일본어 예문에서 단어를 길게 누르면 위쪽 검은 막대: 복사 · 찾아보기 · 번역 · 단어장에 추가.",
+      prompt: "일본어 예문에서 단어를 Control 클릭하면 아래로 펼친 메뉴: 복사 · 찾아보기 · 번역 · 단어장에 추가.",
       board: "편집 메뉴",
       source: 'macos/HigEditMenu.tsx',
       Demo: EditMenuDemo,

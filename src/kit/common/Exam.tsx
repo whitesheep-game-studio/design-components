@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
+import { rovingKeyDown } from '../a11y';
 import { AiHead, useTick } from './Ai';
 import { Say } from './Place';
 import { Message, Notice, States, useDemoState } from './States';
@@ -42,21 +44,26 @@ function MockExamBody({ thumb, offline, back }: { thumb: boolean; offline: boole
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [flags, setFlags] = useState<number[]>([]);
   const [say, setSay] = useState('');
+  const [stop, setStop] = useState(false);
+  /** 끊긴 채로 내서 아직 보내지 못했는지. */
+  const [kept, setKept] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const end = useRef(0);
   const id = useId();
   const timed = long !== '0';
   const show = (s: typeof step, n = at) => { setStep(s); setAt(n); setTimeout(() => title.current?.focus()); };
-  useTick(!thumb && timed && (step === 'run' || step === 'end'), 1000, () => {
+  useTick(!thumb && timed && !stop && (step === 'run' || step === 'end'), 1000, () => {
     // 틱을 세지 않고 끝나는 시각과 견준다. 화면이 잠들어도 시간이 밀리지 않는다.
     const n = Math.max(0, Math.round((end.current - Date.now()) / 1000));
     setLeft(n);
-    for (const m of [300, 60]) if (left > m && n <= m && n > 0) setSay(`${m / 60}분 남았어요.`);
-    if (!n) { setSay('시간이 다 되어 지금까지 고른 답을 냈어요.'); show('done'); }
+    for (const m of [600, 300, 60]) if (left > m && n <= m && n > 0) setSay(`${m / 60}분 남았어요.`);
+    if (!n) { hand('시간이 다 되어 '); }
   });
-  const begin = () => { setLeft(480 * Number(long)); end.current = Date.now() + 480000 * Number(long); setPicks({}); setFlags([]); setSay(''); show('run', 0); };
+  const begin = () => { setLeft(480 * Number(long)); end.current = Date.now() + 480000 * Number(long); setPicks({}); setFlags([]); setSay(''); setStop(false); setKept(false); show('run', 0); };
+  const hand = (why = '') => { setKept(offline); setSay(offline ? `${why}지금까지 고른 답을 이 기기에 저장했어요. 연결되면 보내요.` : why && `${why}지금까지 고른 답을 냈어요.`); show('done'); };
+  const pause = () => { if (stop) end.current = Date.now() + left * 1000; setStop(!stop); setSay(stop ? '다시 시작했어요.' : '시험을 멈췄어요. 시간도 멈춰요.'); setTimeout(() => title.current?.focus()); };
   // 끊긴 모습은 문제를 푸는 동안에 뜻이 있어 바로 시험으로 들어간다.
-  useEffect(() => { if (offline && (step === 'ready' || step === 'done')) begin(); }, [offline]);
+  useEffect(() => { if (offline && (step === 'ready' || step === 'done')) begin(); if (!offline && kept) { setKept(false); setSay('다시 연결됐어요. 답을 모두 보냈어요.'); } }, [offline]);
   const empty = QUIZ.map((_, i) => i).filter((i) => picks[i] === undefined);
   const names = (l: number[]) => l.map((i) => `${i + 1}번`).join(', ');
   if (step === 'ready') return (
@@ -69,32 +76,43 @@ function MockExamBody({ thumb, offline, back }: { thumb: boolean; offline: boole
   );
   if (step === 'done') return (
     <div className="wc ai">
-      <h3 ref={title} tabIndex={-1}>답을 냈어요</h3>
-      <p>4문제 가운데 {4 - empty.length}문제에 답했어요. 채점은 성적표에서 볼 수 있어요.</p>
+      <h3 ref={title} tabIndex={-1}>{kept ? '답을 이 기기에 저장했어요' : '답을 냈어요'}</h3>
+      {kept && <Notice kind="offline" title="인터넷이 끊겼어요" text="아직 보내지 못했어요. 앱을 닫아도 남아 있고, 연결되면 저절로 보내요." action="다시 연결" onAction={back} />}
+      <p>4문제 가운데 {4 - empty.length}문제에 답했어요. {kept ? '보낸 뒤에 채점해요.' : '채점은 성적표에서 볼 수 있어요.'}</p>
       <button className="wc-btn is-outline" onClick={() => show('ready', 0)}>다시 풀기</button>
       <Say thumb={thumb}>{say}</Say>
     </div>
   );
-  const top = <><div className="st-exam"><span className="ai-grow">{EXAM} 모의고사</span>{timed ? <><span className="st-clock" role="timer" aria-live="off" aria-label={hide ? '남은 시간 가림' : `남은 시간 ${clock(left)}`}><Icon name="timer" size={20} />{hide ? '가림' : clock(left)}</span><button className="wc-btn is-text" aria-pressed={hide} onClick={() => setHide(!hide)}>시간 가리기</button></> : <span className="wc-muted">시간 없이</span>}</div>
+  const top = <><div className="st-exam"><span className="ai-grow">{EXAM} 모의고사</span>{timed ? <><span className="st-clock" role="timer" aria-live="off" aria-label={hide ? '남은 시간 가림' : `남은 시간 ${clock(left)}`}><Icon name="timer" size={20} />{hide ? '가림' : clock(left)}</span><button className="wc-btn is-text" aria-pressed={hide} onClick={() => setHide(!hide)}>시간 가리기</button><button className="wc-btn is-text" onClick={pause}><Icon name={stop ? 'play_arrow' : 'pause'} size={18} />{stop ? '이어 풀기' : '멈추기'}</button></> : <span className="wc-muted">시간 없이</span>}</div>
     {offline && <Notice kind="offline" title="인터넷이 끊겼어요" text="답은 이 기기에 저장하고 있어요. 계속 풀어도 되고, 연결되면 저절로 보내요." action="다시 연결" onAction={() => { back(); setSay('다시 연결됐어요. 답을 모두 보냈어요.'); }} />}</>;
+  if (stop) return (
+    <div className="wc ai">
+      {top}
+      <section className="ai-box"><h3 ref={title} tabIndex={-1}>시험을 멈췄어요</h3><p>멈춘 동안에는 문제를 가려요. 고른 답은 그대로 있어요.</p></section>
+      <Say thumb={thumb}>{say}</Say>
+    </div>
+  );
   if (step === 'end') return (
     <div className="wc ai">
       {top}
       <section className="ai-box"><h3 ref={title} tabIndex={-1}>답을 낼까요?</h3>
         <p>{empty.length ? `안 푼 문제가 ${empty.length}개 있어요: ${names(empty)}` : '모든 문제에 답했어요.'}</p>
         {flags.length > 0 && <p>표시해 둔 문제: {names([...flags].sort())}</p>}
-        <div className="wc-row">{empty.length > 0 && <button className="wc-btn is-outline" onClick={() => show('run', empty[0])}>안 푼 문제로 가기</button>}{!empty.length && <button className="wc-btn is-outline" onClick={() => show('run')}>더 살펴보기</button>}<button className="wc-btn is-filled" onClick={() => { setSay(''); show('done'); }}>답 내기</button></div>
+        <div className="wc-row">{empty.length > 0 && <button className="wc-btn is-outline" onClick={() => show('run', empty[0])}>안 푼 문제로 가기</button>}{!empty.length && <button className="wc-btn is-outline" onClick={() => show('run')}>더 살펴보기</button>}<button className="wc-btn is-filled" onClick={() => hand()}>답 내기</button></div>
       </section>
       <Say thumb={thumb}>{say}</Say>
     </div>
   );
   const q = QUIZ[at];
+  const choose = (i: number) => { setPicks({ ...picks, [at]: i }); setSay(`${at + 1}번 답을 저장했어요.`); };
   const on = flags.includes(at);
+  /** 숫자 키로 보기를 고른다. 글자를 쓰는 칸에서는 듣지 않는다. */
+  const keys = (e: KeyboardEvent) => { const i = Number(e.key) - 1; if (e.ctrlKey || e.metaKey || e.altKey || !(i >= 0 && i < q.a.length)) return; e.preventDefault(); choose(i); };
   return (
-    <div className="wc ai">
+    <div className="wc ai" onKeyDown={keys}>
       {top}
       <div className="ai-head"><h3 ref={title} tabIndex={-1}>{at + 1}번 <small className="st-of">4문제 가운데</small></h3><button className="ai-chip" aria-pressed={on} onClick={() => setFlags(on ? flags.filter((f) => f !== at) : [...flags, at])}><Icon name="flag" size={18} filled={on} />다시 볼 문제</button></div>
-      <fieldset className="st-choices"><legend className="st-q">{q.q}</legend>{q.a.map((a, i) => <label key={a} data-on={picks[at] === i || undefined}><input type="radio" name={`${id}${at}`} checked={picks[at] === i} onChange={() => { setPicks({ ...picks, [at]: i }); setSay(`${at + 1}번 답을 저장했어요.`); }} /><span className="ai-num" aria-hidden="true">{i + 1}</span>{a}</label>)}</fieldset>
+      <fieldset className="st-choices"><legend className="st-q">{q.q}</legend>{q.a.map((a, i) => <label key={a} data-on={picks[at] === i || undefined}><input type="radio" name={`${id}${at}`} checked={picks[at] === i} onChange={() => choose(i)} /><span className="ai-num" aria-hidden="true">{i + 1}</span>{a}</label>)}</fieldset>
       <div className="st-turn"><button className="wc-btn is-outline" disabled={at === 0} onClick={() => show('run', at - 1)}>앞 문제</button><span className="wc-muted">답한 문제 {4 - empty.length}/4</span>{at < 3 ? <button key="n" className="wc-btn is-filled" onClick={() => show('run', at + 1)}>다음 문제</button> : <button key="e" className="wc-btn is-filled" onClick={() => show('end')}>끝내기</button>}</div>
       <Say thumb={thumb}>{say}</Say>
     </div>
@@ -118,7 +136,7 @@ export function AnswerSheet({ thumb = false }: P = {}) {
   const name = (c: Cell) => `${c.n}번, ${c.pick ? `${c.pick}번 고름` : '비움'}${marked ? (c.pick === c.right ? ', 맞음' : `, 틀림, 답은 ${c.right}번`) : c.flag ? ', 표시함' : ''}`;
   const part = (title: string, from: number, to: number) => {
     const cells = CELLS.slice(from, to).filter((c) => !only || test[only](c));
-    return <section aria-label={title}><h4>{title}</h4>{cells.length ? <ol className="st-cells">{cells.map((c) => {
+    return <section aria-label={title}><h4>{title}</h4>{cells.length ? <ol className="st-cells" onKeyDown={(e) => rovingKeyDown(e, { selector: 'button', orientation: 'both', loop: false })}>{cells.map((c) => {
       const state = marked ? (c.pick === c.right ? 'right' : 'wrong') : c.pick ? 'on' : undefined;
       return <li key={c.n}><button aria-label={name(c)} aria-current={at === c.n || undefined} data-state={state} onClick={() => { setAt(c.n); setSay(`예시라서 ${c.n}번 문제를 열지 않았어요.`); }}><b>{c.n}</b><small>{marked ? <Icon name={state === 'right' ? 'check' : 'close'} size={16} /> : c.pick ? `${c.pick}번` : '비움'}</small>{!marked && c.flag && <Icon name="flag" size={16} filled />}</button></li>;
     })}</ol> : <p className="wc-muted">없어요.</p>}</section>;
@@ -141,23 +159,29 @@ const SCORES = [{ name: '재무 회계', now: 72, was: 64 }, { name: '원가 회
 
 /** 까닭과 다음 할 일을 함께 준다. 과목마다 과락 선을 막대 위에 긋는다. */
 export function ScoreReport({ thumb = false }: P = {}) {
+  const demo = useDemoState();
+  const pass = demo.is('pass');
+  const scores = pass ? SCORES.map((s) => (s.now < 40 ? { ...s, now: 48 } : s)) : SCORES;
   const [past, setPast] = useState(false);
   const [say, setSay] = useState('');
   const id = useId();
   return (
-    <div className="wc ai">
-      <header className="st-result" data-state="fail"><small>{EXAM} 모의고사 3회</small><h3>기준에 못 미쳤어요</h3><p>평균은 넘었지만 원가 회계가 40점보다 낮아요.</p></header>
-      <dl className="st-inout"><div><dt>평균</dt><dd>62점</dd><dd className="wc-muted">기준 60점</dd></div><div><dt>걸린 시간</dt><dd>52분</dd><dd className="wc-muted">60분 가운데</dd></div></dl>
-      <section aria-labelledby={`${id}s`}><div className="ai-head"><h4 id={`${id}s`}>과목 점수</h4><button className="wc-btn is-outline" aria-pressed={past} onClick={() => setPast(!past)}>2회와 견주기</button></div>
-        <ul className="st-scores">{SCORES.map((s) => { const low = s.now < 40; const d = s.now - s.was; return (
-          <li key={s.name} data-low={low || undefined}><div className="ai-head"><b>{s.name}</b><strong>{s.now}점</strong></div>
-            <div className="st-line" aria-hidden="true"><i style={{ width: `${s.now}%` }} /><span style={{ left: '40%' }} /></div>
-            <small>{low ? <b className="st-late">과락 40점보다 5점 낮음</b> : '과락 40점 넘음'}{past && ` · 2회보다 ${Math.abs(d)}점 ${d > 0 ? '올랐어요' : '내렸어요'}`}</small></li>
-        ); })}</ul></section>
-      <section className="ai-box"><h4>다음에 할 일</h4><p>원가 회계의 “원가 나누기”에서 6문제 가운데 5문제를 틀렸어요.</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay('예시라서 단원을 열지 않았어요.')}>원가 나누기 공부하기</button><button className="wc-btn is-outline" onClick={() => setSay('예시라서 오답 노트를 열지 않았어요.')}>틀린 문제 보기</button></div></section>
-      {!thumb && <p className="wc-muted">모의고사 점수가 실제 합격을 뜻하지는 않아요.</p>}
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{}} more={{ pass: '붙음', ungraded: '채점하는 중', first: '첫 시험' }}>
+      <div className="wc ai">
+        {demo.is('ungraded') ? <><header className="st-result"><small>{EXAM} 모의고사 3회</small><h3>채점하고 있어요</h3><p>쓰는 문제가 있어 사람이 봐요. 12월 26일까지 알려 드려요.</p></header><dl className="ai-facts"><dt>답한 문제</dt><dd>40문제 가운데 38문제</dd><dt>걸린 시간</dt><dd>52분</dd></dl></> : <>
+        <header className="st-result" data-state={pass ? 'pass' : 'fail'}><small>{EXAM} 모의고사 {demo.is('first') ? '1회 · 처음 본 시험' : '3회'}</small><h3>{pass ? '기준을 넘었어요' : '기준에 못 미쳤어요'}</h3><p>{pass ? '평균과 모든 과목이 기준을 넘었어요.' : '평균은 넘었지만 원가 회계가 40점보다 낮아요.'}</p></header>
+        <dl className="st-inout"><div><dt>평균</dt><dd>{pass ? 66 : 62}점</dd><dd className="wc-muted">기준 60점</dd></div><div><dt>걸린 시간</dt><dd>52분</dd><dd className="wc-muted">60분 가운데</dd></div></dl>
+        <section aria-labelledby={`${id}s`}><div className="ai-head"><h4 id={`${id}s`}>과목 점수</h4>{!demo.is('first') && <button className="wc-btn is-outline" aria-pressed={past} onClick={() => setPast(!past)}>2회와 견주기</button>}</div>
+          <ul className="st-scores">{scores.map((s) => { const low = s.now < 40; const d = s.now - s.was; return (
+            <li key={s.name} data-low={low || undefined}><div className="ai-head"><b>{s.name}</b><strong>{s.now}점</strong></div>
+              <div className="st-line" aria-hidden="true"><i style={{ width: `${s.now}%` }} /><span style={{ left: '40%' }} /></div>
+              <small>{low ? <b className="st-late">과락 40점보다 5점 낮음</b> : '과락 40점 넘음'}{past && !demo.is('first') && ` · 2회보다 ${Math.abs(d)}점 ${d > 0 ? '올랐어요' : '내렸어요'}`}</small></li>
+          ); })}</ul></section>
+        <section className="ai-box"><h4>다음에 할 일</h4><p>원가 회계의 “원가 나누기”에서 6문제 가운데 5문제를 틀렸어요.</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay('예시라서 단원을 열지 않았어요.')}>원가 나누기 공부하기</button><button className="wc-btn is-outline" onClick={() => setSay('예시라서 오답 노트를 열지 않았어요.')}>틀린 문제 보기</button></div></section>
+        {!thumb && <p className="wc-muted">모의고사 점수가 실제 합격을 뜻하지는 않아요.</p>}</>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 
@@ -252,6 +276,8 @@ export function StudyPlan({ thumb = false }: P = {}) {
   const [date, setDate] = useState('2027-01-23');
   const [rest, setRest] = useState([0]);
   const [late, setLate] = useState(true);
+  /** 다시 나누기를 고른 뒤에만 새 몫을 쓴다. */
+  const [split, setSplit] = useState(false);
   const [done, setDone] = useState<number[]>([]);
   const [say, setSay] = useState('');
   const id = useId();
@@ -260,14 +286,15 @@ export function StudyPlan({ thumb = false }: P = {}) {
   const days = Array.from({ length: total }, (_, i) => new Date(today + i * 86400000).getUTCDay()).filter((d) => !rest.includes(d)).length;
   const per = Math.ceil(480 / days);
   const old = Math.ceil(444 / days);
+  const now = split ? per : old;
   return (
     <div className="wc ai">
       <AiHead title={`시험까지 ${total}일`} sub={`${EXAM} · ${DATES[date]}`} />
-      {late && <section className="ai-box" aria-label="밀린 공부"><b>이틀 몫 36쪽이 남았어요</b><p>다시 나누면 하루 {old}쪽이 <b>{per}쪽</b>이 돼요. 끝낸 것은 그대로예요.</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => { setLate(false); setSay(`다시 짰어요. 이제 하루 ${per}쪽이에요.`); }}>다시 나누기</button><button className="wc-btn is-outline" onClick={() => { setLate(false); setSay('그대로 두었어요. 밀린 36쪽은 목록 끝에 있어요.'); }}>그대로 두기</button></div></section>}
+      {late && <section className="ai-box" aria-label="밀린 공부"><b>이틀 몫 36쪽이 남았어요</b><p>다시 나누면 하루 {old}쪽이 <b>{per}쪽</b>이 돼요. 끝낸 것은 그대로예요.</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => { setLate(false); setSplit(true); setSay(`다시 짰어요. 이제 하루 ${per}쪽이에요.`); }}>다시 나누기</button><button className="wc-btn is-outline" onClick={() => { setLate(false); setSay('그대로 두었어요. 밀린 36쪽은 목록 끝에 있어요.'); }}>그대로 두기</button></div></section>}
       <section aria-labelledby={`${id}t`}><h4 id={`${id}t`}>오늘, 12월 23일 수요일</h4><ul className="ai-list">{TASKS.map((t) => <li key={t.id}><label className="st-task"><input type="checkbox" checked={done.includes(t.id)} onChange={(e) => { const next = e.target.checked ? [...done, t.id] : done.filter((d) => d !== t.id); setDone(next); setSay(next.length === TASKS.length ? '오늘 할 일을 다 했어요.' : ''); }} /><span><b>{t.name}</b><small>{t.len}</small></span></label></li>)}</ul></section>
       <div className="ai-field"><label htmlFor={`${id}d`}>시험 날짜</label><select id={`${id}d`} className="ws-select" value={date} onChange={(e) => setDate(e.target.value)}>{Object.entries(DATES).map(([v, n]) => <option key={v} value={v}>2027년 {n}</option>)}</select></div>
       <fieldset className="sv-ways st-week"><legend>쉬는 요일</legend>{WEEK.map((w, i) => <button key={w} type="button" className="ai-chip st-dow" aria-label={`${w}요일 쉬기`} aria-pressed={rest.includes(i)} onClick={() => setRest(rest.includes(i) ? rest.filter((r) => r !== i) : rest.length < 6 ? [...rest, i] : rest)}>{w}</button>)}</fieldset>
-      <p className="st-total" role="status"><span>공부하는 날 {days}일 · 남은 480쪽</span><strong>하루 {per}쪽</strong><small>약 {Math.round(per * 2.2 / 5) * 5}분</small></p>
+      <p className="st-total" role="status"><span>공부하는 날 {days}일 · {split ? '남은 480쪽' : '남은 444쪽, 밀린 36쪽은 따로'}</span><strong>하루 {now}쪽</strong><small>약 {Math.round(now * 2.2 / 5) * 5}분</small></p>
       <Say thumb={thumb}>{say}</Say>
     </div>
   );
@@ -279,22 +306,27 @@ const STAGES = [['접수', '12월 14일 월요일~12월 26일 토요일 오후 6
 
 /** 지금 할 일을 맨 앞에 쓴다. 나오지 않은 날짜는 지어내지 않는다. */
 export function ExamSchedule({ thumb = false }: P = {}) {
+  const demo = useDemoState(() => { setApplied(false); setSay(''); });
   const [bell, setBell] = useState(false);
   const [applied, setApplied] = useState(false);
   const [say, setSay] = useState('');
   const id = useId();
-  const now = applied ? 1 : 0;
+  const now = demo.is('day') ? 1 : demo.is('waiting', 'announced') ? 2 : applied ? 1 : 0;
+  const head = demo.is('before') ? '접수가 6일 뒤에 시작돼요' : demo.is('day') ? '오늘 오전 10시에 시험을 봐요' : demo.is('waiting') ? '발표를 기다려요' : demo.is('announced') ? '합격 발표가 났어요' : applied ? '시험이 31일 남았어요' : '접수가 3일 뒤에 끝나요';
+  const link = demo.is('before') ? '보기' : demo.is('day') ? '시험장 확인하기' : demo.is('waiting') ? '발표 날짜 보기' : demo.is('announced') ? '결과 보기' : applied ? '확인하기' : '접수하기';
   return (
-    <div className="wc ai">
-      <article className="ai-answer" aria-labelledby={`${id}t`}>
-        <div className="ai-head"><div><small>{EXAM} · 2027년 1회</small><h3 id={`${id}t`}>{applied ? '시험이 31일 남았어요' : '접수가 3일 뒤에 끝나요'}</h3></div><button className="wc-btn is-outline" aria-pressed={bell} aria-label={`${EXAM} 1회 알림`} onClick={() => { setBell(!bell); setSay(bell ? '알림을 껐어요.' : '마감 하루 전과 시험 사흘 전에 알려 드려요.'); }}><Icon name="notifications" size={18} filled={bell} />알림{bell && ' 켜짐'}</button></div>
-        <ol className="ai-steps">{STAGES.map(([n, d], i) => <li key={n} data-state={i < now ? 'done' : i === now ? 'now' : undefined} aria-current={i === now ? 'step' : undefined}><i aria-hidden="true">{i < now ? <Icon name="check" size={16} /> : i + 1}</i><div><b>{n}</b><small>{i < now ? '접수했다고 표시했어요' : d}</small></div></li>)}</ol>
-        <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay('예시라서 공식 사이트를 열지 않았어요.')}>공식 사이트에서 {applied ? '확인하기' : '접수하기'}<Icon name="open_in_new" size={18} /></button><button className="wc-btn is-outline" aria-pressed={applied} onClick={() => setApplied(!applied)}>{applied ? '접수 표시 지우기' : '이미 접수했어요'}</button></div>
-      </article>
-      <article className="ai-answer" aria-labelledby={`${id}n`}><h4 id={`${id}n`} className="st-name">2027년 2회</h4><p className="wc-muted">날짜가 아직 안 나왔어요. 나오면 알려 드릴게요.</p></article>
-      <p className="wc-muted">12월 20일에 공식 안내를 보고 적었어요. 바뀔 수 있으니 접수하기 전에 다시 확인해 주세요.</p>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{}} more={{ before: '접수 전', day: '시험 날', waiting: '발표 기다림', announced: '발표 남' }}>
+      <div className="wc ai">
+        <article className="ai-answer" aria-labelledby={`${id}t`}>
+          <div className="ai-head"><div><small>{EXAM} · 2027년 1회</small><h3 id={`${id}t`}>{head}</h3></div><button className="wc-btn is-outline" aria-pressed={bell} aria-label={`${EXAM} 1회 알림`} onClick={() => { setBell(!bell); setSay(bell ? '알림을 껐어요.' : '마감 하루 전과 시험 사흘 전에 알려 드려요.'); }}><Icon name="notifications" size={18} filled={bell} />알림{bell && ' 켜짐'}</button></div>
+          <ol className="ai-steps">{STAGES.map(([n, d], i) => <li key={n} data-state={i < now ? 'done' : i === now ? 'now' : undefined} aria-current={i === now ? 'step' : undefined}><i aria-hidden="true">{i < now ? <Icon name="check" size={16} /> : i + 1}</i><div><b>{n}</b><small>{i < now ? (i ? '시험을 봤어요' : '접수했다고 표시했어요') : d}</small></div></li>)}</ol>
+          <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay('예시라서 공식 사이트를 열지 않았어요.')}>공식 사이트에서 {link}<Icon name="open_in_new" size={18} /></button>{demo.is('normal') && <button className="wc-btn is-outline" aria-pressed={applied} onClick={() => setApplied(!applied)}>{applied ? '접수 표시 지우기' : '이미 접수했어요'}</button>}</div>
+        </article>
+        <article className="ai-answer" aria-labelledby={`${id}n`}><h4 id={`${id}n`} className="st-name">2027년 2회</h4><p className="wc-muted">날짜가 아직 안 나왔어요. 나오면 알려 드릴게요.</p></article>
+        <p className="wc-muted">12월 20일에 공식 안내를 보고 적었어요. 바뀔 수 있으니 접수하기 전에 다시 확인해 주세요.</p>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 

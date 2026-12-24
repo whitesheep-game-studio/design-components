@@ -3,7 +3,7 @@ import { Icon } from '../Icon';
 import { AiHead } from './Ai';
 import { josa } from './josa';
 import { Say, won } from './Place';
-import { LoadError, Loading, States, useDemoState } from './States';
+import { LoadError, Loading, Notice, States, useDemoState } from './States';
 import './common.css';
 import './study.css';
 
@@ -110,6 +110,7 @@ const LIMIT = 1000000;
 
 /** 이름을 확인한 뒤에만 다음으로 간다. 결과를 모르면 다시 보내기를 권하지 않는다. */
 export function MoneyTransfer({ thumb = false }: P = {}) {
+  const demo = useDemoState((s) => { if (s === 'failed' || s === 'unknown') { setTo('110-2045-7788'); setName('김하늘'); setSum('120000'); setBad({}); setSay(''); setStep('check'); } });
   const [step, setStep] = useState<'edit' | 'check' | 'run' | 'done'>('edit');
   const [to, setTo] = useState('110-2045-7788');
   const [name, setName] = useState('김하늘');
@@ -135,8 +136,17 @@ export function MoneyTransfer({ thumb = false }: P = {}) {
   };
   if (step !== 'edit') {
     const done = step === 'done';
+    const odd = demo.is('failed', 'unknown');
+    const facts = <dl className="ai-facts st-check"><dt>받는 계좌</dt><dd>별빛은행 {to}</dd><dt>금액</dt><dd>{won(n)} ({spoken(n)})</dd></dl>;
     return (
-      <div className="wc ai">
+      <States demo={demo} thumb={thumb} show={{ failed: null }} more={{ unknown: '결과를 모름' }}>
+      {odd ? <div className="wc ai">
+        <h3 ref={title} tabIndex={-1}>{demo.is('failed') ? '돈을 보내지 못했어요' : '보냈는지 아직 몰라요'}</h3>
+        {demo.is('failed') ? <Notice title="별빛은행이 점검하고 있어요" text="돈은 빠져나가지 않았어요. 오전 0시 30분이 지나면 다시 보낼 수 있어요." /> : <Notice kind="info" title="다시 보내지 마세요" text="은행의 답을 받지 못했어요. 두 번 보내지 않게 거래 내역에서 먼저 확인해 주세요. 결과가 나오면 알려 드려요." />}
+        {facts}
+        <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay('예시라서 거래 내역을 열지 않았어요.')}>거래 내역 보기</button>{demo.is('failed') && <button className="wc-btn is-outline" onClick={() => { demo.back(); move('edit'); }}>고치기</button>}</div>
+        <Say thumb={thumb}>{say}</Say>
+      </div> : <div className="wc ai">
         <h3 ref={title} tabIndex={-1}>{done ? `김하늘 님에게 ${won(n)} 보냈어요` : `김하늘 님에게 ${won(n)} 보낼까요?`}</h3>
         <dl className="ai-facts st-check"><dt>받는 계좌</dt><dd>별빛은행 {to}</dd><dt>금액</dt><dd>{won(n)} ({spoken(n)})</dd><dt>수수료</dt><dd>없어요</dd><dt>보내는 계좌</dt><dd>생활비 통장 ···· 9087</dd><dt>받는 분께 보일 말</dt><dd>{memo || '박바다'}</dd>{done && <><dt>남은 돈</dt><dd>{won(1284500 - n)}</dd></>}</dl>
         {!done && <p className="ai-warn"><Icon name="info" size={18} />처음 보내는 계좌예요. 전화로 돈을 보내 달라고 했다면 먼저 멈추고 확인해 주세요.</p>}
@@ -144,20 +154,23 @@ export function MoneyTransfer({ thumb = false }: P = {}) {
           ? <button className="wc-btn is-outline" onClick={() => { setSum(''); setMemo(''); move('edit'); }}>다른 곳에 보내기</button>
           : <div className="sv-same"><button className="wc-btn is-outline" aria-disabled={step === 'run' || undefined} onClick={() => step === 'check' && move('edit')}>고치기</button><button className="wc-btn is-filled" aria-disabled={step === 'run' || undefined} onClick={() => { if (step === 'run') return; setStep('run'); setSay('보내고 있어요. 창을 닫지 않아도 돼요.'); setTimeout(() => { setSay(''); move('done'); }, 900); }}>{won(n)} 보내기</button></div>}
         <Say thumb={thumb}>{say || (done ? '예시라서 실제로 보내지는 않았어요.' : '')}</Say>
-      </div>
+      </div>}
+      </States>
     );
   }
   return (
-    <div className="wc ai">
-      <h3 ref={title} tabIndex={-1}>돈 보내기</h3>
-      <p className="wc-muted">생활비 통장 ···· 9087 · 쓸 수 있는 돈 {won(LEFT)}</p>
-      <div className="ai-field"><label htmlFor={`${id}to`}>받는 계좌 (별빛은행)</label><div className="ai-line-form"><input id={`${id}to`} className="wc-input" inputMode="numeric" value={to} aria-invalid={!!bad.to || undefined} aria-describedby={`${id}toe`} onChange={(e) => { setTo(e.target.value); setName(''); }} /><button className="wc-btn is-outline" onClick={look}>이름 확인</button></div><span id={`${id}toe`} className={bad.to ? 'wc-error' : 'st-who'}>{bad.to ?? (name ? <><Icon name="check" size={18} />받는 분 {name}</> : '이름을 확인해 주세요.')}</span></div>
-      <div className="ai-field"><label htmlFor={`${id}sum`}>금액</label><input id={`${id}sum`} className="wc-input st-big" inputMode="numeric" value={n ? n.toLocaleString('ko-KR') : ''} placeholder="0" aria-invalid={!!bad.sum || undefined} aria-describedby={`${id}sume`} onChange={(e) => { setSum(e.target.value.replace(/\D/g, '').slice(0, 9)); setBad((b) => ({ ...b, sum: undefined })); }} /><span id={`${id}sume`} className={bad.sum ? 'wc-error' : 'wc-muted'}>{bad.sum ?? spoken(n)}</span>
-        <div className="ai-ways">{[10000, 50000, 100000].map((a) => <button key={a} className="ai-chip" onClick={() => { setSum(String(n + a)); setBad((b) => ({ ...b, sum: undefined })); }}>+{a / 10000}만 원</button>)}</div></div>
-      <div className="ai-field"><label htmlFor={`${id}m`}>받는 분께 보일 말 (비우면 내 이름)</label><input id={`${id}m`} className="wc-input" maxLength={10} value={memo} onChange={(e) => setMemo(e.target.value)} /></div>
-      <button className="wc-btn is-filled is-wide" onClick={next}>보낼 내용 확인</button>
-      <Say thumb={thumb}>{say}</Say>
-    </div>
+    <States demo={demo} thumb={thumb} show={{ failed: null }} more={{ unknown: '결과를 모름' }}>
+      <div className="wc ai">
+        <h3 ref={title} tabIndex={-1}>돈 보내기</h3>
+        <p className="wc-muted">생활비 통장 ···· 9087 · 쓸 수 있는 돈 {won(LEFT)}</p>
+        <div className="ai-field"><label htmlFor={`${id}to`}>받는 계좌 (별빛은행)</label><div className="ai-line-form"><input id={`${id}to`} className="wc-input" inputMode="numeric" value={to} aria-invalid={!!bad.to || undefined} aria-describedby={`${id}toe`} onChange={(e) => { setTo(e.target.value); setName(''); }} /><button className="wc-btn is-outline" onClick={look}>이름 확인</button></div><span id={`${id}toe`} className={bad.to ? 'wc-error' : 'st-who'}>{bad.to ?? (name ? <><Icon name="check" size={18} />받는 분 {name}</> : '이름을 확인해 주세요.')}</span></div>
+        <div className="ai-field"><label htmlFor={`${id}sum`}>금액</label><input id={`${id}sum`} className="wc-input st-big" inputMode="numeric" value={n ? n.toLocaleString('ko-KR') : ''} placeholder="0" aria-invalid={!!bad.sum || undefined} aria-describedby={`${id}sume`} onChange={(e) => { setSum(e.target.value.replace(/\D/g, '').slice(0, 9)); setBad((b) => ({ ...b, sum: undefined })); }} /><span id={`${id}sume`} className={bad.sum ? 'wc-error' : 'wc-muted'}>{bad.sum ?? spoken(n)}</span>
+          <div className="ai-ways">{[10000, 50000, 100000].map((a) => <button key={a} className="ai-chip" onClick={() => { setSum(String(n + a)); setBad((b) => ({ ...b, sum: undefined })); }}>+{a / 10000}만 원</button>)}</div></div>
+        <div className="ai-field"><label htmlFor={`${id}m`}>받는 분께 보일 말 (비우면 내 이름)</label><input id={`${id}m`} className="wc-input" maxLength={10} value={memo} onChange={(e) => setMemo(e.target.value)} /></div>
+        <button className="wc-btn is-filled is-wide" onClick={next}>보낼 내용 확인</button>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
   );
 }
 
@@ -171,30 +184,35 @@ const REASONS = [
 
 /** 발행한 것은 고치지 않는다. 수정 계산서를 새로 내고 원래 것에 잇는다. */
 export function TaxInvoice({ thumb = false }: P = {}) {
+  const demo = useDemoState(() => { setOpen(false); setDone(''); });
   const [open, setOpen] = useState(false);
   const [why, setWhy] = useState('price');
   const [done, setDone] = useState('');
   const id = useId();
   const pick = REASONS.find((r) => r.id === why)!;
   return (
-    <div className="wc ai">
-      <article className="ai-answer" aria-labelledby={`${id}t`}>
-        <div className="ai-head"><div><h3 id={`${id}t`}>세금계산서</h3><p className="wc-muted">승인 번호 20261222-1000-4821</p></div><span className="ai-mark" data-state="on"><Icon name="check" size={16} />국세청에 전송했어요</span></div>
-        <div className="st-sides">
-          <section aria-labelledby={`${id}a`}><h4 id={`${id}a`}>파는 쪽</h4><b>햇살 문구</b><small>등록번호 000-00-00001</small><small>대표 박바다</small></section>
-          <section aria-labelledby={`${id}b`}><h4 id={`${id}b`}>사는 쪽</h4><b>은하 학원</b><small>등록번호 000-00-00002</small><small>대표 김하늘</small></section>
-        </div>
-        <p className="wc-muted">작성일 2026년 12월 21일 · 전송 12월 22일</p>
-        <table className="st-table"><caption className="wc-visually-hidden">품목</caption><thead><tr><th scope="col">품목</th><th scope="col">수량</th><th scope="col">공급가액</th><th scope="col">세액</th></tr></thead><tbody><tr><th scope="row">공책</th><td>100</td><td>{won(200000)}</td><td>{won(20000)}</td></tr><tr><th scope="row">색연필</th><td>30</td><td>{won(150000)}</td><td>{won(15000)}</td></tr></tbody></table>
-        <dl className="sv-sum"><div><dt>공급가액</dt><dd>{won(350000)}</dd></div><div><dt>세액</dt><dd>{won(35000)}</dd></div><div data-total=""><dt>합계</dt><dd>{won(385000)}</dd></div></dl>
-      </article>
-      {done
-        ? <section className="ai-box" role="status"><b>수정 세금계산서를 냈어요</b><p>까닭: {done}. 원래 계산서 20261222-1000-4821에 이어 두었어요. 전송 결과는 내일 볼 수 있어요.</p></section>
-        : open
-          ? <fieldset className="ai-box st-why"><legend className="wc-visually-hidden">고치는 까닭</legend><b aria-hidden="true">왜 고치나요?</b>{REASONS.map((r) => <label key={r.id}><input type="radio" name={id} checked={why === r.id} onChange={() => setWhy(r.id)} />{r.name}</label>)}<p className="wc-muted" role="status">{pick.how}</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => setDone(pick.name)}>수정 세금계산서 내기</button><button className="wc-btn is-text" onClick={() => setOpen(false)}>그만두기</button></div></fieldset>
-          : <button className="wc-btn is-outline" onClick={() => setOpen(true)}>수정 세금계산서 만들기</button>}
-      {!thumb && <p className="wc-muted">이미 보낸 계산서는 고치거나 지울 수 없어요.</p>}
-    </div>
+    <States demo={demo} thumb={thumb} show={{}} more={{ sending: '보내는 중', rejected: '반려됨', cancelled: '취소됨' }}>
+      <div className="wc ai">
+        <article className="ai-answer" aria-labelledby={`${id}t`}>
+          <div className="ai-head"><div><h3 id={`${id}t`}>세금계산서</h3><p className="wc-muted">승인 번호 20261222-1000-4821</p></div>{demo.is('sending') ? <span className="ai-mark"><Icon name="schedule" size={16} />국세청에 보내는 중</span> : demo.is('rejected') ? <span className="ai-mark" data-state="fail"><Icon name="error" size={16} />국세청이 반려했어요</span> : demo.is('cancelled') ? <span className="ai-mark" data-state="end"><Icon name="block" size={16} />취소했어요</span> : <span className="ai-mark" data-state="on"><Icon name="check" size={16} />국세청에 전송했어요</span>}</div>
+          {demo.is('rejected') && <Notice title="사는 쪽 등록번호가 달라요" text="국세청에 등록된 번호와 맞지 않아요. 번호를 확인하고 다시 내 주세요." action="등록번호 고치고 다시 보내기" onAction={demo.back} />}
+          {demo.is('cancelled') && <Notice kind="info" title="계약을 없던 일로 해서 취소했어요" text="12월 23일에 같은 금액을 빼는 계산서를 내고 이 계산서에 이어 두었어요." />}
+          <div className="st-sides">
+            <section aria-labelledby={`${id}a`}><h4 id={`${id}a`}>파는 쪽</h4><b>햇살 문구</b><small>등록번호 000-00-00001</small><small>대표 박바다</small></section>
+            <section aria-labelledby={`${id}b`}><h4 id={`${id}b`}>사는 쪽</h4><b>은하 학원</b><small>등록번호 000-00-00002</small><small>대표 김하늘</small></section>
+          </div>
+          <p className="wc-muted">작성일 2026년 12월 21일{demo.is('sending') ? ' · 결과는 내일 나와요' : ' · 전송 12월 22일'}</p>
+          <table className="st-table"><caption className="wc-visually-hidden">품목</caption><thead><tr><th scope="col">품목</th><th scope="col">수량</th><th scope="col">공급가액</th><th scope="col">세액</th></tr></thead><tbody><tr><th scope="row">공책</th><td>100</td><td>{won(200000)}</td><td>{won(20000)}</td></tr><tr><th scope="row">색연필</th><td>30</td><td>{won(150000)}</td><td>{won(15000)}</td></tr></tbody></table>
+          <dl className="sv-sum"><div><dt>공급가액</dt><dd>{won(350000)}</dd></div><div><dt>세액</dt><dd>{won(35000)}</dd></div><div data-total=""><dt>합계</dt><dd>{won(385000)}</dd></div></dl>
+        </article>
+        {done
+          ? <section className="ai-box" role="status"><b>수정 세금계산서를 냈어요</b><p>까닭: {done}. 원래 계산서 20261222-1000-4821에 이어 두었어요. 전송 결과는 내일 볼 수 있어요.</p></section>
+          : open
+            ? <fieldset className="ai-box st-why"><legend className="wc-visually-hidden">고치는 까닭</legend><b aria-hidden="true">왜 고치나요?</b>{REASONS.map((r) => <label key={r.id}><input type="radio" name={id} checked={why === r.id} onChange={() => setWhy(r.id)} />{r.name}</label>)}<p className="wc-muted" role="status">{pick.how}</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => setDone(pick.name)}>수정 세금계산서 내기</button><button className="wc-btn is-text" onClick={() => setOpen(false)}>그만두기</button></div></fieldset>
+            : !demo.is('sending', 'rejected', 'cancelled') && <button className="wc-btn is-outline" onClick={() => setOpen(true)}>수정 세금계산서 만들기</button>}
+        {!thumb && <p className="wc-muted">이미 보낸 계산서는 고치거나 지울 수 없어요.</p>}
+      </div>
+    </States>
   );
 }
 
@@ -222,6 +240,8 @@ export function BankReconciliation({ thumb = false }: P = {}) {
   const y = book.find((r) => r.id === b);
   const gap = x && y ? x.sum - y.sum : null;
   const rest = left.length + right.length;
+  /** 두 줄이 다 남았고 금액이 같을 때만 짝으로 권한다. */
+  const hint = left.find((r) => r.id === 'b1' && right.some((q) => q.id === 'k1' && q.sum === r.sum));
   const match = (p: string[], t: string) => { setPairs([...pairs, p]); setA(null); setB(null); setSay(`${t} 맞췄어요. ${rest - 2 > 0 ? `${rest - 2}줄 남았어요.` : '모두 맞았어요.'}`); };
   const list = (name: string, key: string, rows: Row[], on: string | null, set: (v: string | null) => void) => (
     <section aria-labelledby={id + key}><h4 id={id + key}>{name} {rows.length}줄</h4>
@@ -231,7 +251,7 @@ export function BankReconciliation({ thumb = false }: P = {}) {
   return (
     <div className="wc ai">
       <AiHead title="12월 통장 맞추기" sub={shut ? '끝냈어요' : rest ? `맞춘 것 ${pairs.length}쌍 · 남은 줄 ${rest}개` : `맞춘 것 ${pairs.length}쌍 · 차이 0원`} />
-      {!used.includes('b1') && <div className="ai-box sv-picked"><span className="ai-grow"><b>짝으로 보여요: 은하 학원 {won(385000)}</b><small>금액이 같고 날짜가 하루 차이예요.</small></span><button className="wc-btn is-outline" onClick={() => match(['b1', 'k1'], '은하 학원을')}>맞추기</button></div>}
+      {hint && <div className="ai-box sv-picked"><span className="ai-grow"><b>짝으로 보여요: 은하 학원 {won(385000)}</b><small>금액이 같고 날짜가 하루 차이예요.</small></span><button className="wc-btn is-outline" onClick={() => match(['b1', 'k1'], '은하 학원을')}>맞추기</button></div>}
       <div className="st-two">{list('통장', 'a', left, a, setA)}{list('장부', 'b', right, b, setB)}</div>
       {rest > 0 && <div className="st-gap"><p className="ai-grow" role="status">{gap === null ? (x && !y ? '짝이 되는 장부 줄을 골라 주세요.' : y && !x ? '짝이 되는 통장 줄을 골라 주세요.' : '양쪽에서 한 줄씩 골라 주세요.') : gap === 0 ? '차이 0원, 맞출 수 있어요.' : `차이 ${won(Math.abs(gap))}. 장부 금액을 다시 봐 주세요.`}</p>
         {gap !== null && gap !== 0 && <button className="wc-btn is-outline" onClick={() => { setBook(book.map((r) => (r.id === b ? { ...r, sum: x!.sum } : r))); setSay(`장부의 ${josa(y!.what, '을/를')} ${plus(x!.sum)}으로 고쳤어요.`); }}>장부를 {plus(x!.sum)}으로 고치기</button>}
@@ -256,7 +276,7 @@ const BOOKS: [string, [string, string, number, number][]][] = [
 
 /** 합계를 늘 보이고, 맞지 않으면 차액과 볼 곳을 함께 쓴다. */
 export function TrialBalance({ thumb = false }: P = {}) {
-  const demo = useDemoState();
+  const demo = useDemoState((s) => { if (s === 'closed') setFixed(true); });
   const [shut, setShut] = useState<string[]>([]);
   const [thousand, setThousand] = useState(false);
   const [fixed, setFixed] = useState(false);
@@ -267,11 +287,12 @@ export function TrialBalance({ thumb = false }: P = {}) {
   const cell = (n: number) => <td>{n ? f(n) : <span className="wc-visually-hidden">없음</span>}</td>;
   const gap = Math.abs(sum(2) - sum(3));
   return (
-    <States demo={demo} thumb={thumb} show={{
+    <States demo={demo} thumb={thumb} more={{ closed: '마감한 달' }} show={{
         loading: <Loading what="잔액 시산표" shape="table" title="12월 잔액 시산표" />,
       }}>
       <div className="wc ai">
-        <AiHead title="12월 잔액 시산표" sub={`단위 ${thousand ? '천 원, 반올림했어요' : '원'} · 잔액 0인 계정 4개는 숨겼어요`}><button className="wc-btn is-outline" aria-pressed={thousand} onClick={() => setThousand(!thousand)}>천 원으로 보기</button></AiHead>
+        <AiHead title={`${demo.is('closed') ? '11' : '12'}월 잔액 시산표`} sub={`단위 ${thousand ? '천 원, 반올림했어요' : '원'} · 잔액 0인 계정 4개는 숨겼어요`}><button className="wc-btn is-outline" aria-pressed={thousand} onClick={() => setThousand(!thousand)}>천 원으로 보기</button></AiHead>
+        {demo.is('closed') && <Notice kind="info" lock title="11월까지 마감했어요" text="보기만 할 수 있어요. 고치려면 회계 담당자에게 마감을 풀어 달라고 하세요." />}
         <div className={gap ? 'ai-box sv-picked' : 'ai-box'} role="status">{gap
           ? <><span className="ai-grow"><b className="sv-bad"><Icon name="error" size={18} />차변이 {won(gap)} 모자라요</b><small>12월 21일 운반비 전표의 차변이 대변보다 {won(gap)} 적어요.</small></span><button className="wc-btn is-outline" onClick={() => setFixed(true)}>전표 고치기</button></>
           : <b className="st-who"><Icon name="check" size={18} />차변과 대변이 맞아요</b>}</div>

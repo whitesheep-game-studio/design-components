@@ -72,7 +72,8 @@ test('booking drops a time that no longer fits the party', async ({ page }) => {
   await expect(s.getByRole('button', { name: '12월 24일 오후 6시, 2명 예약' })).toBeEnabled();
   await s.getByRole('button', { name: '인원 늘리기' }).click();
   await s.getByRole('button', { name: '인원 늘리기' }).click();
-  await expect(s.getByRole('button', { name: '시간을 골라 주세요' })).toBeDisabled();
+  await expect(s.getByRole('button', { name: '예약하기' })).toBeDisabled();
+  await expect(s.getByText('시간을 고르면 예약할 수 있어요.')).toBeVisible();
   await expect(s.getByRole('status')).toContainText('자리가 모자라 뺐어요');
 });
 

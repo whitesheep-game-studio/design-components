@@ -60,11 +60,11 @@
 
 /* 제작 */
 .cr-tracks { display: grid; gap: 6px; min-width: 560px; }
-.cr-lane { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 8px; }
+.cr-lane { display: grid; grid-template-columns: clamp(132px, 24%, 200px) minmax(0, 1fr); align-items: center; gap: 8px; }
 .cr-lane > span { display: flex; align-items: center; justify-content: space-between; }
 .cr-lane > div { position: relative; height: 52px; border-radius: var(--ws-radius-sm, 8px); background: var(--ws-surface-high); }
 .cr-lane.is-rule > div { height: 22px; background: none; }
-.cr-lane.is-rule small { position: absolute; transform: translateX(-50%); }
+.cr-lane.is-rule small { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 .cr-lane.is-rule small:first-child { transform: none; }
 .cr-lane.is-rule small:last-child { transform: translateX(-100%); }
 .wc .cr-clip { position: absolute; inset-block: 2px; overflow: hidden; padding: 0 8px; border-radius: 6px; background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 14px; text-align: left; text-overflow: ellipsis; white-space: nowrap; touch-action: pan-x; cursor: grab; }

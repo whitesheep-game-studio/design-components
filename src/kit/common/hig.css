@@ -443,7 +443,13 @@
 .hg-editbar button:hover,
 .hg-editbar button:focus-visible {
   background: color-mix(in srgb, var(--ws-on-inverse) 14%, transparent);
-  outline: 0;
+}
+.wc .hg-editbar button:focus-visible {
+  outline: 2px solid var(--ws-on-inverse);
+  outline-offset: -3px;
+}
+.wc .hg-editbar.is-vertical button:focus-visible {
+  outline-color: var(--ws-primary);
 }
 .hg-editbar.is-vertical {
   flex-direction: column;
@@ -646,7 +652,7 @@
   align-items: center;
   gap: 8px;
 }
-.hg-accent-btn {
+.wc .hg-accent-btn {
   min-height: 40px;
   padding: 0 20px;
   border-radius: var(--ws-radius-full);
@@ -933,7 +939,15 @@
   min-height: 1.5em;
   margin: 0;
   font-size: var(--ws-text-caption);
-  opacity: 0.85;
+}
+/* 글자가 바탕 그림에 묻히지 않게 어두운 판을 깐다. */
+.hg-lock-hint:not(:empty) {
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
 }
 .hg-noti-settings {
   min-height: auto;

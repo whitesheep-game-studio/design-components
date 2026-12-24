@@ -93,12 +93,16 @@ function ratio(a: string, b: string) {
 
 /** 토큰 킷: 색 역할·간격·글자 단계·모서리·크기·그림자·움직임. 라이트/다크를 바꿔 본다. */
 export function TokenKit({ thumb = false }: { thumb?: boolean } = {}) {
-  const [dark, setDark] = useState(false);
+  /** 고르기 전에는 바깥 테마를 그대로 따른다. */
+  const [mode, setDark] = useState<boolean | null>(null);
+  const [outer, setOuter] = useState(false);
+  const dark = mode ?? outer;
   const box = useRef<HTMLDivElement>(null);
   const [vals, setVals] = useState<Record<string, string>>({});
   const vars = useMemo(() => COLOR_GROUPS.flatMap(([, list]) => list.flatMap(([, v, on]) => (on ? [v, on] : [v]))).concat('--ws-surface'), []);
   useEffect(() => {
     if (!box.current) return;
+    setOuter(box.current.parentElement?.closest<HTMLElement>('[data-theme]')?.dataset.theme === 'dark');
     const cs = getComputedStyle(box.current);
     const next = Object.fromEntries(vars.map((v) => [v, cs.getPropertyValue(v).trim()]));
     // 바깥에서 테마가 바뀌면 의존값 없이 색만 달라지므로 그릴 때마다 견준다.
@@ -106,7 +110,7 @@ export function TokenKit({ thumb = false }: { thumb?: boolean } = {}) {
   });
   const groups = thumb ? COLOR_GROUPS.slice(0, 3) : COLOR_GROUPS;
   return (
-    <div ref={box} className={'ws wc-tk' + (thumb ? ' thumb' : '')} data-theme={dark ? 'dark' : undefined}>
+    <div ref={box} className={(mode === null ? '' : 'ws ') + 'wc-tk' + (thumb ? ' thumb' : '')} data-theme={mode === null ? undefined : dark ? 'dark' : 'light'}>
       <div className="wc-tk-head">
         <b>토큰 킷</b>
         <div className="wc-tk-mode" role="group" aria-label="화면 모드">
@@ -276,7 +280,7 @@ export function IconSet({ thumb = false }: { thumb?: boolean } = {}) {
     setCopied(n);
   };
   return (
-    <div className={'ws wc-ic' + (thumb ? ' thumb' : '')}>
+    <div className={'wc-ic' + (thumb ? ' thumb' : '')}>
       <div className="wc-ic-bar">
         <label className="wc-ic-search">
           <Icon name="search" size={20} />

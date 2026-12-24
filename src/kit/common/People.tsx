@@ -23,7 +23,7 @@ export const Mark = ({ state, icon, children }: { state?: 'ok' | 'warn' | 'bad';
 
 /** 지금 할 수 있는 일 하나만 크게 둔다. 잘못 찍으면 되돌린다. */
 export function ClockIn({ thumb = false }: P = {}) {
-  const demo = useDemoState();
+  const demo = useDemoState((s) => { if (s === 'failed') { setState('before'); setLog([]); setKept(0); setSay(''); } });
   const [state, setState] = useState<'before' | 'work' | 'rest' | 'done'>('before');
   const [log, setLog] = useState<string[][]>([]);
   const [fix, setFix] = useState<'ask' | 'sent' | ''>('ask');
@@ -85,8 +85,9 @@ export function LeaveRequest({ thumb = false }: P = {}) {
   const done = (
     <div className="wc ai">
       {demo.is('approved') ? <section className="ai-box"><Mark state="ok" icon="check">승인됐어요</Mark><h3 ref={title} tabIndex={-1}>12월 28일~29일에 쉬어요</h3><p>이서윤 님이 오늘 오전 10시에 승인했어요. 연차는 {k.left - use}일 남아요.</p><button className="wc-btn is-outline" onClick={drop}>휴가 취소하기</button></section>
-      : demo.is('changed') ? <section className="ai-box"><Mark state="warn" icon="schedule">다른 날을 권했어요</Mark><h3 ref={title} tabIndex={-1}>30일~31일은 어때요?</h3><p>이서윤 님: 28일에는 2명이 이미 쉬어서 자리가 비어요.<small>처음 신청한 날: 12월 28일~29일</small></p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => { setFrom('30'); setTo('31'); demo.back(); setTimeout(() => title.current?.focus()); }}>30일~31일로 바꾸기</button><button className="wc-btn is-outline" onClick={() => { demo.back(); setTimeout(() => title.current?.focus()); }}>처음 날짜로 다시 신청하기</button></div></section>
+      : demo.is('changed') ? <section className="ai-box"><Mark state="warn" icon="schedule">다른 날을 권했어요</Mark><h3 ref={title} tabIndex={-1}>30일~31일은 어때요?</h3><p>이서윤 님: 28일에는 2명이 이미 쉬어서 자리가 비어요.<small>처음 신청한 날: 12월 28일~29일</small></p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => { demo.back(); setSent(true); setFrom('30'); setTo('31'); setSay('12월 30일~31일로 바꿔 신청했어요.'); setTimeout(() => title.current?.focus()); }}>30일~31일로 바꾸기</button><button className="wc-btn is-outline" onClick={() => { demo.back(); setSent(true); setSay('12월 28일~29일로 다시 신청했어요.'); setTimeout(() => title.current?.focus()); }}>처음 날짜로 다시 신청하기</button></div></section>
       : <section className="ai-box"><h3 ref={title} tabIndex={-1}>{k.name} {use}일을 신청했어요</h3><p>12월 {from}일{from !== to && `~${to}일`}{half && from === to && ' 오전'} · 이서윤 님이 승인하면 알려 드려요.</p><button className="wc-btn is-outline" onClick={drop}>신청 거두기</button></section>}
+      <Say thumb={thumb}>{say}</Say>
     </div>
   );
   const day = (label: string, key: string, v: string, set: (v: string) => void) => <div className="ai-field"><label htmlFor={id + key}>{label}</label><select id={id + key} className="ws-select" value={v} aria-invalid={!!wrong || undefined} aria-describedby={`${id}w`} onChange={(e) => { set(e.target.value); setHalf(false); }}>{DAYS.filter((d) => !d[2]).map(([d, w]) => <option key={d} value={d}>12월 {d}일 {w}요일</option>)}</select></div>;

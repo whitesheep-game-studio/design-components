@@ -194,7 +194,7 @@ const engine = new Engine(GODOT_CONFIG);
 			});
 		} else {
 			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			const missingMsg = '이 브라우저에서는 위젯 갤러리를 그릴 수 없어요.\nWebGL2가 필요해요. 브라우저 설정에서 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.\nThis browser cannot draw the gallery. Turn on hardware acceleration or use another browser.\n\n';
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {

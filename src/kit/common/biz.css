@@ -244,4 +244,5 @@
 .bz-type:focus-within { border-bottom: 2px solid var(--ws-primary); }
 .ws .bz-palette .ws-opt.ws-opt { min-height: 48px; }
 .bz-palette li span { flex: 1; }
+.wc.bz .ws-opt.is-active small { color: inherit; }
 .bz-palette > p { padding: 6px 12px; } .bz-ask { display: grid; gap: 8px; padding: 12px; }

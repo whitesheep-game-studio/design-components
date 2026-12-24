@@ -13,8 +13,8 @@
 .lf-frame { display: grid; place-items: center; aspect-ratio: 16 / 9; min-height: 260px; max-height: 420px; width: 100%; padding-bottom: 130px; }
 .lf-cc { position: absolute; bottom: 108px; left: 50%; max-width: 90%; padding: 4px 12px; transform: translateX(-50%); border-radius: 6px; background: var(--ws-inverse); box-shadow: 0 0 0 1px var(--ws-on-inverse); text-align: center; }
 .lf-ctl { position: absolute; inset: auto 0 0; padding: 4px 8px; background: var(--ws-inverse); transition: opacity 200ms; }
-.lf-video[data-hide] .lf-ctl { opacity: 0; }
-.lf-video[data-hide] .lf-cc { bottom: 16px; }
+.lf-video[data-hide]:not(:has(:focus-visible)) .lf-ctl { opacity: 0; }
+.lf-video[data-hide]:not(:has(:focus-visible)) .lf-cc { bottom: 16px; }
 .wm .lf-ctl input { height: 48px; }
 .lf-ctl input { display: block; width: calc(100% - 16px); height: 24px; margin: 0 8px; accent-color: var(--ws-inverse-primary); }
 .lf-ctl > div { display: flex; align-items: center; }

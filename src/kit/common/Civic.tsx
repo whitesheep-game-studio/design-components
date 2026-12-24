@@ -339,10 +339,13 @@ export function DisasterAlert({ thumb = false, warn = WARN, shelters = SHELTERS,
   const lang = talk === 'en' ? 'en' : 'ko';
   const near = shelters[lang].find((x) => x.open) ?? shelters[lang][0];
   const off = demo.is('offline');
-  useWhenOnline(demo, () => { if (safe) { setSay(w.said.again); onSafe?.(); } });
+  /** 끊긴 동안 눌러서 아직 보내지 못했는지. 이미 보낸 것은 이어져도 다시 보내지 않는다. */
+  const [kept, setKept] = useState(false);
+  useWhenOnline(demo, () => { if (kept) { setKept(false); setSay(w.said.again); onSafe?.(); } });
   const tell = () => {
     setSafe(!safe);
-    setSay(safe ? (off ? w.said.stop : w.said.back) : off ? w.said.wait : w.said.sent);
+    setKept(off && !safe);
+    setSay(safe ? (kept ? w.said.stop : w.said.back) : off ? w.said.wait : w.said.sent);
     if (!safe && !off) onSafe?.();
   };
   return (
@@ -355,7 +358,7 @@ export function DisasterAlert({ thumb = false, warn = WARN, shelters = SHELTERS,
           <div role="alert"><p className="ci-danger-top"><Icon name="warning" size={32} /><span>{w.level}</span></p><h3>{w.title}</h3><p className="ci-now">{w.now}</p></div>
           <ul className="tw-rules">{w.todo.map((t) => <li key={t}>{t}</li>)}</ul>
           <p>{w.place}<small>{w.foot}</small></p>
-          {!thumb && <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay((off ? w.said.stale : w.said.road).replace('{}', near.name))}><Icon name="directions_walk" size={18} />{w.route}</button><button className="wc-btn is-outline" aria-pressed={safe} onClick={tell}>{safe && <Icon name={off ? 'schedule' : 'check'} size={18} />}{w.ok}</button></div>}
+          {!thumb && <div className="wc-row"><button className="wc-btn is-filled" onClick={() => setSay((off ? w.said.stale : w.said.road).replace('{}', near.name))}><Icon name="directions_walk" size={18} />{w.route}</button><button className="wc-btn is-outline" aria-pressed={safe} onClick={tell}>{safe && <Icon name={kept ? 'schedule' : 'check'} size={18} />}{w.ok}</button></div>}
         </section>}
         {!over && <section lang={lang}><h4>{lang === 'en' ? 'Shelters near you' : '가까운 대피소'}</h4><ul className="ai-list">{shelters[lang].slice(0, thumb ? 1 : 2).map((s) => <li key={s.name}><Icon name={s.open ? 'house' : 'block'} size={22} /><span className="ai-grow"><b>{s.name}</b><small>{s.far} · {s.note}</small></span></li>)}</ul></section>}
         {!thumb && <button className="wc-btn is-text" onClick={() => { setOver(!over); setSay(''); }}>{over ? '다시 위험하다고 치기 (예시)' : '끝났다고 치기 (예시)'}</button>}

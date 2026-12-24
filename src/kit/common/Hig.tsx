@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon } from '../Icon';
 import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
 import './common.css';
 import './hig.css';
 import { josa } from './josa';
-import { useOverlay } from '../a11y';
+import { rovingKeyDown, typeAhead, useOverlay } from '../a11y';
 
 /*
  * WSDS 0.3.2 명세(Popover, Chart, Gauge, Share sheet, Edit menu, Menu bar, Image view, Color picker, Widget, Notification)의 공통 예제.
@@ -300,15 +301,34 @@ export function EditMenu({ thumb = false, vertical = false, touch = false, mac =
     show(msg);
   };
   const items: [string, string][] = [['복사', `복사했어요: ${word}`], ['찾아보기', `"${word}" 뜻을 열었어요`], ['번역', '번역을 열었어요'], ['단어장에 추가', `단어장에 넣었어요: ${word}`]];
+  const root = useRef<HTMLDivElement>(null);
+  const words = () => [...(root.current?.querySelectorAll<HTMLButtonElement>('.hg-word') ?? [])];
+  /** ↓ 로 메뉴에 들어가고, Esc 는 고른 낱말로 돌아간다. 복사 단축키는 메뉴 없이도 듣는다. */
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const inside = (e.target as HTMLElement).closest('[role="menu"]');
+    const at = words().indexOf(e.target as HTMLButtonElement);
+    const i = sel ?? (at < 0 ? null : at);
+    if (e.key === 'Escape' && sel !== null) { words()[sel]?.focus(); setSel(null); }
+    else if ((mac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'c' && i !== null) {
+      e.preventDefault();
+      navigator.clipboard?.writeText(SENTENCE[i]).catch(() => {});
+      words()[i]?.focus();
+      run(`복사했어요: ${SENTENCE[i]}`);
+    } else if (!inside && at >= 0 && (e.key === 'ArrowDown' || e.key === 'ContextMenu')) {
+      e.preventDefault();
+      flushSync(() => setSel(at));
+      root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    } else if (inside && !typeAhead(e, '[role="menuitem"]')) rovingKeyDown(e, { selector: '[role="menuitem"]', orientation: 'both' });
+  };
   return (
-    <div className="wc hg-edit-sample" onKeyDown={(e) => e.key === 'Escape' && setSel(null)}>
-      <p className="wc-muted">{vertical ? '단어에서 오른쪽 클릭하거나 선택 후 메뉴 키를 누르세요.' : '단어를 길게 눌러 선택하세요(예제는 탭).'}</p>
+    <div ref={root} className="wc hg-edit-sample" onKeyDown={onKey}>
+      <p className="wc-muted">{vertical ? mac ? '단어에서 Control을 누른 채 클릭하거나 두 손가락으로 클릭하세요.' : '단어에서 오른쪽 클릭하거나 선택 후 메뉴 키를 누르세요.' : '단어를 길게 눌러 선택하세요(예제는 탭).'}</p>
       <div className="wc-card hg-sentence" lang="ja">
         {SENTENCE.map((w, i) => (
           <span key={i} className="hg-word-wrap">
             {sel === i && (
               <span className={`hg-editbar${vertical ? ' is-vertical' : ''}`} role="menu" aria-label="편집">
-                {items.map(([label, msg]) => <button key={label} role="menuitem" onClick={() => run(msg)}>{label}</button>)}
+                {items.map(([label, msg]) => <button key={label} role="menuitem" onClick={() => { words()[i]?.focus(); run(msg); }}>{label}</button>)}
               </span>
             )}
             <button className={`hg-word${sel === i ? ' is-sel' : ''}`} aria-pressed={sel === i} onClick={() => setSel(sel === i ? null : i)} onContextMenu={(e) => (e.preventDefault(), setSel(i))}>{w}</button>
@@ -326,7 +346,7 @@ export function EditMenu({ thumb = false, vertical = false, touch = false, mac =
 type MItem = { label: string; key?: string; disabled?: boolean; sep?: boolean };
 
 /** 표준 순서(앱·파일·편집·보기·윈도우·도움말). 항목은 숨기지 않고 흐리게. 보이기/숨기기 이름은 상태를 따른다. */
-export function MenuBar({ mac = true }: { thumb?: boolean; mac?: boolean } = {}) {
+export function MenuBar({ thumb = false, mac = true }: { thumb?: boolean; mac?: boolean } = {}) {
   const [open, setOpen] = useState<number | null>(null);
   const [sidebar, setSidebar] = useState(true);
   const [toast, show] = useToast();
@@ -346,13 +366,38 @@ export function MenuBar({ mac = true }: { thumb?: boolean; mac?: boolean } = {})
     else show(`${it.label.replace('…', '')} 실행`);
   };
   const onKey = (e: KeyboardEvent) => {
-    if (open === null) return;
-    if (e.key === 'ArrowRight') setOpen((open + 1) % menus.length);
-    else if (e.key === 'ArrowLeft') setOpen((open - 1 + menus.length) % menus.length);
-    else if (e.key === 'Escape') setOpen(null);
-    else return;
+    const tops = [...(bar.current?.querySelectorAll<HTMLButtonElement>('.hg-mb-top') ?? [])];
+    const at = open ?? tops.indexOf(e.target as HTMLButtonElement);
+    if (at < 0) return;
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const items = () => [...(bar.current?.querySelectorAll<HTMLButtonElement>('.hg-mb-drop button:not(:disabled)') ?? [])];
+    if (step) {
+      const to = (at + step + tops.length) % tops.length;
+      if (open === null) tops[to].focus();
+      else setOpen(to);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (open === null) flushSync(() => setOpen(at));
+      const list = items();
+      const now = list.indexOf(document.activeElement as HTMLButtonElement);
+      list[e.key === 'ArrowDown' ? (now + 1) % list.length : now <= 0 ? list.length - 1 : now - 1]?.focus();
+    } else if (e.key === 'Escape' && open !== null) {
+      setOpen(null);
+      tops[open].focus();
+    } else return;
     e.preventDefault();
   };
+  // 어디에 있든 막대로 들어간다: Windows 는 F10, macOS 는 Control+F2.
+  useEffect(() => {
+    if (thumb) return;
+    const enter = (e: globalThis.KeyboardEvent) => {
+      if (mac ? !(e.ctrlKey && e.key === 'F2') : e.key !== 'F10' || e.shiftKey) return;
+      if (bar.current?.closest('[inert]')) return;
+      e.preventDefault();
+      bar.current?.querySelector<HTMLButtonElement>('.hg-mb-top')?.focus();
+    };
+    window.addEventListener('keydown', enter);
+    return () => window.removeEventListener('keydown', enter);
+  }, [mac, thumb]);
   useEffect(() => {
     if (open !== null) bar.current?.querySelectorAll<HTMLButtonElement>('.hg-mb-top')[open]?.focus();
   }, [open]);
@@ -614,8 +659,18 @@ export function Panel({ thumb = false }: { thumb?: boolean } = {}) {
   const [sel, setSel] = useState(0);
   const [size, setSize] = useState([28, 20, 24]);
   const cards = ['桜', '咲く', '季節'];
+  const root = useRef<HTMLDivElement>(null);
+  /** ⌥⌘I 는 패널을 보이거나 숨기고, ⌘` 는 창과 패널 사이로 초점을 옮긴다. */
+  const onKey = (e: KeyboardEvent) => {
+    if (e.metaKey && e.altKey && e.code === 'KeyI') { e.preventDefault(); setShown(!shown); }
+    else if (e.metaKey && e.code === 'Backquote' && shown) {
+      e.preventDefault();
+      const inside = (e.target as HTMLElement).closest('.hg-panel');
+      root.current?.querySelector<HTMLElement>(inside ? '.hg-panel-card[aria-selected="true"]' : '.hg-panel input')?.focus();
+    }
+  };
   return (
-    <div className="hg-panel-sample">
+    <div ref={root} className="hg-panel-sample" onKeyDown={onKey}>
       <div className="wc hg-panel-main">
         <div className="hg-panel-tools">
           <button className="wc-btn is-outline" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? '속성 숨기기' : '속성 보기'} <kbd>⌥⌘I</kbd></button>

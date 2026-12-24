@@ -105,7 +105,7 @@ export function TicketDetail({ thumb = false }: P = {}) {
 
 /** 남은 시간과 끝나는 시각을 함께 쓴다. 멈추면 까닭을 쓴다. */
 export function SlaTimer({ thumb = false }: P = {}) {
-  const demo = useDemoState((s) => { const n = s === 'soon' ? 120 : s === 'over' || s === 'missed' ? -1200 : 754; end.current = Date.now() + n * 1000; setLeft(n); setPaused(false); setDone(s === 'missed' ? n : null); setSay(''); });
+  const demo = useDemoState((s) => { const n = s === 'soon' ? 120 : s === 'over' || s === 'missed' ? -1200 : 754; end.current = Date.now() + n * 1000; setLeft(n); setPaused(false); setRest(0); setDone(s === 'missed' ? n : null); setSay(''); });
   const [left, setLeft] = useState(754);
   const [paused, setPaused] = useState(false);
   /** 답한 때에 남아 있던 초. 늦었으면 0보다 작다. */

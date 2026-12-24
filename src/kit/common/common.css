@@ -93,6 +93,11 @@ button.wc-card {
   outline: 2px solid var(--ws-primary);
   outline-offset: 2px;
 }
+/* 넘치는 것을 자르는 상자 안에서는 고리를 안쪽에 그린다. */
+.wc .wc-card.is-list > li:focus-visible,
+.wc .wc-tablist [role='tab']:focus-visible {
+  outline-offset: -2px;
+}
 .wc label {
   display: flex;
   align-items: center;
@@ -123,6 +128,10 @@ button.wc-card {
   height: 18px;
   margin: 0;
   accent-color: var(--ws-primary);
+}
+.wc input:is([type='checkbox'], [type='radio']):disabled {
+  opacity: 0.45;
+  filter: grayscale(1);
 }
 .wx .wc input[type='checkbox'],
 .wx .wc input[type='radio'] {
@@ -279,6 +288,12 @@ button.wc-card {
   box-shadow: none;
   color: var(--ws-primary);
 }
+/* 켜고 끄는 버튼의 눌린 모습. 위의 플랫폼 버튼 규칙보다 세야 한다. */
+:is(.wn, .wx) .wc .wc-btn.wc-btn[aria-pressed='true'] {
+  background: var(--ws-primary-container);
+  color: var(--ws-on-primary-container);
+  box-shadow: inset 0 0 0 1px var(--ws-primary);
+}
 
 .wc .wc-icon-btn {
   display: inline-grid;
@@ -334,6 +349,10 @@ button.wc-card {
 .wc .wc-input[aria-invalid='true'] {
   border-color: var(--ws-danger);
 }
+.wc .wc-input::placeholder {
+  color: var(--ws-on-variant);
+  opacity: 1;
+}
 .wn .wc .wc-input {
   padding: 0 10px;
   border: 0;
@@ -354,6 +373,19 @@ button.wc-card {
 .wx .wc .wc-input:focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--ws-outline),
+    var(--wx-ring);
+}
+:is(.wn, .wx) .wc .wc-input[aria-invalid='true']:not(:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--ws-danger);
+}
+.wn .wc .wc-input[aria-invalid='true']:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--ws-danger),
+    inset 0 -2px 0 var(--ws-danger);
+}
+.wx .wc .wc-input[aria-invalid='true']:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--ws-danger),
     var(--wx-ring);
 }
 .wc .wc-field {
@@ -676,7 +708,7 @@ button.wc-card {
   width: 38px;
   height: 22px;
   border-radius: 11px;
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px var(--ws-outline);
   background: var(--wx-fill-strong);
 }
 .wx .wc .wc-switch > span,
@@ -689,9 +721,58 @@ button.wc-card {
 }
 .wx .wc .wc-switch[aria-checked='true'] > span {
   left: 18px;
+  background: var(--ws-on-primary);
 }
 .wx .wc .wc-switch[aria-checked='true'] {
   background: var(--ws-primary);
+  box-shadow: none;
+}
+
+/* 네이티브 체크 상자로 만든 스위치. 크기는 위의 스위치와 같다. */
+.wc input[role='switch'][role='switch'][role='switch'] {
+  --w: 52px;
+  --h: 32px;
+  --dot: 16px;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 16px;
+  background: var(--ws-surface);
+  box-shadow: inset 0 0 0 2px var(--ws-outline);
+  cursor: pointer;
+}
+.wn .wc input[role='switch'][role='switch'][role='switch'] {
+  --w: 40px;
+  --h: 20px;
+  --dot: 12px;
+  box-shadow: inset 0 0 0 1px var(--ws-outline);
+}
+.wx .wc input[role='switch'][role='switch'][role='switch'] {
+  --w: 38px;
+  --h: 22px;
+  --dot: 16px;
+  box-shadow: inset 0 0 0 1px var(--ws-outline);
+}
+.wc input[role='switch']::after {
+  content: '';
+  position: absolute;
+  top: calc((var(--h) - var(--dot)) / 2);
+  left: calc((var(--h) - var(--dot)) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--ws-outline);
+  transition: translate 0.15s;
+}
+.wc input[role='switch'][role='switch'][role='switch']:checked {
+  background: var(--ws-primary);
+  box-shadow: none;
+}
+.wc input[role='switch']:checked::after {
+  background: var(--ws-on-primary);
+  translate: calc(var(--w) - var(--h)) 0;
 }
 
 /* Checkbox · Radio — 카드 안 줄 단위 */
@@ -857,6 +938,11 @@ button.wc-card {
     0 0 0 3px var(--ws-surface),
     0 0 0 5px var(--ws-primary);
 }
+.wc .wc-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px var(--ws-surface),
+    0 0 0 5px var(--ws-primary);
+}
 .wc-range-pair {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -908,6 +994,10 @@ button.wc-card {
 }
 .wc .wc-search input::-webkit-search-cancel-button {
   display: none;
+}
+:is(.wn, .wx) .wc .wc-search .wc-icon {
+  width: 24px;
+  height: 24px;
 }
 .wn .wc-search {
   padding-left: 10px;
@@ -1008,7 +1098,7 @@ button.wc-card {
   margin-top: -11px;
   padding: 2px;
   border-radius: 7px;
-  background: var(--wx-fill-strong);
+  background: color-mix(in srgb, var(--ws-on) 11%, var(--ws-surface));
   box-shadow: none;
 }
 .wx .wc .wc-tablist [role='tab'] {
@@ -1128,6 +1218,9 @@ button.wc-card {
   color: color-mix(in srgb, hsl(var(--hue, 0) 60% 30%) 85%, var(--ws-on));
   font-weight: 600;
   font-size: calc(var(--size) * 0.4);
+}
+[data-theme='dark'] .wc-avatar {
+  color: hsl(var(--hue, 0) 60% 85%);
 }
 .wc-avatar.is-sm {
   --size: 32px;
@@ -1384,6 +1477,7 @@ button.wc-card {
 }
 .wc-date-sample.is-sheet .wc-calendar {
   width: auto;
+  max-width: none;
   margin: 0 -16px;
   border-radius: 28px 28px 0 0;
 }
@@ -1403,6 +1497,7 @@ button.wc-card {
   margin: 0 auto;
 }
 .wc-calendar th {
+  text-align: center;
   font-size: 12px;
   font-weight: 500;
   color: var(--ws-on-variant);
@@ -2251,9 +2346,10 @@ button.wc-card {
 .wc-coach-sample {
   position: relative;
 }
-.wc [data-coach] {
+.wc .wc-row [data-coach].wc-btn.wc-btn {
   position: relative;
   z-index: 2;
+  background: var(--ws-surface);
   box-shadow:
     0 0 0 3px var(--ws-primary),
     0 0 0 9999px color-mix(in srgb, #000 35%, transparent);
@@ -2479,7 +2575,7 @@ button.wc-card {
 .wc-ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--ws-space-1); }
 .wc-ic-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ws-space-1); min-height: 76px; padding: var(--ws-space-2) var(--ws-space-1); border-radius: var(--ws-radius-md); color: var(--ws-on); background: var(--ws-surface); border: var(--ws-border-1) solid var(--ws-outline-variant); }
 .wc-ic-cell:hover { background: var(--ws-surface-high); }
-.wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 12px; color: var(--ws-on-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-ic-cell code { font-family: var(--ws-font-mono); font-size: 12px; color: var(--ws-on-muted); max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 .wc-ic-status, .wc-ic-empty { font-size: var(--ws-text-caption); color: var(--ws-on-muted); }
 
 /* 목차 Table of contents (Toc.tsx) */

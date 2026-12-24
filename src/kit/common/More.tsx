@@ -11,7 +11,7 @@ import { josa } from './josa';
  */
 
 /** 결과 + 되돌리기 1개. 동작이 있으므로 10초 보이고 포인터·초점이 머무르면 멈춘다. */
-export function Snackbar({ thumb = false }: { thumb?: boolean } = {}) {
+export function Snackbar({ thumb = false, mac = false }: { thumb?: boolean; mac?: boolean } = {}) {
   const all = ['12월 정산 보고서', '디자인 리뷰 메모', '출장 일정표'];
   const [items, setItems] = useState(thumb ? all.slice(1) : all);
   const [last, setLast] = useState<{ name: string; index: number } | null>(thumb ? { name: all[0], index: 0 } : null);
@@ -31,7 +31,7 @@ export function Snackbar({ thumb = false }: { thumb?: boolean } = {}) {
     setLast(null);
   };
   return (
-    <div className="wc wc-snack-sample">
+    <div className="wc wc-snack-sample" onKeyDown={(e) => { if (last && (mac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } }}>
       <ul className="wc-card is-list" aria-label="문서">
         {items.map((name) => (
           <li key={name} className="wc-line">

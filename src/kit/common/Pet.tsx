@@ -93,8 +93,8 @@ export function FeedingLog({ thumb = false, meals = MEALS, name = '초코', onFe
         <AiHead title={`${name} 밥`} sub={next ? `오늘은 ${josa(next.name, '이/가')} 남았어요` : '오늘 밥을 다 줬어요'} />
         {off && <Notice kind="offline" title="인터넷이 끊겼어요" text="가족이 방금 준 것은 안 보일 수 있어요. 주기 전에 물어보세요." />}
         <ul className="tw-cards">{list.map((m) => <li key={m.id}><div className="ai-answer">
-          <div className="tw-top"><div className="ai-grow"><h4 className="cr-name">{m.name}</h4><small>{m.plan}</small><p>{m.by ? <><b>{josa(m.by, '이/가')} 줬어요</b> · {m.at}</> : '아직 안 줬어요'}</p></div><Mark state={m.by ? 'ok' : undefined} icon={m.by ? 'check' : 'schedule'}>{m.by ? '줬어요' : '남았어요'}</Mark></div>
-          {ask === m.id ? <div className="ai-box" role="group" aria-label={`${m.name} 확인`}><p><b>{josa(m.by ?? '', '이/가')} {m.at}에 이미 줬어요</b><small>또 주면 하루 양보다 많아져요.</small></p><div className="wc-row"><button className="wc-btn is-outline" ref={yes} onClick={() => { setAsk(''); setSay('더 주지 않았어요.'); }}>안 줄래요</button><button className="wc-btn is-text" onClick={() => give(m, true)}>한 번 더 줬어요</button></div></div>
+          <div className="tw-top"><div className="ai-grow"><h4 className="cr-name">{m.name}</h4><small>{m.plan}</small><p>{m.by ? <><b>{m.by === '나' ? '내가' : josa(m.by, '이/가')} 줬어요</b> · {m.at}</> : '아직 안 줬어요'}</p></div><Mark state={m.by ? 'ok' : undefined} icon={m.by ? 'check' : 'schedule'}>{m.by ? '줬어요' : '남았어요'}</Mark></div>
+          {ask === m.id ? <div className="ai-box" role="group" aria-label={`${m.name} 확인`}><p><b>{m.by === '나' ? '내가' : josa(m.by ?? '', '이/가')} {m.at === '방금' ? '방금' : `${m.at}에`} 이미 줬어요</b><small>또 주면 하루 양보다 많아져요.</small></p><div className="wc-row"><button className="wc-btn is-outline" ref={yes} onClick={() => { setAsk(''); setSay('더 주지 않았어요.'); }}>안 줄래요</button><button className="wc-btn is-text" onClick={() => give(m, true)}>한 번 더 줬어요</button></div></div>
             : !thumb && <button className={`wc-btn tw-start ${m.by ? 'is-text' : 'is-filled'}`} onClick={() => give(m)}>{m.name} 줬어요</button>}
         </div></li>)}</ul>
         {undo && !thumb && <button className="wc-btn is-outline tw-start" onClick={() => { setList(undo); setUndo(null); setWait(false); setSay('되돌렸어요.'); }}><Icon name="undo" size={18} />되돌리기</button>}
@@ -189,7 +189,7 @@ export type Food = { id: string; name: string; words: string[]; level: 'no' | 'c
 const FOODS: Food[] = [
   { id: 'choco', name: '초콜릿', words: ['초콜렛', '코코아', '커피'], level: 'no', why: '심장이 빨리 뛰거나 떨 수 있어요. 진할수록 더 위험해요.' },
   { id: 'grape', name: '포도·건포도', words: ['포도', '건포도'], level: 'no', why: '개는 콩팥이 상할 수 있어요.' },
-  { id: 'onion', name: '양파·마늘·부추', words: ['양파', '마늘', '부추', '파'], level: 'no', why: '피가 묽어질 수 있어요. 고양이에게 더 위험해요.' },
+  { id: 'onion', name: '양파·마늘·부추', words: ['양파', '마늘', '부추', '대파', '쪽파', '파'], level: 'no', why: '피가 묽어질 수 있어요. 고양이에게 더 위험해요.' },
   { id: 'xylitol', name: '자일리톨', words: ['껌', '사탕', '치약'], level: 'no', why: '설탕 대신 넣는 것이에요. 피 속 당이 떨어지고 간이 상할 수 있어요.' },
   { id: 'nut', name: '마카다미아', words: ['견과', '땅콩'], level: 'no', why: '개는 힘이 빠지고 토하거나 떨 수 있어요.' },
   { id: 'milk', name: '우유', words: ['치즈', '유제품'], level: 'care', why: '잘 소화하지 못해 배탈이 날 수 있어요.' },
@@ -205,7 +205,7 @@ export function FoodSafety({ thumb = false, foods = FOODS }: P & { foods?: Food[
   const title = useRef<HTMLHeadingElement>(null);
   const id = useId();
   const key = q.trim();
-  const list = foods.filter((f) => !key || [f.name, ...f.words].some((w) => w.includes(key) || key.includes(w)));
+  const list = foods.filter((f) => !key || [f.name, ...f.words].some((w) => w.includes(key) || (w.length > 1 && key.includes(w))));
   const show = (name: string) => { setAte(name); setSay(''); setTimeout(() => title.current?.focus()); };
   if (ate && !thumb) return (
     <div className="wc ai"><div className="ai-answer ci-danger">
@@ -290,14 +290,15 @@ export function LostPet({ thumb = false, onPost }: P & { onPost?: (v: { where: s
   const place = useRef<HTMLInputElement>(null);
   const id = useId();
   const off = demo.is('offline');
-  const go = (s: typeof state, t = '') => { setState(s); setSay(t); setTimeout(() => title.current?.focus()); };
+  const box = useRef<HTMLDivElement>(null);
+  const go = (s: typeof state, t = '') => { setState(s); setSay(t); setTimeout(() => (s === 'ask' ? box : title).current?.focus()); };
   const post = () => { setTried(true); if (!where.trim()) { place.current?.focus(); return; } onPost?.({ where, when, phone }); go('up'); };
   const poster = <div className="fa-poster"><strong>개를 찾습니다</strong><span className="sv-mark"><Icon name="pets" size={36} /></span><b>초코, 갈색 푸들</b><p>빨간 목줄을 했어요</p><p>{when || '언제인지 안 적었어요'}, {where || '어디인지 안 적었어요'}</p><p>{phone ? '000-0000 (예시 번호)' : '앱으로 연락해 주세요'}</p></div>;
   return (
     <States demo={demo} thumb={thumb} show={{ offline: null, failed: null }}>
       <div className="wc ai">
         <div><h3 ref={title} tabIndex={-1}>{state === 'found' ? '초코를 찾았군요, 다행이에요' : state === 'up' || state === 'ask' ? '둘레 2km 이웃에게 알렸어요 (예시)' : '초코를 잃어버렸나요?'}</h3><p className="wc-muted">{state === 'found' ? '알리는 글을 내렸어요. 보호소와 등록한 곳에도 찾았다고 말해 주세요.' : '지금 할 일부터 하나씩 해요.'}</p></div>
-        {off && <Notice kind="offline" title="인터넷이 끊겼어요" text="이웃에게 알리는 것은 이어지면 할 수 있어요. 전화와 찾기는 지금 하세요." />}
+        {off && <Notice kind="offline" title="인터넷이 끊겼어요" text={state === 'found' ? '글은 이미 내렸어요. 다시 올리는 것은 이어지면 할 수 있어요.' : '이웃에게 알리는 것은 이어지면 할 수 있어요. 전화와 찾기는 지금 하세요.'} />}
         {demo.is('failed') && <Notice title="알리지 못했어요" text="쓴 것은 그대로 있어요." action="다시 알리기" onAction={() => { demo.back(); post(); }} />}
         {state !== 'found' && <>
           {!thumb && <ul className="tw-checks">{FIND.map((f) => <li key={f.id}><label><input type="checkbox" checked={done.includes(f.id)} onChange={() => setDone(done.includes(f.id) ? done.filter((x) => x !== f.id) : [...done, f.id])} /><span className="ai-grow"><b>{f.name}</b><small>{f.note}</small></span></label></li>)}</ul>}
@@ -312,8 +313,8 @@ export function LostPet({ thumb = false, onPost }: P & { onPost?: (v: { where: s
         {!thumb && <div className="wc-row">
           {state === 'write' && <button className="wc-btn is-filled" disabled={off} onClick={post}>이웃에게 알리기</button>}
           {state === 'up' && <><button className="wc-btn is-filled" onClick={() => go('ask')}>찾았어요</button><button className="wc-btn is-outline" onClick={() => go('write')}>고치기</button></>}
-          {state === 'ask' && <div className="ai-box" role="group" aria-label="글 내리기"><p><b>알리는 글을 내릴까요?</b><small>이웃에게 더 보이지 않아요.</small></p><div className="wc-row"><button className="wc-btn is-filled" disabled={off} onClick={() => go('found')}>네, 찾았어요</button><button className="wc-btn is-outline" onClick={() => go('up')}>아직이에요</button></div></div>}
-          {state === 'found' && <button className="wc-btn is-outline" onClick={() => go('up', '글을 다시 올렸어요.')}><Icon name="undo" size={18} />되돌리기</button>}
+          {state === 'ask' && <div className="ai-box" ref={box} tabIndex={-1} role="group" aria-label="글 내리기"><p><b>알리는 글을 내릴까요?</b><small>이웃에게 더 보이지 않아요.</small></p><div className="wc-row"><button className="wc-btn is-filled" disabled={off} onClick={() => go('found')}>네, 찾았어요</button><button className="wc-btn is-outline" onClick={() => go('up')}>아직이에요</button></div></div>}
+          {state === 'found' && <button className="wc-btn is-outline" disabled={off} onClick={() => go('up', '글을 다시 올렸어요.')}><Icon name="undo" size={18} />되돌리기</button>}
         </div>}
         <Say thumb={thumb}>{say}</Say>
       </div>

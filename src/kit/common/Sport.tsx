@@ -288,7 +288,7 @@ export function MatchJoin({ thumb = false, games = GAMES, onJoin }: P & { games?
   const [say, setSay] = useState('');
   const id = useId();
   /** 예시: 못 잡은 모임은 마지막 자리가 찬 모습으로 보인다. */
-  const lost = demo.is('failed') ? games.find((g) => g.have < g.max) : undefined;
+  const lost = demo.is('failed') ? games.find((g) => g.have < g.max && !mine[g.id]) : undefined;
   const shown = games.map((g) => (g === lost ? { ...g, have: g.max } : g));
   const join = (g: PickupGame) => { const s = g.have < g.max ? 'in' : 'wait'; setMine({ ...mine, [g.id]: s }); setSay(s === 'in' ? `자리를 잡았어요. ${g.when}에 만나요.` : `${g.wait + 1}번째로 기다려요. 자리가 나면 알리고, 30분 안에 답하면 돼요.`); onJoin?.(g.id, s); };
   const leave = (g: PickupGame) => { const rest = { ...mine }; delete rest[g.id]; setMine(rest); setAsk(''); setSay(`${josa(g.name, '을/를')} 거뒀어요.`); onJoin?.(g.id, 'out'); };
@@ -297,7 +297,7 @@ export function MatchJoin({ thumb = false, games = GAMES, onJoin }: P & { games?
       <div className="wc ai">
         <AiHead title="함께 뛸 사람" sub="은하동에서 5km 안 · 이번 주" />
         {demo.is('failed') && <Notice title={`${lost?.name ?? '모임'} 자리를 잡지 못했어요`} text="방금 마지막 자리가 찼어요. 기다리는 줄에는 설 수 있어요." action="목록 다시 보기" onAction={demo.back} />}
-        <ul className="tw-cards">{shown.slice(0, thumb ? 1 : undefined).map((g) => { const s = mine[g.id]; const have = g.have + (s === 'in' ? 1 : 0); const left = g.max - have; const wait = g.wait + (s === 'wait' ? 1 : 0); return <li key={g.id}><article className="ai-answer" aria-labelledby={`${id}${g.id}`}>
+        <ul className="tw-cards">{shown.slice(0, thumb ? 1 : undefined).map((g) => { const s = mine[g.id]; const have = g.have + (s === 'in' ? 1 : 0); const left = Math.max(0, g.max - have); const wait = g.wait + (s === 'wait' ? 1 : 0); return <li key={g.id}><article className="ai-answer" aria-labelledby={`${id}${g.id}`}>
           <div className="tw-top"><div className="ai-grow"><h4 id={`${id}${g.id}`} className="cr-name">{g.name}</h4><small>{g.when}</small></div>{s && <Mark state={s === 'in' ? 'ok' : 'warn'} icon={s === 'in' ? 'check' : 'hourglass_empty'}>{s === 'in' ? '가요' : `${wait}번째로 기다려요`}</Mark>}</div>
           <dl className="ai-facts"><dt>곳</dt><dd>{g.where}</dd><dt>실력</dt><dd>{g.level}</dd><dt>돈</dt><dd>{g.money} · 그날 가서 내요</dd></dl>
           <div><p><b>{left ? `${left}자리 남았어요` : '꽉 찼어요'}</b><small>{g.max}명 가운데 {have}명{wait > 0 && ` · ${wait}명이 기다려요`}{g.need && ` · ${g.need}`}</small></p><span className="ai-meter ci-meter" aria-hidden="true"><i style={{ width: `${(have / g.max) * 100}%` }} /></span></div>

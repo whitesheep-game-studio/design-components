@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useOverlay } from '../a11y';
 import { Icon } from '../Icon';
@@ -141,7 +141,14 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
     setOpen(false);
     trigger.current?.focus();
   };
-  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open && !thumb, close, { trap: sheet, initialFocus: '[aria-selected="true"]' });
+  const { ref, onKeyDown } = useOverlay<HTMLDivElement>(open && !thumb, close, { trap: sheet, initialFocus: '[role="listbox"]' });
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || thumb) return;
+    const out = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', out);
+    return () => document.removeEventListener('pointerdown', out);
+  }, [open, thumb]);
   const choose = (c: string) => {
     setValue(c);
     close();
@@ -168,7 +175,7 @@ export function Picker({ thumb = false, sheet = false }: { thumb?: boolean; shee
   return (
     <div className={'wc wc-picker-sample' + (sheet ? ' is-sheet' : '')}>
       <span id={id + 'l'}>배송 국가</span>
-      <div className={sheet ? undefined : 'ws-pop-anchor'}>
+      <div ref={root} className={sheet ? undefined : 'ws-pop-anchor'}>
       <button
         ref={trigger}
         className="ws-select wc-picker-trigger"
