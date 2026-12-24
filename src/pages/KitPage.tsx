@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { strToU8, zipSync } from 'fflate';
-import { Frame } from '../kit/frames';
+import { Frame, skinPlatforms, type Skin } from '../kit/frames';
 import type { KitEntry } from '../kit';
 import { copyText } from '../mobile/clipboard';
 import { kitSpec, targets } from '../spec';
@@ -8,6 +8,7 @@ import { CodePreview } from './shared';
 
 export function KitPage({ item }: { item: KitEntry }) {
   const [dark, setDark] = useState(false);
+  const [skin, setSkin] = useState<Skin>();
   const [target, setTarget] = useState('React');
   const [bundle, setBundle] = useState({ url: '', code: '' });
   const [notice, setNotice] = useState('');
@@ -18,21 +19,22 @@ export function KitPage({ item }: { item: KitEntry }) {
     import('../kit/sources')
       .then(({ bundleFor }) => {
         if (cancelled) return;
-        const files = bundleFor(item);
+        const files = bundleFor(item, skin);
         const root = { web: 'ww', mobile: 'wm', windows: 'wn', macos: 'wx' }[item.platform];
         files.unshift(
           {
             path: 'Example.tsx',
             text: `import './ws/tokens.css'
 import './ws/${item.platform}/base.css'
-import { Demo } from './ws/${item.source.replace('.tsx', '')}'
+import { Demo } from './ws/${item.source.replace('.tsx', '')}'${skin ? `\nimport './ws/themes/${skin}.css'` : ''}
 export default function Example(){
- return <div className="ws ${root}" style={{position:'relative',height:620,background:"var(--ws-bg)",overflow:'auto',transform:'translateZ(0)'}}><Demo/></div>
+ return <div className="ws ${root}"${skin ? ` data-theme="light" data-skin="${skin}"` : ''} style={{position:'relative',height:620,background:"var(--ws-bg)",overflow:'auto',transform:'translateZ(0)'}}><Demo/></div>
 }`,
           },
           {
             path: 'README.md',
-            text: 'React 19 + TypeScript (Vite) 프로젝트의 src에 풀고 Example을 렌더링하세요. 아이콘은 Google Material Symbols (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0)입니다.',
+            text: 'React 19 + TypeScript (Vite) 프로젝트의 src에 풀고 Example을 렌더링하세요. 아이콘은 Google Material Symbols (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0)입니다.' +
+              (skin ? `\n\n${skin} 테마(WSDS)를 켠 묶음입니다. 다크는 루트의 data-theme을 dark로 바꾸세요. 애플 기기가 아니면 Pretendard JP(OFL-1.1)를 씁니다: npm i @fontsource-variable/pretendard-jp 뒤 import '@fontsource-variable/pretendard-jp'. 없으면 기기 기본 글꼴로 보입니다.` : ''),
           },
         );
         const code = files.map((f) => '===== FILE: ' + f.path + ' =====\n' + f.text).join('\n\n');
@@ -45,8 +47,8 @@ export default function Example(){
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [item]);
-  const spec = kitSpec(item, target, bundle.code);
+  }, [item, skin]);
+  const spec = kitSpec(item, target, bundle.code, skin);
   async function copy(value: string) {
     try {
       await copyText(value);
@@ -64,9 +66,18 @@ export default function Example(){
       <label>
         <input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /> 다크 모드
       </label>
+      {skinPlatforms.includes(item.platform) && (
+        <span style={{ marginLeft: 16 }}>
+          <label htmlFor="skin">테마</label>{' '}
+          <select id="skin" value={skin ?? ''} onChange={(e) => setSkin((e.target.value || undefined) as Skin | undefined)}>
+            <option value="">기본</option>
+            <option value="modern">modern</option>
+          </select>
+        </span>
+      )}
       <div className={'kit-layout ' + (item.platform === 'mobile' ? 'handset' : '')}>
         <section className="stage" aria-label="동작 예제">
-          <Frame entry={item} theme={dark ? 'dark' : 'light'}>
+          <Frame entry={item} theme={dark ? 'dark' : 'light'} skin={skin}>
             <item.Demo />
           </Frame>
         </section>

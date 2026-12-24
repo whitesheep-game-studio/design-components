@@ -20,7 +20,8 @@ export function BottomSheet({ open, onClose, title, children, footer }: BottomSh
   const scrim = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
-  const height = () => ref.current?.offsetHeight ?? 0;
+  // 화면 밖까지 가는 거리. 띄운 시트(--ws-float-inset)는 바닥 여백만큼 더 내려간다.
+  const height = () => (ref.current ? ref.current.offsetHeight + (parseFloat(getComputedStyle(ref.current).getPropertyValue('--ws-float-inset')) || 0) : 0);
   const y = useSpring(0, (value) => {
     if (ref.current) ref.current.style.transform = value ? `translateY(${value}px)` : '';
     if (scrim.current) scrim.current.style.opacity = String(Math.max(0, Math.min(1, 1 - value / (height() || 1))));

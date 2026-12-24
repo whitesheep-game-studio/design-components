@@ -8,11 +8,11 @@
   --wc-h: 40px;
   --wc-field-h: 44px;
   --wc-btn-r: var(--ws-radius-full);
-  --wc-field-r: 12px;
-  --wc-card-r: 16px;
+  --wc-field-r: var(--ws-radius-md);
+  --wc-card-r: var(--ws-radius-lg);
   --wc-row-h: 56px;
   --wc-pad: 16px;
-  --wc-pop-r: 12px;
+  --wc-pop-r: var(--ws-radius-md);
   display: flex;
   flex-direction: column;
   gap: 16px;

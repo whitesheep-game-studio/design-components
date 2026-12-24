@@ -1,5 +1,6 @@
 // 코드 탭과 복사·ZIP 에 쓰는 원본. 필요할 때만 불러오도록 이 모듈은 동적 import 로 쓴다.
 import { icons } from './icons.generated';
+import type { Skin } from './frames';
 import type { KitEntry } from './types';
 
 const raw = import.meta.glob<string>(['./**/*.{ts,tsx,css}', '!./**/*.group.ts', '!./registry.ts', '!./index.ts', '!./sources.ts', '!./types.ts', '!./frames.*', '!./icons.generated.ts'], { eager: true, query: '?raw', import: 'default' });
@@ -24,8 +25,8 @@ function iconFile(used: string[]): string {
     .replace("import { icons } from './icons.generated';\n", `// Material Symbols (Apache-2.0). 이 컴포넌트가 쓰는 아이콘만 담았다. [외곽선, 채움]\nconst icons = {\n${body}\n} as const;\n`);
 }
 
-/** 컴포넌트 하나를 그대로 실행하는 데 필요한 파일 전부(토큰·플랫폼 바탕·아이콘·공통 유틸 포함). */
-export function bundleFor(entry: KitEntry): SourceFile[] {
+/** 컴포넌트 하나를 그대로 실행하는 데 필요한 파일 전부(토큰·플랫폼 바탕·아이콘·공통 유틸, 고른 테마 포함). */
+export function bundleFor(entry: KitEntry, skin?: Skin): SourceFile[] {
   const platformDir = entry.source.split('/')[0];
   const seen = new Set<string>();
   const order: string[] = [];
@@ -52,5 +53,7 @@ export function bundleFor(entry: KitEntry): SourceFile[] {
   if (seen.has('Icon.tsx')) out.push({ path: 'ws/Icon.tsx', text: iconFile(used) });
   out.push({ path: `ws/${platformDir}/base.css`, text: files.get(`${platformDir}/base.css`) ?? '' });
   out.push({ path: 'ws/tokens.css', text: files.get('tokens.css') ?? '' });
+  // 부품은 테마를 import 하지 않으므로 따로 넣는다.
+  if (skin) out.push({ path: `ws/themes/${skin}.css`, text: files.get(`themes/${skin}.css`)! });
   return out;
 }

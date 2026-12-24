@@ -100,8 +100,10 @@ export function TokenKit({ thumb = false }: { thumb?: boolean } = {}) {
   useEffect(() => {
     if (!box.current) return;
     const cs = getComputedStyle(box.current);
-    setVals(Object.fromEntries(vars.map((v) => [v, cs.getPropertyValue(v).trim()])));
-  }, [dark, vars]);
+    const next = Object.fromEntries(vars.map((v) => [v, cs.getPropertyValue(v).trim()]));
+    // 바깥에서 테마가 바뀌면 의존값 없이 색만 달라지므로 그릴 때마다 견준다.
+    setVals((old) => (vars.every((v) => old[v] === next[v]) ? old : next));
+  });
   const groups = thumb ? COLOR_GROUPS.slice(0, 3) : COLOR_GROUPS;
   return (
     <div ref={box} className={'ws wc-tk' + (thumb ? ' thumb' : '')} data-theme={dark ? 'dark' : undefined}>
