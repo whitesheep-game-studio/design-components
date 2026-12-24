@@ -6,7 +6,7 @@ import { josa } from './josa';
 import { useLater } from './later';
 import { Mark } from './People';
 import { Pick, Say, won } from './Place';
-import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
+import { LoadError, Loading, Message, Notice, States, useBorrow, useDemoState } from './States';
 import './common.css';
 import './svc.css';
 import './study.css';
@@ -118,8 +118,9 @@ const deg = (n: number) => `${n % 1 ? n.toFixed(1) : n}도`;
 
 /** 지금 온도와 바라는 온도를 다른 크기로 쓴다. 언제쯤 닿는지 함께 쓴다. */
 export function Thermostat({ thumb = false, now = 20.5, start = 22, min = 16, max = 28, plan = '오후 10시', planTo = 19, onChange }: P & { now?: number; start?: number; min?: number; max?: number; plan?: string; planTo?: number; onChange?: (to: number) => void } = {}) {
-  const demo = useDemoState((s) => { if (s === 'failed') setTo(Math.min(max, start + 1)); });
   const [to, setTo] = useState(start);
+  const loan = useBorrow(to, setTo);
+  const demo = useDemoState((s) => { if (s === 'failed') loan.lend(Math.min(max, start + 1)); else loan.back(); });
   const [off, setOff] = useState(false);
   const [open, setOpen] = useState(false);
   const [hold, setHold] = useState('plan');
@@ -135,7 +136,7 @@ export function Thermostat({ thumb = false, now = 20.5, start = 22, min = 16, ma
       <div className="wc ai">
         <AiHead title="거실 온도" sub={cut ? '오후 1시 50분에 잰 값이에요' : '방금 잰 값이에요 · 습도 45%'}><Mark state={!off && open ? 'warn' : undefined} icon={off ? 'block' : open ? 'air' : gap > 0 ? 'local_fire_department' : 'check'}>{off ? '꺼짐' : open ? '멈춤' : gap > 0 ? '데우는 중' : '쉬는 중'}</Mark></AiHead>
         {cut && <Notice kind="offline" title="온도 조절기와 연결이 끊겼어요" text="조절기는 마지막에 정한 대로 계속 움직여요. 벽에 있는 조절기에서 바꿀 수 있어요." />}
-        {demo.is('failed') && <Notice title="온도를 바꾸지 못했어요" text={`조절기에는 아직 ${josa(deg(start), '으로/로')} 되어 있어요.`} action="다시 보내기" onAction={() => { demo.back(); onChange?.(to); setSay(`조절기를 ${josa(deg(to), '으로/로')} 맞췄어요.`); }} />}
+        {demo.is('failed') && <Notice title="온도를 바꾸지 못했어요" text={`조절기에는 아직 ${josa(deg(start), '으로/로')} 되어 있어요.`} action="다시 보내기" onAction={() => { demo.back(); setTo(to); onChange?.(to); setSay(`조절기를 ${josa(deg(to), '으로/로')} 맞췄어요.`); }} />}
         <section className="ai-answer ci-heat" data-off={off || undefined}>
           <p className="wc-muted">지금 {deg(now)}</p>
           <div className="ci-set"><button className="ci-step" aria-label="0.5도 낮추기" disabled={cut || off || to <= min} onClick={() => put(to - 0.5)}><Icon name="remove" size={28} /></button><output htmlFor={id} className="ci-huge">{off ? '꺼짐' : deg(to)}</output><button className="ci-step" aria-label="0.5도 높이기" disabled={cut || off || to >= max} onClick={() => put(to + 0.5)}><Icon name="add" size={28} /></button></div>
@@ -389,11 +390,13 @@ const ROOMS = ['거실', '부엌', '방', '현관'];
 
 /** 한 번에 하나만 시킨다. 못 찾으면 무엇을 볼지 차례대로 쓴다. */
 export function DeviceSetup({ thumb = false, found = FOUND, wifi = '우리집', onDone }: P & { found?: { id: string; name: string; note: string }[]; wifi?: string; onDone?: (d: { id: string; name: string; room: string }) => void } = {}) {
-  const demo = useDemoState((s) => { if (s === 'failed') { setPick(pick || found[0].id); setLook('ok'); setStep(2); } });
   const later = useLater();
   const [step, setStep] = useState(thumb ? 1 : 0);
   const [look, setLook] = useState<'busy' | 'none' | 'ok'>(thumb ? 'ok' : 'busy');
   const [pick, setPick] = useState(thumb ? found[0].id : '');
+  const put = (v: { step: number; look: typeof look; pick: string }) => { setStep(v.step); setLook(v.look); setPick(v.pick); };
+  const loan = useBorrow({ step, look, pick }, put);
+  const demo = useDemoState((s) => { if (s === 'failed') loan.lend({ step: 2, look: 'ok', pick: pick || found[0].id }); else loan.back(); });
   const [join, setJoin] = useState(false);
   const [room, setRoom] = useState(ROOMS[0]);
   const [name, setName] = useState('');
@@ -408,7 +411,7 @@ export function DeviceSetup({ thumb = false, found = FOUND, wifi = '우리집', 
   return (
     <States demo={demo} thumb={thumb} show={{ failed: null, offline: null }}>
       <div className="wc ai">
-        {demo.is('failed') && <Notice title="와이파이에 잇지 못했어요" text="기기와 공유기를 가까이 두고 다시 해 주세요. 지금까지 고른 것은 남아 있어요." action="다시 해 보기" onAction={() => { demo.back(); link(); }} />}
+        {demo.is('failed') && <Notice title="와이파이에 잇지 못했어요" text="기기와 공유기를 가까이 두고 다시 해 주세요. 지금까지 고른 것은 남아 있어요." action="다시 해 보기" onAction={() => { demo.back(); put({ step, look, pick }); link(); }} />}
         {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="기기를 찾는 것까지는 할 수 있어요. 마치려면 인터넷이 필요해요." />}
         <div>{step < 4 && <p className="wc-muted">4단계 가운데 {step + 1}번째</p>}<h3 ref={title} tabIndex={-1} id={`${id}h`}>{heads[step]}</h3><span className="wc-visually-hidden" role="status">{step === 1 && look === 'ok' ? `기기 ${found.length}개를 찾았어요` : step === 1 && look === 'none' ? '기기를 못 찾았어요' : join ? '와이파이에 잇는 중이에요' : ''}</span></div>
         {step === 0 && <><p>기기의 불빛이 천천히 깜빡이면 준비된 거예요.</p><div className="ci-blink" aria-hidden="true"><Icon name="lightbulb" size={56} /></div><div className="wc-row"><button className="wc-btn is-filled" onClick={() => { go(1); find(true); }}>깜빡여요</button><button className="wc-btn is-text" onClick={() => { go(1); setLook('none'); }}>안 깜빡여요</button></div></>}

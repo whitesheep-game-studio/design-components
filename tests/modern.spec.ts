@@ -78,7 +78,7 @@ test('the floating sheet sits above the bottom edge and leaves the screen comple
   const sheet = stage.locator('.wm-sheet');
   const screen = (await stage.locator('.kit-view').boundingBox())!;
   const bottom = screen.y + screen.height;
-  await expect.poll(async () => { const b = (await sheet.boundingBox())!; return Math.round(bottom - b.y - b.height); }).toBe(12);
+  await expect.poll(async () => { const b = (await sheet.boundingBox())!; return Math.round(bottom - b.y - b.height); }).toBe(36); // 여백 12 + 홈 표시줄 24
   // 닫히는 동안 가장 멀리 간 거리를 잰다. 바닥 여백 12px 까지 내려가야 끝에서 끊기지 않는다.
   const travel = sheet.evaluate((el) => new Promise<number>((done) => {
     let last = 0;

@@ -168,7 +168,7 @@ test('a trip without a stop is called out before leaving', async ({ page }) => {
 test('care is ordered by what comes first and moves on when done', async ({ page }) => {
   const s = await open(page, 'car-care');
   await expect(s.getByRole('article').first()).toContainText('1달 지났어요');
-  await s.getByRole('button', { name: '실내 공기 거르개 했다고 적기' }).click();
+  await s.getByRole('button', { name: '실내 공기 거르개 했어요' }).click();
   await expect(s.getByRole('article').first()).toContainText('200km 더 달리면');
   await s.getByRole('button', { name: '되돌리기' }).click();
   await expect(s.getByRole('article').first()).toContainText('1달 지났어요');
@@ -248,11 +248,11 @@ test('a full game puts me in line with a number', async ({ page }) => {
   const s = await open(page, 'match-join');
   await s.getByRole('button', { name: '토요일 아침 풋살 같이 하기' }).click();
   await expect(s.getByText('1자리 남았어요')).toBeVisible();
-  await s.getByRole('button', { name: '일요일 저녁 농구 기다리기' }).click();
+  await s.getByRole('button', { name: '일요일 저녁 농구 기다리는 줄에 서기' }).click();
   await expect(s.getByText('3번째로 기다려요', { exact: true })).toBeVisible();
   await s.getByRole('button', { name: '일요일 저녁 농구 거두기' }).click();
   await s.getByRole('button', { name: '거두기', exact: true }).click();
-  await expect(s.getByRole('button', { name: '일요일 저녁 농구 기다리기' })).toBeVisible();
+  await expect(s.getByRole('button', { name: '일요일 저녁 농구 기다리는 줄에 서기' })).toBeVisible();
 });
 
 test('results stay hidden until asked for', async ({ page }) => {
@@ -293,7 +293,7 @@ test('only my papers are counted and a blurry one is caught', async ({ page }) =
   await s.getByRole('radio', { name: '내 집이에요' }).check();
   await s.getByRole('button', { name: '통장 앞면 사진이나 파일 넣기' }).click();
   await expect(s.getByRole('alert')).toContainText('글자가 흐려서');
-  await s.getByRole('button', { name: '통장 앞면 사진이나 파일 넣기' }).click();
+  await s.getByRole('button', { name: '통장 앞면 다시 넣기' }).click();
   await s.getByRole('button', { name: '서류 내기' }).click();
   await expect(s.getByRole('heading', { name: '서류를 냈어요' })).toBeFocused();
 });
@@ -347,7 +347,7 @@ test('the alert leads with one act and changes language', async ({ page }) => {
   await s.getByRole('button', { name: 'English' }).click();
   await expect(s.locator('[lang="en"]').getByText('Move to higher ground now')).toBeVisible();
   await s.getByRole('button', { name: /끝났다고 치기/ }).click();
-  await expect(s.getByRole('heading', { name: '은하천 물이 내려갔어요' })).toBeVisible();
+  await expect(s.getByRole('heading', { name: 'The Eunha stream has gone down' })).toBeVisible();
 });
 
 test('the thirty-two fit a small phone', async ({ page }) => {

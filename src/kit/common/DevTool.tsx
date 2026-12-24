@@ -8,7 +8,7 @@ import { josa } from './josa';
 import { useLater } from './later';
 import { Mark } from './People';
 import { Say } from './Place';
-import { LoadError, Loading, Message, Notice, States, useDemoState, useWhenOnline } from './States';
+import { LoadError, Loading, Message, Notice, States, useBorrow, useDemoState, useWhenOnline } from './States';
 import './common.css';
 import './svc.css';
 import './study.css';
@@ -207,7 +207,6 @@ const wrongLine = (text: string, e: unknown) => { const at = /position (\d+)/.ex
 
 /** 상태 숫자의 뜻을 함께 쓴다. 열쇠는 이름으로만 고른다. */
 export function ApiTester({ thumb = false }: P = {}) {
-  const demo = useDemoState((s) => { if (s === 'server') { setPath('/orders/500'); setRes({ code: 500, text: '{ "error": "internal" }', ms: 1204 }); } });
   const [how, setHow] = useState('GET');
   const [path, setPath] = useState('/orders/1042');
   const [where, setWhere] = useState('시험하는 곳');
@@ -216,6 +215,8 @@ export function ApiTester({ thumb = false }: P = {}) {
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
   const [res, setRes] = useState<{ code: number; text: string; ms: number } | null>(thumb ? { code: 200, text: '{ "id": 1042, "total": 12000 }', ms: 84 } : null);
+  const loan = useBorrow({ path, res }, (v) => { setPath(v.path); setRes(v.res); });
+  const demo = useDemoState((s) => { if (s === 'server') loan.lend({ path: '/orders/500', res: { code: 500, text: '{ "error": "internal" }', ms: 1204 } }); else loan.back(); });
   const timer = useRef(0);
   const id = useId();
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -352,10 +353,11 @@ const ALL = 12000;
 
 /** 켤 때는 몇 사람이 달라지는지 보이고 묻는다. 끌 때는 바로 끈다. */
 export function FeatureFlag({ thumb = false }: P = {}) {
-  const demo = useDemoState((s) => { if (s === 'failed') setWant(50); });
   const [test, setTest] = useState(true);
   const [pct, setPct] = useState(10);
   const [want, setWant] = useState(10);
+  const loan = useBorrow(want, setWant);
+  const demo = useDemoState((s) => { if (s === 'failed') loan.lend(50); else loan.back(); });
   const [was, setWas] = useState<number | null>(null);
   const [log, setLog] = useState([['12월 22일 오후 5시', '하늘', '0%에서 10%로 · 먼저 살펴보려고']]);
   const [why, setWhy] = useState('');
@@ -373,7 +375,7 @@ export function FeatureFlag({ thumb = false }: P = {}) {
     <States demo={demo} thumb={thumb} show={{ loading: <Loading what="기능" title="새 장바구니" />, failed: null, readonly: null }} more={{ planned: '켤 날을 정함', stale: '치울 때 지남' }}>
       <div className="wc ai">
         <AiHead title="새 장바구니" sub="세금을 더한 값을 장바구니에 보여요 · 하늘이 맡음" />
-        {demo.is('failed') && <Notice title="바꾸지 못했어요" text={`실제 서비스는 ${pct}% 그대로예요.`} action="다시 해 보기" onAction={() => { demo.back(); if (want !== pct) save(want, why || '까닭 없음'); else setSay('바꿀 값을 먼저 골라 주세요.'); }} />}
+        {demo.is('failed') && <Notice title="바꾸지 못했어요" text={`실제 서비스는 ${pct}% 그대로예요.`} action="다시 해 보기" onAction={() => { demo.back(); setWant(want); if (want !== pct) save(want, why || '까닭 없음'); else setSay('바꿀 값을 먼저 골라 주세요.'); }} />}
         {demo.is('planned') && <Notice kind="info" title="12월 28일 오전 10시에 50%로 켜요" text="그 전에 오류가 늘면 켜지 않고 하늘에게 알려요." action="정한 것 없애기" onAction={() => { demo.back(); setSay('정해 둔 날을 없앴어요.'); }} />}
         {demo.is('stale') && <Notice kind="info" title="치울 때가 됐어요" text="모두에게 켠 지 30일이 넘었어요. 이 스위치를 코드에서 빼면 관리할 것이 줄어요." action="할 일로 만들기" onAction={() => setSay('스위치 치우기를 할 일로 만들었어요. (예시)')} />}
         {locked && <Notice kind="info" lock title="보기만 할 수 있어요" text="실제 서비스는 맡은 사람만 바꿔요. 하늘에게 부탁하세요." />}

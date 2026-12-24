@@ -102,7 +102,7 @@ export function MatchTimeline({ thumb = false, events = EVENTS, score = '별빛 
   );
 }
 
-/* ── 순위표 ── */
+/* ── 리그 순위 ── */
 
 export type Team = { name: string; w: number; d: number; l: number; f: number; a: number; last: string };
 const TEAMS: Team[] = [

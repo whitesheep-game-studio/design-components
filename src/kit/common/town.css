@@ -108,3 +108,4 @@
 .tw-before h5 { margin: 0; font-size: 16px; }
 .tw-before ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tw-before li { display: flex; gap: 8px; border: 0; }
+.wc .tw-trip .wc-btn { height: auto; min-height: var(--wc-h); padding-block: 6px; white-space: normal; }

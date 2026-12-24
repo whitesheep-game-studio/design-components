@@ -67,7 +67,7 @@ test('flights can be sorted and sold-out ones stay last', async ({ page }) => {
 
 test('a trip that does not fit says by how much and can be fixed and undone', async ({ page }) => {
   const s = await open(page, 'trip-itinerary');
-  await s.getByRole('button', { name: '점심을 15분 앞당기기' }).click();
+  await s.getByRole('button', { name: '짐 맡기기와 점심을 앞당기기' }).click();
   await expect(s.getByText('다음 일까지 15분이 모자라요')).toHaveCount(0);
   await s.getByRole('button', { name: '되돌리기' }).click();
   await expect(s.getByText('다음 일까지 15분이 모자라요')).toBeVisible();
@@ -181,7 +181,7 @@ test('a food problem shows the refund and asks a photo only when it helps', asyn
 test('homes show the monthly total with fees and closed ones cannot be compared', async ({ page }) => {
   const s = await open(page, 'listing-card');
   await expect(s.getByText('다달이 63만원')).toBeVisible();
-  await expect(s.getByRole('button', { name: /견주기$/ })).toHaveCount(2);
+  await expect(s.getByRole('button', { name: /견주기$/ })).toHaveCount(3);
   await s.getByRole('button', { name: '별빛동 구름집 2층 견주기' }).click();
   await expect(s.getByText('견줄 집 1곳을 골랐어요.')).toBeVisible();
 });
@@ -209,7 +209,10 @@ test('moving costs say on which day money runs short', async ({ page }) => {
   const s = await open(page, 'moving-cost');
   await expect(s.getByText(/1월 15일에 21만원이 모자라요/)).toBeVisible();
   await s.getByRole('checkbox', { name: /이삿짐 차/ }).uncheck();
-  await expect(s.getByText(/1월 말까지에 59만원이 모자라요|1월 말까지 59만원이 모자라요/)).toBeVisible();
+  // 1월 20일에 돌려받는 보증금은 1월 말에 낼 돈에 더해서 센다.
+  await expect(s.getByText('날마다 필요한 돈이 모자라지 않아요.')).toBeVisible();
+  await s.getByLabel('지금 가진 돈').fill('500');
+  await expect(s.getByText(/모자라요/)).toBeVisible();
   await s.getByLabel('지금 가진 돈').fill('2000');
   await expect(s.getByText('날마다 필요한 돈이 모자라지 않아요.')).toBeVisible();
 });
@@ -239,9 +242,11 @@ test('a lease step stays locked until the one before it is done', async ({ page 
   const s = await open(page, 'lease-steps');
   await expect(s.getByRole('checkbox', { name: /나머지 돈 보내기/ })).toBeDisabled();
   await s.getByRole('checkbox', { name: /등기 서류 떼어 보기/ }).check();
+  await expect(s.getByRole('checkbox', { name: /나머지 돈 보내기/ })).toBeDisabled();
+  await s.getByRole('checkbox', { name: /집주인 이름의 계좌인지 보기/ }).check();
   await expect(s.getByRole('checkbox', { name: /나머지 돈 보내기/ })).toBeEnabled();
   await s.getByRole('button', { name: '해당 없어요' }).click();
-  await expect(s.getByText(/4개 남았어요/)).toBeVisible();
+  await expect(s.getByText(/3개 남았어요/)).toBeVisible();
 });
 
 test('things not looked at are never counted as fine', async ({ page }) => {

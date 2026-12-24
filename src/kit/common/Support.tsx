@@ -204,12 +204,12 @@ export function HelpCenter({ thumb = false }: P = {}) {
   const page = HELP.find((h) => h.id === at);
   const go = (to: string) => { const was = at; setAt(to); setGood(''); setSay(''); setTimeout(() => (to ? title.current : document.getElementById(id + was) ?? title.current)?.focus()); };
   const rows = HELP.filter((h) => (h.q + h.also).includes(word.trim()));
-  const ask = <button className="wc-btn is-outline" onClick={() => setSay(word.trim() ? `"${word.trim()}"라고 적은 채로 문의를 열어요. (예시)` : '문의를 열어요. (예시)')}>사람에게 물어보기</button>;
+  const ask = <button className="wc-btn is-outline" onClick={() => setSay(word.trim() ? `${josa(`"${word.trim()}"`, '이라고/라고')} 적은 채로 문의를 열어요. (예시)` : '문의를 열어요. (예시)')}>사람에게 물어보기</button>;
   if (page) return (
     <div className="wc ai">
       <button className="wc-btn is-text op-start" onClick={() => go('')}><Icon name="arrow_back" size={18} />도움말 목록</button>
       <article><h3 ref={title} tabIndex={-1}>{page.q}</h3><ol className="op-how-to">{page.a.map((x) => <li key={x}>{x}</li>)}</ol><p className="wc-muted">{page.when}</p></article>
-      <section className="ai-box" aria-label="도움이 됐나요">{good === 'yes' ? <p>알려 줘서 고마워요.</p> : good === 'no' ? <><b>무엇이 빠졌나요?</b><div className="ai-ways">{['화면이 달라요', '내 경우가 없어요', '말이 어려워요'].map((w) => <button key={w} className="ai-chip" onClick={() => setSay(`"${w}"라고 적어 두었어요.`)}>{w}</button>)}</div>{ask}</> : <><b>도움이 됐나요?</b><div className="wc-row"><button className="wc-btn is-outline" onClick={() => setGood('yes')}>됐어요</button><button className="wc-btn is-outline" onClick={() => setGood('no')}>안 됐어요</button></div></>}</section>
+      <section className="ai-box" aria-label="도움이 됐나요">{good === 'yes' ? <p>알려 줘서 고마워요.</p> : good === 'no' ? <><b>무엇이 빠졌나요?</b><div className="ai-ways">{['화면이 달라요', '내 경우가 없어요', '말이 어려워요'].map((w) => <button key={w} className="ai-chip" onClick={() => setSay(`${josa(`"${w}"`, '이라고/라고')} 적어 두었어요.`)}>{w}</button>)}</div>{ask}</> : <><b>도움이 됐나요?</b><div className="wc-row"><button className="wc-btn is-outline" onClick={() => setGood('yes')}>됐어요</button><button className="wc-btn is-outline" onClick={() => setGood('no')}>안 됐어요</button></div></>}</section>
       <Say thumb={thumb}>{say}</Say>
     </div>
   );

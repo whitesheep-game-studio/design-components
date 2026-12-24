@@ -45,6 +45,15 @@ export function useWhenOnline(demo: Demo, run: () => void) {
   });
 }
 
+/** 상태 고르기에서 예시 값을 잠깐 빌려 쓰고, 다른 상태로 가면 쓰던 값으로 돌려준다. */
+export function useBorrow<T>(value: T, set: (v: T) => void) {
+  const kept = useRef<{ value: T } | null>(null);
+  return {
+    lend: (sample: T) => { kept.current ??= { value }; set(sample); },
+    back: () => { if (kept.current) set(kept.current.value); kept.current = null; },
+  };
+}
+
 /** show 에 화면을 주면 그 상태에서 통째로 바꾸고, null 이면 예제가 스스로 그 상태를 그린다. more 는 그 예제만의 상태다. */
 export function States({ demo, show, more = {}, thumb, children }: { demo: Demo; show: Partial<Record<DemoState, ReactNode>>; more?: Record<string, string>; thumb?: boolean; children: ReactNode }) {
   const body = useRef<HTMLDivElement>(null);

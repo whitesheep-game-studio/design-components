@@ -5,7 +5,7 @@ import { AiHead } from './Ai';
 import { josa } from './josa';
 import { Mark } from './People';
 import { Say, won } from './Place';
-import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
+import { LoadError, Loading, Message, Notice, States, useBorrow, useDemoState } from './States';
 import { Photo } from './Travel';
 import './common.css';
 import './svc.css';
@@ -25,7 +25,7 @@ const man = (n: number) => { const r = Math.round(n), e = Math.floor(r / 10000),
 /* ── 집 카드 ── */
 
 const HOMES: { id: string; name: string; icon: IconName; hold: number; rent: number; care: number; what: string; size: string; seen: string; was?: number; done?: boolean; fresh?: boolean }[] = [
-  { id: 'h1', name: '은하동 달빛빌라 301호', icon: 'apartment', hold: 1000, rent: 55, care: 9, what: '관리비에 물값·인터넷이 들어요', size: '전용 28㎡ · 5층 중 3층 · 남쪽 · 방 1개, 욕실 1개', seen: '1월 5일부터 들어갈 수 있어요 · 어제 확인한 집' },
+  { id: 'h1', name: '은하동 달빛빌라 301호', icon: 'apartment', hold: 1000, rent: 55, care: 8, what: '관리비에 물값·인터넷이 들어요', size: '전용 28㎡ · 5층 중 3층 · 남쪽 · 방 1개, 욕실 1개', seen: '1월 5일부터 들어갈 수 있어요 · 어제 확인한 집' },
   { id: 'h2', name: '별빛동 구름집 2층', icon: 'home', hold: 2000, rent: 48, care: 5, what: '관리비에 청소만 들어요', size: '전용 31㎡ · 3층 중 2층 · 동쪽 · 방 2개, 욕실 1개', seen: '바로 들어갈 수 있어요 · 3일 전에 확인한 집', was: 52 },
   { id: 'h3', name: '노을동 새벽오피스텔 1204호', icon: 'location_city', hold: 1000, rent: 52, care: 12, what: '', size: '전용 24㎡ · 15층 중 12층', seen: '', done: true },
   { id: 'h4', name: '은하동 바람주택 102호', icon: 'home', hold: 500, rent: 50, care: 6, what: '관리비에 물값이 들어요', size: '전용 26㎡ · 4층 중 1층 · 서쪽 · 방 1개, 욕실 1개', seen: '1월 10일부터 들어갈 수 있어요 · 오늘 올라온 집', fresh: true },
@@ -191,10 +191,11 @@ const WHEN = [{ day: '12월 26일 토요일', times: [['오전 11시', ''], ['�
 
 /** 부탁한 것과 정해진 것을 나눠 쓴다. */
 export function ViewingBooking({ thumb = false }: P = {}) {
-  const demo = useDemoState((s) => { if (s === 'moved') { setAt('12월 26일 토요일 오후 4시'); setStep('set'); } });
   const [way, setWay] = useState('go');
   const [at, setAt] = useState('');
   const [step, setStep] = useState<'' | 'wait' | 'set'>('');
+  const loan = useBorrow({ at, step }, (v) => { setAt(v.at); setStep(v.step); });
+  const demo = useDemoState((s) => { if (s === 'moved') loan.lend({ at: '12월 26일 토요일 오후 4시', step: 'set' }); else loan.back(); });
   const [ask, setAsk] = useState(false);
   const [say, setSay] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
@@ -206,7 +207,7 @@ export function ViewingBooking({ thumb = false }: P = {}) {
       <div className="wc ai">
         <div className="ai-head"><div><h3 ref={title} tabIndex={-1}>{demo.is('declined') ? '이번에는 볼 수 없대요' : demo.is('past') ? '지난 약속이에요' : step === 'set' ? '약속이 정해졌어요' : step === 'wait' ? '답을 기다려요' : '집 보러 가기'}</h3><p className="wc-muted">달빛빌라 301호 · 새벽 중개사무소</p></div>{step && !over && <Mark state={step === 'set' ? 'ok' : 'warn'} icon={step === 'set' ? 'check' : 'schedule'}>{step === 'set' ? '정해짐' : '아직 정해지지 않음'}</Mark>}</div>
         {demo.is('failed') && <Notice title="보내지 못했어요" text="고른 때는 그대로 있어요." action="다시 보내기" onAction={() => { demo.back(); if (at) go('wait'); }} />}
-        {demo.is('moved') && <Notice kind="info" title="중개사무소가 때를 바꿨어요" text="12월 26일 토요일 오전 11시에서 오후 4시로 바뀌었어요. 안 맞으면 다른 때를 골라 주세요." action="알겠어요" onAction={() => { demo.back(); setSay('바뀐 때로 그대로 두었어요.'); }} />}
+        {demo.is('moved') && <Notice kind="info" title="중개사무소가 때를 바꿨어요" text="12월 26일 토요일 오전 11시에서 오후 4시로 바뀌었어요. 안 맞으면 다른 때를 골라 주세요." action="알겠어요" onAction={() => { demo.back(); setAt(at); go('set', '바뀐 때로 그대로 두었어요.'); }} />}
         {over ? <div className="ai-answer"><p>{demo.is('past') ? '12월 20일 일요일 오후 1시에 봤어요. 집 확인하기에 적은 것이 남아 있어요.' : '지금 사는 분이 12월 26일 오후 4시에 집을 비우지 못해요. 다른 때는 괜찮대요.'}</p><button className="wc-btn is-filled" onClick={() => { demo.back(); setAt(''); go('', '다른 때를 골라 주세요.'); }}>{demo.is('past') ? '한 번 더 보기' : '다른 때 고르기'}</button></div> : !step ? <>
           <fieldset className="ai-ways tw-tags"><legend className="wc-visually-hidden">보는 방법</legend>{[['go', '가서 보기'], ['video', '영상으로 보기']].map(([k, n]) => <label key={k} className="ai-chip" data-on={way === k || undefined}><input type="radio" className="wc-visually-hidden" name={`${id}w`} checked={way === k} onChange={() => setWay(k)} />{n}</label>)}</fieldset>
           {WHEN.slice(0, thumb ? 1 : 2).map((d) => <fieldset key={d.day} className="sv-times"><legend>{d.day}</legend>{d.times.map(([t, why]) => { const v = `${d.day} ${t}`; return <label key={t} data-on={at === v || undefined} data-off={!!why || undefined}><input type="radio" className="wc-visually-hidden" name={`${id}t`} checked={at === v} disabled={!!why} onChange={() => setAt(v)} /><b>{t}</b>{why && <small>{why}</small>}</label>; })}</fieldset>)}
