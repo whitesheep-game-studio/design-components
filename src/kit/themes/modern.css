@@ -290,8 +290,8 @@
 :is(.wn, .wx)[data-skin='modern'] .wc legend { font-size: inherit; }
 
 /* 버튼: 테두리와 그림자 없이 옅은 면으로. 주 버튼만 파랗다. */
-:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn:not(.is-filled, .is-text, [aria-pressed='true']) { background: var(--ws-surface-high); box-shadow: none; }
-:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn:not(.is-filled, .is-text, [aria-pressed='true']):hover { background: color-mix(in srgb, var(--ws-surface-high) 94%, var(--ws-on)); }
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn:not(.is-filled, .is-text, .is-danger, [aria-pressed='true']) { background: var(--ws-surface-high); box-shadow: none; }
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn:not(.is-filled, .is-text, .is-danger, [aria-pressed='true']):hover { background: color-mix(in srgb, var(--ws-surface-high) 94%, var(--ws-on)); }
 :is(.wn, .wx)[data-skin='modern'] .wc .wc-btn.is-filled { box-shadow: none; }
 :is(.wn, .wx)[data-skin='modern'] :is(.wn-btn, .wx-btn) { border-radius: var(--ws-radius-full); background: var(--ws-surface-high); box-shadow: none; }
 :is(.wn, .wx)[data-skin='modern'] :is(.wn-btn.is-accent, .wx-btn.is-default) { background: var(--ws-primary); }
