@@ -75,6 +75,11 @@
   --ws-dur-1: 150ms;
   --ws-dur-2: 250ms;
   --ws-dur-3: 400ms;
+  --ws-spring: var(--ws-ease);
+  /* 테마(themes/*.css)가 바꾸는 값. 기본은 누를 때 줄지 않고, 시트는 바닥에 붙고, 유리는 불투명하다. */
+  --ws-press-scale: 1;
+  --ws-float-inset: 0px;
+  --ws-glass: var(--ws-surface);
   /* 안전 영역 */
   --ws-safe-top: env(safe-area-inset-top, 0px);
   --ws-safe-bottom: env(safe-area-inset-bottom, 0px);

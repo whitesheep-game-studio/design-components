@@ -6,4 +6,7 @@ import './windows/base.css';
 import './macos/base.css';
 
 export * from './registry';
+// 선택 테마는 부품 CSS 뒤에 온다. 글꼴 파일은 테마를 켠 화면에서만 내려받는다.
+import '@fontsource-variable/pretendard-jp/index.css';
+import './themes/modern.css';
 export type * from './types';

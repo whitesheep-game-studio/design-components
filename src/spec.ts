@@ -7,6 +7,6 @@ export function buildSpec(screen:Screen, target:Target, source:string) {
 }
 import type {KitEntry} from './kit/types'
 export const targets={mobile:['React','Flutter','SwiftUI','Jetpack Compose'],web:['React','Vue','Svelte'],windows:['React','WinUI 3','WPF'],macos:['React','SwiftUI','AppKit']}
-export function kitSpec(item:KitEntry,target:string,code:string){
-return [item.platform+' / '+item.english+' / '+target,item.prompt,item.description,...item.behavior,item.specs.map(s=>s.label+' '+s.value).join(' · '),...item.a11y,target==='React'?'React + TypeScript로 구현하세요.':'React 소스는 기준 구현입니다. '+target+'의 표준 컨트롤과 접근성 API로 옮기세요.','밝은 테마와 어두운 테마에서 동작을 검증하세요.',code].join('\n')
+export function kitSpec(item:KitEntry,target:string,code:string,skin?:string){
+return [item.platform+' / '+item.english+' / '+target,item.prompt,item.description,...item.behavior,item.specs.map(s=>s.label+' '+s.value).join(' · '),...item.a11y,target==='React'?'React + TypeScript로 구현하세요.':'React 소스는 기준 구현입니다. '+target+'의 표준 컨트롤과 접근성 API로 옮기세요.','밝은 테마와 어두운 테마에서 동작을 검증하세요.',...(skin?[skin+' 테마(WSDS)로 만드세요. 루트에 data-skin="'+skin+'"을 붙이고 ws/themes/'+skin+'.css의 값과 규칙을 그대로 따릅니다. 규칙: https://github.com/whitesheep-game-studio/design-components/blob/main/docs/themes/'+skin+'.md']:[]),code].join('\n')
 }

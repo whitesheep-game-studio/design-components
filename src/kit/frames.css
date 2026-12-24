@@ -29,6 +29,7 @@
 /* 여백만 있는 판 */
 .kit-canvas{border:1px solid #dfe5d8;border-radius:12px;padding:40px 36px;background:var(--ws-surface);display:flex;flex-direction:column;justify-content:center;min-height:300px}
 .kit-canvas[data-theme=dark]{border-color:#2c342f}
+.kit-canvas[data-skin=modern]{background:var(--ws-bg);border-color:var(--ws-hairline)}
 
 /* 바탕 화면 */
 .kit-desktop{width:100%;border-radius:12px;border:1px solid #d5dccb;padding:28px;overflow:hidden;position:relative}
