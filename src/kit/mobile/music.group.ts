@@ -8,7 +8,7 @@ import { Demo as SectionLoopDemo } from './SectionLoop';
 import { Demo as PracticeLogDemo } from './PracticeLog';
 import { Demo as PlayQueueDemo } from './PlayQueue';
 
-// 음악·악기: WSDS 1.17.0 명세 예제.
+// 음악·악기: WSDS 1.18.0 명세 예제.
 export default {
   platform: 'mobile',
   group: '음악·악기',

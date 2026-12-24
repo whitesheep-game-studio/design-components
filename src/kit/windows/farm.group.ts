@@ -8,7 +8,7 @@ import { Demo as HarvestLogDemo } from './HarvestLog';
 import { Demo as FieldWeatherDemo } from './FieldWeather';
 import { Demo as MarketPriceDemo } from './MarketPrice';
 
-// 농사·텃밭: WSDS 1.17.0 명세 예제.
+// 농사·텃밭: WSDS 1.18.0 명세 예제.
 export default {
   platform: 'windows',
   group: '농사·텃밭',

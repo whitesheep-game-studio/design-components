@@ -18,7 +18,7 @@ import './fair.css';
 import './field.css';
 
 /*
- * WSDS 1.17.0 음악·악기 8종.
+ * WSDS 1.18.0 음악·악기 8종.
  * 노래·가사·사람은 모두 지어낸 예시다. 마이크를 켜거나 노래를 틀지 않는다. 메트로놈 소리만 그 자리에서 만든다.
  */
 type P = { thumb?: boolean };

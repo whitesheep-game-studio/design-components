@@ -8,7 +8,7 @@ import { Demo as VolunteerFinderDemo } from './VolunteerFinder';
 import { Demo as VolunteerHoursDemo } from './VolunteerHours';
 import { Demo as BloodDonationDemo } from './BloodDonation';
 
-// 기부·봉사: WSDS 1.17.0 명세 예제.
+// 기부·봉사: WSDS 1.18.0 명세 예제.
 export default {
   platform: 'mobile',
   group: '기부·봉사',

@@ -9,7 +9,6 @@ const defaultHeight: Record<FrameKind, number | undefined> = { phone: 844, brows
 export type Theme = 'light' | 'dark';
 /** 라이트·다크 위에 겹치는 선택 테마(themes/*.css). 없으면 기본 모양이다. */
 export type Skin = 'modern';
-export const skinPlatforms: Platform[] = ['mobile', 'web'];
 export function frameOf(entry: Pick<KitEntry, 'platform' | 'frame'>): FrameKind {
   return entry.frame ?? defaultFrame[entry.platform];
 }
@@ -46,13 +45,13 @@ export function Frame({ entry, theme, skin, children }: { entry: Pick<KitEntry, 
   }
   if (kind === 'desktop') {
     return (
-      <div className={`kit-desktop kit-desktop-${entry.platform}`} data-theme={theme}>
+      <div className={`kit-desktop kit-desktop-${entry.platform}`} data-theme={theme} data-frame-skin={skin}>
         <div className={`${root} kit-bare`} data-theme={theme} data-skin={skin} style={{ height }}>{children}</div>
       </div>
     );
   }
   return (
-    <div className={`kit-desktop kit-desktop-${entry.platform}`} data-theme={theme}>
+    <div className={`kit-desktop kit-desktop-${entry.platform}`} data-theme={theme} data-frame-skin={skin}>
       <div className={`kit-window kit-window-${entry.platform}`} data-theme={theme}>
         {entry.platform === 'macos'
           ? <div className="kit-mac-title" aria-hidden="true"><i /><i /><i /><b>칸지결 Studio</b></div>

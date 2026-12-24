@@ -1,12 +1,14 @@
 # modern 테마(WSDS)
 
-데일리 보드 화면의 느낌을 옮긴 선택 테마다. 기본 라이트·다크 위에 겹쳐 쓰며, 모바일(`.wm`)과 웹(`.ww`)에만 적용된다. Windows·macOS는 바뀌지 않는다. CSS는 [`src/kit/themes/modern.css`](../../src/kit/themes/modern.css)에 있다. 색 원본은 design-system의 `modern-light`·`modern-dark` 토큰이고, `WSDS:BEGIN`~`WSDS:END` 사이는 그쪽 `scripts/export_platform.py`가 쓰므로 손으로 고치지 않는다.
+데일리 보드 화면의 느낌을 옮긴 선택 테마다. 기본 라이트·다크 위에 겹쳐 쓰며, 모바일(`.wm`)·웹(`.ww`)·Windows(`.wn`)·macOS(`.wx`)에 모두 적용된다. 고르지 않으면 어느 플랫폼도 바뀌지 않는다. CSS는 [`src/kit/themes/modern.css`](../../src/kit/themes/modern.css)에 있다. 색 원본은 design-system의 `modern-light`·`modern-dark` 토큰이고, `WSDS:BEGIN`~`WSDS:END` 사이는 그쪽 `scripts/export_platform.py`가 쓰므로 손으로 고치지 않는다.
 
 **켜는 법.** WhiteSheep 부품을 쓰는 화면의 루트에 속성 하나를 더한다. 라이트와 다크는 `data-theme`이 그대로 맡는다.
 
 ```html
 <div class="ws wm" data-theme="light" data-skin="modern">…</div>  <!-- 모바일 -->
 <div class="ws ww" data-theme="dark" data-skin="modern">…</div>   <!-- 웹 -->
+<div class="ws wn" data-theme="light" data-skin="modern">…</div>  <!-- Windows -->
+<div class="ws wx" data-theme="dark" data-skin="modern">…</div>   <!-- macOS -->
 ```
 
 테마 CSS는 `tokens.css`와 부품 CSS 뒤에 불러온다. 카탈로그에서 테마를 `modern`으로 고르고 복사하거나 ZIP으로 받으면 CSS와 속성이 함께 들어간다.
@@ -22,6 +24,16 @@
 7. 누르면 0.97로 줄고 옅어진다. 끌기와 시트는 `common/physics.ts`의 스프링을 쓴다.
 8. 모서리는 작은 면 10px, 입력과 팝오버 16px, 막대와 시트 28px만 쓴다. 체크박스(6px)와 막대그래프 같은 작은 그림은 예외다.
 9. 할 일을 끝냈다고 표시하는 체크는 둥글게, 여러 개를 고르는 체크박스는 네모로 그린다. 둥글면 하나만 고르는 라디오와 헷갈린다.
+
+## Windows·macOS
+
+색, 실선, 알약 버튼, 상자를 없애는 규칙은 같다. 다음은 각 플랫폼 것을 그대로 쓴다.
+
+1. 컨트롤 높이: Windows 32px, macOS 24~30px. 본문도 14px와 13px 그대로이고 구역 제목은 17px이다. 모바일의 34px 제목과 아래 유리 막대는 쓰지 않는다.
+2. 버튼 순서: Windows는 주 버튼이 왼쪽, macOS는 오른쪽이다. 창 단추의 모양과 자리도 그대로다.
+3. 입력 초점: Windows는 아래 굵은 선, macOS는 바깥 고리다.
+4. 글꼴: Segoe UI와 애플 기기 글꼴을 먼저 쓰고, 없으면 Pretendard JP를 쓴다.
+5. 모서리: 촘촘한 부품이라 입력·메뉴는 10px, 메뉴 줄은 6px, 대화상자와 시트는 16px이다.
 
 ## 쓰지 않는다
 

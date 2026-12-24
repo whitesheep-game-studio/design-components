@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { strToU8, zipSync } from 'fflate';
-import { Frame, skinPlatforms, type Skin } from '../kit/frames';
+import { Frame, type Skin } from '../kit/frames';
 import type { KitEntry } from '../kit';
 import { copyText } from '../mobile/clipboard';
 import { kitSpec, targets } from '../spec';
@@ -17,7 +17,7 @@ export function KitPage({ item }: { item: KitEntry }) {
   const [mode, setMode] = useKept('kit-mode');
   const [picked, setPicked] = useKept('kit-skin');
   const dark = mode === 'dark';
-  const skin: Skin | undefined = picked === 'modern' && skinPlatforms.includes(item.platform) ? 'modern' : undefined;
+  const skin: Skin | undefined = picked === 'modern' ? 'modern' : undefined;
   const [target, setTarget] = useState('React');
   const [bundle, setBundle] = useState({ url: '', code: '' });
   const [notice, setNotice] = useState('');
@@ -75,15 +75,13 @@ export default function Example(){
       <label>
         <input type="checkbox" checked={dark} onChange={(e) => setMode(e.target.checked ? 'dark' : '')} /> 다크 모드
       </label>
-      {skinPlatforms.includes(item.platform) && (
-        <span style={{ marginLeft: 16 }}>
-          <label htmlFor="skin">테마</label>{' '}
-          <select id="skin" value={skin ?? ''} onChange={(e) => setPicked(e.target.value)}>
-            <option value="">기본</option>
-            <option value="modern">modern</option>
-          </select>
-        </span>
-      )}
+      <span style={{ marginLeft: 16 }}>
+        <label htmlFor="skin">테마</label>{' '}
+        <select id="skin" value={skin ?? ''} onChange={(e) => setPicked(e.target.value)}>
+          <option value="">기본</option>
+          <option value="modern">modern</option>
+        </select>
+      </span>
       <div className={'kit-layout ' + (item.platform === 'mobile' ? 'handset' : '')}>
         <section className="stage" aria-label="동작 예제">
           <Frame entry={item} theme={dark ? 'dark' : 'light'} skin={skin}>

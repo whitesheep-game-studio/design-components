@@ -19,7 +19,7 @@ import './fair.css';
 import './field.css';
 
 /*
- * WSDS 1.17.0 도서관·독서 8종.
+ * WSDS 1.18.0 도서관·독서 8종.
  * 책·지은이·도서관·글은 모두 지어낸 예시다. 책을 찾거나 빌리는 서버를 부르지 않는다.
  */
 type P = { thumb?: boolean };

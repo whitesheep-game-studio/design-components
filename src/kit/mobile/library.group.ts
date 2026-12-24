@@ -8,7 +8,7 @@ import { Demo as HighlightNotesDemo } from './HighlightNotes';
 import { Demo as ReaderSettingsDemo } from './ReaderSettings';
 import { Demo as ReadingClubDemo } from './ReadingClub';
 
-// 도서관·독서: WSDS 1.17.0 명세 예제.
+// 도서관·독서: WSDS 1.18.0 명세 예제.
 export default {
   platform: 'mobile',
   group: '도서관·독서',
