@@ -8,7 +8,7 @@ import { Demo as ChargePlanDemo } from './ChargePlan';
 import { Demo as CarCareDemo } from './CarCare';
 import { Demo as RoadsideHelpDemo } from './RoadsideHelp';
 
-// 자동차·충전·주차 예제. 디자인 시스템(WSDS)에는 아직 이 묶음의 명세가 없다.
+// 자동차·충전·주차: WSDS 1.15.0 명세 예제.
 export default {
   platform: 'mobile',
   group: '자동차·충전·주차',

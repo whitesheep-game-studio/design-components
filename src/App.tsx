@@ -254,6 +254,10 @@ export function App() {
                     ['family', '육아·가족'],
                     ['studio', '음악·영상 제작'],
                     ['devtool', '개발자 도구'],
+                    ['smarthome', '스마트홈'],
+                    ['car', '자동차·충전'],
+                    ['sport', '스포츠·경기'],
+                    ['civic', '민원·공공 서비스'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

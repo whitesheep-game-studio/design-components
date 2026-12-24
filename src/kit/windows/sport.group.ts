@@ -8,7 +8,7 @@ import { Demo as ScoreKeeperDemo } from './ScoreKeeper';
 import { Demo as MatchJoinDemo } from './MatchJoin';
 import { Demo as FixtureListDemo } from './FixtureList';
 
-// 스포츠·경기 예제. 디자인 시스템(WSDS)에는 아직 이 묶음의 명세가 없다.
+// 스포츠·경기: WSDS 1.15.0 명세 예제.
 export default {
   platform: 'windows',
   group: '스포츠·경기',
