@@ -156,8 +156,8 @@
 :is(.wm, .ww)[data-skin='modern'] button.wc-card { background: var(--ws-surface-low); transition: transform 300ms var(--ws-spring); }
 :is(.wm, .ww)[data-skin='modern'] button.wc-card:active { transform: scale(var(--ws-press-scale)); transition-duration: 0ms; }
 
-/* 따로 만든 카드도 상자를 없앤다. 고르거나 누르는 것, 지금 답하거나 봐야 하는 것(data-on, data-open, data-next, .ai-approve, .ci-danger)은 그대로 둔다. */
-:is(.wm, .ww)[data-skin='modern'] .wc :is(.ai-answer, .ds-panel, .ds-filter, .tw-law li, .ci-days > li, .ci-tires li, .ci-bracket article):not(label, [data-on], [data-edit], [data-open], [data-next], [data-bad], .ci-danger, li:has([data-me]) > article) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
+/* 따로 만든 카드도 상자를 없앤다. 고르거나 누르는 것, 지금 답하거나 봐야 하는 것(data-on, data-open, data-next, data-kind='wait', .fi-alert, .ai-approve, .ci-danger)은 그대로 둔다. */
+:is(.wm, .ww)[data-skin='modern'] .wc :is(.ai-answer, .ds-panel, .ds-filter, .tw-law li, .ci-days > li, .ci-tires li, .ci-bracket article):not(label, [data-on], [data-edit], [data-open], [data-next], [data-bad], .fi-alert, [data-kind='wait'], .ci-danger, li:has([data-me]) > article) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
 :is(.wm, .ww)[data-skin='modern'] .wc .tw-law li { padding: 0; }
 :is(.wm, .ww)[data-skin='modern'] .wc .tw-law :is(h4 button, li > div) { padding-inline: 0; }
 :is(.wm, .ww)[data-skin='modern'] .wc :is(.cr-log, .cr-file, .cr-tree, .lf-code, .tw-cover[data-open]) { border: 0; background: var(--ws-surface-low); box-shadow: none; }

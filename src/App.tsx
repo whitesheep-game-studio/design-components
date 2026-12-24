@@ -262,6 +262,10 @@ export function App() {
                     ['fashion', '패션·뷰티'],
                     ['career', '채용·구직'],
                     ['event', '행사·티켓'],
+                    ['farm', '농사·텃밭'],
+                    ['library', '도서관·독서'],
+                    ['music', '음악·악기'],
+                    ['giving', '기부·봉사'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
