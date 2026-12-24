@@ -58,10 +58,10 @@ test('token kit and icon set follow the chosen theme', async ({ page }) => {
 test('modern divides hand-made cards with a line, not a box', async ({ page }) => {
   const stage = await open(page, 'mobile/place-card');
   const card = stage.locator('.ai-answer').first();
-  await expect(card).toHaveCSS('border-left-width', '0px');
+  await expect(card).toHaveCSS('box-shadow', 'none');
   await expect(card).toHaveCSS('border-top-width', '1px');
   await page.getByLabel('테마', { exact: true }).selectOption('');
-  await expect(card).toHaveCSS('border-left-width', '1px');
+  await expect(card).not.toHaveCSS('box-shadow', 'none');
 });
 
 test('windows and macos do not offer modern', async ({ page }) => {
