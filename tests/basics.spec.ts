@@ -47,12 +47,15 @@ test('skip link is hidden until focused and moves focus into the page body', asy
 
 test('help panel follows the field and keeps what was typed', async ({ page }) => {
   const stage = await open(page, 'web/help-panel');
-  const text = stage.getByRole('textbox', { name: '겪은 일' });
-  await text.fill('저장이 안 돼요');
-  await expect(stage.getByRole('heading', { name: '무엇을 쓰면 되나요?' })).toBeVisible();
+  const days = stage.getByRole('textbox', { name: '보존 기간' });
+  await days.fill('90');
+  await stage.getByRole('button', { name: '보존 기간 설명' }).click();
+  await expect(stage.getByRole('heading', { name: '보존 기간' })).toBeFocused();
+  await stage.getByRole('button', { name: '저장할 곳 설명' }).click();
+  await expect(stage.getByRole('heading', { name: '저장할 곳' })).toBeVisible();
   await stage.getByRole('button', { name: '도움말 닫기' }).click();
-  await expect(stage.getByRole('button', { name: '도움말', exact: true })).toBeFocused();
-  await expect(text).toHaveValue('저장이 안 돼요');
+  await expect(stage.getByRole('button', { name: '저장할 곳 설명' })).toBeFocused();
+  await expect(days).toHaveValue('90');
 });
 
 test('macOS alert focuses the main button and offers a third way out', async ({ page }) => {

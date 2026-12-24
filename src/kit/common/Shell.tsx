@@ -119,57 +119,6 @@ export function SkipLink({ thumb = false }: P = {}) {
   );
 }
 
-/** 하던 일을 가리지 않고 옆에서 돕는다. 쓰던 글은 여닫아도 그대로 있다. */
-export function HelpPanel({ thumb = false }: P = {}) {
-  const id = useId();
-  const [open, setOpen] = useState(true);
-  const [text, setText] = useState('');
-  const [now, setNow] = useState<'app' | 'text'>('app');
-  const opener = useRef<HTMLButtonElement>(null);
-  return (
-    <div className="wc">
-      <div className="wc-row bs-between">
-        <h3 className="wc-title">문의하기</h3>
-        <button ref={opener} className="wc-btn is-outline" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          <Icon name="help" size={18} />
-          도움말
-        </button>
-      </div>
-      <div className="bs-help" data-open={open || undefined}>
-        <div className="bs-help-form">
-          <div className="wc-field">
-            <label htmlFor={`${id}a`}>앱 이름과 버전</label>
-            <input id={`${id}a`} className="wc-input" placeholder="예: 칸지결 2.1" onFocus={() => setNow('app')} />
-          </div>
-          <div className="wc-field">
-            <label htmlFor={`${id}t`}>겪은 일</label>
-            <textarea id={`${id}t`} className="wc-input wc-textarea" rows={thumb ? 2 : 3} value={text} onFocus={() => setNow('text')} onChange={(e) => setText(e.target.value)} />
-          </div>
-        </div>
-        <aside
-          id={id}
-          hidden={!open}
-          aria-label="도움말"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              setOpen(false);
-              opener.current?.focus();
-            }
-          }}
-        >
-          <div className="wc-row bs-between">
-            <h4>{now === 'app' ? '버전은 어디에 있나요?' : '무엇을 쓰면 되나요?'}</h4>
-            <button className="wc-icon-btn" aria-label="도움말 닫기" onClick={() => (setOpen(false), opener.current?.focus())}>
-              <Icon name="close" size={20} />
-            </button>
-          </div>
-          <p>{now === 'app' ? '앱의 설정 맨 아래에 있어요. 모르면 비워 두어도 돼요.' : '무엇을 누른 뒤에 어떤 일이 생겼는지 순서대로 써 주세요. 비밀번호는 쓰지 마세요.'}</p>
-        </aside>
-      </div>
-    </div>
-  );
-}
-
 /* ── 옆 메뉴 ── */
 
 type Place = { name: string; icon: IconName; count?: number; body: string };
