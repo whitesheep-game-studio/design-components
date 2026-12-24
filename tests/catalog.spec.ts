@@ -245,7 +245,7 @@ test('glossary is the first drawer destination and survives reload', async ({pag
 test('home links to the Flutter widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Flutter 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(47);
+  await expect(links).toHaveCount(52);
   await expect(links.first()).toHaveAttribute('href', /flutter-gallery\/\?group=basic$/);
   const res = await page.request.get('flutter-gallery/');
   expect(res.ok()).toBeTruthy();
@@ -255,8 +255,8 @@ test('home links to the Flutter widget gallery build', async ({ page }) => {
 test('home links to the Godot widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Godot 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(47);
-  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=lang$/);
+  await expect(links).toHaveCount(52);
+  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=photo$/);
   const res = await page.request.get('godot-gallery/');
   expect(res.ok()).toBeTruthy();
   expect(await res.text()).toContain('index.wasm');

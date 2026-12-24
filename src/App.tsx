@@ -270,6 +270,11 @@ export function App() {
                     ['moving', '이사·집수리'],
                     ['occasion', '결혼·경조사'],
                     ['lang', '언어 배우기'],
+                    ['core', '기본 동작과 값'],
+                    ['insure', '보험·보상'],
+                    ['safety', '재난·안전'],
+                    ['outdoor', '캠핑·등산'],
+                    ['photo', '사진·앨범'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
