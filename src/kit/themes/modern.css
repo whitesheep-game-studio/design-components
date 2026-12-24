@@ -1,12 +1,12 @@
 /*
  * modern: WhiteSheep(WSDS) 선택 테마. 데일리 보드의 모양을 옮겼다. 기존 라이트·다크 위에 겹쳐 쓴다.
  * 쓰는 법: <div class="ws wm" data-theme="light|dark" data-skin="modern">. 규칙은 docs/themes/modern.md.
- * tokens.css 와 부품 CSS 뒤에 불러온다. 모바일(.wm)과 웹(.ww)에만 먹고 Windows·macOS는 건드리지 않는다.
+ * tokens.css 와 부품 CSS 뒤에 불러온다. 네 플랫폼(.wm .ww .wn .wx) 모두에 먹고, 고르지 않으면 아무것도 바꾸지 않는다.
  */
 
 /* 1. 색: 흰 바탕, 무채색, 파란 강조색 하나. 토큰 킷(.ws)과 아이콘 세트(.wc-ic)처럼 토큰을 다시 까는 예제도 따라온다. */
 /* WSDS:BEGIN modern-light·modern-dark 색. design-system scripts/export_platform.py 가 쓴다. 손으로 고치지 않는다. */
-:is(.wm, .ww)[data-skin='modern'],
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'],
 [data-skin='modern'] .ws {
   --ws-bg: #ffffff;
   --ws-surface-low: #f3f3f6;
@@ -31,7 +31,7 @@
   --ws-link: #0a5fd0;
   --ws-link-visited: #5b4bb5;
 }
-:is(.wm, .ww)[data-skin='modern'][data-theme='dark'],
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'][data-theme='dark'],
 [data-skin='modern'][data-theme='dark'] .wc-ic,
 [data-skin='modern'] .ws[data-theme='dark'] {
   --ws-bg: #1b1b1d;
@@ -60,7 +60,7 @@
 /* WSDS:END */
 
 /* 2. WSDS 역할이 없는 색. 라이트에서 바꾼 색은 다크에서도 모두 다시 정해야 한다. */
-:is(.wm, .ww)[data-skin='modern'],
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'],
 [data-skin='modern'] .ws {
   --ws-surface: #ffffff;
   --ws-surface-high: #e9e9ee;
@@ -80,7 +80,7 @@
   --ws-shadow-3: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 12px 40px rgba(0, 0, 0, 0.18);
   --ws-glass: #ffffffb8;
 }
-:is(.wm, .ww)[data-skin='modern'][data-theme='dark'],
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'][data-theme='dark'],
 [data-skin='modern'][data-theme='dark'] .wc-ic,
 [data-skin='modern'] .ws[data-theme='dark'] {
   --ws-surface: #303034;
@@ -104,7 +104,7 @@
 [data-skin='modern'][data-theme='dark'] .wc-ic { color-scheme: dark; }
 
 /* 3. 모양·글꼴·움직임 */
-:is(.wm, .ww)[data-skin='modern'],
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'],
 [data-skin='modern'] .ws {
   --ws-font: -apple-system, BlinkMacSystemFont, 'Pretendard JP Variable', 'Pretendard JP', 'Malgun Gothic', 'Yu Gothic UI', sans-serif;
   --ws-radius-sm: 10px;
@@ -118,56 +118,56 @@
   word-break: keep-all;
   overflow-wrap: break-word; /* anywhere 는 표의 숫자까지 쪼갠다 */
 }
-:is(.wm, .ww)[data-skin='modern'] .wc {
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc {
   --wc-field-r: var(--ws-radius-lg);
   --wc-card-r: var(--ws-radius-sm);
   --wc-pop-r: var(--ws-radius-lg);
 }
-:is(.wm, .ww)[data-skin='modern'] :focus-visible { outline-width: 3px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :focus-visible { outline-width: 3px; }
 
 /* 4. 제목: 크고 굵게. 구역은 제목과 여백으로 나눈다. */
-:is(.wm, .ww)[data-skin='modern'] .wm-topbar { height: auto; min-height: 64px; padding-top: 8px; }
-:is(.wm, .ww)[data-skin='modern'] .wm-topbar > h2 { font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.022em; }
-:is(.wm, .ww)[data-skin='modern'] .wm-topbar > h2:first-child { padding-left: 12px; }
-:is(.wm, .ww)[data-skin='modern'] :is(.wc-title, .wm-section-title, .wc .tp-section) { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -0.012em; color: var(--ws-on); }
-:is(.wm, .ww)[data-skin='modern'] .wc legend { font-size: 16px; color: var(--ws-on); }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-title { font-size: 20px; letter-spacing: -0.012em; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-topbar { height: auto; min-height: 64px; padding-top: 8px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-topbar > h2 { font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.022em; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-topbar > h2:first-child { padding-left: 12px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.wc-title, .wm-section-title, .wc .tp-section) { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -0.012em; color: var(--ws-on); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc legend { font-size: 16px; color: var(--ws-on); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-title { font-size: 20px; letter-spacing: -0.012em; }
 
 /* 5. 버튼: 알약 모양, 누르는 순간 반응 */
-:is(.wm, .ww)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn) { transition: background-color var(--ws-dur-1) var(--ws-ease), transform 300ms var(--ws-spring), opacity 100ms; }
-:is(.wm, .ww)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn, .wm-icon-btn):active:not(:disabled) { transform: scale(var(--ws-press-scale)); opacity: 0.75; transition-duration: 0ms; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn) { transition: background-color var(--ws-dur-1) var(--ws-ease), transform 300ms var(--ws-spring), opacity 100ms; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn, .wm-icon-btn):active:not(:disabled) { transform: scale(var(--ws-press-scale)); opacity: 0.75; transition-duration: 0ms; }
 
 /* 6. 입력: 옅은 면에 3:1 테두리 */
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-input { background: var(--ws-surface-low); }
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-input:focus-visible { border-color: var(--ws-primary); box-shadow: inset 0 0 0 2px var(--ws-primary); }
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-input[aria-invalid='true'] { border-color: var(--ws-danger); box-shadow: inset 0 0 0 1px var(--ws-danger); }
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-input[aria-invalid='true']:focus-visible { box-shadow: inset 0 0 0 2px var(--ws-danger); }
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-input.is-fixed { border-color: var(--ws-outline-variant); background: none; }
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-input:disabled { border-color: transparent; background: var(--ws-surface-high); color: var(--ws-on-variant); -webkit-text-fill-color: currentColor; opacity: 1; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-input { background: var(--ws-surface-low); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-input:focus-visible { border-color: var(--ws-primary); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-input[aria-invalid='true'] { border-color: var(--ws-danger); box-shadow: inset 0 0 0 1px var(--ws-danger); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-input[aria-invalid='true']:focus-visible { box-shadow: inset 0 0 0 2px var(--ws-danger); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-input.is-fixed { border-color: var(--ws-outline-variant); background: none; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-input:disabled { border-color: transparent; background: var(--ws-surface-high); color: var(--ws-on-variant); -webkit-text-fill-color: currentColor; opacity: 1; }
 
 /* 알림 상자 안의 글자 버튼은 상자 글자색을 따라 대비를 지킨다. */
-:is(.wm, .ww)[data-skin='modern'] .wc-banner:is(.is-warning, .is-error, .is-success) .wc-btn.is-text { color: inherit; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-banner:is(.is-warning, .is-error, .is-success) .wc-btn.is-text { color: inherit; }
 
 /* 7. 카드: 상자를 없애고 실선과 여백으로. 누르는 카드만 옅은 면을 남긴다. */
-:is(.wm, .ww)[data-skin='modern'] :is(.wc-card:not(button), .wm-card) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
-:is(.wm, .ww)[data-skin='modern'] .wc > .wc-card:first-child:not(button) { padding-top: 0; border-top: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc-card.is-list:not(button) { padding: 0; border-top: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wm-card > .wm-row { padding-inline: 0; }
-:is(.wm, .ww)[data-skin='modern'] button.wc-card { background: var(--ws-surface-low); transition: transform 300ms var(--ws-spring); }
-:is(.wm, .ww)[data-skin='modern'] button.wc-card:active { transform: scale(var(--ws-press-scale)); transition-duration: 0ms; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.wc-card:not(button), .wm-card) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc > .wc-card:first-child:not(button) { padding-top: 0; border-top: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-card.is-list:not(button) { padding: 0; border-top: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-card > .wm-row { padding-inline: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] button.wc-card { background: var(--ws-surface-low); transition: transform 300ms var(--ws-spring); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] button.wc-card:active { transform: scale(var(--ws-press-scale)); transition-duration: 0ms; }
 
 /* 따로 만든 카드도 상자를 없앤다. 고르거나 누르는 것, 지금 답하거나 봐야 하는 것(data-on, data-open, data-next, .ai-approve, .ci-danger)은 그대로 둔다. */
-:is(.wm, .ww)[data-skin='modern'] .wc :is(.ai-answer, .ds-panel, .ds-filter, .tw-law li, .ci-days > li, .ci-tires li, .ci-bracket article):not(label, [data-on], [data-edit], [data-open], [data-next], [data-bad], .ci-danger, li:has([data-me]) > article) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
-:is(.wm, .ww)[data-skin='modern'] .wc .tw-law li { padding: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc .tw-law :is(h4 button, li > div) { padding-inline: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc :is(.cr-log, .cr-file, .cr-tree, .lf-code, .tw-cover[data-open]) { border: 0; background: var(--ws-surface-low); box-shadow: none; }
-:is(.wm, .ww)[data-skin='modern'] .wc :is(label.ai-answer, .wk-board li:not(.wk-none)) { box-shadow: none; }
-:is(.wm, .ww)[data-skin='modern'] .wc label.ai-answer { background: var(--ws-surface-low); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc :is(.ai-answer, .ds-panel, .ds-filter, .tw-law li, .ci-days > li, .ci-tires li, .ci-bracket article):not(label, [data-on], [data-edit], [data-open], [data-next], [data-bad], [data-kind='wait'], .ci-danger, .fi-alert, li:has([data-me]) > article) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .tw-law li { padding: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .tw-law :is(h4 button, li > div) { padding-inline: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc :is(.cr-log, .cr-file, .cr-tree, .lf-code, .tw-cover[data-open]) { border: 0; background: var(--ws-surface-low); box-shadow: none; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc :is(label.ai-answer, .wk-board li:not(.wk-none)) { box-shadow: none; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc label.ai-answer { background: var(--ws-surface-low); }
 
-:is(.wm, .ww)[data-skin='modern'] .wc .ai-list li { border-bottom-color: var(--ws-hairline); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .ai-list li { border-bottom-color: var(--ws-hairline); }
 
 /* 8. 체크: 할 일 줄은 둥글게, 여러 개를 고르는 칸은 라디오와 헷갈리지 않게 네모로. 끝낸 일은 흐리게 */
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden) {
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden) {
   position: relative;
   display: grid;
   place-content: center;
@@ -180,29 +180,29 @@
   cursor: pointer;
   transition: transform 300ms var(--ws-spring), background-color 120ms, border-color 120ms;
 }
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden)::before { content: ''; position: absolute; inset: -13.5px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden)::before { content: ''; position: absolute; inset: -13.5px; }
 .ww[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden)::before { inset: -9.5px; } /* 촘촘한 표에서 옆 줄을 누르지 않게 */
-:is(.wm, .ww)[data-skin='modern'] .wc .wc-line > label > input[type='checkbox']:not([role='switch'], .wc-visually-hidden) { border-radius: 50%; }
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):is(:checked, :indeterminate) { border-color: var(--ws-primary); background: var(--ws-primary); }
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):indeterminate::after { content: ''; width: 11px; height: 2.2px; background: var(--ws-on-primary); }
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):checked:not(:indeterminate)::after { content: ''; width: 6px; height: 11px; border: solid var(--ws-on-primary); border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(43deg); }
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):active { transform: scale(0.88); transition-duration: 0ms; }
-:is(.wm, .ww)[data-skin='modern'] .wc input[type='radio']:not(.wc-visually-hidden),
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-option input[type='radio'] { width: 24px; height: 24px; }
-:is(.wm, .ww)[data-skin='modern'] .wc-line { padding-inline: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc-line + .wc-line { background-position: 0 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc-line:has(> label > input[type='checkbox']:not([role='switch'], .wc-visually-hidden)) + .wc-line { background-position: 38px 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc-line label { gap: 14px; }
-:is(.wm, .ww)[data-skin='modern'] .wc-line:has(input[type='checkbox']:not([role='switch'], .wc-visually-hidden):checked) span { color: var(--ws-on-variant); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .wc-line > label > input[type='checkbox']:not([role='switch'], .wc-visually-hidden) { border-radius: 50%; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):is(:checked, :indeterminate) { border-color: var(--ws-primary); background: var(--ws-primary); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):indeterminate::after { content: ''; width: 11px; height: 2.2px; background: var(--ws-on-primary); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):checked:not(:indeterminate)::after { content: ''; width: 6px; height: 11px; border: solid var(--ws-on-primary); border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(43deg); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):active { transform: scale(0.88); transition-duration: 0ms; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='radio']:not(.wc-visually-hidden),
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-option input[type='radio'] { width: 24px; height: 24px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-line { padding-inline: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-line + .wc-line { background-position: 0 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-line:has(> label > input[type='checkbox']:not([role='switch'], .wc-visually-hidden)) + .wc-line { background-position: 38px 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-line label { gap: 14px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc-line:has(input[type='checkbox']:not([role='switch'], .wc-visually-hidden):checked) span { color: var(--ws-on-variant); }
 
 /* 고른 강조색을 섞은 칩: 글자를 본문색 쪽으로 당겨 4.5:1을 지킨다. */
-:is(.wm, .ww)[data-skin='modern'] .hg-accent-chip { color: color-mix(in srgb, var(--hg-accent) 45%, var(--ws-on)); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .hg-accent-chip { color: color-mix(in srgb, var(--hg-accent) 45%, var(--ws-on)); }
 
 /* 9. 이동: 넓은 화면은 옆 목록, 휴대폰은 떠 있는 유리 막대 */
-:is(.wm, .ww)[data-skin='modern'] .bs-side nav { padding: 16px 12px; border-right: 0; background: var(--ws-surface-low); }
-:is(.wm, .ww)[data-skin='modern'] .wc.bs-side li button { padding: 0 12px; border-radius: var(--ws-radius-sm); font-size: 15px; }
-:is(.wm, .ww)[data-skin='modern'] .wc.bs-side li button .ws-icon { color: var(--ws-primary); }
-:is(.wm, .ww)[data-skin='modern'] .wc.bs-side li button[aria-current] { background: var(--ws-primary-container); color: var(--ws-on); font-weight: 700; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .bs-side nav { padding: 16px 12px; border-right: 0; background: var(--ws-surface-low); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc.bs-side li button { padding: 0 12px; border-radius: var(--ws-radius-sm); font-size: 15px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc.bs-side li button .ws-icon { color: var(--ws-primary); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc.bs-side li button[aria-current] { background: var(--ws-primary-container); color: var(--ws-on); font-weight: 700; }
 .wm[data-skin='modern'] .bs-tabs {
   position: absolute;
   z-index: 3;
@@ -225,17 +225,17 @@
 /* 10. 시트: 막대와 같은 자리에 뜨는 불투명한 판 */
 .wm[data-skin='modern'] .wm-sheet { right: var(--ws-float-inset); bottom: calc(var(--ws-float-inset) + var(--ws-safe-bottom)); left: var(--ws-float-inset); padding-bottom: 0; border-radius: var(--ws-radius-2xl); }
 .wm[data-skin='modern'] .wm-sheet::after { content: none; }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-grabber span { background: var(--ws-outline); }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-body { padding: 0 24px 4px; }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-option { padding-inline: 0; border-radius: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-option + .wm-sheet-option { background: linear-gradient(var(--ws-hairline), var(--ws-hairline)) 40px 0 / 100% 1px no-repeat; }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-option:hover { background-color: var(--ws-hover); }
-:is(.wm, .ww)[data-skin='modern'] .wm-sheet-footer { border-top: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-grabber span { background: var(--ws-outline); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-body { padding: 0 24px 4px; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-option { padding-inline: 0; border-radius: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-option + .wm-sheet-option { background: linear-gradient(var(--ws-hairline), var(--ws-hairline)) 40px 0 / 100% 1px no-repeat; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-option:hover { background-color: var(--ws-hover); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wm-sheet-footer { border-top: 0; }
 
 /* 11. 화면 템플릿: 목록은 상자 없이, 아래 막대는 .bs-tabs 와 같은 유리 */
-:is(.wm, .ww)[data-skin='modern'] .wc .tp-list { border-radius: 0; background: none; }
-:is(.wm, .ww)[data-skin='modern'] .wc .tp-row { padding-inline: 0; }
-:is(.wm, .ww)[data-skin='modern'] .wc .tp-list li:has(> .tp-row > svg:first-child) + li { border-top: 0; background: linear-gradient(var(--ws-hairline), var(--ws-hairline)) 40px 0 / 100% 1px no-repeat; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .tp-list { border-radius: 0; background: none; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .tp-row { padding-inline: 0; }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc .tp-list li:has(> .tp-row > svg:first-child) + li { border-top: 0; background: linear-gradient(var(--ws-hairline), var(--ws-hairline)) 40px 0 / 100% 1px no-repeat; }
 .wm[data-skin='modern'] .tp-bar { min-height: 64px; padding-top: 8px; }
 .wm[data-skin='modern'] .tp-bar h3 { font-size: 34px; line-height: 1.15; letter-spacing: -0.022em; }
 @container ws (max-width: 599px) {
@@ -261,25 +261,86 @@
 }
 
 /* 모서리: 눌리는 면과 말풍선을 정한 값에 맞춘다. 막대그래프처럼 작은 그림은 그대로 둔다. */
-:is(.wm, .ww)[data-skin='modern'] :is(.wc .bs-tiles button, .wc .bs-sheet li button, .wc .bs-site nav button, .fd-list li, .fd-glyph, .fd-search, .ai-calls button, .sv-no) { border-radius: var(--ws-radius-sm); }
-:is(.wm, .ww)[data-skin='modern'] :is(.ai-mine, .ai-prompt, .sv-pass) { border-radius: var(--ws-radius-lg); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.wc .bs-tiles button, .wc .bs-sheet li button, .wc .bs-site nav button, .fd-list li, .fd-glyph, .fd-search, .ai-calls button, .sv-no) { border-radius: var(--ws-radius-sm); }
+:is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.ai-mine, .ai-prompt, .sv-pass) { border-radius: var(--ws-radius-lg); }
 
-/* 12. 유리·움직임을 못 쓰거나 원하지 않을 때 */
+/* 12. Windows·macOS: 색과 선은 같고, 컨트롤 크기·글자 크기·버튼 순서·창 단추는 각 플랫폼 것을 그대로 쓴다. */
+.wn[data-skin='modern'] {
+  --wn-font: 'Segoe UI Variable Text', 'Segoe UI', 'Pretendard JP Variable', 'Pretendard JP', 'Malgun Gothic', 'Yu Gothic UI', sans-serif;
+  --wn-stroke: var(--ws-hairline);
+  --wn-stroke-strong: var(--ws-outline);
+  --ws-select-line: var(--ws-outline);
+  --ws-select-shadow: none;
+  --ws-select-focus: inset 0 -1px 0 var(--ws-primary);
+  --ws-select-radius: var(--ws-radius-sm);
+  --ws-pop-radius: var(--ws-radius-sm);
+  --ws-opt-radius: 6px;
+}
+.wx[data-skin='modern'] {
+  --wx-font: -apple-system, BlinkMacSystemFont, 'Pretendard JP Variable', 'Pretendard JP', 'Hiragino Sans', sans-serif;
+  --wx-stroke: var(--ws-hairline);
+  --ws-select-radius: var(--ws-radius-sm);
+  --ws-select-shadow: inset 0 0 0 1px var(--ws-outline);
+  --ws-select-focus: inset 0 0 0 1px var(--ws-outline), var(--wx-ring);
+  --ws-pop-radius: var(--ws-radius-sm);
+  --ws-opt-radius: 6px;
+}
+:is(.wn, .wx)[data-skin='modern'] .wc { --wc-btn-r: var(--ws-radius-full); --wc-field-r: var(--ws-radius-sm); --wc-pop-r: var(--ws-radius-sm); }
+:is(.wn, .wx)[data-skin='modern'] :is(.wc-title, .wc .tp-section) { font-size: 17px; }
+:is(.wn, .wx)[data-skin='modern'] .wc legend { font-size: inherit; }
+
+/* 버튼: 테두리와 그림자 없이 옅은 면으로. 주 버튼만 파랗다. */
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn:not(.is-filled, .is-text, [aria-pressed='true']) { background: var(--ws-surface-high); box-shadow: none; }
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn:not(.is-filled, .is-text, [aria-pressed='true']):hover { background: color-mix(in srgb, var(--ws-surface-high) 94%, var(--ws-on)); }
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-btn.is-filled { box-shadow: none; }
+:is(.wn, .wx)[data-skin='modern'] :is(.wn-btn, .wx-btn) { border-radius: var(--ws-radius-full); background: var(--ws-surface-high); box-shadow: none; }
+:is(.wn, .wx)[data-skin='modern'] :is(.wn-btn.is-accent, .wx-btn.is-default) { background: var(--ws-primary); }
+.wx[data-skin='modern'] .wx-btn:focus-visible { box-shadow: var(--wx-ring); }
+
+/* 입력: 3:1 테두리를 두르고, 초점은 각 플랫폼 방식(아래 굵은 선, 바깥 고리)대로 */
+.wn[data-skin='modern'] .wc .wc-input:focus-visible { box-shadow: inset 0 0 0 1px var(--ws-outline), inset 0 -2px 0 var(--ws-primary); }
+.wx[data-skin='modern'] .wc .wc-input:focus-visible { box-shadow: inset 0 0 0 1px var(--ws-outline), var(--wx-ring); }
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-input:disabled { box-shadow: none; }
+.wx[data-skin='modern'] .wx-input { border-radius: var(--ws-radius-sm); background: var(--ws-surface-low); box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.wx[data-skin='modern'] .wx-input:focus-visible { box-shadow: inset 0 0 0 1px var(--ws-outline), var(--wx-ring); }
+
+/* 찾기 칸은 기본 모양이 옅은 선이라 3:1로 올린다. */
+.wn[data-skin='modern'] .wc-search:not(:focus-within) { box-shadow: inset 0 0 0 1px var(--ws-outline); }
+
+/* 체크·라디오: 줄이 촘촘해서 작게 두고, 옆 줄을 누르지 않을 만큼만 넓힌다. */
+:is(.wn, .wx)[data-skin='modern'] .wc input:is([type='checkbox'], [type='radio']):not([role='switch'], .wc-visually-hidden) { width: 18px; height: 18px; }
+:is(.wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden) { border-radius: 5px; }
+:is(.wn, .wx)[data-skin='modern'] .wc .wc-line > label > input[type='checkbox']:not([role='switch'], .wc-visually-hidden) { border-radius: 50%; }
+:is(.wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden)::before { inset: -5px; }
+:is(.wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):checked:not(:indeterminate)::after { width: 4px; height: 8px; border-width: 0 2px 2px 0; }
+:is(.wn, .wx)[data-skin='modern'] .wc-line:has(> label > input[type='checkbox']:not([role='switch'], .wc-visually-hidden)) + .wc-line { background-position: 32px 0; }
+
+/* 고른 칸과 꺼진 스위치가 바탕에 묻히지 않게 */
+.wx[data-skin='modern'] .wc .wc-tablist { background: var(--ws-surface-high); }
+.wx[data-skin='modern'] .wc .wc-tablist [role='tab'][aria-selected='true'] { background: var(--ws-bg); box-shadow: none; font-weight: 600; }
+.wx[data-skin='modern'] .wc .wc-switch:not([aria-checked='true']) { background: var(--ws-outline); }
+
+/* 대화상자와 시트: 불투명한 면에 옅은 그림자 */
+.wn[data-skin='modern'] .wn-dialog,
+.wx[data-skin='modern'] .wx-sheet { border-radius: var(--ws-radius-lg); box-shadow: var(--ws-shadow-3); }
+.wn[data-skin='modern'] .wn-dialog-actions { border-top: 0; padding-top: 0; background: none; }
+
+/* 13. 유리·움직임을 못 쓰거나 원하지 않을 때 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is(.wm, .ww)[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :is(.wm, .ww)[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  :is(.wm, .ww)[data-skin='modern'] { --ws-on-variant: #3c3c43; --ws-hairline: #757575; --ws-primary: #0047a8; }
-  :is(.wm, .ww)[data-skin='modern'][data-theme='dark'] { --ws-on-variant: #d6d6dc; --ws-hairline: #a6a6a6; --ws-primary: #a8d1ff; }
-  :is(.wm, .ww)[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); box-shadow: 0 0 0 1px currentColor; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] { --ws-on-variant: #3c3c43; --ws-hairline: #757575; --ws-primary: #0047a8; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'][data-theme='dark'] { --ws-on-variant: #d6d6dc; --ws-hairline: #a6a6a6; --ws-primary: #a8d1ff; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); box-shadow: 0 0 0 1px currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.wm, .ww)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn, .wm-icon-btn, button.wc-card, .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden)):active:not(:disabled) { transform: none; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn, .wm-icon-btn, button.wc-card, .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden)):active:not(:disabled) { transform: none; }
 }
 @media (forced-colors: active) {
-  :is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden) { appearance: auto; -webkit-appearance: auto; }
-  :is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):is(:checked, :indeterminate)::after { content: none; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden) { appearance: auto; -webkit-appearance: auto; }
+  :is(.wm, .ww, .wn, .wx)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'], .wc-visually-hidden):is(:checked, :indeterminate)::after { content: none; }
 }
