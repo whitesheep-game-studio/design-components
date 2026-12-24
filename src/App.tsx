@@ -258,6 +258,10 @@ export function App() {
                     ['car', '자동차·충전'],
                     ['sport', '스포츠·경기'],
                     ['civic', '민원·공공 서비스'],
+                    ['pet', '반려동물'],
+                    ['fashion', '패션·뷰티'],
+                    ['career', '채용·구직'],
+                    ['event', '행사·티켓'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
