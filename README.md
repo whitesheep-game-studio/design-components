@@ -60,6 +60,10 @@ Flutter는 `examples/flutter/`의 재사용 위젯 패키지입니다. 기존 �
 4. 필요하면 export 스크립트의 제공 파일을 확장합니다.
 5. 관련 동작을 검증하고 빌드 후 main에 반영합니다.
 
+## 검사
+
+의존성과 Playwright 브라우저를 준비한 뒤 `npm run typecheck`로 타입을 검사하고 `npm test`로 브라우저 테스트를 실행한다. [테스트 목록](tests/)과 [실행 설정](playwright.config.ts)은 함께 확인한다.
+
 ## GitHub Pages
 
 flutter-shared의 공유 위젯 갤러리(`packages/whitesheep_mobile_components/example`)는 `/flutter-gallery/`에 Flutter Web으로 공개합니다. flutter-shared를 옆에 체크아웃하고 `FLUTTER_BIN=/path/to/flutter scripts/build-flutter-gallery.sh`로 분석·테스트·빌드한 뒤 `npm run build`를 실행합니다.
