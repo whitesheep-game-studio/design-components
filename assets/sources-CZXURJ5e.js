@@ -1,4 +1,4 @@
-import{t as e}from"./index-BoMixn9e.js";var t=new Map(Object.entries(Object.assign({"./Icon.tsx":`import { icons } from './icons.generated';
+import{t as e}from"./index-DmxONU1C.js";var t=new Map(Object.entries(Object.assign({"./Icon.tsx":`import { icons } from './icons.generated';
 
 export type IconName = keyof typeof icons;
 export type IconProps = {
@@ -8512,8 +8512,10 @@ export function TokenKit({ thumb = false }: { thumb?: boolean } = {}) {
   useEffect(() => {
     if (!box.current) return;
     const cs = getComputedStyle(box.current);
-    setVals(Object.fromEntries(vars.map((v) => [v, cs.getPropertyValue(v).trim()])));
-  }, [dark, vars]);
+    const next = Object.fromEntries(vars.map((v) => [v, cs.getPropertyValue(v).trim()]));
+    // 바깥에서 테마가 바뀌면 의존값 없이 색만 달라지므로 그릴 때마다 견준다.
+    setVals((old) => (vars.every((v) => old[v] === next[v]) ? old : next));
+  });
   const groups = thumb ? COLOR_GROUPS.slice(0, 3) : COLOR_GROUPS;
   return (
     <div ref={box} className={'ws wc-tk' + (thumb ? ' thumb' : '')} data-theme={dark ? 'dark' : undefined}>
@@ -18859,11 +18861,11 @@ export function ComparisonTable({ thumb = false }: P = {}) {
   --wc-h: 40px;
   --wc-field-h: 44px;
   --wc-btn-r: var(--ws-radius-full);
-  --wc-field-r: 12px;
-  --wc-card-r: 16px;
+  --wc-field-r: var(--ws-radius-md);
+  --wc-card-r: var(--ws-radius-lg);
   --wc-row-h: 56px;
   --wc-pad: 16px;
-  --wc-pop-r: 12px;
+  --wc-pop-r: var(--ws-radius-md);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -26962,7 +26964,8 @@ export function BottomSheet({ open, onClose, title, children, footer }: BottomSh
   const scrim = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
-  const height = () => ref.current?.offsetHeight ?? 0;
+  // 화면 밖까지 가는 거리. 띄운 시트(--ws-float-inset)는 바닥 여백만큼 더 내려간다.
+  const height = () => (ref.current ? ref.current.offsetHeight + (parseFloat(getComputedStyle(ref.current).getPropertyValue('--ws-float-inset')) || 0) : 0);
   const y = useSpring(0, (value) => {
     if (ref.current) ref.current.style.transform = value ? \`translateY(\${value}px)\` : '';
     if (scrim.current) scrim.current.style.opacity = String(Math.max(0, Math.min(1, 1 - value / (height() || 1))));
@@ -30196,6 +30199,276 @@ button.wm-row:hover { background: var(--ws-hover); }
 @keyframes wm-fade {
   from { opacity: 0; }
 }
+`,"./themes/modern.css":`/*
+ * modern: WhiteSheep(WSDS) 선택 테마. 데일리 보드의 모양을 옮겼다. 기존 라이트·다크 위에 겹쳐 쓴다.
+ * 쓰는 법: <div class="ws wm" data-theme="light|dark" data-skin="modern">. 규칙은 docs/themes/modern.md.
+ * tokens.css 와 부품 CSS 뒤에 불러온다. 모바일(.wm)과 웹(.ww)에만 먹고 Windows·macOS는 건드리지 않는다.
+ */
+
+/* 1. 색: 흰 바탕, 무채색, 파란 강조색 하나. 토큰 킷(.ws)과 아이콘 세트(.wc-ic)처럼 토큰을 다시 까는 예제도 따라온다. */
+/* WSDS:BEGIN modern-light·modern-dark 색. design-system scripts/export_platform.py 가 쓴다. 손으로 고치지 않는다. */
+:is(.wm, .ww)[data-skin='modern'],
+[data-skin='modern'] .ws {
+  --ws-bg: #ffffff;
+  --ws-surface-low: #f3f3f6;
+  --ws-on: #18181b;
+  --ws-on-variant: #62626a;
+  --ws-outline: #82828a;
+  --ws-primary: #0a5fd0;
+  --ws-on-primary: #ffffff;
+  --ws-primary-container: #dce9f8;
+  --ws-danger: #c2271b;
+  --ws-danger-container: #fce8e6;
+  --ws-on-danger-container: #18181b;
+  --ws-warning: #855200;
+  --ws-warning-container: #fdf0d6;
+  --ws-on-warning-container: #18181b;
+  --ws-info: #0a5fd0;
+  --ws-info-container: #e3eefb;
+  --ws-on-info-container: #18181b;
+  --ws-success: #1b6e35;
+  --ws-success-container: #e0f2e5;
+  --ws-on-success-container: #18181b;
+  --ws-link: #0a5fd0;
+  --ws-link-visited: #5b4bb5;
+}
+:is(.wm, .ww)[data-skin='modern'][data-theme='dark'],
+[data-skin='modern'][data-theme='dark'] .wc-ic,
+[data-skin='modern'] .ws[data-theme='dark'] {
+  --ws-bg: #1b1b1d;
+  --ws-surface-low: #252528;
+  --ws-on: #f4f4f6;
+  --ws-on-variant: #b4b4bc;
+  --ws-outline: #85858e;
+  --ws-primary: #71b3ff;
+  --ws-on-primary: #0b1a2e;
+  --ws-primary-container: #273447;
+  --ws-danger: #ff8a80;
+  --ws-danger-container: #4f2724;
+  --ws-on-danger-container: #f4f4f6;
+  --ws-warning: #f5c26b;
+  --ws-warning-container: #453518;
+  --ws-on-warning-container: #f4f4f6;
+  --ws-info: #71b3ff;
+  --ws-info-container: #263a52;
+  --ws-on-info-container: #f4f4f6;
+  --ws-success: #7fd99a;
+  --ws-success-container: #21402b;
+  --ws-on-success-container: #f4f4f6;
+  --ws-link: #71b3ff;
+  --ws-link-visited: #c3b5ff;
+}
+/* WSDS:END */
+
+/* 2. WSDS 역할이 없는 색. 라이트에서 바꾼 색은 다크에서도 모두 다시 정해야 한다. */
+:is(.wm, .ww)[data-skin='modern'],
+[data-skin='modern'] .ws {
+  --ws-surface: #ffffff;
+  --ws-surface-high: #e9e9ee;
+  --ws-on-muted: #62626a;
+  --ws-outline-variant: #d2d2d8;
+  --ws-hairline: #e7e7ea;
+  --ws-on-primary-container: #083f8c;
+  --ws-on-danger: #ffffff;
+  --ws-inverse: #2c2c30;
+  --ws-on-inverse: #f4f4f6;
+  --ws-inverse-primary: #8fc4ff;
+  --ws-hover: rgba(116, 116, 128, 0.08);
+  --ws-pressed: rgba(116, 116, 128, 0.16);
+  --ws-scrim: rgba(0, 0, 0, 0.32);
+  --ws-shadow-1: none;
+  --ws-shadow-2: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 8px 28px rgba(0, 0, 0, 0.12);
+  --ws-shadow-3: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 12px 40px rgba(0, 0, 0, 0.18);
+  --ws-glass: #ffffffb8;
+}
+:is(.wm, .ww)[data-skin='modern'][data-theme='dark'],
+[data-skin='modern'][data-theme='dark'] .wc-ic,
+[data-skin='modern'] .ws[data-theme='dark'] {
+  --ws-surface: #303034;
+  --ws-surface-high: #3a3a3f;
+  --ws-on-muted: #b4b4bc;
+  --ws-outline-variant: #4a4a50;
+  --ws-hairline: #38383b;
+  --ws-on-primary-container: #cfe4ff;
+  --ws-on-danger: #3a0806;
+  --ws-inverse: #f4f4f6;
+  --ws-on-inverse: #18181b;
+  --ws-inverse-primary: #0a5fd0;
+  --ws-hover: rgba(116, 116, 128, 0.25);
+  --ws-pressed: rgba(116, 116, 128, 0.36);
+  --ws-scrim: rgba(0, 0, 0, 0.56);
+  --ws-shadow-1: none;
+  --ws-shadow-2: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 8px 28px rgba(0, 0, 0, 0.5);
+  --ws-shadow-3: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 40px rgba(0, 0, 0, 0.5);
+  --ws-glass: #2c2c30b0;
+}
+[data-skin='modern'][data-theme='dark'] .wc-ic { color-scheme: dark; }
+
+/* 3. 모양·글꼴·움직임 */
+:is(.wm, .ww)[data-skin='modern'],
+[data-skin='modern'] .ws {
+  --ws-font: -apple-system, BlinkMacSystemFont, 'Pretendard JP Variable', 'Pretendard JP', 'Malgun Gothic', 'Yu Gothic UI', sans-serif;
+  --ws-radius-sm: 10px;
+  --ws-radius-md: 10px;
+  --ws-radius-lg: 16px;
+  --ws-radius-xl: 16px;
+  --ws-radius-2xl: 28px;
+  --ws-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ws-press-scale: 0.97;
+  --ws-float-inset: 12px;
+  word-break: keep-all;
+  overflow-wrap: break-word; /* anywhere 는 표의 숫자까지 쪼갠다 */
+}
+:is(.wm, .ww)[data-skin='modern'] .wc {
+  --wc-field-r: var(--ws-radius-lg);
+  --wc-card-r: var(--ws-radius-sm);
+  --wc-pop-r: var(--ws-radius-lg);
+}
+:is(.wm, .ww)[data-skin='modern'] :focus-visible { outline-width: 3px; }
+
+/* 4. 제목: 크고 굵게. 구역은 제목과 여백으로 나눈다. */
+:is(.wm, .ww)[data-skin='modern'] .wm-topbar { height: auto; min-height: 64px; padding-top: 8px; }
+:is(.wm, .ww)[data-skin='modern'] .wm-topbar > h2 { font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.022em; }
+:is(.wm, .ww)[data-skin='modern'] .wm-topbar > h2:first-child { padding-left: 12px; }
+:is(.wm, .ww)[data-skin='modern'] :is(.wc-title, .wm-section-title) { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -0.012em; color: var(--ws-on); }
+:is(.wm, .ww)[data-skin='modern'] .wm-sheet-title { font-size: 20px; letter-spacing: -0.012em; }
+
+/* 5. 버튼: 알약 모양, 누르는 순간 반응 */
+:is(.wm, .ww)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn) { transition: background-color var(--ws-dur-1) var(--ws-ease), transform 300ms var(--ws-spring), opacity 100ms; }
+:is(.wm, .ww)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn, .wm-icon-btn):active:not(:disabled) { transform: scale(var(--ws-press-scale)); opacity: 0.75; transition-duration: 0ms; }
+
+/* 6. 입력: 옅은 면에 3:1 테두리 */
+:is(.wm, .ww)[data-skin='modern'] .wc .wc-input { background: var(--ws-surface-low); }
+:is(.wm, .ww)[data-skin='modern'] .wc .wc-input:focus-visible { border-color: var(--ws-primary); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+:is(.wm, .ww)[data-skin='modern'] .wc .wc-input[aria-invalid='true'] { border-color: var(--ws-danger); box-shadow: inset 0 0 0 1px var(--ws-danger); }
+:is(.wm, .ww)[data-skin='modern'] .wc .wc-input[aria-invalid='true']:focus-visible { box-shadow: inset 0 0 0 2px var(--ws-danger); }
+:is(.wm, .ww)[data-skin='modern'] .wc .wc-input.is-fixed { border-color: var(--ws-outline-variant); background: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc .wc-input:disabled { border-color: transparent; background: var(--ws-surface-high); color: var(--ws-on-variant); -webkit-text-fill-color: currentColor; opacity: 1; }
+
+/* 알림 상자 안의 글자 버튼은 상자 글자색을 따라 대비를 지킨다. */
+:is(.wm, .ww)[data-skin='modern'] .wc-banner:is(.is-warning, .is-error, .is-success) .wc-btn.is-text { color: inherit; }
+
+/* 7. 카드: 상자를 없애고 실선과 여백으로. 누르는 카드만 옅은 면을 남긴다. */
+:is(.wm, .ww)[data-skin='modern'] :is(.wc-card:not(button), .wm-card) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc > .wc-card:first-child:not(button) { padding-top: 0; border-top: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc-card.is-list:not(button) { padding: 0; border-top: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wm-card > .wm-row { padding-inline: 0; }
+:is(.wm, .ww)[data-skin='modern'] button.wc-card { background: var(--ws-surface-low); transition: transform 300ms var(--ws-spring); }
+:is(.wm, .ww)[data-skin='modern'] button.wc-card:active { transform: scale(var(--ws-press-scale)); transition-duration: 0ms; }
+
+/* 따로 만든 카드도 상자를 없앤다. 고르거나 누르는 것, 지금 답해야 하는 것(data-on, .ai-approve)은 그대로 둔다. */
+:is(.wm, .ww)[data-skin='modern'] .wc :is(.ai-answer, .ds-panel, .ds-filter, .tw-law li):not(label, [data-on], [data-edit]) { padding: 16px 0; border: 0; border-top: 1px solid var(--ws-hairline); border-radius: 0; background: none; box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc .tw-law li { padding: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc .tw-law :is(h4 button, li > div) { padding-inline: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc :is(.cr-log, .cr-file, .cr-tree, .lf-code, .tw-cover[data-open]) { border: 0; background: var(--ws-surface-low); box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc :is(label.ai-answer, .wk-board li:not(.wk-none)) { box-shadow: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc label.ai-answer { background: var(--ws-surface-low); }
+
+/* 8. 체크 목록: 둥근 체크, 글자에 맞춘 실선, 끝낸 일은 흐리게 */
+:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']) {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ws-outline);
+  border-radius: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: transform 300ms var(--ws-spring), background-color 120ms, border-color 120ms;
+}
+:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'])::before { content: ''; position: absolute; inset: -13.5px; }
+.ww[data-skin='modern'] .wc input[type='checkbox']:not([role='switch'])::before { inset: -9.5px; } /* 촘촘한 표에서 옆 줄을 누르지 않게 */
+:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']):checked { border-color: var(--ws-primary); background: var(--ws-primary); }
+:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']):checked::after { content: ''; width: 6px; height: 11px; border: solid var(--ws-on-primary); border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(43deg); }
+:is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']):active { transform: scale(0.88); transition-duration: 0ms; }
+:is(.wm, .ww)[data-skin='modern'] .wc-line { padding-inline: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc-line + .wc-line { background-position: 0 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc-line:has(> label > input[type='checkbox']:not([role='switch'])) + .wc-line { background-position: 38px 0; }
+:is(.wm, .ww)[data-skin='modern'] .wc-line label { gap: 14px; }
+:is(.wm, .ww)[data-skin='modern'] .wc-line:has(input[type='checkbox']:not([role='switch']):checked) span { color: var(--ws-on-variant); }
+
+/* 고른 강조색을 섞은 칩: 글자를 본문색 쪽으로 당겨 4.5:1을 지킨다. */
+:is(.wm, .ww)[data-skin='modern'] .hg-accent-chip { color: color-mix(in srgb, var(--hg-accent) 45%, var(--ws-on)); }
+
+/* 9. 이동: 넓은 화면은 옆 목록, 휴대폰은 떠 있는 유리 막대 */
+:is(.wm, .ww)[data-skin='modern'] .bs-side nav { padding: 16px 12px; border-right: 0; background: var(--ws-surface-low); }
+:is(.wm, .ww)[data-skin='modern'] .wc.bs-side li button { padding: 0 12px; border-radius: var(--ws-radius-sm); font-size: 15px; }
+:is(.wm, .ww)[data-skin='modern'] .wc.bs-side li button .ws-icon { color: var(--ws-primary); }
+:is(.wm, .ww)[data-skin='modern'] .wc.bs-side li button[aria-current] { background: var(--ws-primary-container); color: var(--ws-on); font-weight: 700; }
+.wm[data-skin='modern'] .bs-tabs {
+  position: absolute;
+  z-index: 3;
+  right: var(--ws-float-inset);
+  bottom: var(--ws-float-inset);
+  left: var(--ws-float-inset);
+  padding: 4px;
+  border: 0;
+  border-radius: var(--ws-radius-2xl);
+  background: var(--ws-glass);
+  box-shadow: var(--ws-shadow-2);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.wm[data-skin='modern'] .wc .bs-tabs button { color: var(--ws-on); }
+.wm[data-skin='modern'] .bs-tabs button[aria-current] > span { background: var(--ws-primary-container); color: var(--ws-primary); }
+.wm[data-skin='modern']:has(.bs-tabs) .wm-screen-body,
+.wm[data-skin='modern']:has(.bs-tabs) .bs-scroll { padding-bottom: 104px; }
+
+/* 10. 시트: 막대와 같은 자리에 뜨는 불투명한 판 */
+.wm[data-skin='modern'] .wm-sheet { right: var(--ws-float-inset); bottom: var(--ws-float-inset); left: var(--ws-float-inset); padding-bottom: 0; border-radius: var(--ws-radius-2xl); }
+.wm[data-skin='modern'] .wm-sheet::after { content: none; }
+:is(.wm, .ww)[data-skin='modern'] .wm-sheet-grabber span { background: var(--ws-outline); }
+:is(.wm, .ww)[data-skin='modern'] .wm-sheet-body { padding: 0 24px 4px; }
+:is(.wm, .ww)[data-skin='modern'] .wm-sheet-option { padding-inline: 0; border-radius: 0; }
+:is(.wm, .ww)[data-skin='modern'] .wm-sheet-option + .wm-sheet-option { border-top: 1px solid var(--ws-hairline); }
+:is(.wm, .ww)[data-skin='modern'] .wm-sheet-footer { border-top: 0; }
+
+/* 11. 화면 템플릿: 목록은 상자 없이, 아래 막대는 .bs-tabs 와 같은 유리 */
+:is(.wm, .ww)[data-skin='modern'] .wc .tp-list { border-radius: 0; background: none; }
+:is(.wm, .ww)[data-skin='modern'] .wc .tp-row { padding-inline: 0; }
+.wm[data-skin='modern'] .tp-bar { min-height: 64px; padding-top: 8px; }
+.wm[data-skin='modern'] .tp-bar h3 { font-size: 34px; line-height: 1.15; letter-spacing: -0.022em; }
+@container ws (max-width: 599px) {
+  .wm[data-skin='modern'] .tp-nav-layout { position: relative; }
+  .wm[data-skin='modern'] .tp-nav-layout .tp-body { padding-bottom: 104px; }
+  .wm[data-skin='modern'] .tp-nav {
+    position: absolute;
+    z-index: 3;
+    right: var(--ws-float-inset);
+    bottom: var(--ws-float-inset);
+    left: var(--ws-float-inset);
+    padding: 4px;
+    border-radius: var(--ws-radius-2xl);
+    background: var(--ws-glass);
+    box-shadow: var(--ws-shadow-2);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+  .wm[data-skin='modern'] .wc .tp-nav button { color: var(--ws-on); }
+  .wm[data-skin='modern'] .tp-nav button[aria-current] svg { color: var(--ws-primary); }
+}
+
+/* 12. 유리·움직임을 못 쓰거나 원하지 않을 때 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wm[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wm[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :is(.wm, .ww)[data-skin='modern'] { --ws-on-variant: #3c3c43; --ws-hairline: #757575; --ws-primary: #0047a8; }
+  :is(.wm, .ww)[data-skin='modern'][data-theme='dark'] { --ws-on-variant: #d6d6dc; --ws-hairline: #a6a6a6; --ws-primary: #a8d1ff; }
+  .wm[data-skin='modern'] :is(.bs-tabs, .tp-nav) { background: var(--ws-surface); box-shadow: 0 0 0 1px currentColor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.wm, .ww)[data-skin='modern'] :is(.wc .wc-btn, .wm-btn, .wm-icon-btn, button.wc-card, .wc input[type='checkbox']:not([role='switch'])):active:not(:disabled) { transform: none; }
+}
+@media (forced-colors: active) {
+  :is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']) { appearance: auto; -webkit-appearance: auto; }
+  :is(.wm, .ww)[data-skin='modern'] .wc input[type='checkbox']:not([role='switch']):checked::after { content: none; }
+}
 `,"./tokens.css":`/*
  * WhiteSheep 디자인 토큰.
  * 앱 루트에 class="ws" 를 붙인다. 다크 테마는 data-theme="dark".
@@ -30273,6 +30546,11 @@ button.wm-row:hover { background: var(--ws-hover); }
   --ws-dur-1: 150ms;
   --ws-dur-2: 250ms;
   --ws-dur-3: 400ms;
+  --ws-spring: var(--ws-ease);
+  /* 테마(themes/*.css)가 바꾸는 값. 기본은 누를 때 줄지 않고, 시트는 바닥에 붙고, 유리는 불투명하다. */
+  --ws-press-scale: 1;
+  --ws-float-inset: 0px;
+  --ws-glass: var(--ws-surface);
   /* 안전 영역 */
   --ws-safe-top: env(safe-area-inset-top, 0px);
   --ws-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -35550,5 +35828,5 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 `);return(t.get(`Icon.tsx`)?.replaceAll(`\r
 `,`
 `)??``).replace(`import { icons } from './icons.generated';
-`,`// Material Symbols (Apache-2.0). 이 컴포넌트가 쓰는 아이콘만 담았다. [외곽선, 채움]\nconst icons = {\n${r}\n} as const;\n`)}function i(i){let a=i.source.split(`/`)[0],o=new Set,s=[],c=e=>{if(o.has(e))return;o.add(e);let r=t.get(e);if(r!==void 0){for(let t of r.matchAll(/import\s+(?:[^'"]*?\sfrom\s+)?['"](\.{1,2}\/[^'"]+)['"]/g)){let r=n(e,t[1]);r&&c(r)}s.push(e)}};c(i.source);let l=s.filter(e=>e.startsWith(`${a}/`)&&e!==`${a}/base.css`),u=s.filter(e=>!l.includes(e)&&e!==`Icon.tsx`&&e!==`tokens.css`&&e!==`${a}/base.css`),d=s.map(e=>t.get(e)??``).join(`
-`),f=Object.keys(e).filter(e=>RegExp(`['"\`]${e}['"\`]`).test(d)),p=[...l.sort((e,t)=>Number(e.endsWith(`.css`))-Number(t.endsWith(`.css`))).map(e=>({path:`ws/${e}`,text:t.get(e)})),...u.map(e=>({path:`ws/${e}`,text:t.get(e)}))];return o.has(`Icon.tsx`)&&p.push({path:`ws/Icon.tsx`,text:r(f)}),p.push({path:`ws/${a}/base.css`,text:t.get(`${a}/base.css`)??``}),p.push({path:`ws/tokens.css`,text:t.get(`tokens.css`)??``}),p}export{i as bundleFor};
+`,`// Material Symbols (Apache-2.0). 이 컴포넌트가 쓰는 아이콘만 담았다. [외곽선, 채움]\nconst icons = {\n${r}\n} as const;\n`)}function i(i,a){let o=i.source.split(`/`)[0],s=new Set,c=[],l=e=>{if(s.has(e))return;s.add(e);let r=t.get(e);if(r!==void 0){for(let t of r.matchAll(/import\s+(?:[^'"]*?\sfrom\s+)?['"](\.{1,2}\/[^'"]+)['"]/g)){let r=n(e,t[1]);r&&l(r)}c.push(e)}};l(i.source);let u=c.filter(e=>e.startsWith(`${o}/`)&&e!==`${o}/base.css`),d=c.filter(e=>!u.includes(e)&&e!==`Icon.tsx`&&e!==`tokens.css`&&e!==`${o}/base.css`),f=c.map(e=>t.get(e)??``).join(`
+`),p=Object.keys(e).filter(e=>RegExp(`['"\`]${e}['"\`]`).test(f)),m=[...u.sort((e,t)=>Number(e.endsWith(`.css`))-Number(t.endsWith(`.css`))).map(e=>({path:`ws/${e}`,text:t.get(e)})),...d.map(e=>({path:`ws/${e}`,text:t.get(e)}))];return s.has(`Icon.tsx`)&&m.push({path:`ws/Icon.tsx`,text:r(p)}),m.push({path:`ws/${o}/base.css`,text:t.get(`${o}/base.css`)??``}),m.push({path:`ws/tokens.css`,text:t.get(`tokens.css`)??``}),a&&m.push({path:`ws/themes/${a}.css`,text:t.get(`themes/${a}.css`)}),m}export{i as bundleFor};
