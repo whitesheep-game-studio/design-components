@@ -11,6 +11,8 @@ import './states.css';
  */
 
 export type DemoState = 'normal' | 'loading' | 'empty' | 'error' | 'failed' | 'offline' | 'readonly';
+/** 예제마다 다른 상태의 이름. States 의 more 에 보일 말을 넘긴다. */
+type AnyState = DemoState | (string & {});
 
 const NAMES: Record<DemoState, string> = {
   normal: '정상',
@@ -22,20 +24,29 @@ const NAMES: Record<DemoState, string> = {
   readonly: '읽기 전용',
 };
 
-export type Demo = { state: DemoState; is: (s: DemoState) => boolean; set: (s: DemoState) => void; back: () => void };
+export type Demo = { state: AnyState; is: (...s: AnyState[]) => boolean; set: (s: AnyState) => void; back: () => void };
 
 /** onEnter 는 상태를 고를 때 예제를 그 상태가 보이는 자리로 옮긴다. */
-export function useDemoState(onEnter?: (s: DemoState) => void): Demo {
-  const [state, setState] = useState<DemoState>('normal');
-  const set = (s: DemoState) => {
+export function useDemoState(onEnter?: (s: AnyState) => void): Demo {
+  const [state, setState] = useState<AnyState>('normal');
+  const set = (s: AnyState) => {
     setState(s);
     onEnter?.(s);
   };
-  return { state, is: (s) => s === state, set, back: () => set('normal') };
+  return { state, is: (...s) => s.includes(state), set, back: () => set('normal') };
 }
 
-/** show 에 화면을 주면 그 상태에서 통째로 바꾸고, null 이면 예제가 스스로 그 상태를 그린다. */
-export function States({ demo, show, thumb, children }: { demo: Demo; show: Partial<Record<DemoState, ReactNode>>; thumb?: boolean; children: ReactNode }) {
+/** 끊긴 동안 미뤄 둔 일을 이어졌을 때 한 번 한다. */
+export function useWhenOnline(demo: Demo, run: () => void) {
+  const off = useRef(false);
+  useEffect(() => {
+    if (off.current && !demo.is('offline')) run();
+    off.current = demo.is('offline');
+  });
+}
+
+/** show 에 화면을 주면 그 상태에서 통째로 바꾸고, null 이면 예제가 스스로 그 상태를 그린다. more 는 그 예제만의 상태다. */
+export function States({ demo, show, more = {}, thumb, children }: { demo: Demo; show: Partial<Record<DemoState, ReactNode>>; more?: Record<string, string>; thumb?: boolean; children: ReactNode }) {
   const body = useRef<HTMLDivElement>(null);
   // "다시 시도"처럼 누른 버튼이 사라지면 초점을 잃지 않게 예제로 옮긴다.
   useEffect(() => {
@@ -43,15 +54,15 @@ export function States({ demo, show, thumb, children }: { demo: Demo; show: Part
     if (body.current && demo.state !== 'normal') body.current.dataset.used = 'true';
   }, [demo.state, thumb]);
   if (thumb) return children;
-  const swap = show[demo.state];
+  const swap = show[demo.state as DemoState];
   return (
     <div className="ex">
       <label className="ex-tools">
         상태
-        <select className="ws-select" aria-label="상태" value={demo.state} onChange={(e) => demo.set(e.target.value as DemoState)}>
-          {(['normal', ...Object.keys(show)] as DemoState[]).map((s) => (
+        <select className="ws-select" aria-label="상태" value={demo.state} onChange={(e) => demo.set(e.target.value)}>
+          {['normal', ...Object.keys(more), ...Object.keys(show)].map((s) => (
             <option key={s} value={s}>
-              {NAMES[s]}
+              {more[s] ?? NAMES[s as DemoState]}
             </option>
           ))}
         </select>
@@ -113,10 +124,10 @@ export const LoadError = ({ what, heading, retry }: { what: string; heading?: st
 );
 
 /** 내용은 그대로 두고 위에 붙이는 안내. 실패는 바로 알리고, 연결 상태는 조용히 알린다. */
-export function Notice({ kind = 'error', title, text, action, onAction, children }: { kind?: 'error' | 'offline' | 'info'; title: string; text?: string; children?: ReactNode } & Act) {
+export function Notice({ kind = 'error', lock = false, title, text, action, onAction, children }: { kind?: 'error' | 'offline' | 'info'; /** 볼 수만 있을 때 자물쇠를 보인다. */ lock?: boolean; title: string; text?: string; children?: ReactNode } & Act) {
   return (
     <div className="ex-notice" data-kind={kind} role={kind === 'error' ? 'alert' : 'status'}>
-      <Icon name={kind === 'error' ? 'error' : kind === 'offline' ? 'cloud_off' : 'lock'} size={20} />
+      <Icon name={kind === 'error' ? 'error' : kind === 'offline' ? 'cloud_off' : lock ? 'lock' : 'info'} size={20} />
       <div>
         <b>{title}</b>
         {text && <p>{text}</p>}

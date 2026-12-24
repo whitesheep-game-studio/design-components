@@ -253,7 +253,7 @@ export function RichTextEditor({ thumb = false }: P = {}) {
     <States demo={demo} thumb={thumb} show={{ error: null, readonly: null }}>
       <div className="wc lf">
         {demo.is('error') && <Notice title="저장하지 못했어요" text="쓴 글은 이 화면에 그대로 있어요." action="다시 저장" onAction={() => { demo.back(); setSaved(false); }} />}
-        {locked && <Notice kind="info" title="보기만 할 수 있어요" text="고치려면 글쓴이에게 권한을 받아 주세요." />}
+        {locked && <Notice kind="info" lock title="보기만 할 수 있어요" text="고치려면 글쓴이에게 권한을 받아 주세요." />}
         <div className="lf-edit">
           {!locked && <div role="toolbar" aria-label="글 서식" onKeyDown={(e) => rovingKeyDown(e, { selector: 'button' })}>{MARKS.map((m, i) => <button key={m.cmd} tabIndex={i ? -1 : 0} className="wc-icon-btn" aria-label={m.name} aria-pressed={on.includes(m.cmd)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(m.cmd, m.arg)}><Icon name={m.icon} /></button>)}<button tabIndex={-1} className="wc-icon-btn" aria-label="되돌리기" onMouseDown={(e) => e.preventDefault()} onClick={() => run('undo')}><Icon name="undo" /></button></div>}
           <div ref={box} className="lf-paper" contentEditable={!locked} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-readonly={locked || undefined} tabIndex={0} aria-label="내용" onKeyUp={look} onMouseUp={look} onInput={() => { setCount(box.current!.innerText.replace(/\n/g, '').length); setSaved(false); }} onPaste={(e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }}>

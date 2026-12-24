@@ -37,7 +37,7 @@
 .cr-drug[data-kind='p'] { border-radius: 6px; background: #f3c6cf; }
 .cr-dose { font-size: 18px; font-weight: 700; }
 .cr-scale { position: relative; height: 12px; margin: 8px 0; border-radius: 6px; background: var(--ws-outline-variant); }
-.cr-scale i { position: absolute; inset-block: 0; border-radius: 6px; background: var(--ws-primary); opacity: 0.45; }
+.cr-scale i { position: absolute; inset-block: 0; box-sizing: border-box; border-inline: 2px solid var(--ws-primary); background: color-mix(in srgb, var(--ws-primary) 45%, transparent); }
 .cr-scale b { position: absolute; top: -6px; width: 6px; height: 24px; margin-left: -3px; border-radius: 3px; background: var(--ws-on); box-shadow: 0 0 0 2px var(--ws-surface); }
 
 /* 육아 */
@@ -48,7 +48,7 @@
 .wc .cr-key { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 112px; padding: 12px 6px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); text-align: center; }
 .wc .cr-key[data-on] { background: var(--ws-primary); color: var(--ws-on-primary); }
 .wc.ai .cr-key[data-on] small { color: inherit; }
-.op-chart .cr-band { fill: var(--ws-selected); stroke: none; }
+.op-chart .cr-band { fill: var(--ws-selected); stroke: var(--ws-outline); stroke-width: 1; stroke-dasharray: 3 3; }
 .op-chart .cr-mid { stroke: var(--ws-on-variant); stroke-width: 1; stroke-dasharray: 3 4; }
 .cr-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .wc fieldset.cr-set { min-width: 0; margin: 0; border: 0; }
@@ -82,8 +82,8 @@
 .cr-drumrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .cr-drumrow > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; }
 .cr-drumrow span { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
-.wc .cr-drumrow span > button { display: grid; place-items: center; min-width: 0; height: 48px; border-radius: 6px; background: var(--ws-surface-high); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
-.wc .cr-drumrow button[aria-pressed='true'] { background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .cr-drumrow span > button { display: grid; place-items: center; min-width: 0; height: 48px; border-radius: 6px; background: var(--ws-surface-high); box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.wc .cr-drumrow span > button[aria-pressed='true'] { background: var(--ws-primary); color: var(--ws-on-primary); }
 .wc .cr-drumrow button[data-now] { outline: 3px solid var(--ws-on); outline-offset: -3px; }
 .wc .cr-drumrow button:focus-visible { outline: 3px solid var(--ws-primary); outline-offset: 2px; }
 .cr-roll { display: grid; gap: 2px; min-width: 480px; }
@@ -151,9 +151,26 @@
 
 @container (max-width: 480px) {
   .cr-req { grid-template-columns: minmax(0, 1fr); }
+}
+/* 한 줄에 16칸을 놓으면 칸이 24px보다 좁아지는 폭. */
+@container (max-width: 720px) {
   .cr-drumrow { grid-template-columns: minmax(0, 1fr) auto; }
   .cr-drumrow > div { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (forced-colors: active) {
   .cr-scale b, .cr-head { background: CanvasText; }
 }
+
+.wc.ai .cr-edit { flex-basis: 100%; }
+.ai-list li:has(> .cr-edit) { flex-wrap: wrap; }
+.wc .cr-drumrow span > button[data-hard] { box-shadow: inset 0 0 0 3px var(--ws-on); }
+.cr-drumrow[data-off] > div { opacity: 0.5; }
+.wc.ai .cr-drumrow b small { font-weight: 400; }
+.cr-drumrow .cr-rowact { display: flex; align-items: center; gap: 0; }
+.cr-beat { position: absolute; z-index: 1; inset-block: 0; width: 12.5%; background: var(--ws-primary); opacity: 0.18; pointer-events: none; }
+.wc.ai .cr-order { padding-left: 24px; list-style: decimal; }
+.wc.ai .cr-gap { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px dashed var(--ws-outline); color: var(--ws-on-variant); font-size: 14px; }
+.cr-inset { display: grid; gap: 12px; justify-items: start; padding-inline: 16px; }
+.cr-raw { overflow-x: auto; margin: 0; padding: 12px 16px 12px 48px; border-radius: var(--ws-radius-sm, 8px); background: var(--ws-surface-high); line-height: 1.8; }
+.cr-raw code { font-family: ui-monospace, 'SF Mono', Consolas, 'D2Coding', monospace; white-space: pre; }
+.cr-raw [data-bad] { color: var(--ws-danger); font-weight: 700; }

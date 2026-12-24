@@ -67,6 +67,10 @@
 .ci-tires li[data-bad] { box-shadow: inset 0 0 0 2px var(--ws-danger); }
 .ci-tires b { font-size: 18px; font-variant-numeric: tabular-nums; }
 
+.wc.ai h3.ci-left { font-size: 32px; line-height: 1.25; }
+.ai-steps.ci-route li:not(:last-child) { padding-bottom: 14px; }
+.ai-steps.ci-route small { line-height: 1.4; }
+
 /* 스포츠 */
 .wc.ai .ci-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 8px; text-align: center; }
 .ci-versus dt { display: grid; justify-items: center; gap: 8px; }
@@ -106,7 +110,7 @@
 .wc.ai .ci-pitch { position: relative; width: 100%; max-width: 420px; height: 380px; align-self: center; border-radius: var(--ws-radius-md); background: linear-gradient(var(--ws-outline), var(--ws-outline)) center / 100% 2px no-repeat, var(--ws-success-container); box-shadow: inset 0 0 0 2px var(--ws-outline); }
 .ci-pitch li { position: absolute; transform: translate(-50%, -50%); }
 .wc .ci-pitch button { display: grid; align-content: center; justify-items: center; width: 80px; min-height: 64px; padding: 4px; border-radius: var(--ws-radius-md); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 14px; line-height: 1.3; }
-.wc .ci-pitch button:not(:disabled):hover { background: var(--ws-surface-high); }
+.wc .ci-pitch button:not(:disabled, [aria-pressed='true']):hover { background: var(--ws-surface-high); }
 .wc .ci-pitch button[aria-pressed='true'] { background: var(--ws-primary); color: var(--ws-on-primary); }
 .ci-no { flex: none; min-width: 28px; font-size: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .ci-keep { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

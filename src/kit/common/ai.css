@@ -1,5 +1,5 @@
 /* WSDS 1.6.0 AI 기능 16종. 색은 --ws-* 의미 색만 쓴다. AI라고 따로 화려한 색을 두지 않는다. */
-.wc.ai { container-type: inline-size; word-break: keep-all; }
+.wc.ai { container-type: inline-size; word-break: keep-all; overflow-wrap: anywhere; }
 .wc.ai h3 { font-size: 20px; font-weight: 700; line-height: 1.35; outline-offset: 4px; }
 .wc.ai h4 { margin-bottom: 8px; font-size: 14px; font-weight: 700; }
 .wc.ai :is(ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; list-style: none; }
