@@ -64,11 +64,33 @@ test('modern divides hand-made cards with a line, not a box', async ({ page }) =
   await expect(card).not.toHaveCSS('box-shadow', 'none');
 });
 
-test('windows and macos do not offer modern', async ({ page }) => {
-  for (const id of ['windows/toggle-switch', 'macos/switch']) {
+test('windows and macos take modern but keep their own controls', async ({ page }) => {
+  const look = (selector: string, name: string) => page.locator('.stage ' + selector).first().evaluate((node, key) => getComputedStyle(node).getPropertyValue(key), name);
+  for (const [id, button, height, title] of [['windows/content-dialog', '.wn-btn', '32px', '.kit-win-title'], ['macos/sheet', '.wx-btn', '24px', '.kit-mac-title']]) {
     await page.goto(`#/${id}`);
     await expect(page.locator('.stage .kit-view')).toBeVisible();
-    await expect(page.getByLabel('테마', { exact: true })).toHaveCount(0);
+    const before = [await look(button, 'background-color'), await look(button, 'border-radius'), await look(title, 'background-color')];
+    await page.getByLabel('테마', { exact: true }).selectOption('modern');
+    expect(await token(page, '--ws-primary')).toBe('#0a5fd0');
+    expect(await look(button, 'height')).toBe(height);
+    expect(await look(button, 'border-radius')).toBe('999px');
+    expect(await look(title, 'background-color')).toBe('rgb(243, 243, 246)');
+    await page.getByLabel('다크 모드').check();
+    expect(await token(page, '--ws-primary')).toBe('#71b3ff');
+    expect(await look(title, 'background-color')).toBe('rgb(37, 37, 40)');
+    await page.getByLabel('다크 모드').uncheck();
+    await page.getByLabel('테마', { exact: true }).selectOption('');
+    await expect.poll(async () => [await look(button, 'background-color'), await look(button, 'border-radius'), await look(title, 'background-color')]).toEqual(before);
+  }
+});
+
+test('desktop button order stays with the platform in modern', async ({ page }) => {
+  for (const [id, open, first, last] of [['windows/content-dialog', /창 닫기/, '저장', '취소'], ['macos/sheet', /내보내기/, '취소', '내보내기']] as const) {
+    await page.goto(`#/${id}`);
+    await page.getByLabel('테마', { exact: true }).selectOption('modern');
+    await page.locator('.stage').getByRole('button', { name: open }).click();
+    const names = await page.locator('.stage [role=dialog] button').allInnerTexts();
+    expect([names[0], names.at(-1)]).toEqual([first, last]);
   }
 });
 

@@ -61,3 +61,14 @@
 .kit-mac-title i:nth-child(3){background:#28c840}
 .kit-mac-title b{position:absolute;left:0;right:0;text-align:center;font-weight:600;pointer-events:none}
 .kit-window[data-theme=dark] .kit-mac-title{background:#232a25;border-color:#0c100e;color:#c4ccc5}
+/* modern 테마의 창: 무채색 바탕과 제목 막대. 창 단추의 모양과 자리는 그대로다. */
+.kit-desktop[data-frame-skin=modern]{border-color:#d2d2d8;background:#e9e9ee}
+.kit-desktop[data-frame-skin=modern][data-theme=dark]{border-color:#38383b;background:#101012}
+[data-frame-skin=modern] .kit-window{box-shadow:0 22px 50px -12px #0000003d,0 0 0 1px #0000001a}
+[data-frame-skin=modern] .kit-window[data-theme=dark]{box-shadow:0 22px 50px -12px #000c,0 0 0 1px #ffffff1f}
+[data-frame-skin=modern] .kit-win-title{background:#f3f3f6;color:#18181b}
+[data-frame-skin=modern] .kit-win-app{background:#0a5fd0}
+[data-frame-skin=modern] .kit-mac-title{background:#f3f3f6;border-color:#e7e7ea;color:#62626a}
+[data-frame-skin=modern] .kit-window[data-theme=dark] .kit-win-title{background:#252528;color:#f4f4f6}
+[data-frame-skin=modern] .kit-window[data-theme=dark] .kit-win-app{background:#71b3ff}
+[data-frame-skin=modern] .kit-window[data-theme=dark] .kit-mac-title{background:#252528;border-color:#38383b;color:#b4b4bc}
