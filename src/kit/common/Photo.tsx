@@ -81,7 +81,7 @@ export function PhotoTimeline({ thumb = false, photos = PHOTOS }: P & { photos?:
         {days.map((d) => { const g = shown.filter((p) => p.day === d); return <div key={d} role="group" aria-label={`${d} 사진`}><h4>{d} <span className="wc-muted">{[...new Set(g.map((p) => p.where))].join(', ')}</span></h4><ul className="tr-grid" onKeyDown={key}>{g.map((p) => { const sel = on.includes(p.id); return <li key={p.id}><button tabIndex={thumb ? -1 : 0} aria-pressed={mode ? sel : undefined} aria-label={`${p.what}, ${p.day} ${p.at}, ${p.where}${p.local ? ', 이 기기에만 있음' : ''}`} onClick={() => { if (mode) setOn(sel ? on.filter((x) => x !== p.id) : [...on, p.id]); else setSay(`${josa(p.what, '을/를')} 크게 열어요. (예시)`); }}><Pic scene={p.scene} mark={p.mark} />{mode && <span className="tr-tick" aria-hidden="true">{sel && <Icon name="check" size={18} />}</span>}{p.local && <span className="tr-local">기기에만</span>}</button></li>; })}</ul></div>; })}
         {!shown.length && <p>{month}에는 남은 사진이 없어요.</p>}
         {mode && <div className="wc-row"><button className="wc-btn is-outline" onClick={() => setOn(on.length === shown.length ? [] : shown.map((p) => p.id))}>{on.length === shown.length ? '모두 빼기' : '모두 고르기'}</button><button className="wc-btn is-outline" disabled={!on.length} onClick={() => setSay(`${on.length}장을 나누기 전에 살펴봐요. (예시)`)}>{on.length ? `${on.length}장 ` : ''}나누기</button><button className="wc-btn is-danger" disabled={!on.length} onClick={() => setAsking(true)}>{on.length ? `${on.length}장 ` : ''}지우기</button></div>}
-        {asking && <Ask title={`사진 ${on.length}장을 지울까요?`} yes={`${on.length}장 지우기`} no="그대로 두기" onNo={() => setAsking(false)} onYes={drop}><p>30일 동안 되돌릴 수 있어요.{list.some((p) => on.includes(p.id) && p.local) ? ' 이 기기에만 있는 사진도 들어 있어요.' : ''}</p></Ask>}
+        {asking && <Ask title={`사진 ${on.length}장을 지울까요?`} danger yes={`${on.length}장 지우기`} no="그대로 두기" onNo={() => setAsking(false)} onYes={drop}><p>30일 동안 되돌릴 수 있어요.{list.some((p) => on.includes(p.id) && p.local) ? ' 이 기기에만 있는 사진도 들어 있어요.' : ''}</p></Ask>}
         <Say thumb={thumb}>{say}</Say>
       </div>
     </States>
@@ -104,7 +104,7 @@ export function PhotoSearch({ thumb = false }: P = {}) {
   const q = word.trim();
   const hits = PHOTOS.filter((p) => tags.every((t) => t.hit[p.id]) && (!q || `${p.what} ${p.where} ${p.day}`.includes(q)));
   const less = tags.map((t) => ({ t, n: PHOTOS.filter((p) => tags.every((x) => x === t || x.hit[p.id]) && (!q || `${p.what} ${p.where} ${p.day}`.includes(q))).length })).filter((x) => x.n).sort((a, b) => b.n - a.n)[0];
-  const asked = q || tags.length;
+  const asked = !!q || tags.length > 0;
   return (
     <States demo={demo} thumb={thumb} more={{ nomatch: '못 찾음', indexing: '살피는 중' }} show={{ loading: <Loading what="사진" shape="tiles" title="사진 찾기" />, offline: null, error: <LoadError what="사진을" heading="사진 찾기" retry={demo.back} /> }}>
       <div className="wc ai" role="search">
@@ -149,7 +149,7 @@ export function SimilarPhotos({ thumb = false }: P = {}) {
           {!keep[g.id].length && <p className="cr-warn">이 묶음은 한 장도 남지 않아요.</p>}
           {!thumb && keep[g.id].length < g.shots.length && <button className="wc-btn is-text tw-start" aria-label={`${g.name} 모두 남기기`} onClick={() => setKeep({ ...keep, [g.id]: g.shots.map((s) => s.id) })}>모두 남기기</button>}</fieldset>)}
         {!thumb && <button className="wc-btn is-danger tw-start" disabled={!out.length} onClick={() => setAsking(true)}>{out.length ? `${out.length}장 지우기 (${mb}MB)` : '지울 사진이 없어요'}</button>}
-        {asking && <Ask title={`사진 ${out.length}장을 지울까요?`} yes={`${out.length}장 지우기`} no="다시 고르기" onNo={() => setAsking(false)} onYes={() => { setAsking(false); setGone({ n: out.length, mb }); setTimeout(() => title.current?.focus()); }}><p>{mb}MB가 줄어요. 30일 동안 되돌릴 수 있어요.</p></Ask>}
+        {asking && <Ask title={`사진 ${out.length}장을 지울까요?`} danger yes={`${out.length}장 지우기`} no="다시 고르기" onNo={() => setAsking(false)} onYes={() => { setAsking(false); setGone({ n: out.length, mb }); setTimeout(() => title.current?.focus()); }}><p>{mb}MB가 줄어요. 30일 동안 되돌릴 수 있어요.</p></Ask>}
         <Say thumb={thumb}>{say}</Say>
       </div>
     </States>
@@ -175,18 +175,19 @@ export function PeopleAlbum({ thumb = false }: P = {}) {
   const title = useRef<HTMLHeadingElement>(null);
   const later = useLater();
   const id = useId();
-  const demo = useDemoState((s) => { if (s === 'on') { setOn(true); setScan(false); } });
+  const demo = useDemoState((s) => { if (s === 'on' || s === 'normal') { setOn(s === 'on'); setScan(false); setSay(''); } });
   const word = (p: Person) => p.name || '이름 없는 사람';
   const focus = () => setTimeout(() => title.current?.focus());
   const put = (next: Person[], text: string, keepAsk = ask) => { setUndo({ list, text, ask }); setList(next); setAsk(keepAsk); setSay(''); focus(); };
+  const show = { loading: <Loading what="사람 앨범" shape="tiles" title="사람" />, empty: <Message heading="사람" icon="person" title="얼굴이 나온 사진이 없어요" text="사람을 찍으면 여기에 모여요." action="다시 보기" onAction={demo.back} />, error: <LoadError what="사람 앨범을" heading="사람" retry={demo.back} /> };
   if (!on) return (
-    <States demo={demo} thumb={thumb} more={{ on: '켜진 뒤' }} show={{}}>
+    <States demo={demo} thumb={thumb} more={{ on: '켜진 뒤' }} show={show}>
       <div className="wc ai"><div><h3 ref={title} tabIndex={-1}>사람마다 모아 볼까요?</h3><p className="wc-muted">지금은 꺼져 있어요</p></div><ul className="tw-rules"><li>얼굴은 이 기기 안에서만 살펴요. 밖으로 보내지 않아요.</li><li>이름은 직접 붙여요. 앱이 누구인지 맞히지 않아요.</li><li>끄면 모은 묶음은 지워지고 사진은 그대로 남아요.</li></ul><button className="wc-btn is-filled tw-start" onClick={() => { setOn(true); setScan(true); setSay('사진을 살피고 있어요.'); focus(); later(1200, () => { setScan(false); setSay('다 살폈어요.'); }); }}>켜기</button><Say thumb={thumb}>{say}</Say></div>
     </States>
   );
   const asked = list.find((p) => p.id === 'c'), who = list[0];
   return (
-    <States demo={demo} thumb={thumb} show={{ loading: <Loading what="사람 앨범" shape="tiles" title="사람" />, empty: <Message heading="사람" icon="person" title="얼굴이 나온 사진이 없어요" text="사람을 찍으면 여기에 모여요." action="다시 보기" onAction={demo.back} />, error: <LoadError what="사람 앨범을" heading="사람" retry={demo.back} /> }}>
+    <States demo={demo} thumb={thumb} more={{ on: '켜진 뒤' }} show={show}>
       <div className="wc ai">
         <div><h3 ref={title} tabIndex={-1}>{scan ? '사진을 살피고 있어요' : `사람 ${list.length}명`}</h3><p className="wc-muted">{scan ? '204장 가운데 88장 · 이 기기 안에서만' : '얼굴은 이 기기 안에서만 살펴요'}</p></div>
         {undo && !thumb && <div className="ai-undo" role="status"><span>{undo.text}</span><button className="wc-btn is-text" onClick={() => { setList(undo.list); setAsk(undo.ask); setUndo(null); setSay('되돌렸어요.'); focus(); }}>되돌리기</button></div>}
@@ -194,7 +195,7 @@ export function PeopleAlbum({ thumb = false }: P = {}) {
         {naming && <form className="ai-box" onSubmit={(e) => { e.preventDefault(); if (!name.trim()) { setSay('이름을 써 주세요.'); return; } put(list.map((x) => (x.id === naming ? { ...x, name: name.trim() } : x)), `${josa(name.trim(), '이라고/라고')} 붙였어요.`); setNaming(''); }}><div className="ai-field"><label htmlFor={id}>이 사람 이름</label><input id={id} className="wc-input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} /></div><div className="wc-row"><button className="wc-btn is-filled">붙이기</button><button type="button" className="wc-btn is-text" onClick={() => { setNaming(''); focus(); }}>그만두기</button></div></form>}
         {!scan && !thumb && ask && asked && who && who !== asked && <div className="ai-box" role="group" aria-label="같은 사람인가요?"><h4>같은 사람인가요?</h4><div className="wc-row"><span className="tr-round"><Pic scene={who.scene} /></span><span className="tr-round"><Pic scene={asked.scene} /></span><p className="ai-grow">{josa(word(who), '과/와')} {word(asked)}, {asked.n}장</p></div><div className="tr-two"><button className="wc-btn is-outline" onClick={() => put(list.filter((x) => x !== asked).map((x) => (x === who ? { ...x, n: x.n + asked.n } : x)), `${asked.n}장을 ${word(who)}에게 합쳤어요.`, false)}>같은 사람이에요</button><button className="wc-btn is-outline" onClick={() => put(list, '다른 사람으로 두었어요.', false)}>아니에요</button></div></div>}
         {!thumb && <button className="wc-btn is-danger-line tw-start" onClick={() => setOff(true)}>모두 지우고 끄기</button>}
-        {off && <Ask title="사람 앨범을 끌까요?" yes="지우고 끄기" no="그대로 두기" onNo={() => setOff(false)} onYes={() => { setOff(false); setOn(false); setList(PEOPLE.map((p) => ({ ...p, name: '' }))); setAsk(true); setUndo(null); setSay('껐어요. 묶음을 지웠고 사진은 남아 있어요.'); focus(); }}><p>모은 묶음과 붙인 이름이 지워지고 되돌릴 수 없어요. 사진은 그대로 남아요.</p></Ask>}
+        {off && <Ask title="사람 앨범을 끌까요?" danger yes="지우고 끄기" no="그대로 두기" onNo={() => setOff(false)} onYes={() => { setOff(false); setOn(false); setList(PEOPLE.map((p) => ({ ...p, name: '' }))); setAsk(true); setUndo(null); setSay('껐어요. 묶음을 지웠고 사진은 남아 있어요.'); focus(); }}><p>모은 묶음과 붙인 이름이 지워지고 되돌릴 수 없어요. 사진은 그대로 남아요.</p></Ask>}
         <Say thumb={thumb}>{say}</Say>
       </div>
     </States>
@@ -226,7 +227,7 @@ export function SharedAlbum({ thumb = false }: P = {}) {
       <div className="wc ai">
         <div><h3 ref={title} tabIndex={-1}>바다 여행</h3><p><Icon name="group" size={18} /> {link ? '4명과 링크를 아는 사람은 누구나 봐요' : '초대한 4명만 봐요'}</p></div>
         {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="받아 둔 사진만 보여요. 링크와 올리기는 이어지면 바꿀 수 있어요." />}
-        {!thumb && <div className="ai-box"><dl className="tr-kv"><div><dt>보고 올려요</dt><dd>나(만든 사람), 바다, 구름</dd></div><div><dt>보기만 해요</dt><dd>별이</dd></div></dl><div className="tw-top"><p className="ai-grow">{link ? <Mark state="warn" icon="link">링크 켜짐</Mark> : <Mark state="ok" icon="link_off">링크 꺼짐</Mark>}</p>{link && <button className="wc-btn is-text" onClick={async () => setSay(await copyText('https://album.example/sea') ? '링크를 복사했어요.' : '복사하지 못했어요.')}>링크 복사</button>}<button className="wc-btn is-outline" disabled={demo.is('offline')} onClick={() => { if (link) setAsk('link'); else { setLink(true); setSay('새 링크를 켰어요. 앞의 링크로는 볼 수 없어요.'); } }}>{link ? '링크 끄기' : '링크 켜기'}</button></div></div>}
+        {!thumb && <div className="ai-box"><dl className="tr-kv"><div><dt>보고 올려요</dt><dd>나(만든 사람), 바다, 구름</dd></div><div><dt>보기만 해요</dt><dd>별이</dd></div></dl><div className="tr-link"><p>{link ? <Mark state="warn" icon="link">링크 켜짐</Mark> : <Mark state="ok" icon="link_off">링크 꺼짐</Mark>}</p><span className="wc-row">{link && <button className="wc-btn is-text" onClick={async () => setSay(await copyText('https://album.example/sea') ? '링크를 복사했어요.' : '복사하지 못했어요.')}>링크 복사</button>}<button className="wc-btn is-outline" disabled={demo.is('offline')} onClick={() => { if (link) setAsk('link'); else { setLink(true); setSay('새 링크를 켰어요. 앞의 링크로는 볼 수 없어요.'); } }}>{link ? '링크 끄기' : '링크 켜기'}</button></span></div></div>}
         {undo && !thumb && <div className="ai-undo" role="status"><span>내 사진 1장을 앨범에서 뺐어요.</span><button className="wc-btn is-text" onClick={() => { setList(undo); setUndo(null); setSay('되돌렸어요.'); focus(); }}>되돌리기</button></div>}
         <ul className="tr-grid" data-names="">{list.map((s) => <li key={s.id}><figure><Pic scene={s.scene} mark={s.mark} /><figcaption>{s.who}<span className="wc-visually-hidden"> 올림, {s.what}</span></figcaption></figure>{!thumb && s.who === '나' && <button className="wc-btn is-text" disabled={demo.is('offline')} aria-label={`내 사진 ${s.what} 빼기`} onClick={() => { setUndo(list); setList(list.filter((x) => x !== s)); setSay(''); focus(); }}>빼기</button>}</li>)}</ul>
         {up.failed && <Notice title="1장을 올리지 못했어요" text="강아지 사진이에요. 나머지는 그대로 있어요." action="다시 올리기" onAction={add} />}
@@ -273,7 +274,7 @@ export function PhotoAdjust({ thumb = false }: P = {}) {
           <div className="wc-row"><button className="wc-btn is-outline" onClick={() => { const t = (turn + 90) % 360; setTurn(t); setBefore(false); setSay(t ? `오른쪽으로 ${t}도 돌렸어요.` : '바로 세웠어요.'); }}><Icon name="rotate_right" size={18} />돌리기</button><button className="wc-btn is-outline" aria-pressed={before} disabled={now === zero} onClick={() => setBefore(!before)}>앞의 사진 보기</button><button className="wc-btn is-text" disabled={now === zero} onClick={() => { back(); setSay('원본으로 돌아왔어요.'); }}>원본으로</button></div>
           {save.failed && <Notice title="저장하지 못했어요" text="고친 것은 그대로 있어요. 자리가 모자란지 살펴보세요." />}
           <div className="wc-row"><button className="wc-btn is-filled" disabled={!dirty} aria-disabled={save.busy || undefined} onClick={() => save.go(() => { setSaved(now); setSay('고친 사진을 따로 저장했어요. 원본도 남아 있어요. (예시)'); })}>{save.busy ? '저장하는 중' : dirty ? '저장' : saved ? '저장했어요' : '저장'}</button><button className="wc-btn is-text" onClick={() => { if (dirty) setAsking(true); else setSay('사진첩으로 돌아가요. (예시)'); }}>나가기</button></div></>}
-        {asking && <Ask title="저장하지 않고 나갈까요?" yes="버리고 나가기" no="계속 고치기" onNo={() => setAsking(false)} onYes={() => { setAsking(false); if (saved) { const [a, b, c] = JSON.parse(saved); setV(a); setRatio(b); setTurn(c); } else back(); setSay('고친 것을 버렸어요. (예시)'); }}><p>고친 것이 사라져요. 원본은 그대로예요.</p></Ask>}
+        {asking && <Ask title="저장하지 않고 나갈까요?" danger yes="버리고 나가기" no="계속 고치기" onNo={() => setAsking(false)} onYes={() => { setAsking(false); if (saved) { const [a, b, c] = JSON.parse(saved); setV(a); setRatio(b); setTurn(c); } else back(); setSay('고친 것을 버렸어요. (예시)'); }}><p>고친 것이 사라져요. 원본은 그대로예요.</p></Ask>}
         <Say thumb={thumb}>{save.busy ? '저장하는 중이에요.' : say}</Say>
       </div>
     </States>
@@ -314,7 +315,7 @@ export function PhotoPrint({ thumb = false }: P = {}) {
           <div className="ai-grow"><h4>{p.what}</h4>
             {!thumb && <div className="wc-row"><div className="ai-field"><label htmlFor={`${id}${p.id}s`}><span className="wc-visually-hidden">{p.what} </span>크기</label><select id={`${id}${p.id}s`} className="ws-select" value={size[p.id]} onChange={(e) => set(() => setSize({ ...size, [p.id]: e.target.value }))}>{SIZES.map((x) => <option key={x.id} value={x.id}>{x.name}, {won(x.won)}</option>)}</select></div><div className="ai-field"><label htmlFor={`${id}${p.id}n`}><span className="wc-visually-hidden">{p.what} </span>장수</label><input id={`${id}${p.id}n`} className="wc-input tr-count" inputMode="numeric" value={n[p.id]} maxLength={2} aria-invalid={bad(p.id) || undefined} onChange={(e) => set(() => setN({ ...n, [p.id]: e.target.value }))} /></div></div>}
             <p>{ok ? <Mark state="ok" icon="check">선명해요</Mark> : <Mark state="warn" icon="blur_on">흐릴 수 있어요</Mark>}</p>
-            {!ok && fit && !thumb && <button className="wc-btn is-outline" aria-label={`${p.what}, ${josa(fit.name, '으로/로')} 바꾸기`} onClick={() => set(() => setSize({ ...size, [p.id]: fit.id }))}>{fit.name}까지 선명해요</button>}
+            {!ok && fit && !thumb && <button className="wc-btn is-outline" aria-label={`${p.what}, ${fit.name} 크기로 바꾸기`} onClick={() => set(() => setSize({ ...size, [p.id]: fit.id }))}>{fit.name}까지 선명해요</button>}
             {!thumb && Math.abs(cut) > 1 && <><p className="wc-muted">{wide ? '왼쪽 오른쪽' : '위아래'}가 조금 잘려요. 보이는 곳을 옮길 수 있어요.</p><div className="ai-ways" role="group" aria-label={`${p.what} 보이는 곳`}>{([[0, wide ? '왼쪽' : '위'], [50, '가운데'], [100, wide ? '오른쪽' : '아래']] as const).map(([x, w]) => <button key={x} className="ai-chip" aria-pressed={spot[p.id] === x} onClick={() => setSpot({ ...spot, [p.id]: x })}>{w}</button>)}</div></>}</div></li>; })}</ul>
         {!thumb && <><dl className="tr-sum"><div><dt>사진 {count}장</dt><dd>{won(sum)}</dd></div><div><dt>보내는 값</dt><dd>{won(SHIP)}</dd></div><div data-total=""><dt>모두</dt><dd aria-live="polite">{won(sum + SHIP)}</dd></div></dl>
           {order.failed && <Notice title="주문하지 못했어요" text="돈은 나가지 않았어요. 고른 것은 그대로 있어요." />}

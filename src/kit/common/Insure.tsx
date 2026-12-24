@@ -150,6 +150,7 @@ export function ClaimForm({ thumb = false, kinds = CLAIMS, today = TODAY }: P & 
       <div className="wc ai">
         <div><h3 ref={title} tabIndex={-1}>{step === 'read' ? '보내기 전에 읽어 보세요' : '보험금 청구'}</h3><p className="wc-muted">{step === 'read' ? '틀린 날과 금액이 없는지 보세요' : '사고가 난 날부터 3년 안에 청구해요'}</p></div>
         {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="쓴 것은 이 기기에 남아요." />}
+        {demo.is('blocked') && step === 'write' && <Notice kind="info" title="보험사 점검 중이에요" text="오후 2시부터 보낼 수 있어요. 미리 써 둘 수 있어요." />}
         {send.failed && <Notice title="보내지 못했어요" text="접수되지 않았어요. 쓴 것과 서류는 그대로 있어요." />}
         {step === 'write' ? <div className="fa-form">
           <fieldset className="fa-set"><legend>무슨 일인가요?</legend><div className="ai-ways">{kinds.map((x) => <button key={x.id} className="ai-chip" aria-pressed={x.id === kind} onClick={() => setKind(x.id)}>{x.name}</button>)}</div></fieldset>
@@ -207,7 +208,7 @@ const SHOTS = ['멀리서 본 길 전체', '부딪힌 자리', '바퀴 방향과
 
 /** 다친 사람부터 묻고, 할 일을 하나씩 보인다. 잘못을 묻거나 정하지 않는다. */
 export function AccidentReport({ thumb = false }: P = {}) {
-  const demo = useDemoState();
+  const demo = useDemoState((s) => { if (s === 'failed') { setHurt(false); setAt(CRASH.length); } else if (s === 'normal') { setHurt(null); setAt(0); } });
   const [hurt, setHurt] = useState<boolean | null>(thumb ? false : null);
   const [at, setAt] = useState(0);
   const [shots, setShots] = useState<string[]>([]);
@@ -328,6 +329,7 @@ export function PolicyRenewal({ thumb = false, renewal: r = RENEWAL, today = TOD
           <dl className="tr-sum"><div><dt>지금 내는 돈</dt><dd>{won(r.before)}</dd></div><div><dt>바뀐 뒤</dt><dd>{won(r.after)}</dd></div><div data-total=""><dt>달마다 {up >= 0 ? '더 내는 돈' : '덜 내는 돈'}</dt><dd>{won(Math.abs(up))} ({Math.round(Math.abs(up) / r.before * 100)}%)</dd></div></dl></>}
         {!thumb && !ended && !send.done && <><div className="ai-box"><h4>왜 바뀌나요?</h4><p>{r.why}</p><h4>아무것도 안 하면</h4><p>{dayText(r.day, true)}에 바뀐 값으로 저절로 이어져요. 그만두려면 그 전에 알려야 해요.</p></div>
           <div className="wc-row"><button className="wc-btn is-filled" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => { if (!send.busy) setAsking(true); }}>{send.busy ? '보내는 중' : '이어 가기'}</button><button className="wc-btn is-outline" onClick={() => setSay('일주일 전에 다시 알려 드려요. (예시)')}>나중에 정하기</button><button className="wc-btn is-text" onClick={() => setSay('보험사에 전화를 걸어요. (예시)')}>물어보기</button></div></>}
+        {ended && !thumb && <button className="wc-btn is-outline tw-start" onClick={() => setSay('보험사에 전화를 걸어요. (예시)')}><Icon name="call" size={18} />보험사에 묻기</button>}
         {asking && <Ask title="바뀐 조건으로 이어 갈까요?" yes="이어 가기" no="더 생각하기" onNo={() => setAsking(false)} onYes={() => { setAsking(false); send.go(); }}><p>달마다 {won(r.after)}을 내고, {josa(list[0].name, '은/는')} {josa(list[0].now, '이/가')} 돼요.</p></Ask>}
         <Say thumb={thumb}>{send.busy ? '보내는 중이에요.' : say}</Say>
       </div>

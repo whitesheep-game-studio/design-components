@@ -60,7 +60,7 @@ export function ShelterFinder({ thumb = false, shelters = SHELTERS }: P & { shel
         {blind && <Notice kind="info" title="지금 어디인지 몰라요" text="저장한 우리 집에서 가까운 차례로 보여요." action="위치 켜기" onAction={demo.back} />}
         {!thumb && <fieldset className="fa-set"><legend>어떤 재난인가요?</legend><div className="ai-ways">{HAZARDS.map(([k, n]) => <button key={k} className="ai-chip" aria-pressed={k === kind} onClick={() => { setKind(k); setSay(''); }}>{n}</button>)}</div></fieldset>}
         {list.length ? <ol className="ai-list op-stock" aria-label={`${h[1]} 대피소`}>{list.slice(0, thumb ? 2 : undefined).map((s) => { const [st, icon, word] = OPEN[demo.is('offline') ? 'unknown' : s.open]; return <li key={s.id}><span className="tr-min"><b>{s.walk}분</b><small>{blind ? '집에서' : '걸어서'}</small></span><span className="ai-grow"><b>{s.name}</b><small>{s.note}</small></span><Mark state={st} icon={icon}>{word}</Mark>{!thumb && <button className="wc-btn is-outline" aria-label={`${s.name} 길 보기`} onClick={() => setSay(`${s.name}까지 길을 보여 줘요. (예시)`)}><Icon name="directions_walk" size={18} />길 보기</button>}</li>; })}</ol>
-          : <div className="ai-answer"><h4>걸어서 갈 곳이 가까이 없어요</h4><p>{h[2]}. 움직일 수 없으면 119에 어디 있는지 알려 주세요.</p></div>}
+          : <div className="ai-answer"><h4>걸어서 갈 곳이 가까이 없어요</h4><p>{h[2]}. 움직일 수 없으면 119에 어디 있는지 알려 주세요.</p>{!thumb && <button className="wc-btn is-outline tw-start" onClick={() => setSay('119 신고 도우미를 열어요. (예시)')}><Icon name="call" size={18} />119 신고 도우미</button>}</div>}
         {!thumb && <p className="wc-muted">재난 문자가 다른 곳을 알려 주면 그 말을 따르세요. 차 대신 걸어서 가요.</p>}
         <Say thumb={thumb}>{say}</Say>
       </div>
@@ -264,7 +264,7 @@ const AID = {
 
 /** 119를 부르고 박자에 맞춰 누른다. 1분에 110번이고 2분마다 바꿔 하라고 알린다. */
 export function FirstAidSteps({ thumb = false }: P = {}) {
-  const demo = useDemoState((s) => { if (s === 'swap') { setKind('cpr'); setAt(3); setCount(218); setOn(true); } });
+  const demo = useDemoState((s) => { if (s === 'swap') { setKind('cpr'); setAt(3); setCount(218); setOn(true); } else { setAt(0); setCount(0); setOn(false); } });
   const [kind, setKind] = useState<keyof typeof AID>('cpr');
   const [at, setAt] = useState(thumb ? 3 : 0);
   const [on, setOn] = useState(false);
