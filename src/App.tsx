@@ -271,6 +271,7 @@ export function App() {
                     ['occasion', '결혼·경조사'],
                     ['lang', '언어 배우기'],
                     ['core', '기본 동작과 값'],
+                    ['assist', '읽기와 고르기 도움'],
                     ['insure', '보험·보상'],
                     ['safety', '재난·안전'],
                     ['outdoor', '캠핑·등산'],

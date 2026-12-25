@@ -4,7 +4,6 @@ import { Demo as Modal } from './Modal';
 import { Demo as Progress } from './Progress';
 import { Demo as Notice } from './Notice';
 import { Demo as Coachmark } from './Coachmark';
-import { Demo as HelpPanel } from './HelpPanel';
 export default {
   platform: 'web',
   group: '도움 · 피드백',
@@ -115,18 +114,6 @@ export default {
       board: '코치마크',
       source: 'web/Coachmark.tsx',
       Demo: Coachmark,
-    },
-    {
-      id: 'help-panel',
-      name: '도움 패널',
-      english: 'Help Panel',
-      description: '하던 일을 가리지 않고 옆에서 돕는 칸. 지금 쓰는 칸에 맞는 도움말이 나온다.',
-      behavior: ['초점이 있는 칸에 따라 내용이 바뀐다.', '여닫아도 쓰던 글은 그대로다.', '좁으면 입력 아래에 놓인다.'],
-      specs: [{ value: '240', label: '패널 너비' }, { value: '520px', label: '아래로 내려가는 폭' }],
-      a11y: ['aside에 이름을 주고, 여는 버튼에 aria-expanded.', '닫으면 초점이 도움말 버튼으로 돌아간다.'],
-      prompt: '문의 폼 옆 도움 패널: 앱 버전 칸에서는 버전 찾는 법, 내용 칸에서는 쓰는 법을 보임.',
-      source: 'web/HelpPanel.tsx',
-      Demo: HelpPanel,
     },
   ],
 } satisfies KitGroup;

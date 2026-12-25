@@ -109,12 +109,6 @@
 .wc .bs-skip { position: absolute; z-index: 4; top: 8px; left: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--ws-inverse); color: var(--ws-on-inverse); cursor: pointer; }
 .wc .bs-skip:not(:focus, [data-show]) { width: 1px; min-height: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .wc.bs-skip-page { position: relative; }
-.bs-help { display: grid; gap: 16px; }
-.bs-help-form { display: grid; gap: 16px; align-content: start; }
-.bs-help aside:not([hidden]) { display: grid; align-content: start; gap: 8px; padding: 12px 16px 16px; border-radius: var(--wc-card-r); background: var(--ws-surface-high); }
-.bs-help h4 { font-weight: 700; }
-.wc:has(> .bs-help) { container-type: inline-size; }
-@container (min-width: 520px) { .bs-help[data-open] { grid-template-columns: 1fr 240px; } }
 
 /* 옆 메뉴 */
 .wc.bs-side { display: grid; grid-template-columns: min(208px, 44%) minmax(0, 1fr); gap: 0; padding: 0; }
