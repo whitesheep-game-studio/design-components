@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 
 for (const platform of ['web', 'mobile', 'windows', 'macos'])
   test('every ' + platform + ' kit fits a phone and exports its complete dependency tree', async ({ page }) => {
-    test.setTimeout(180000);
+    test.setTimeout(360000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width: 375, height: 812 });

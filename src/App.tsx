@@ -284,6 +284,10 @@ export function App() {
                     ['ride', '택시·공유 이동'],
                     ['tv', '방송·영상'],
                     ['factory', '공장·현장'],
+                    ['salon', '미용실·네일'],
+                    ['laundry', '세탁'],
+                    ['airport', '공항'],
+                    ['museum', '박물관·전시'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
