@@ -29,7 +29,7 @@
 .lv-where { color: var(--ws-primary); }
 .wc.ai .lv-ol { margin: 0; padding-left: 1.4em; list-style: decimal; }
 .lv-ol > li { padding: 4px 0; }
-.wc .wc-btn.lv-row { justify-content: flex-start; width: 100%; margin: -6px 0; padding: 0; color: var(--ws-on); font-weight: 500; text-align: left; }
+.wc .wc-btn.lv-row { justify-content: flex-start; width: 100%; margin: -6px 0; padding: 0; color: var(--ws-on); font-weight: 500; text-align: left; white-space: normal; }
 .wc .lv-meter { max-width: 300px; margin: 0; }
 .lv-meter svg { display: block; width: 100%; }
 .lv-meter rect { fill: var(--ws-on); }

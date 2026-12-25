@@ -309,6 +309,7 @@ test('the audio guide asks before playing aloud and has the words', async ({ pag
 
 test('zoom works with buttons and keys and gives the real size', async ({ page }) => {
   const s = await open(page, 'artwork-zoom');
+  expect(await s.locator('.ou-room small').evaluateAll((all) => all.every((e) => e.getBoundingClientRect().right <= e.closest('button')!.getBoundingClientRect().right + 1))).toBe(true);
   await s.getByRole('button', { name: '크게' }).click();
   await expect(s.getByRole('status')).toContainText('2배로 보고 있어요. 화면 너비가 실제 25cm');
   await s.getByRole('group', { name: /그림, 2배/ }).press('+');
