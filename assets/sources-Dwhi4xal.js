@@ -1,4 +1,4 @@
-import{t as e}from"./index-DRCcJwrw.js";var t=new Map(Object.entries(Object.assign({"./Icon.tsx":`import { icons } from './icons.generated';
+import{t as e}from"./index-MipKJQ_K.js";var t=new Map(Object.entries(Object.assign({"./Icon.tsx":`import { icons } from './icons.generated';
 
 export type IconName = keyof typeof icons;
 export type IconProps = {
@@ -1424,6 +1424,309 @@ export function AiMemory({ thumb = false }: P = {}) {
         : list.length > 0 && <button data-all className="wc-btn is-outline" onClick={() => { setAsk(true); setEdit(null); focus('[data-no]'); }}>모두 지우기</button>}
       {!thumb && <span className="wc-visually-hidden" role="status">{say}</span>}
     </div>
+  );
+}
+`,"./common/Airport.tsx":`import { useId, useRef, useState } from 'react';
+import { Icon } from '../Icon';
+import { Ask } from './Actions';
+import { josa } from './josa';
+import { Mark } from './People';
+import { Pick, Say, won } from './Place';
+import { useSend } from './send';
+import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
+import './common.css';
+import './svc.css';
+import './study.css';
+import './ops.css';
+import './town.css';
+import './craft.css';
+import './city.css';
+import './fair.css';
+import './field.css';
+import './deed.css';
+import './core.css';
+import './trail.css';
+import './daily.css';
+import './living.css';
+import './outing.css';
+
+/*
+ * WSDS 1.25.0 공항 8종.
+ * 편명, 사람, 때는 지어낸 예시다. 항공사에 연결하거나 표를 바꾸지 않는다. 짐 규칙과 닫히는 때는 앱이 넘기고 확인한 날을 함께 준다고 본다.
+ */
+type P = { thumb?: boolean };
+
+const see = (r: { current: HTMLElement | null }) => setTimeout(() => r.current?.focus());
+const mins = (n: number) => (n < 60 ? \`\${n}분\` : \`\${Math.floor(n / 60)}시간\${n % 60 ? \` \${n % 60}분\` : ''}\`);
+const clock = (m: number) => { const h = Math.floor(m / 60) % 24, r = m % 60; return \`\${h < 12 ? '오전' : '오후'} \${h % 12 || 12}시\${r ? \` \${r}분\` : ''}\`; };
+/** 편명처럼 한 글자씩 읽을 것. */
+const spell = (s: string) => s.replace(/\\s/g, '').split('').join(' ');
+
+/* ── 공항 가는 때 ── */
+
+type Part = { id: string; name: string; min: number; note: string };
+const PARTS: Part[] = [{ id: 'ride', name: '집에서 공항까지', min: 70, note: '별빛역에서 공항철도' }, { id: 'bag', name: '짐 맡기기', min: 30, note: 'C 창구' }, { id: 'scan', name: '보안 검색과 출국 심사', min: 40, note: '금요일 저녁은 붐벼요' }, { id: 'walk', name: '탑승구까지', min: 15, note: '셔틀 열차를 타요' }];
+
+/** 집에서 나설 때를 가장 크게 쓴다. 단계마다 잡은 분을 바꿀 수 있고, 뜨는 때와 탑승이 끝나는 때를 가른다. */
+export function AirportPlan({ thumb = false, takeoff = 1240, shut = 20 }: P & { takeoff?: number; shut?: number } = {}) {
+  const [parts, setParts] = useState(PARTS);
+  const [bag, setBag] = useState(true);
+  const [bell, setBell] = useState(false);
+  const demo = useDemoState((s) => { setParts(PARTS); setBag(s !== 'nobag'); setBell(false); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const used = parts.filter((p) => bag || p.id !== 'bag'), sum = used.reduce((n, p) => n + p.min, 0), delay = demo.is('delayed') ? 60 : 0;
+  const board = takeoff + delay - shut, go = takeoff - shut - sum - 10;
+  const now = demo.is('soon') ? go - 15 : demo.is('now') ? go : demo.is('tight') ? go + 25 : demo.is('missed') ? takeoff - 45 : go - 190, left = go - now;
+  const head = demo.is('missed') ? '이 비행기는 타기 어려워요' : left <= 0 ? '지금 나서야 해요' : \`\${clock(go)}에 나서요\`;
+  let t = Math.max(go, demo.is('tight') ? now : go);
+  return (
+    <States demo={demo} thumb={thumb} more={{ soon: '곧 나섬', now: '지금 나섬', tight: '빠듯함', missed: '늦음', delayed: '비행기가 늦음', nobag: '맡길 짐 없음' }} show={{ loading: <Loading what="공항 가는 길" title="공항 가는 때" />, offline: null, error: <LoadError what="가는 길을" heading="공항 가는 때" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">12월 25일 금요일, HB 208 제주에서 오사카</p><h3 ref={title} tabIndex={-1} className="lv-head">{head}</h3><p className="wc-muted">{demo.is('missed') ? '짐 맡기는 곳이 닫혔어요' : left > 0 ? \`\${mins(left)} 남았어요\` : demo.is('tight') ? '25분 늦었지만 아직 탈 수 있어요' : '여유 10분을 넣어 셈했어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="오후 3시에 받은 길이에요. 막히면 더 걸릴 수 있어요." />}
+        {delay > 0 && <Notice kind="info" title="비행기가 1시간 늦어졌어요" text="짐 맡기는 곳은 처음 때에 닫힐 수 있어요. 그래서 나설 때는 그대로 뒀어요." />}
+        {demo.is('tight') && <Notice title="짐 맡기기를 먼저 하세요" text={\`짐 맡기는 곳이 \${clock(takeoff - 60)}에 닫혀요. 택시를 타면 20분쯤 빨라요.\`} />}
+        {demo.is('missed') ? <><p>항공사에 바로 전화하면 다음 비행기로 바꿀 수 있는지 알려 줘요. 값이 더 들 수 있어요.</p>{!thumb && <button className="wc-btn is-filled tw-start"><Icon name="call" size={18} />항공사에 전화 (예시)</button>}</> : <>
+          <ol className="ou-line">{used.slice(0, thumb ? 2 : undefined).map((p) => { const at = t; t += p.min; return <li key={p.id}><time>{clock(at)}</time><span className="ai-grow"><b>{p.name}</b><small>{p.note}</small></span>{thumb ? <span>{p.min}분</span> : <select className="ws-select ou-min" aria-label={\`\${p.name}에 잡은 때\`} value={p.min} onChange={(e) => setParts(parts.map((x) => (x.id === p.id ? { ...x, min: Number(e.target.value) } : x)))}>{[...new Set([10, 15, 20, 30, 40, 50, 60, 70, 90, 120, p.min])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{mins(m)}</option>)}</select>}</li>; })}
+            {!thumb && <><li data-key=""><time>{clock(board)}</time><span className="ai-grow"><b>탑승이 끝나요</b><small>이 뒤에는 탈 수 없어요</small></span></li><li><time>{clock(takeoff + delay)}</time><span className="ai-grow"><b>비행기가 떠요</b><small>제주 시간</small></span></li></>}</ol>
+          {!thumb && <><label className="tr-switch"><input type="checkbox" checked={bag} onChange={(e) => setBag(e.target.checked)} /><span>맡길 짐이 있어요</span></label><label className="tr-switch"><input type="checkbox" role="switch" checked={bell} onChange={(e) => setBell(e.target.checked)} /><span>나서기 30분 전에 알려 주기</span></label></>}</>}
+        <Say thumb={thumb}>{bell ? \`\${clock(go - 30)}에 알려 드려요. (예시)\` : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 비행기 상황 ── */
+
+/** 바뀐 것을 맨 위에, 새 때와 전 때를 함께 쓴다. 언제 받은 정보인지 쓰고 까닭을 모르면 모른다고 쓴다. */
+export function FlightStatus({ thumb = false }: P = {}) {
+  const [bell, setBell] = useState(true);
+  const [say, setSay] = useState('');
+  const demo = useDemoState(() => setSay(''));
+  const s = demo.state, delay = demo.is('delayed'), gate = demo.is('gate'), off = demo.is('canceled'), turn = demo.is('diverted');
+  const mark: [string, 'ok' | 'warn' | 'bad' | undefined, 'check_circle' | 'schedule' | 'cancel' | 'flight'] = off ? ['취소됐어요', 'bad', 'cancel'] : delay ? ['늦어졌어요', 'warn', 'schedule'] : gate ? ['탑승구가 바뀌었어요', 'warn', 'schedule'] : turn ? ['다른 공항으로 가요', 'bad', 'flight'] : s === 'boarding' ? ['타고 있어요', 'ok', 'check_circle'] : s === 'departed' ? ['떴어요', undefined, 'flight'] : s === 'landed' ? ['내렸어요', 'ok', 'check_circle'] : ['제때 떠요', 'ok', 'check_circle'];
+  const news = delay ? '오후 8시 40분에서 9시 40분으로 1시간 늦어졌어요' : gate ? '탑승구가 12번에서 31번으로 바뀌었어요' : off ? '이 비행기는 오늘 뜨지 않아요' : turn ? '오사카 대신 나고야에 내려요' : '';
+  return (
+    <States demo={demo} thumb={thumb} more={{ delayed: '늦어짐', gate: '탑승구 바뀜', boarding: '타는 중', departed: '떴음', landed: '내렸음', canceled: '취소됨', diverted: '다른 공항으로', stale: '오래된 정보' }} show={{ loading: <Loading what="비행기" title="비행기 상황" />, offline: null, error: <LoadError what="비행기를" heading="비행기 상황" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div className="tw-top"><div className="ai-grow"><h3 aria-label={\`\${spell('HB208')} 편, 제주에서 오사카\`}>HB 208</h3><p className="wc-muted">제주에서 오사카, 12월 25일 금요일</p></div><Mark state={mark[1]} icon={mark[2]}>{mark[0]}</Mark></div>
+        {news && <div className="ai-box" role="status"><p className="tr-big">{news}</p><p>{delay ? '앞 비행기가 늦게 왔어요.' : gate ? '걸어서 14분 걸려요. 지금 가면 넉넉해요.' : off ? '까닭은 아직 받지 못했어요.' : '바람이 세서 내릴 수 없다고 해요. 거기서 어떻게 가는지는 항공사가 알려 줘요.'}</p></div>}
+        {demo.is('offline', 'stale') ? <Notice kind="offline" title={demo.is('offline') ? '인터넷이 끊겼어요' : '새 소식을 받지 못하고 있어요'} text="오후 6시 10분에 받은 정보예요. 공항 전광판을 함께 봐 주세요." /> : null}
+        {!off && <dl className="ou-two"><div><dt>제주에서 떠요</dt><dd><b>{delay ? '오후 9시 40분' : '오후 8시 40분'}</b>{delay && <s><span className="wc-visually-hidden">전에는 </span>오후 8시 40분</s>}<small>탑승구 {gate ? '31번' : '12번'}</small></dd></div><div><dt>{turn ? '나고야에 내려요' : '오사카에 내려요'}</dt><dd><b>{delay ? '오후 11시 15분' : turn ? '오후 10시 40분' : '오후 10시 15분'}</b>{delay && <s><span className="wc-visually-hidden">전에는 </span>오후 10시 15분</s>}<small>일본 시간, 제1터미널</small></dd></div></dl>}
+        {!thumb && <>{off && <><p>다른 비행기로 바꾸거나 돈을 돌려받을 수 있어요. 급하게 누르지 말고 둘을 견줘 보세요.</p><button className="wc-btn is-filled tw-start" onClick={() => setSay('고를 수 있는 길을 열어요. (예시)')}>고를 수 있는 길 보기</button></>}
+          {!off && <label className="tr-switch"><input type="checkbox" role="switch" checked={bell} disabled={demo.is('offline')} onChange={(e) => { setBell(e.target.checked); setSay(e.target.checked ? '바뀌면 알려 드려요. (예시)' : '알리지 않을게요.'); }} /><span className="ai-grow"><b>바뀌면 알려 주기</b><small>때, 탑승구, 취소만 알려요</small></span></label>}
+          {!demo.is('offline', 'stale') && <p className="wc-muted">1분 전에 받은 정보예요.</p>}</>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 탑승 수속 ── */
+
+type Flyer = { id: string; name: string; latin: string; pass: string; until: string; seat: string };
+const FLYERS: Flyer[] = [{ id: 'a', name: '윤바다', latin: 'YUN BADA', pass: 'M****4821', until: '2031-04', seat: '' }, { id: 'b', name: '한별', latin: '', pass: 'M****0937', until: '2027-03', seat: '14C' }];
+const SEATS: [string, string, number][] = [['', '공항에서 정해 주는 자리', 0], ['14C', '14C, 통로 쪽', 0], ['14D', '14D, 가운데', 0], ['3A', '3A, 앞쪽 창가', 12000]];
+
+/** 사람마다 빠진 것을 채운다. 자리는 안 골라도 된다고 쓰고 값이 드는 자리는 값을 쓴다. 여권 번호는 뒤만 보인다. */
+export function OnlineCheckin({ thumb = false }: P = {}) {
+  const [list, setList] = useState(FLYERS);
+  const [safe, setSafe] = useState(false);
+  const [done, setDone] = useState<string[]>([]);
+  const demo = useDemoState((s) => { setList(s === 'part' || s === 'done' || s === 'failed' ? FLYERS.map((f) => (f.latin ? f : { ...f, latin: 'HAN BYEOL' })) : FLYERS); setSafe(s === 'failed'); setDone(s === 'done' ? ['a', 'b'] : s === 'part' ? ['a'] : []); setBad(''); send.reset(); });
+  const [bad, setBad] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const early = demo.is('early'), closed = demo.is('closed'), all = done.length === list.length, todo = list.filter((f) => !done.includes(f.id));
+  const set = (k: string, v: Partial<Flyer>) => { setList(list.map((f) => (f.id === k ? { ...f, ...v } : f))); setBad(''); };
+  const cost = todo.reduce((n, f) => n + (SEATS.find((s) => s[0] === f.seat)?.[2] ?? 0), 0);
+  const go = () => { const f = todo.find((x) => !/^[A-Z]+ [A-Z]+$/.test(x.latin.trim())); const why = f ? f.id : !safe ? 'safe' : ''; setBad(why); if (why) { setTimeout(() => root.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-bad]')?.focus()); return; } send.go(() => { setDone(list.map((x) => x.id)); send.reset(); }); };
+  return (
+    <States demo={demo} thumb={thumb} more={{ early: '아직 안 열림', part: '한 사람만 끝남', done: '끝남', closed: '닫힘' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai" ref={root}>
+        <div><h3 ref={title} tabIndex={-1}>{early ? '내일 오후 8시 40분에 열려요' : closed ? '온라인 수속이 끝났어요' : all ? '두 사람 모두 끝났어요' : done.length ? '한 사람이 남았어요' : '두 사람의 수속을 해요'}</h3><p className="wc-muted">{early ? '뜨기 24시간 전부터예요' : closed ? '공항 C 창구에서 오후 7시 40분까지 할 수 있어요' : all ? '탑승권을 받았어요. 공항에서는 짐만 맡기면 돼요' : 'HB 208, 오후 7시 10분까지 할 수 있어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="쓴 것은 기기에 남아요. 받아 둔 탑승권은 볼 수 있어요." />}
+        {early && <p>그 전에 여권 끝나는 날과 영문 이름을 봐 두세요. 열리면 알려 드려요.</p>}
+        {!early && !closed && list.slice(0, thumb ? 1 : undefined).map((f) => { const ok = done.includes(f.id), soon = f.until < '2027-07'; return <fieldset key={f.id} className="ou-drop"><legend>{f.name}</legend>{ok ? <><Mark state="ok" icon="check_circle">끝났어요</Mark><p>{f.seat ? \`자리 \${f.seat}\` : '자리는 공항에서 정해요'} · {f.latin}</p></> : <>
+          <div className="ai-field"><label htmlFor={\`\${id}\${f.id}n\`}>여권에 적힌 영문 이름</label><input id={\`\${id}\${f.id}n\`} className="wc-input" lang="en" autoCapitalize="characters" value={f.latin} readOnly={thumb} aria-invalid={bad === f.id || undefined} aria-describedby={\`\${id}\${f.id}h\`} onChange={(e) => set(f.id, { latin: e.target.value.toUpperCase() })} /><small id={\`\${id}\${f.id}h\`} className={bad === f.id ? 'cr-warn' : ''}>{bad === f.id ? '성과 이름을 띄어 영문으로 써 주세요. 여권과 다르면 탈 수 없어요' : '성을 먼저 써요. 예: HAN BYEOL'}</small></div>
+          <p>여권 <span aria-label={\`끝 네 자리 \${spell(f.pass.slice(-4))}\`}>{f.pass}</span>, {f.until.replace('-', '년 ').replace(' 0', ' ')}월까지</p>
+          {soon && <p className="lv-line" data-warn=""><Icon name="warning" size={20} />여권이 곧 끝나요. 여섯 달 넘게 남아야 하는 나라도 있으니 가는 나라의 규칙을 확인하세요</p>}
+          {!thumb && <div className="ai-field"><label htmlFor={\`\${id}\${f.id}s\`}>자리 (안 골라도 돼요)</label><select id={\`\${id}\${f.id}s\`} className="ws-select ci-short" value={f.seat} onChange={(e) => set(f.id, { seat: e.target.value })}>{SEATS.map(([v, n, p]) => <option key={v} value={v}>{n}{p ? \`, \${won(p)}\` : ', 0원'}</option>)}</select></div>}</>}</fieldset>; })}
+        {!thumb && !early && !closed && !all && <><div><label className="tr-switch"><input type="checkbox" checked={safe} data-bad={bad === 'safe' || undefined} aria-describedby={bad === 'safe' ? \`\${id}o\` : undefined} onChange={(e) => { setSafe(e.target.checked); setBad(''); }} /><span className="ai-grow">맡길 짐에 보조배터리와 불붙는 것이 없어요</span></label>{bad === 'safe' && <small id={\`\${id}o\`} className="cr-warn">짐을 살펴보고 눌러 주세요. 보조배터리는 들고 타야 해요</small>}</div>
+          {send.failed && <Notice title="끝내지 못했어요" text="쓴 것은 그대로 있어요. 돈은 나가지 않았어요." />}
+          <button className="wc-btn is-filled tw-start" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={go}>{send.busy ? '하는 중' : cost ? \`\${won(cost)} 내고 끝내기\` : send.failed ? '다시 끝내기' : '수속 끝내기'}</button></>}
+        {!thumb && all && <button className="wc-btn is-outline tw-start" onClick={() => { setDone([]); see(title); }}>자리 바꾸기</button>}
+        <Say thumb={thumb}>{send.busy ? '수속하는 중이에요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 짐에 넣어도 되나 ── */
+
+export type BagRule = { name: string; words: string; hand: [boolean, string]; check: [boolean, string]; home?: string };
+const RULES: BagRule[] = [
+  { name: '보조배터리', words: '배터리 충전기 파워뱅크', hand: [true, '100Wh까지 돼요. 20,000mAh면 보통 74Wh예요. 두 개까지예요'], check: [false, '짐칸에서 불이 나면 끌 수 없어요'] },
+  { name: '화장품과 물', words: '로션 샴푸 향수 액체 물 치약', hand: [true, '한 통에 100ml까지, 1L 지퍼백 하나에 다 들어가야 해요'], check: [true, '뚜껑을 꽉 닫고 비닐에 넣으세요'], home: '국내선은 양을 재지 않아요' },
+  { name: '고추장과 김치', words: '음식 반찬 된장 젤', hand: [true, '젤로 봐서 100ml까지만 돼요'], check: [true, '양은 제한이 없어요. 냄새와 새는 것을 막아 주세요'], home: '국내선은 양을 재지 않아요' },
+  { name: '칼', words: '과도 맥가이버칼 커터', hand: [false, '날이 있는 것은 들고 탈 수 없어요'], check: [true, '날을 감싸서 넣으세요'] },
+];
+
+/** 들고 타기와 맡기기를 따로 답하고 조건은 양과 크기로 쓴다. 모르는 물건은 비슷한 답을 주지 않는다. */
+export function BagRules({ thumb = false, rules = RULES, checked = '2026년 12월 25일' }: P & { rules?: BagRule[]; checked?: string } = {}) {
+  const [q, setQ] = useState(thumb ? '보조배터리' : '');
+  const [far, setFar] = useState(true);
+  const [list, setList] = useState<string[]>([]);
+  const demo = useDemoState((s) => { setQ(s === 'found' ? '보조배터리' : s === 'no' ? '칼' : s === 'some' ? '로션' : s === 'unknown' ? '드론' : ''); setList(s === 'list' ? ['보조배터리', '칼'] : []); setFar(true); setSay(''); });
+  const [say, setSay] = useState('');
+  const id = useId();
+  const key = q.trim(), hits = key ? rules.filter((r) => r.name.includes(key) || r.words.split(' ').some((w) => w.startsWith(key))) : [];
+  const Row = ({ ok, some, label, text }: { ok: boolean; some: boolean; label: string; text: string }) => <div><dt>{label}</dt><dd><Mark state={!ok ? 'bad' : some ? 'warn' : 'ok'} icon={!ok ? 'block' : some ? 'info' : 'check_circle'}>{!ok ? '안 돼요' : some ? '이만큼만 돼요' : '돼요'}</Mark><span>{text}</span></dd></div>;
+  return (
+    <States demo={demo} thumb={thumb} more={{ found: '들고만 탐', some: '양이 정해짐', no: '맡기기만 함', unknown: '없는 물건', list: '담은 것' }} show={{ loading: <Loading what="짐 규칙" title="짐에 넣어도 되나요?" />, offline: null, error: <LoadError what="규칙을" heading="짐에 넣어도 되나요?" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <h3>짐에 넣어도 되나요?</h3>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text={\`\${checked}에 받아 둔 규칙이에요.\`} />}
+        {!thumb && <><div className="ai-ways" role="group" aria-label="가는 곳">{([[true, '국제선'], [false, '국내선']] as const).map(([v, n]) => <button key={n} className="ai-chip" aria-pressed={far === v} onClick={() => setFar(v)}>{n}</button>)}</div>
+          <div className="ai-field"><label htmlFor={\`\${id}q\`}>물건 이름</label><input id={\`\${id}q\`} type="search" className="wc-input" value={q} placeholder="보조배터리, 로션, 칼" onChange={(e) => setQ(e.target.value)} /></div></>}
+        {hits.map((r) => { const free = !far && !!r.home; return <section key={r.name} className="ou-pile" aria-labelledby={\`\${id}\${r.name}\`}><h4 id={\`\${id}\${r.name}\`}>{r.name}</h4><dl className="ou-rule"><Row label="들고 타기" ok={r.hand[0]} some={!free} text={free ? r.home! : r.hand[1]} /><Row label="맡기기" ok={r.check[0]} some={false} text={r.check[1]} /></dl>{!thumb && <button className="wc-btn is-outline tw-start" aria-pressed={list.includes(r.name)} aria-label={\`\${r.name} 내 짐에 담기\`} onClick={() => { const on = list.includes(r.name); setList(on ? list.filter((x) => x !== r.name) : [...list, r.name]); setSay(on ? \`\${josa(r.name, '을/를')} 뺐어요.\` : \`\${josa(r.name, '을/를')} 담았어요.\`); }}>{list.includes(r.name) ? '담았어요' : '내 짐에 담기'}</button>}</section>; })}
+        {key && !hits.length && <div className="ai-box" role="status"><h4>‘{key}’에 맞는 규칙이 없어요</h4><p>짐작해서 알려 드리지 않아요. 항공사나 공항에 물건의 크기와 양을 말하고 물어보세요.</p></div>}
+        {!thumb && list.length > 0 && <div><h4>담은 것 {list.length}개</h4><ul className="ai-list">{list.map((n) => { const r = rules.find((x) => x.name === n)!; return <li key={n}><span className="ai-grow"><b>{n}</b><small>{!r.check[0] ? '들고 타는 가방에' : !r.hand[0] ? '맡기는 짐에' : '어느 쪽이든'}</small></span><button className="wc-btn is-text" aria-label={\`\${n} 빼기\`} onClick={() => { setList(list.filter((x) => x !== n)); setSay(\`\${josa(n, '을/를')} 뺐어요.\`); }}>빼기</button></li>; })}</ul></div>}
+        {!thumb && <p className="wc-muted">{checked}에 확인한 규칙이에요. 항공사마다 더 엄할 수 있어요.</p>}
+        <Say thumb={thumb}>{say || (key && hits.length ? \`\${hits.length}개를 찾았어요\` : '')}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 탑승구 가기 ── */
+
+/** 탑승구를 가장 크게, 지금 부르는 묶음과 내 묶음을 나란히 쓴다. 바뀜, 내 차례, 마지막 부름만 알린다. */
+export function BoardingGate({ thumb = false, mine = 3 }: P & { mine?: number } = {}) {
+  const [help, setHelp] = useState(false);
+  const demo = useDemoState(() => setHelp(false));
+  const title = useRef<HTMLHeadingElement>(null);
+  const moved = demo.is('moved'), none = demo.is('none'), last = demo.is('last'), shut = demo.is('shut'), my = demo.is('mine'), call = demo.is('other') ? 1 : my ? mine : last ? 5 : 0;
+  const walk = moved ? 14 : 6, gate = moved ? 31 : 12;
+  const head = none ? '탑승구가 아직 없어요' : shut ? '탑승이 끝났어요' : last ? '마지막으로 부르고 있어요' : my ? '지금 타세요' : demo.is('go') || moved ? '지금 걸어가세요' : call ? '아직 앉아 있어도 돼요' : '오후 8시 5분부터 타요';
+  return (
+    <States demo={demo} thumb={thumb} more={{ none: '아직 안 정해짐', go: '걸어갈 때', moved: '탑승구 바뀜', other: '다른 묶음 차례', mine: '내 차례', last: '마지막 부름', shut: '닫힘' }} show={{ offline: null }}>
+      <div className="wc ai">
+        {!none && <div className="ou-gate"><span>탑승구</span><b>{gate}</b>{moved && <s><span className="wc-visually-hidden">전에는 </span>12</s>}</div>}
+        <div><h3 ref={title} tabIndex={-1}>{head}</h3><p className="wc-muted">{none ? '보통 뜨기 1시간 전에 정해져요. 오후 7시 40분쯤이에요' : shut ? '오후 8시 20분에 닫혔어요. 12번 탑승구 직원에게 말하세요' : \`여기서 걸어서 \${walk}분 · 오후 8시 20분에 닫혀요\`}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="오후 7시 30분에 받은 정보예요. 전광판을 함께 봐 주세요." />}
+        {moved && <Notice kind="info" title="탑승구가 12번에서 31번으로 바뀌었어요" text="셔틀 열차를 타야 해요. 지금 가면 넉넉해요." />}
+        {last && <Notice title="이름을 부르고 있어요" text="뛰지 않아도 되지만 바로 가세요. 5분 남았어요." />}
+        {!none && !shut && <ol className="ou-groups" aria-label="타는 차례">{[1, 2, 3, 4, 5].map((g) => <li key={g} data-mine={g === mine || undefined} data-now={g === call || undefined}><b>{g}</b><small>{g === mine && g === call ? '내 차례예요' : g === mine ? '내 묶음' : g === call ? '지금 타요' : g < call ? '탔어요' : '다음'}</small></li>)}</ol>}
+        {!thumb && !help && <button className="wc-btn is-outline tw-start" onClick={() => setHelp(true)}><Icon name="accessible" size={20} />걷기 어려워요</button>}
+        {help && <div className="ai-box" role="status"><h4>휠체어나 전동차를 부를 수 있어요</h4><p>가까운 안내소는 9번 탑승구 앞이에요. 부르면 10분쯤 걸리니 미리 말해 주세요.</p><button className="wc-btn is-text tw-start" onClick={() => { setHelp(false); see(title); }}>닫기</button></div>}
+        <Say thumb={thumb}>{moved ? '탑승구가 31번으로 바뀌었어요.' : my ? \`\${mine}번 묶음 차례예요.\` : last ? '마지막으로 부르고 있어요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 갈아타기 ── */
+
+/** 짐을 다시 찾는지를 먼저 쓴다. 때마다 어느 도시 시간인지 쓰고, 앞 비행기가 늦으면 남는 때를 다시 센다. */
+export function ConnectionPlan({ thumb = false }: P = {}) {
+  const [say, setSay] = useState('');
+  const demo = useDemoState(() => setSay(''));
+  const late = demo.is('late'), tight = demo.is('tight', 'late'), apart = demo.is('apart'), missed = demo.is('missed'), moved = demo.is('terminal'), again = demo.is('rebooked');
+  const have = late ? 55 : demo.is('tight') ? 70 : 150, steps: [string, string, number][] = [['비행기에서 내리기', '뒤쪽 자리라 조금 걸려요', 15], ...(apart ? [['입국 심사', '줄이 길 수 있어요', 30], ['짐 찾기', '5번 수취대', 20], ['짐 다시 맡기기', '3층 출발장', 20]] as [string, string, number][] : []), ...(moved ? [['터미널 옮기기', '2터미널까지 셔틀버스', 20] as [string, string, number]] : []), ['보안 검색', '갈아타는 사람 줄', apart ? 30 : 20], ['탑승구까지', 'B7', 10]];
+  const need = steps.reduce((n, s) => n + s[2], 0), rest = have - need;
+  return (
+    <States demo={demo} thumb={thumb} more={{ tight: '빠듯함', late: '앞 비행기가 늦음', terminal: '터미널이 다름', apart: '짐을 다시 맡김', missed: '놓침', rebooked: '바꿔 줌' }} show={{ loading: <Loading what="갈아타는 길" title="갈아타기" />, offline: null, error: <LoadError what="갈아타는 길을" heading="갈아타기" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">오사카에서 갈아타서 삿포로로</p><h3>{missed ? '갈아탈 비행기가 떠났어요' : again ? '다음 비행기로 바뀌었어요' : \`갈아탈 때까지 \${mins(have)} 있어요\`}</h3><p className="wc-muted">{missed ? '항공사 갈아타기 창구로 가세요. 2층 B4 옆이에요' : again ? 'HB 517, 내일 오전 7시 20분 오사카 시간' : rest >= 40 ? \`할 일에 \${mins(need)}쯤 걸려서 \${mins(rest)} 남아요\` : rest >= 0 ? \`할 일에 \${mins(need)}쯤 걸려요. \${rest}분밖에 안 남아요\` : \`할 일에 \${mins(need)}쯤 걸려서 모자랄 수 있어요\`}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="타기 전에 받은 차례예요." />}
+        {!missed && !again && <><p className="ou-key"><Icon name="luggage" size={24} /><span><b>{apart ? '오사카에서 짐을 찾아 다시 맡겨요' : '짐은 삿포로까지 저절로 가요'}</b><small>{apart ? '표를 따로 사서 짐이 이어지지 않아요' : '오사카에서 찾지 않아도 돼요'}</small></span></p>
+          {late && <Notice kind="info" title="앞 비행기가 1시간 35분 늦어요" text="내리기 전에 승무원에게 갈아탄다고 말하면 먼저 내리게 해 주기도 해요." />}
+          {tight && !late && <p className="lv-line" data-warn=""><Icon name="schedule" size={20} />내리면 가게에 들르지 말고 바로 보안 검색으로 가세요</p>}
+          <ol className="ou-line">{steps.slice(0, thumb ? 2 : undefined).map(([n, d, m], i) => <li key={n}><span className="tr-dot">{i + 1}</span><span className="ai-grow"><b>{n}</b><small>{d}</small></span><span>{m}분쯤</span></li>)}</ol>
+          {!thumb && <><dl className="tr-kv"><div><dt>오사카에 내려요</dt><dd>{late ? '오후 11시 50분' : '오후 10시 15분'}, 오사카 시간</dd></div><div><dt>삿포로로 떠나요</dt><dd>{late || !demo.is('tight') ? '내일 새벽 12시 45분' : '오늘 오후 11시 25분'}, 오사카 시간</dd></div></dl>{apart && <Notice kind="info" title="놓치면 항공사가 바꿔 주지 않을 수 있어요" text="표를 따로 샀어요. 다음 비행기 값을 새로 낼 수도 있어요." />}</>}</>}
+        {missed && <><ol className="lv-ol"><li>표를 한 번에 샀으면 다음 비행기로 바꿔 줘요</li><li>따로 샀으면 바꿔 주지 않을 수 있어요. 앞 항공사에 늦었다는 증명을 받아 두세요</li><li>밤을 새워야 하면 묵을 곳을 주는지 물어보세요</li></ol>{!thumb && <button className="wc-btn is-filled tw-start" disabled={demo.is('offline')} onClick={() => setSay('항공사에 전화를 걸어요. (예시)')}><Icon name="call" size={18} />항공사에 전화</button>}</>}
+        {again && <p>짐도 그 비행기로 옮겨져요. 짐표 번호는 그대로예요. 묵을 곳은 갈아타기 창구에서 알려 줘요.</p>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 비행기가 취소됐을 때 ── */
+
+type Way = { id: string; title: string; note: string; lose: string; end: string };
+const WAYS: Way[] = [
+  { id: 'next', title: '내일 오전 9시 10분 비행기', note: 'HB 202, 같은 항공사 · 더 내지 않아요', lose: '오늘 밤 묵을 곳이 필요해요', end: '' },
+  { id: 'other', title: '오늘 오후 10시 30분 비행기', note: '구름항공 KR 71, 김포에서 · 더 내지 않아요', lose: '공항을 옮겨야 해요. 맡긴 짐을 먼저 찾아요', end: '' },
+  { id: 'money', title: '돈 돌려받기', note: '낸 값 모두, 7일쯤 걸려요', lose: '이 항공사가 다른 비행기를 찾아 주지 않아요', end: won(218000) },
+];
+
+/** 다른 비행기와 돌려받기를 같은 무게로 보인다. 고르면 못 하게 되는 것을 쓴다. 받을 수 있는 돈을 정해 주지 않는다. */
+export function FlightDisruption({ thumb = false }: P = {}) {
+  const [pick, setPick] = useState('');
+  const [got, setGot] = useState('');
+  const [ask, setAsk] = useState(false);
+  const demo = useDemoState((s) => { setPick(s === 'failed' ? 'next' : ''); setGot(s === 'rebooked' ? 'next' : s === 'refund' ? 'money' : ''); setAsk(false); setBad(false); send.reset(); });
+  const [bad, setBad] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLFieldSetElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const long = demo.is('long'), ways = demo.is('noseat') ? WAYS.filter((w) => w.id === 'money') : WAYS, w = WAYS.find((x) => x.id === pick), g = WAYS.find((x) => x.id === got);
+  return (
+    <States demo={demo} thumb={thumb} more={{ long: '아주 늦어짐', noseat: '남은 자리 없음', rebooked: '바꿈', refund: '돌려받기 신청' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">HB 208, 제주에서 오사카</p><h3 ref={title} tabIndex={-1}>{g ? (g.id === 'money' ? '돈을 돌려 달라고 했어요' : \`\${josa(g.title, '으로/로')} 바꿨어요\`) : long ? '5시간 늦어졌어요' : '오늘 비행기가 취소됐어요'}</h3><p className="wc-muted">{g ? (g.id === 'money' ? \`\${won(218000)}, 1월 1일쯤 들어와요\` : '새 탑승권을 받았어요') : '까닭: 눈이 많이 와서. 오늘 오후 11시까지 고를 수 있어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="창구에서도 고를 수 있어요. 자리는 아직 잡혀 있지 않아요." />}
+        {!g && <>{demo.is('noseat') && <Notice kind="info" title="내일까지 남은 자리가 없어요" text="자리가 나면 알려 달라고 할 수 있어요. 창구에 다른 항공사도 물어보세요." />}
+          <fieldset ref={area} className="fa-set" aria-describedby={bad ? \`\${id}b\` : undefined}><legend>고를 수 있는 길</legend><div className="sv-picks">{ways.slice(0, thumb ? 2 : undefined).map((x) => <Pick key={x.id} name={\`\${id}w\`} on={pick === x.id} onPick={() => { setPick(x.id); setBad(false); }} title={x.title} note={<>{x.note}<br />{x.lose}</>} end={x.end || undefined} />)}</div>{bad && <small id={\`\${id}b\`} className="cr-warn">하나를 골라 주세요</small>}</fieldset>
+          {!thumb && <><p className="wc-muted">고르는 동안 자리는 잡혀 있지 않아요. 급하면 창구와 전화를 함께 쓰세요.</p>{send.failed && <Notice title="바꾸지 못했어요" text="그사이 자리가 찼을 수 있어요. 표는 그대로예요." />}<button className="wc-btn is-filled tw-start" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => { if (!pick) { setBad(true); area.current?.querySelector('input')?.focus(); return; } setAsk(true); }}>{send.busy ? '바꾸는 중' : '이 길로 정하기'}</button></>}</>}
+        {!thumb && <div className="ai-box"><h4>더 받을 수 있는 것</h4><p>밥이나 묵을 곳을 주는지 창구에 물어보세요. 늦은 까닭에 따라 달라서 여기서 정해 드릴 수 없어요.</p><p>밥값과 숙박비 영수증, 취소됐다는 증명을 모아 두세요. 여행자 보험에 낼 때 써요.</p></div>}
+        {ask && w && <Ask title={w.id === 'money' ? '돈을 돌려받을까요?' : \`\${josa(w.title, '으로/로')} 바꿀까요?\`} yes={w.id === 'money' ? '돌려받기' : '바꾸기'} no="더 볼게요" onNo={() => setAsk(false)} onYes={() => { setAsk(false); send.go(() => { setGot(w.id); send.reset(); }); }}><p>{w.lose}. 정한 뒤에는 다시 고를 수 없어요.</p></Ask>}
+        <Say thumb={thumb}>{send.busy ? '바꾸는 중이에요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 짐 찾기 ── */
+
+type Case = { id: string; name: string; tag: string };
+const CASES: Case[] = [{ id: 'a', name: '파란 큰 가방', tag: 'HB 338 201' }, { id: 'b', name: '갈색 작은 가방', tag: 'HB 338 202' }];
+
+/** 수취대를 가장 크게 쓴다. 안 나왔거나 상했으면 공항을 나가기 전에 알리게 한다. 찾았다고 확인되기 전에는 그렇게 쓰지 않는다. */
+export function BagClaim({ thumb = false }: P = {}) {
+  const [got, setGot] = useState<string[]>([]);
+  const [form, setForm] = useState<'' | 'missing' | 'damaged'>('');
+  const [sent, setSent] = useState(false);
+  const [which, setWhich] = useState('b');
+  const [where, setWhere] = useState('');
+  const demo = useDemoState((s) => { const f = ['reported', 'located', 'failed'].includes(s); setGot(s === 'all' ? ['a', 'b'] : f || s === 'missing' ? ['a'] : []); setForm(s === 'damaged' ? 'damaged' : f || s === 'missing' ? 'missing' : ''); setSent(s === 'reported' || s === 'located'); setWhere(s === 'failed' ? '별빛 호텔' : ''); setWhich('b'); setBad(false); send.reset(); });
+  const [bad, setBad] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const all = got.length === CASES.length, wait = demo.is('normal', 'offline') && !got.length, found = demo.is('located'), c = CASES.find((x) => x.id === which)!;
+  return (
+    <States demo={demo} thumb={thumb} more={{ out: '나오는 중', all: '다 찾음', missing: '안 나옴', damaged: '상함', reported: '알림', located: '어디 있는지 앎' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        {!sent && !form && !all && <div className="ou-gate"><span>수취대</span><b>5</b></div>}
+        <div><h3 ref={title} tabIndex={-1}>{sent ? (found ? '짐이 제주에 있어요' : '짐이 안 나왔다고 알렸어요') : form === 'missing' ? '안 나온 짐을 알려요' : form === 'damaged' ? '상한 짐을 알려요' : all ? '짐을 다 찾았어요' : wait ? '짐이 15분 뒤에 나와요' : '짐이 나오고 있어요'}</h3><p className="wc-muted">{sent ? (found ? '내일 오전 비행기로 와요. 별빛 호텔로 가져다줘요' : '다음 소식은 오늘 오후 11시 30분에 알려 드려요') : form ? '공항을 나가기 전에 알려야 찾기 쉬워요' : 'HB 208 제주에서'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="수취대 앞 화면을 봐 주세요." />}
+        {!form && <ul className="ai-list">{CASES.map((x) => <li key={x.id} className="lv-wrap"><span className="ai-grow"><b>{x.name}</b><small>짐표 <span aria-label={spell(x.tag)}>{x.tag}</span> · {got.includes(x.id) ? '찾았어요' : wait ? '비행기에서 내리는 중' : '수취대로 오는 중'}</small></span>{!thumb && <label className="tr-switch"><input type="checkbox" aria-label={\`\${x.name} 찾았어요\`} checked={got.includes(x.id)} onChange={() => setGot(got.includes(x.id) ? got.filter((g) => g !== x.id) : [...got, x.id])} /><span aria-hidden="true">찾았어요</span></label>}</li>)}</ul>}
+        {!thumb && !form && <><p className="lv-line"><Icon name="info" size={20} />비슷한 가방이 많아요. 짐표 번호를 맞춰 보고 가져가세요</p><div className="wc-row">{!all && <button className="wc-btn is-outline" onClick={() => { setForm('missing'); setWhich(CASES.find((x) => !got.includes(x.id))!.id); see(title); }}>안 나왔어요</button>}<button className="wc-btn is-outline" onClick={() => { setForm('damaged'); see(title); }}>상했어요</button></div></>}
+        {form && !sent && <><fieldset className="fa-set"><legend>어느 짐인가요?</legend><div className="sv-picks">{CASES.map((x) => <Pick key={x.id} name={\`\${id}c\`} on={which === x.id} onPick={() => setWhich(x.id)} title={x.name} note={\`짐표 \${x.tag}\`} />)}</div></fieldset>
+          {form === 'missing' ? <div className="ai-field"><label htmlFor={\`\${id}w\`}>오늘 묵는 곳</label><input ref={box} id={\`\${id}w\`} className="wc-input" value={where} aria-invalid={bad || undefined} aria-describedby={\`\${id}h\`} onChange={(e) => { setWhere(e.target.value); setBad(false); }} /><small id={\`\${id}h\`} className={bad ? 'cr-warn' : ''}>{bad ? '짐을 가져다줄 곳을 써 주세요' : '찾으면 여기로 가져다줘요'}</small></div> : <p className="lv-line"><Icon name="photo_camera" size={20} />상한 곳과 짐표가 함께 나오게 사진을 찍어 두세요. 안에 든 것도 살펴보세요</p>}
+          {send.failed && <Notice title="알리지 못했어요" text="수취대 옆 짐 창구에서 바로 말해도 돼요." />}
+          <div className="wc-row"><button className="wc-btn is-filled" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => { if (form === 'missing' && !where.trim()) { setBad(true); box.current?.focus(); return; } send.go(() => { setSent(true); send.reset(); }); }}>{send.busy ? '알리는 중' : send.failed ? '다시 알리기' : '알리기'}</button><button className="wc-btn is-text" onClick={() => { setForm(''); send.reset(); see(title); }}>돌아가기</button></div></>}
+        {sent && <><dl className="tr-kv"><div><dt>접수 번호</dt><dd><b aria-label={spell('KIX4471')}>KIX 4471</b></dd></div><div><dt>짐</dt><dd>{c.name}, 짐표 {c.tag}</dd></div></dl><p>{found ? '제주공항에서 비행기에 실리지 못했어요. 도착하면 다시 알려 드려요.' : '오늘 꼭 필요한 것을 샀으면 영수증을 모아 두세요. 물어 주는지는 항공사에 확인하세요.'}</p>{!found && <button className="wc-btn is-outline tw-start" onClick={() => { setSent(false); setForm(''); setGot(['a', 'b']); see(title); }}>그사이 찾았어요</button>}</>}
+        <Say thumb={thumb}>{send.busy ? '알리는 중이에요.' : demo.is('out') && !got.length && !form ? '짐이 나오고 있어요.' : ''}</Say>
+      </div>
+    </States>
   );
 }
 `,"./common/Apt.tsx":`import { useId, useRef, useState } from 'react';
@@ -15622,6 +15925,326 @@ export function Phrasebook({ thumb = false, book = BOOK }: P & { book?: Record<s
     </States>
   );
 }
+`,"./common/Laundry.tsx":`import { useId, useRef, useState } from 'react';
+import { Icon } from '../Icon';
+import { Ask } from './Actions';
+import { josa } from './josa';
+import { Mark } from './People';
+import { Pick, Say, won } from './Place';
+import { useSend } from './send';
+import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
+import './common.css';
+import './svc.css';
+import './study.css';
+import './ops.css';
+import './town.css';
+import './craft.css';
+import './city.css';
+import './fair.css';
+import './field.css';
+import './deed.css';
+import './core.css';
+import './trail.css';
+import './daily.css';
+import './living.css';
+import './outing.css';
+
+/*
+ * WSDS 1.25.0 세탁 8종.
+ * 가게, 옷, 값은 지어낸 예시다. 기계를 돌리거나 문을 열지 않는다. 묶는 까닭과 지우는 법, 물어 줄 비율은 앱이 넘긴다고 본다.
+ */
+type P = { thumb?: boolean };
+
+const see = (r: { current: HTMLElement | null }) => setTimeout(() => r.current?.focus());
+const mins = (n: number) => (n < 60 ? \`\${n}분\` : \`\${Math.floor(n / 60)}시간\${n % 60 ? \` \${n % 60}분\` : ''}\`);
+/** 오늘 0시부터 센 분을 시각으로 쓴다. */
+const at = (m: number) => { const h = Math.floor(m / 60) % 24, r = m % 60; return \`\${m >= 1440 ? '내일 ' : ''}\${h < 12 ? '오전' : '오후'} \${h % 12 || 12}시\${r ? \` \${r}분\` : ''}\`; };
+
+/* ── 빨래 나누기 ── */
+
+type Wash = { id: string; name: string; to: string; note?: string };
+const PILES: [string, string, string][] = [['light', '밝은 옷', '물이 들지 않게 밝은 것끼리 빨아요'], ['dark', '진한 옷', '물이 빠져도 괜찮은 것끼리 빨아요'], ['soft', '약한 옷', '찬물로 살살 빨아요. 그물망에 넣어요'], ['alone', '따로 빨 것', '처음 빠는 진한 옷은 물이 많이 빠져요'], ['ask', '표시를 볼 것', '표시를 모르면 나누지 않았어요']];
+const CLOTHES: Wash[] = [{ id: 'a', name: '흰 셔츠', to: 'light' }, { id: 'b', name: '베이지 바지', to: 'light' }, { id: 'c', name: '검은 양말', to: 'dark' }, { id: 'd', name: '남색 티셔츠', to: 'dark' }, { id: 'e', name: '털실 조끼', to: 'soft' }, { id: 'f', name: '새 청바지', to: 'alone' }, { id: 'g', name: '무늬 치마', to: 'ask', note: '표시가 지워져 있어요' }];
+
+/** 묶은 까닭을 쓴다. 옮기면 걱정되는 것을 쓰되 막지 않는다. 표시를 모르는 옷은 짐작하지 않는다. */
+export function LaundrySorter({ thumb = false, clothes = CLOTHES }: P & { clothes?: Wash[] } = {}) {
+  const [list, setList] = useState(clothes);
+  const [pocket, setPocket] = useState(false);
+  const [go, setGo] = useState('');
+  const demo = useDemoState((s) => { setList(s === 'clash' ? clothes.map((c) => (c.id === 'f' ? { ...c, to: 'light' } : c)) : clothes); setPocket(false); setGo(''); setSay(''); setBad(false); });
+  const [say, setSay] = useState('');
+  const [bad, setBad] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const piles = PILES.map(([k, n, why]) => ({ k, n, why, items: list.filter((c) => c.to === k) })).filter((p) => p.items.length), full = demo.is('full');
+  const name = (k: string) => PILES.find((p) => p[0] === k)![1];
+  return (
+    <States demo={demo} thumb={thumb} more={{ clash: '물이 들 수 있음', full: '너무 많음' }} show={{ empty: <Message heading="빨래 나누기" icon="local_laundry_service" title="나눌 빨래가 없어요" text="옷을 넣으면 함께 빨 것끼리 묶어 드려요." /> }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{go ? \`\${josa(name(go), '을/를')} 넣어 주세요\` : \`빨래 \${list.length}벌, \${piles.length}묶음\`}</h3><p className="wc-muted">{go ? '문을 닫고 코스를 고르면 돼요' : '묶음은 바꿀 수 있어요'}</p></div>
+        {piles.slice(0, thumb ? 2 : undefined).map((p) => { const jean = p.k !== 'alone' && p.items.some((c) => c.id === 'f'); return <section key={p.k} className="ou-pile" aria-labelledby={\`\${id}\${p.k}\`}><h4 id={\`\${id}\${p.k}\`}>{p.n} {p.items.length}벌</h4><p className="wc-muted">{p.why}</p>{jean && p.k === 'light' && <Notice title="새 청바지에서 물이 빠질 수 있어요" text="흰 셔츠와 바지가 파래질 수 있어요. 함께 빨아도 되지만 권하지 않아요." />}{full && p.k === 'light' && <Notice kind="info" title="한 번에 돌리기에는 많아요" text="통의 3분의 2까지만 채워야 잘 빨려요. 두 번에 나눠 주세요." />}
+          <ul className="ai-list">{p.items.map((c) => <li key={c.id}><span className="ai-grow"><b>{c.name}</b>{c.note && c.to === 'ask' && <small>{c.note}</small>}</span>{!thumb && <select className="ws-select ou-move" aria-label={\`\${c.name} 묶음\`} value={c.to} onChange={(e) => { const to = e.target.value; setList(list.map((x) => (x.id === c.id ? { ...x, to } : x))); setSay(\`\${josa(c.name, '을/를')} \${name(to)} 묶음으로 옮겼어요.\`); setGo(''); }}>{PILES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</li>)}</ul>
+          {!thumb && p.k !== 'ask' && <button className="wc-btn is-outline tw-start" aria-label={\`\${p.n} 묶음 빨기\`} onClick={() => { if (!pocket) { setBad(true); box.current?.focus(); return; } setGo(p.k); see(title); }}>이 묶음 빨기</button>}</section>; })}
+        {!thumb && <div><label className="tr-switch"><input ref={box} type="checkbox" checked={pocket} aria-describedby={bad ? \`\${id}b\` : undefined} onChange={(e) => { setPocket(e.target.checked); setBad(false); }} /><span className="ai-grow">주머니를 비우고 지퍼를 잠갔어요</span></label>{bad && <small id={\`\${id}b\`} className="cr-warn">휴지 한 장이 옷을 다 버릴 수 있어요. 주머니를 먼저 봐 주세요</small>}</div>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 얼룩 지우기 ── */
+
+export type StainWay = { never: string; steps: string[]; left: string };
+const WAYS: Record<string, StainWay> = {
+  커피: { never: '문지르지 마세요. 번지면서 더 깊이 들어가요', steps: ['마른 천으로 눌러 빨아들여요', '찬물을 뒤쪽에서 흘려요', '주방 세제 한 방울을 물에 풀어 톡톡 두드려요', '찬물로 헹궈요'], left: '하루가 지나 갈색이 남았으면 세탁소에 “커피”라고 말하고 맡기세요' },
+  피: { never: '뜨거운 물을 쓰지 마세요. 굳어서 안 빠져요', steps: ['찬물에 30분 담가요', '비누를 묻혀 살살 비벼요', '찬물로 헹궈요'], left: '남아 있으면 말리지 말고 한 번 더 하세요. 마르면 더 안 빠져요' },
+  기름: { never: '물부터 묻히지 마세요. 기름이 퍼져요', steps: ['휴지로 눌러 기름을 빨아들여요', '마른 채로 주방 세제를 발라 10분 둬요', '미지근한 물로 헹궈요'], left: '말린 뒤에도 어둡게 보이면 다림질하지 말고 세탁소에 맡기세요' },
+  볼펜: { never: '물에 바로 담그지 마세요. 잉크가 번져요', steps: ['뒤에 버릴 천을 받쳐요', '소독용 알코올을 면봉에 묻혀 바깥에서 안으로 찍어요', '천을 옮겨 가며 되풀이해요'], left: '볼펜마다 달라요. 옅어지지 않으면 멈추고 세탁소에 맡기세요' },
+};
+const FABRIC: [string, string][] = [['면', ''], ['합성 섬유', ''], ['털실·비단', '집에서 지우다 상하기 쉬워요. 눌러서 빨아들이기까지만 하고 세탁소에 맡기세요'], ['모르겠어요', '표시를 먼저 봐 주세요. 물세탁이 안 되는 옷은 눌러서 빨아들이기까지만 하세요']];
+
+/** 하지 말 것을 맨 먼저 쓴다. 묻은 것과 옷감을 다 골라야 답한다. 지워진다고 약속하지 않는다. */
+export function StainGuide({ thumb = false, ways = WAYS }: P & { ways?: Record<string, StainWay> } = {}) {
+  const [what, setWhat] = useState(thumb ? '커피' : '');
+  const [cloth, setCloth] = useState(thumb ? '면' : '');
+  const [old, setOld] = useState(false);
+  const [left, setLeft] = useState(false);
+  const demo = useDemoState((s) => { const on = ['old', 'soft', 'left', 'offline', 'fresh'].includes(s); setWhat(s === 'unknown' ? '모르겠어요' : on ? '커피' : ''); setCloth(s === 'soft' ? '털실·비단' : on ? '면' : ''); setOld(s === 'old'); setLeft(s === 'left'); });
+  const w = ways[what], f = FABRIC.find((x) => x[0] === cloth), head = useRef<HTMLHeadingElement>(null);
+  const ready = w && f;
+  return (
+    <States demo={demo} thumb={thumb} more={{ fresh: '방금 묻음', old: '오래됨', soft: '약한 옷감', unknown: '모르는 얼룩', left: '안 지워짐' }} show={{ offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={head} tabIndex={-1}>{ready ? \`\${cloth}에 묻은 \${what}\` : '무엇이 묻었나요?'}</h3><p className="wc-muted">{ready ? '안 보이는 안쪽에 먼저 조금 해 보세요' : '묻은 것과 옷감을 고르면 차례를 알려 드려요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="받아 둔 네 가지는 볼 수 있어요." />}
+        {!thumb && <><fieldset className="fa-set"><legend>묻은 것</legend><div className="ai-ways">{[...Object.keys(ways), '모르겠어요'].map((x) => <button key={x} className="ai-chip" aria-pressed={what === x} onClick={() => { setWhat(x); setLeft(false); }}>{x}</button>)}</div></fieldset>
+          <fieldset className="fa-set"><legend>옷감</legend><div className="ai-ways">{FABRIC.map(([x]) => <button key={x} className="ai-chip" aria-pressed={cloth === x} onClick={() => { setCloth(x); setLeft(false); }}>{x}</button>)}</div></fieldset></>}
+        {what === '모르겠어요' && <p role="status">무엇인지 모르면 마른 천으로 눌러 빨아들이기까지만 하세요. 세탁소에 언제 묻었는지 함께 말하면 도움이 돼요.</p>}
+        {ready && <div role="status" className="ou-way"><p className="ou-never"><Icon name="block" size={24} /><span><b>{w.never}</b></span></p>
+          {f[1] ? <p>{f[1]}.</p> : <ol className="lv-ol">{w.steps.slice(0, thumb ? 2 : undefined).map((s) => <li key={s}>{s}</li>)}</ol>}</div>}
+        {!thumb && ready && <><label className="tr-switch"><input type="checkbox" checked={old} onChange={(e) => setOld(e.target.checked)} /><span>하루 넘게 지났어요</span></label>{old && <p className="lv-line" data-warn=""><Icon name="schedule" size={20} />굳은 얼룩은 한 번에 안 지워질 수 있어요. 세게 하지 말고 두 번 되풀이하세요</p>}
+          <p className="lv-line"><Icon name="warning" size={20} />세제 두 가지를 섞지 마세요. 나쁜 기체가 나올 수 있어요. 창문을 열고 하세요</p>
+          {left ? <div className="ai-box"><h4>안 지워지면</h4><p>{w.left}.</p></div> : <button className="wc-btn is-outline tw-start" onClick={() => setLeft(true)}>안 지워져요</button>}</>}
+      </div>
+    </States>
+  );
+}
+
+/* ── 세탁 코스 고르기 ── */
+
+export type Course = { id: string; fits: string; name: string; temp: string; time: number; price: number; bad?: string };
+const COURSES: Course[] = [
+  { id: 'std', fits: '면 티셔츠, 속옷, 수건', name: '표준', temp: '40도', time: 58, price: 4500 },
+  { id: 'soft', fits: '털실 옷, 블라우스', name: '울', temp: '찬물', time: 42, price: 4500 },
+  { id: 'fast', fits: '한 번 입은 옷 조금', name: '급속', temp: '30도', time: 18, price: 3000 },
+  { id: 'duvet', fits: '이불, 담요', name: '이불', temp: '40도', time: 84, price: 7000, bad: '이 세탁기는 이불을 넣기에 작아요. 5번 큰 세탁기를 쓰세요' },
+];
+
+/** 맞는 옷을 이름보다 먼저 쓰고 몇 시에 끝나는지 쓴다. 더하기를 켜면 때와 값이 얼마나 느는지 쓴다. */
+export function WashCourse({ thumb = false, courses = COURSES, now = 865 }: P & { courses?: Course[]; now?: number } = {}) {
+  const [pick, setPick] = useState('std');
+  const [rinse, setRinse] = useState(false);
+  const [end, setEnd] = useState('');
+  const demo = useDemoState((s) => { setPick(s === 'bad' ? 'duvet' : 'std'); setRinse(s === 'extra'); setEnd(s === 'later' ? '1080' : ''); send.reset(); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const c = courses.find((x) => x.id === pick)!, time = c.time + (rinse ? 12 : 0), price = c.price + (rinse ? 500 : 0), stop = end ? Number(end) : now + time;
+  return (
+    <States demo={demo} thumb={thumb} more={{ bad: '맞지 않음', extra: '한 번 더 헹굼', later: '끝날 때 정함' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{send.done ? (end ? \`\${at(stop - time)}에 시작해요\` : '세탁을 시작했어요') : '무엇을 빨까요?'}</h3><p className="wc-muted">{send.done ? \`\${at(stop)}에 끝나요. 3번 세탁기예요\` : '3번 세탁기, 12kg까지'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="기계에 있는 버튼으로도 시작할 수 있어요." />}
+        {!send.done && <><fieldset className="fa-set"><legend className="wc-visually-hidden">코스</legend><div className="sv-picks">{courses.slice(0, thumb ? 3 : undefined).map((x) => <Pick key={x.id} name={\`\${id}c\`} on={pick === x.id} onPick={() => setPick(x.id)} title={x.fits} note={\`\${x.name} 코스 · \${x.temp} · \${mins(x.time)}\`} end={won(x.price)} />)}</div></fieldset>
+          {c.bad && <Notice title="여기에는 맞지 않아요" text={\`\${c.bad}.\`} />}
+          {!thumb && <><label className="tr-switch"><input type="checkbox" checked={rinse} onChange={(e) => setRinse(e.target.checked)} /><span className="ai-grow"><b>한 번 더 헹구기</b><small>12분과 {won(500)}이 더 들어요</small></span></label>
+            <div className="ai-field"><label htmlFor={\`\${id}e\`}>끝나는 때</label><select id={\`\${id}e\`} className="ws-select ci-short" value={end} onChange={(e) => setEnd(e.target.value)}><option value="">지금 시작하기</option>{[1080, 1140, 1200].map((m) => <option key={m} value={m}>{at(m)}에 끝내기</option>)}</select>{end && <small>{at(stop - time)}에 저절로 시작해요. 젖은 채로 두지 않게 맞춰요</small>}</div>
+            {send.failed && <Notice title="시작하지 못했어요" text="돈은 나가지 않았어요. 문이 꽉 닫혔는지 봐 주세요." />}</>}
+          <div className="ou-sum"><p role="status"><b>{at(stop)}</b><span>에 끝나요 · {won(price)}</span></p>{!thumb && <button className="wc-btn is-filled" disabled={!!c.bad || demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => send.go()}>{send.busy ? '시작하는 중' : send.failed ? '다시 시작하기' : end ? '예약하기' : '시작하기'}</button>}</div></>}
+        <Say thumb={thumb}>{send.busy ? '시작하는 중이에요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 빈 세탁기 보기 ── */
+
+export type Washer = { no: number; kind: 'wash' | 'dry'; size: string; price: number; left?: number; state: 'free' | 'busy' | 'left' | 'broken' };
+const WASHERS: Washer[] = [
+  { no: 1, kind: 'wash', size: '12kg, 하루치 옷', price: 4500, state: 'busy', left: 12 }, { no: 3, kind: 'wash', size: '12kg, 하루치 옷', price: 4500, state: 'free' }, { no: 4, kind: 'wash', size: '12kg, 하루치 옷', price: 4500, state: 'left' }, { no: 5, kind: 'wash', size: '22kg, 두꺼운 이불', price: 7000, state: 'busy', left: 31 },
+  { no: 6, kind: 'dry', size: '15kg, 이불 한 장', price: 5000, state: 'free' }, { no: 7, kind: 'dry', size: '15kg, 이불 한 장', price: 5000, state: 'free' }, { no: 8, kind: 'dry', size: '15kg, 이불 한 장', price: 5000, state: 'broken' },
+];
+
+/** 빈 수와 언제 받은 정보인지를 먼저 쓴다. 다 돌았지만 안 꺼낸 것은 비었다고 하지 않는다. */
+export function WasherStatus({ thumb = false, machines = WASHERS }: P & { machines?: Washer[] } = {}) {
+  const [kind, setKind] = useState<'wash' | 'dry'>('wash');
+  const [held, setHeld] = useState(0);
+  const [bell, setBell] = useState<number[]>([]);
+  const demo = useDemoState((s) => { setHeld(s === 'held' ? 3 : 0); setBell(s === 'bell' ? [1] : []); setKind('wash'); setSay(''); });
+  const [say, setSay] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const list = machines.filter((m) => m.kind === kind).map((m) => (demo.is('busy') && m.state === 'free' ? { ...m, state: 'busy' as const, left: 24 } : m)).sort((a, b) => ['free', 'left', 'busy', 'broken'].indexOf(a.state) - ['free', 'left', 'busy', 'broken'].indexOf(b.state));
+  const free = list.filter((m) => m.state === 'free').length, name = kind === 'wash' ? '세탁기' : '건조기', soon = Math.min(...list.filter((m) => m.left).map((m) => m.left!)), stale = demo.is('stale', 'offline');
+  return (
+    <States demo={demo} thumb={thumb} more={{ busy: '다 돌고 있음', held: '맡아 둠', over: '맡아 둔 때가 지남', bell: '알림 켬', stale: '오래된 정보' }} show={{ loading: <Loading what="세탁기" title="별빛 빨래방" />, offline: null, error: <LoadError what="세탁기를" heading="별빛 빨래방" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">별빛 빨래방, 걸어서 4분</p><h3 ref={title} tabIndex={-1}>{free ? \`빈 \${name} \${free}대\` : \`빈 \${name}가 없어요\`}</h3><p className="wc-muted">{stale ? '18분 전에 받은 정보예요. 그사이 바뀌었을 수 있어요' : \`방금 받은 정보예요\${!free ? \`. 가장 빠른 것은 \${soon}분 뒤에 끝나요\` : ''}\`}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="이어지면 다시 받아요." />}
+        {demo.is('over') && <Notice kind="info" title="맡아 둔 10분이 지났어요" text="3번 세탁기를 다른 사람도 쓸 수 있어요. 아직 비어 있으면 다시 맡아 둘 수 있어요." />}
+        {!thumb && <div className="ai-ways" role="group" aria-label="기계">{([['wash', '세탁기'], ['dry', '건조기']] as const).map(([k, n]) => <button key={k} className="ai-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}</button>)}</div>}
+        <ul className="ou-washers">{list.slice(0, thumb ? 3 : undefined).map((m) => <li key={m.no}><div className="ai-grow"><h4>{m.no}번 {name}</h4><p className="wc-muted">{m.size} · {won(m.price)}</p>{m.state === 'free' ? <Mark state="ok" icon="check_circle">{held === m.no ? '맡아 뒀어요, 오후 2시 35분까지' : '비었어요'}</Mark> : m.state === 'left' ? <Mark state="warn" icon="hourglass_empty">다 돌았는데 안 꺼냈어요</Mark> : m.state === 'busy' ? <Mark icon="local_laundry_service">{\`\${m.left}분 남았어요\`}</Mark> : <Mark state="bad" icon="build">고장이에요</Mark>}</div>
+          {!thumb && (m.state === 'free' ? (held === m.no ? <button className="wc-btn is-outline" aria-label={\`\${m.no}번 맡아 두기 그만두기\`} onClick={() => { setHeld(0); setSay(\`\${m.no}번을 다른 사람이 쓸 수 있어요.\`); }}>그만두기</button> : <button className="wc-btn is-outline" aria-label={\`\${m.no}번 10분 맡아 두기\`} disabled={demo.is('offline') || !!held} onClick={() => { setHeld(m.no); setSay(\`\${m.no}번을 오후 2시 35분까지 맡아 뒀어요. (예시)\`); }}>10분 맡아 두기</button>) : m.state !== 'broken' && <button className="wc-btn is-outline" aria-pressed={bell.includes(m.no)} aria-label={\`\${m.no}번이 비면 알림\`} disabled={demo.is('offline')} onClick={() => { const on = bell.includes(m.no); setBell(on ? bell.filter((x) => x !== m.no) : [...bell, m.no]); setSay(on ? '알림을 껐어요.' : \`\${m.no}번이 비면 알려 드려요. (예시)\`); }}>{bell.includes(m.no) ? '알림 켬' : '비면 알림'}</button>)}</li>)}</ul>
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 내 빨래 보기 ── */
+
+/** 끝나는 때를 크게 쓰고 때가 늘면 까닭을 쓴다. 신호가 없으면 끝났다고 하지 않는다. */
+export function WashTimer({ thumb = false }: P = {}) {
+  const [out, setOut] = useState(false);
+  const [say, setSay] = useState('');
+  const demo = useDemoState((s) => { setOut(s === 'out'); setSay(''); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const done = demo.is('done', 'long'), stop = demo.is('stopped'), lost = demo.is('nosignal', 'offline'), late = demo.is('later'), near = demo.is('near');
+  const left = near ? 3 : late ? 26 : 18, pct = near ? 95 : late ? 62 : 69;
+  return (
+    <States demo={demo} thumb={thumb} more={{ later: '늦어짐', near: '거의 다 됨', done: '다 됨', long: '오래 둠', stopped: '멈춤', nosignal: '신호 없음', out: '꺼냄' }} show={{ offline: null }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">3번 세탁기, 표준 코스</p><h3 ref={title} tabIndex={-1} className="lv-head">{out ? '빨래를 꺼냈어요' : stop ? '세탁기가 멈췄어요' : done ? '다 됐어요' : lost ? '지금 어디까지 왔는지 몰라요' : \`\${near ? '오후 2시 28분' : late ? '오후 2시 51분' : '오후 2시 43분'}에 끝나요\`}</h3><p className="wc-muted">{out ? '수고했어요' : done ? (demo.is('long') ? '오후 1시 50분에 끝났어요. 35분 됐어요' : '방금 끝났어요. 바로 꺼내면 덜 구겨져요') : lost ? '10분 전에는 오후 2시 43분에 끝난다고 했어요' : stop ? '오후 2시 20분에 멈췄어요' : \`\${left}분 남았어요 · \${near ? '물기를 짜는 중' : '헹구는 중'}\`}</p></div>
+        {!out && !done && !stop && !lost && <span className="lv-bar" role="progressbar" aria-label="빨래" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-valuetext={\`\${near ? '물기를 짜는 중' : '헹구는 중'}, \${left}분 남음\`}><i style={{ width: \`\${pct}%\` }} /></span>}
+        {late && <p className="lv-line"><Icon name="info" size={20} />거품이 많아 한 번 더 헹궈요. 8분 늘었어요</p>}
+        {demo.is('long') && !out && <p className="lv-line"><Icon name="group" size={20} />기다리는 사람이 2명 있어요. 못 오면 가게에 옮겨 달라고 할 수 있어요</p>}
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="이어지면 다시 알려 드려요. 시간이 됐으면 직접 봐 주세요." />}
+        {demo.is('nosignal') && <Notice kind="info" title="세탁기에서 소식이 안 와요" text="끝났는지는 기계 화면을 봐 주세요." />}
+        {stop && <div className="ai-box"><h4>빨래가 한쪽으로 몰렸어요</h4><ol className="lv-ol"><li>문이 열릴 때까지 2분 기다려요</li><li>빨래를 고르게 펴요</li><li>문을 닫고 이어서 하기를 눌러요</li></ol></div>}
+        {!thumb && !out && <div className="wc-row">{done ? <><button className="wc-btn is-filled" onClick={() => { setOut(true); see(title); }}>꺼냈어요</button><button className="wc-btn is-outline" onClick={() => setSay('6번 건조기를 10분 맡아 뒀어요. (예시)')}>건조기 맡아 두기</button>{demo.is('long') && <button className="wc-btn is-outline" onClick={() => setSay('가게에 바구니로 옮겨 달라고 했어요. (예시)')}>옮겨 달라고 하기</button>}</> : stop ? <><button className="wc-btn is-filled" onClick={() => { demo.back(); setSay('이어서 돌려요.'); see(title); }}>이어서 하기</button><button className="wc-btn is-outline" onClick={() => setSay('가게에 전화를 걸어요. (예시)')}><Icon name="call" size={18} />가게에 전화</button></> : !lost && <button className="wc-btn is-outline" onClick={() => setSay('끝나기 5분 전에 알려 드려요. (예시)')}>5분 전에 알려 주기</button>}</div>}
+        {!thumb && out && <button className="wc-btn is-outline tw-start" onClick={() => { setOut(false); see(title); }}>되돌리기</button>}
+        <Say thumb={thumb}>{say || (demo.is('done') && !out ? '빨래가 다 됐어요.' : '')}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 세탁소 맡기기 ── */
+
+type Drop = { id: string; kind: string; flaw: string; cost: string; bought: string; price: number; back: string; risk?: string };
+const DROPS: Drop[] = [
+  { id: 'a', kind: '겨울 코트', flaw: '왼쪽 소매 단추가 헐거움', cost: '280000', bought: '2025-11', price: 18000, back: '12월 30일 수요일' },
+  { id: 'b', kind: '비단 블라우스', flaw: '', cost: '', bought: '', price: 9000, back: '12월 29일 화요일', risk: '비단은 색이 조금 빠질 수 있어요' },
+];
+
+/** 이미 있는 흠을 먼저 적는다. 산 값은 몰라도 맡길 수 있다. 가게가 받았다고 한 뒤에 인수증을 준다. */
+export function CleanerDropoff({ thumb = false }: P = {}) {
+  const [list, setList] = useState(DROPS);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [ok, setOk] = useState(false);
+  const demo = useDemoState((s) => { setList(DROPS); setSeen(s === 'failed' ? ['b'] : []); setOk(s === 'failed'); setBad(''); send.reset(); });
+  const [bad, setBad] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const sum = list.reduce((n, d) => n + d.price, 0), done = send.done || demo.is('done');
+  const set = (k: string, v: Partial<Drop>) => setList(list.map((d) => (d.id === k ? { ...d, ...v } : d)));
+  const go = () => { const b = list.find((d) => !d.flaw.trim()); const why = b && !seen.includes(b.id) ? b.id : !ok ? 'ok' : ''; setBad(why); if (why) { setTimeout(() => area.current?.querySelector<HTMLElement>('[aria-invalid="true"], input[data-bad]')?.focus()); return; } send.go(); };
+  return (
+    <States demo={demo} thumb={thumb} more={{ done: '맡김' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai" ref={area}>
+        <div><h3 ref={title} tabIndex={-1}>{done ? '별빛 세탁소가 받았어요' : \`맡길 옷 \${list.length}벌\`}</h3><p className="wc-muted">{done ? '인수증 번호 1225-07' : '이미 있는 흠을 적어 두면 찾을 때 헷갈리지 않아요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="적은 것은 기기에 남아요. 이어지면 맡길 수 있어요." />}
+        {done ? <><dl className="tr-kv">{list.map((d) => <div key={d.id}><dt>{d.kind}</dt><dd>{won(d.price)}, {d.back}에 찾아요{d.flaw && <><br />맡길 때 있던 흠: {d.flaw}</>}</dd></div>)}<div><dt>모두</dt><dd>{won(sum)}</dd></div></dl><p className="wc-muted">다 됐다는 알림을 받고 30일 안에 찾아 주세요. 그 뒤에 생긴 일은 가게가 책임지지 않을 수 있어요.</p></>
+          : <>{list.slice(0, thumb ? 1 : undefined).map((d) => <fieldset key={d.id} className="ou-drop"><legend>{d.kind}</legend><p className="wc-muted">{won(d.price)} · {d.back}에 찾아요</p>{d.risk && <p className="lv-line" data-warn=""><Icon name="warning" size={20} />{d.risk}</p>}
+            <div className="ai-field"><label htmlFor={\`\${id}\${d.id}f\`}>이미 있는 흠</label><input id={\`\${id}\${d.id}f\`} className="wc-input" value={d.flaw} readOnly={thumb} aria-invalid={bad === d.id || undefined} aria-describedby={\`\${id}\${d.id}h\`} onChange={(e) => { set(d.id, { flaw: e.target.value }); setBad(''); }} /><small id={\`\${id}\${d.id}h\`} className={bad === d.id ? 'cr-warn' : ''}>{bad === d.id ? '흠을 적거나, 없으면 아래를 눌러 주세요' : '얼룩, 구멍, 빠진 단추처럼 써 주세요'}</small></div>
+            {!thumb && <>{!d.flaw.trim() && <label className="tr-switch"><input type="checkbox" checked={seen.includes(d.id)} onChange={() => { setSeen(seen.includes(d.id) ? seen.filter((x) => x !== d.id) : [...seen, d.id]); setBad(''); }} /><span>살펴봤고 흠이 없어요</span></label>}
+              <details className="lv-more"><summary>산 값과 산 때 적기 (몰라도 돼요)</summary><p className="wc-muted">옷이 상하면 물어 줄 돈을 셈할 때 써요. 가게만 봐요.</p><div className="lv-nums"><div className="ai-field"><label htmlFor={\`\${id}\${d.id}c\`}>산 값 (원)</label><input id={\`\${id}\${d.id}c\`} className="wc-input" inputMode="numeric" value={d.cost && Number(d.cost).toLocaleString('ko-KR')} onChange={(e) => set(d.id, { cost: e.target.value.replace(/\\D/g, '').slice(0, 9) })} /></div><div className="ai-field"><label htmlFor={\`\${id}\${d.id}b\`}>산 때</label><input id={\`\${id}\${d.id}b\`} type="month" className="wc-input" max="2026-12" value={d.bought} onChange={(e) => set(d.id, { bought: e.target.value })} /></div></div></details></>}</fieldset>)}
+            {!thumb && <><div><label className="tr-switch"><input type="checkbox" checked={ok} data-bad={bad === 'ok' || undefined} aria-describedby={bad === 'ok' ? \`\${id}o\` : undefined} onChange={(e) => { setOk(e.target.checked); setBad(''); }} /><span className="ai-grow">비단은 색이 빠질 수 있다는 말을 들었고 맡길게요</span></label>{bad === 'ok' && <small id={\`\${id}o\`} className="cr-warn">맡기기 싫으면 그 옷은 빼고 맡겨 주세요</small>}</div>
+              {send.failed && <Notice title="맡기지 못했어요" text="가게가 아직 받지 않았어요. 적은 것은 그대로 있어요." />}
+              <div className="ou-sum"><p><b>{won(sum)}</b><span>옷을 건네고 눌러 주세요</span></p><button className="wc-btn is-filled" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={go}>{send.busy ? '가게가 보는 중' : send.failed ? '다시 맡기기' : '맡기기'}</button></div></>}</>}
+        <Say thumb={thumb}>{send.busy ? '가게가 옷을 함께 보고 있어요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 맡긴 옷 찾기 ── */
+
+export type Kept = { id: string; name: string; state: 'ready' | 'late' | 'doing'; at?: string; when: string; why?: string };
+const KEPT: Kept[] = [
+  { id: 'a', name: '겨울 코트', state: 'ready', at: '12번', when: '1월 24일 일요일까지 맡아 줘요' },
+  { id: 'b', name: '회색 바지', state: 'ready', at: '12번', when: '1월 24일 일요일까지 맡아 줘요' },
+  { id: 'c', name: '비단 블라우스', state: 'late', when: '12월 29일에서 31일 목요일로 바뀌었어요', why: '얼룩을 한 번 더 빼고 있어요' },
+];
+
+/** 다 된 것과 아직인 것을 나눠 센다. 하나씩 살핀 뒤에 받았다고 한다. */
+export function GarmentPickup({ thumb = false, items = KEPT }: P & { items?: Kept[] } = {}) {
+  const [step, setStep] = useState<'list' | 'look' | 'got' | 'odd'>('list');
+  const [ok, setOk] = useState<string[]>([]);
+  const demo = useDemoState((s) => { setStep(s === 'look' ? 'look' : s === 'got' ? 'got' : s === 'odd' ? 'odd' : 'list'); setOk([]); setBad(false); });
+  const [bad, setBad] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLFieldSetElement>(null);
+  const id = useId();
+  const list = demo.is('all') ? items.map((k) => ({ ...k, state: 'ready' as const, at: '12번', when: '1월 24일 일요일까지 맡아 줘요', why: undefined })) : items, ready = list.filter((k) => k.state === 'ready'), rest = list.length - ready.length;
+  return (
+    <States demo={demo} thumb={thumb} more={{ all: '다 됨', kept: '오래 맡김', look: '살피는 중', odd: '이상함', got: '받음' }} show={{ loading: <Loading what="맡긴 옷" title="맡긴 옷" />, empty: <Message heading="맡긴 옷" icon="checkroom" title="맡긴 옷이 없어요" text="맡기면 언제 찾는지 여기에 보여요." />, offline: null, error: <LoadError what="맡긴 옷을" heading="맡긴 옷" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{step === 'look' ? '하나씩 살펴보세요' : step === 'got' ? \`옷 \${ready.length}벌을 받았어요\` : step === 'odd' ? '이상한 옷을 가게에 알렸어요' : \`\${ready.length}벌이 다 됐어요\`}</h3><p className="wc-muted">{step === 'look' ? '맡길 때 적은 흠: 코트 왼쪽 소매 단추가 헐거움' : step === 'got' ? (rest ? \`\${rest}벌은 아직이에요\` : '맡긴 옷을 다 찾았어요') : step === 'odd' ? '받았다고 하지 않았어요. 가게에서 함께 봐 주세요' : \`\${rest ? \`\${rest}벌은 아직이에요. \` : ''}별빛 세탁소, 오후 8시까지 열어요\`}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="아까 받은 내용이에요. 가게에 인수증을 보여 주세요." />}
+        {demo.is('kept') && step === 'list' && <Notice kind="info" title="맡긴 지 26일 됐어요" text="4일 뒤에는 옷에 생긴 일을 가게가 책임지지 않을 수 있어요. 못 오면 배달을 부탁하세요." />}
+        {step === 'list' && <><ul className="ai-list">{list.map((k) => <li key={k.id} className="lv-wrap"><span className="ai-grow"><b>{k.name}</b><small>{k.when}</small>{k.why && <small>{k.why}</small>}</span>{k.state === 'ready' ? <Mark state="ok" icon="check_circle">{\`다 됨, \${k.at} 자리\`}</Mark> : <Mark state="warn" icon="schedule">늦어졌어요</Mark>}</li>)}</ul>
+          {!thumb && <button className="wc-btn is-filled tw-start" onClick={() => { setStep('look'); see(title); }}>찾으러 왔어요</button>}</>}
+        {step === 'look' && <><fieldset ref={area} className="fa-set" aria-describedby={bad ? \`\${id}b\` : undefined}><legend>비닐을 벗기고 봐 주세요</legend>{ready.map((k) => <label key={k.id} className="tr-switch"><input type="checkbox" checked={ok.includes(k.id)} onChange={(e) => { setOk(e.target.checked ? [...ok, k.id] : ok.filter((x) => x !== k.id)); setBad(false); }} /><span className="ai-grow"><b>{k.name}</b><small>얼룩, 줄어듦, 단추를 봤고 괜찮아요</small></span></label>)}{bad && <small id={\`\${id}b\`} className="cr-warn">안 본 옷이 있어요. 이상하면 ‘이상해요’를 눌러 주세요</small>}</fieldset>
+          <div className="wc-row"><button className="wc-btn is-filled" disabled={demo.is('offline')} onClick={() => { if (ok.length < ready.length) { setBad(true); area.current?.querySelector<HTMLInputElement>('input:not(:checked)')?.focus(); return; } setStep('got'); see(title); }}>받았어요</button><button className="wc-btn is-outline" onClick={() => { setStep('odd'); see(title); }}>이상해요</button><button className="wc-btn is-text" onClick={() => { setStep('list'); see(title); }}>돌아가기</button></div></>}
+        {(step === 'got' || step === 'odd') && <><p className="wc-muted">{step === 'got' ? '집에 가서 발견한 것도 6개월 안에 가게에 말할 수 있어요.' : '사진을 찍고 옷을 그대로 두세요. 다시 빨면 까닭을 알기 어려워요.'}</p><button className="wc-btn is-outline tw-start" onClick={() => { setStep('look'); see(title); }}>{step === 'got' ? '되돌리기' : '다시 살펴보기'}</button></>}
+      </div>
+    </States>
+  );
+}
+
+/* ── 옷이 상했을 때 ── */
+
+const HURT = ['색이 빠졌어요', '줄어들었어요', '찢어졌어요', '얼룩이 생겼어요', '없어졌어요'];
+
+/** 있는 그대로 적고 누구 잘못인지 정하지 않는다. 물어 줄 돈은 어림이고 셈한 길을 보인다. */
+export function GarmentClaim({ thumb = false, rate = 60, fee = 9000 }: P & { rate?: number; fee?: number } = {}) {
+  const [what, setWhat] = useState<string[]>(thumb ? ['색이 빠졌어요'] : []);
+  const [cost, setCost] = useState('80000');
+  const [proof, setProof] = useState(true);
+  const [sent, setSent] = useState(false);
+  const demo = useDemoState((s) => { const on = ['sent', 'answered', 'disagree', 'failed'].includes(s); setWhat(on || s === 'noreceipt' ? ['색이 빠졌어요'] : []); setSent(['sent', 'answered', 'disagree'].includes(s)); setProof(s !== 'noreceipt'); setCost('80000'); setBad(''); send.reset(); });
+  const [bad, setBad] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLFieldSetElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const n = Number(cost), money = proof ? Math.round((n * rate) / 100) : fee * 20, late = demo.is('late');
+  const go = () => { const why = !what.length ? 'what' : proof && !n ? 'cost' : ''; setBad(why); if (why === 'what') area.current?.querySelector('input')?.focus(); else if (why) box.current?.focus(); else send.go(() => { setSent(true); send.reset(); }); };
+  const reply = demo.is('answered') || demo.is('disagree');
+  return (
+    <States demo={demo} thumb={thumb} more={{ noreceipt: '영수증 없음', late: '6개월 지남', sent: '보냄', answered: '답이 옴', disagree: '뜻이 다름' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{sent ? (reply ? '가게가 답했어요' : '가게에 알렸어요') : '옷이 어떻게 달라졌나요?'}</h3><p className="wc-muted">비단 블라우스, 12월 25일에 찾았어요</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="적은 것은 기기에 남아요." />}
+        {late && <Notice title="찾은 지 6개월이 지났어요" text="가게가 책임지지 않을 수 있어요. 그래도 물어볼 수는 있어요." />}
+        {!sent && <><fieldset ref={area} className="fa-set" aria-describedby={bad === 'what' ? \`\${id}w\` : undefined}><legend>달라진 것</legend>{HURT.slice(0, thumb ? 2 : undefined).map((h) => <label key={h} className="tr-switch"><input type="checkbox" checked={what.includes(h)} onChange={() => { setWhat(what.includes(h) ? what.filter((x) => x !== h) : [...what, h]); setBad(''); }} /><span>{h}</span></label>)}{bad === 'what' && <small id={\`\${id}w\`} className="cr-warn">하나 넘게 골라 주세요</small>}</fieldset>
+          {!thumb && <><label className="tr-switch"><input type="checkbox" checked={!proof} onChange={(e) => { setProof(!e.target.checked); setBad(''); }} /><span>산 값과 산 때를 보일 것이 없어요</span></label>
+            {proof && <div className="ai-field"><label htmlFor={\`\${id}c\`}>산 값 (원)</label><input ref={box} id={\`\${id}c\`} className="wc-input ci-short" inputMode="numeric" value={cost && n.toLocaleString('ko-KR')} aria-invalid={bad === 'cost' || undefined} aria-describedby={\`\${id}ch\`} onChange={(e) => { setCost(e.target.value.replace(/\\D/g, '').slice(0, 9)); setBad(''); }} /><small id={\`\${id}ch\`} className={bad === 'cost' ? 'cr-warn' : ''}>{bad === 'cost' ? '산 값을 써 주세요' : '영수증이나 카드 기록과 같게 써 주세요. 2026년 1월에 샀어요'}</small></div>}</>}
+          <div className="ai-box"><h4>어림한 값 {won(money)}</h4><p>{proof ? \`산 값 \${won(n)}에 \${rate}%를 곱했어요. 산 지 11개월 된 비단옷의 비율이에요.\` : \`산 값을 보일 수 없으면 세탁 값 \${won(fee)}의 20배로 셈해요.\`}</p><p className="wc-muted">어림이에요. 까닭과 값은 가게와 함께 보고 정해요.</p></div>
+          {!thumb && <><p className="lv-line"><Icon name="photo_camera" size={20} />사진을 찍어 두고 옷은 버리거나 다시 빨지 마세요</p>{send.failed && <Notice title="보내지 못했어요" text="적은 것은 그대로 있어요." />}<button className="wc-btn is-filled tw-start" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={go}>{send.busy ? '보내는 중' : send.failed ? '다시 보내기' : '가게에 알리기'}</button></>}</>}
+        {sent && <>{!reply && <p>{what.join(', ')}. 어림한 값 {won(money)}과 함께 보냈어요. 보통 사흘 안에 답해요.</p>}
+          {reply && <blockquote className="ai-box">{demo.is('disagree') ? '맡길 때 이미 색이 옅었던 것 같아요. 세탁 값만 돌려 드릴게요.' : '색이 빠진 것을 봤어요. 말씀하신 셈대로 물어 드릴게요.'}</blockquote>}
+          {demo.is('disagree') && <div className="ai-box"><h4>뜻이 다르면</h4><p>맡길 때 쓴 인수증의 흠을 함께 보세요. 그래도 안 풀리면 소비자상담센터에서 도와줘요.</p><a className="wc-btn is-outline tw-start" href="tel:1372" aria-label="소비자상담센터에 전화하기, 1372"><Icon name="call" size={18} />1372</a></div>}
+          {!reply && <button className="wc-btn is-outline tw-start" onClick={() => { setSent(false); see(title); }}>고쳐서 다시 보내기</button>}</>}
+        <Say thumb={thumb}>{send.busy ? '보내는 중이에요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
 `,"./common/Learn.tsx":`import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { Icon } from '../Icon';
@@ -17694,6 +18317,325 @@ export function MaterialCalculator({ thumb = false, paint = 6, roll = 16.5, onRe
           <p className="wc-muted">통이나 롤에 적힌 넓이가 다르면 그것을 따르세요. 무늬를 맞추는 벽지는 더 들어요.</p>
           <button className="wc-btn is-outline tw-start" disabled={!area} onClick={() => { onResult?.(n); setSay(\`살 것에 \${kind === 'paint' ? '페인트' : '벽지'} \${josa(\`\${n}\${unit}\`, '을/를')} 적었어요. (예시)\`); }}>살 것에 적기</button></>}
         <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+`,"./common/Museum.tsx":`import { useId, useRef, useState } from 'react';
+import { Icon } from '../Icon';
+import { useTick } from './Ai';
+import { josa } from './josa';
+import { Mark } from './People';
+import { Pick, Say, won } from './Place';
+import { useSend } from './send';
+import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
+import './common.css';
+import './svc.css';
+import './study.css';
+import './ops.css';
+import './town.css';
+import './craft.css';
+import './city.css';
+import './fair.css';
+import './field.css';
+import './deed.css';
+import './core.css';
+import './trail.css';
+import './daily.css';
+import './living.css';
+import './outing.css';
+
+/*
+ * WSDS 1.25.0 박물관·전시 8종.
+ * 전시, 작품, 방은 지어낸 예시다. 소리를 내거나 자리를 읽지 않는다. 찍어도 되는지, 문 여는 때, 붐비는 기록은 앱이 넘긴다고 본다.
+ */
+type P = { thumb?: boolean };
+
+const see = (r: { current: HTMLElement | null }) => setTimeout(() => r.current?.focus());
+const mins = (n: number) => (n < 60 ? \`\${n}분\` : \`\${Math.floor(n / 60)}시간\${n % 60 ? \` \${n % 60}분\` : ''}\`);
+const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+/** 지어낸 항아리 그림. */
+const Jar = ({ label }: { label?: string }) => (
+  <svg viewBox="0 0 200 200" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}><path data-jar d="M78 24H122V40C122 48 164 62 164 102C164 146 136 176 122 180H78C64 176 36 146 36 102C36 62 78 48 78 40Z" /><path data-line d="M42 82C70 92 130 92 158 82M39 122C70 134 130 134 161 122" /><path data-line d="M100 100C86 92 78 100 84 110C90 118 110 118 116 110C122 100 114 92 100 100ZM116 106L132 98V116ZM92 104h.5" /><path data-crack d="M146 60L138 72L146 80L136 92" /></svg>
+);
+
+/* ── 전시 찾기 ── */
+
+export type Show = { id: string; name: string; about: string; until: string; price: number; time: number; helps: string[]; left?: number; soon?: string; full?: boolean };
+const SHOWS: Show[] = [
+  { id: 'a', name: '물고기를 그린 그릇', about: '600년 전 사람들이 쓰던 그릇 80점', until: '12월 27일 일요일까지', price: 0, time: 50, helps: ['음성 해설', '계단 없음', '쉬운 글'], left: 2 },
+  { id: 'b', name: '빛으로 만든 방', about: '어두운 방에서 빛이 움직이는 작품 6점', until: '3월 14일 일요일까지', price: 8000, time: 40, helps: ['계단 없음'] },
+  { id: 'c', name: '손으로 쓴 편지', about: '바다 건너 가족에게 보낸 편지 120통', until: '2월 28일 일요일까지', price: 5000, time: 70, helps: ['수어 해설', '음성 해설'] },
+];
+const NEEDS = ['무료', '수어 해설', '음성 해설', '쉬운 글', '계단 없음'];
+
+/** 오늘 여는지와 마지막 들어가는 때를 먼저 쓴다. 수어와 음성 해설로 거를 수 있다. */
+export function ExhibitFinder({ thumb = false, shows = SHOWS }: P & { shows?: Show[] } = {}) {
+  const [need, setNeed] = useState<string[]>([]);
+  const [bell, setBell] = useState<string[]>([]);
+  const [say, setSay] = useState('');
+  const demo = useDemoState((s) => { setNeed(s === 'filtered' ? ['음성 해설'] : s === 'nomatch' ? ['수어 해설', '무료'] : []); setBell([]); setSay(''); });
+  const closed = demo.is('closed'), list = shows.filter((x) => need.every((n) => (n === '무료' ? x.price === 0 : x.helps.includes(n))));
+  return (
+    <States demo={demo} thumb={thumb} more={{ filtered: '거름', nomatch: '맞는 전시 없음', closed: '오늘 쉼', full: '표가 다 나감', soon: '곧 엶' }} show={{ loading: <Loading what="전시" title="한빛박물관" />, empty: <Message heading="한빛박물관" icon="museum" title="지금 열린 전시가 없어요" text="새 전시는 1월 9일 토요일에 열어요. 늘 있는 방은 볼 수 있어요." />, offline: null, error: <LoadError what="전시를" heading="한빛박물관" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">한빛박물관</p><h3>{closed ? '오늘은 쉬어요' : '오늘 오후 5시 30분까지 열어요'}</h3><p className="wc-muted">{closed ? '내일 오전 9시 30분에 열어요' : '오후 5시까지 들어가야 해요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="아침에 받은 목록이에요. 가기 전에 여는지 전화로 물어보세요." />}
+        {!thumb && <fieldset className="fa-set"><legend>필요한 것</legend><div className="ai-ways">{NEEDS.map((n) => <button key={n} className="ai-chip" aria-pressed={need.includes(n)} onClick={() => setNeed(flip(need, n))}>{n}</button>)}</div></fieldset>}
+        {list.length ? <ul className="ou-shows">{list.slice(0, thumb ? 2 : undefined).map((x, i) => { const full = demo.is('full') && x.id === 'b', soon = demo.is('soon') && x.id === 'c'; return <li key={x.id}><div className="tw-top"><h4 className="ai-grow">{x.name}</h4>{full ? <Mark state="bad" icon="block">오늘 표가 없어요</Mark> : soon ? <Mark icon="schedule">1월 9일에 열어요</Mark> : x.left && <Mark state="warn" icon="schedule">{\`\${x.left}일 남았어요\`}</Mark>}</div><p>{x.about}</p><p className="wc-muted">{x.until} · {x.price ? won(x.price) : '무료'} · {x.time}분쯤{x.helps.length > 0 && \` · \${x.helps.join(', ')}\`}</p>
+          {!thumb && <div className="wc-row"><button className={\`wc-btn \${i ? 'is-outline' : 'is-filled'}\`} aria-label={\`\${x.name} 자세히 보기\`} onClick={() => setSay(\`‘\${x.name}’를 열어요. (예시)\`)}>자세히 보기</button>{(full || soon) && <button className="wc-btn is-text" aria-pressed={bell.includes(x.id)} aria-label={\`\${x.name} \${full ? '표가 나면' : '열리면'} 알림\`} onClick={() => { setBell(flip(bell, x.id)); setSay(bell.includes(x.id) ? '알림을 껐어요.' : '때가 되면 알려 드려요. (예시)'); }}>{bell.includes(x.id) ? '알림 켬' : full ? '표가 나면 알림' : '열리면 알림'}</button>}</div>}</li>; })}</ul>
+          : <div className="ai-box" role="status"><h4>{need.join(', ')}이 다 되는 전시가 없어요</h4><p>수어 해설은 이틀 전에 전화하면 따로 부를 수 있어요.</p><button className="wc-btn is-outline tw-start" onClick={() => setNeed([])}>거른 것 풀기</button></div>}
+        <Say thumb={thumb}>{say || (need.length && list.length ? \`전시 \${list.length}개가 맞아요\` : '')}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 관람 길 고르기 ── */
+
+type Stop = { id: string; name: string; at: string; min: number; rest?: boolean };
+type Route = { id: string; name: string; walk: number; stops: Stop[] };
+const S1: Stop = { id: 'jar', name: '물고기 항아리', at: '1층 2실', min: 8 }, S2: Stop = { id: 'crown', name: '금으로 만든 관', at: '1층 3실', min: 7 }, S3: Stop = { id: 'sit', name: '창가 의자에서 쉬기', at: '2층 복도, 화장실 옆', min: 10, rest: true }, S4: Stop = { id: 'letter', name: '바다를 건넌 편지', at: '2층 5실', min: 12 }, S5: Stop = { id: 'map', name: '별을 그린 돌', at: '2층 6실', min: 10 }, S6: Stop = { id: 'robe', name: '꽃을 수놓은 옷', at: '3층 8실', min: 10 };
+const ROUTES: Route[] = [{ id: 'short', name: '꼭 볼 것만', walk: 8, stops: [S1, S2, S4] }, { id: 'mid', name: '쉬면서 천천히', walk: 13, stops: [S1, S2, S3, S4, S5] }, { id: 'long', name: '세 층 모두', walk: 25, stops: [S1, S2, S4, S3, S5, S6] }];
+
+/** 있을 수 있는 때를 먼저 묻고 보는 때와 걷는 때를 함께 센다. 쉬는 자리를 길에 넣는다. 다 못 봐도 나무라지 않는다. */
+export function VisitRoute({ thumb = false }: P = {}) {
+  const [have, setHave] = useState(60);
+  const [pick, setPick] = useState('short');
+  const [step, setStep] = useState(-1);
+  const [skip, setSkip] = useState<string[]>([]);
+  const demo = useDemoState((s) => { const go = ['walking', 'skipped', 'shut', 'rest', 'offline'].includes(s); setHave(60); setPick(s === 'long' ? 'long' : go || s === 'end' ? 'mid' : 'short'); setSkip(s === 'skipped' ? ['crown'] : []); setStep(s === 'walking' || s === 'offline' ? 0 : s === 'skipped' || s === 'shut' ? 1 : s === 'rest' ? 2 : s === 'end' ? 9 : -1); setSay(''); });
+  const [say, setSay] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const id = useId();
+  const total = (r: Route) => r.walk + r.stops.reduce((n, s) => n + s.min, 0);
+  const r = ROUTES.find((x) => x.id === pick)!, stops = r.stops.filter((s) => !skip.includes(s.id) && !(demo.is('shut') && s.id === 'crown')), now = stops[step], end = step >= stops.length, over = total(r) - have;
+  const next = (s?: string) => { if (s) { setSkip([...skip, s]); setSay(\`\${stops[step].name}, 건너뛰었어요.\`); } else { setStep(step + 1); setSay(''); } see(title); };
+  return (
+    <States demo={demo} thumb={thumb} more={{ long: '시간을 넘김', walking: '보는 중', skipped: '건너뜀', shut: '닫힌 방', rest: '쉬는 중', end: '다 돎' }} show={{ offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{step < 0 ? '얼마나 있을 수 있나요?' : end ? '길이 끝났어요' : now.name}</h3><p className="wc-muted">{step < 0 ? '걷는 때와 쉬는 때까지 넣어 셌어요' : end ? '더 보고 싶은 방은 오후 5시 30분까지 볼 수 있어요' : \`\${now.at} · \${now.min}분쯤 · 이다음에 \${stops.length - step - 1}곳\`}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="고른 길은 받아 뒀어요." />}
+        {demo.is('shut') && <Notice kind="info" title="3실이 오늘 닫혔어요" text="‘금으로 만든 관’을 빼고 길을 다시 이었어요." />}
+        {step < 0 ? <><div className="ai-ways" role="group" aria-label="있을 수 있는 때">{[30, 60, 90, 120].map((m) => <button key={m} className="ai-chip" aria-pressed={have === m} onClick={() => setHave(m)}>{mins(m)}</button>)}</div>
+          <fieldset className="fa-set"><legend>길</legend><div className="sv-picks">{ROUTES.slice(0, thumb ? 2 : undefined).map((x) => <Pick key={x.id} name={\`\${id}r\`} on={pick === x.id} onPick={() => setPick(x.id)} title={x.name} note={\`볼 것 \${x.stops.filter((s) => !s.rest).length}개\${x.stops.some((s) => s.rest) ? ', 쉬는 자리 1곳' : ''} · 승강기로만 가요\`} end={mins(total(x))} />)}</div></fieldset>
+          {over > 0 && <p className="lv-line" data-warn="" role="status"><Icon name="schedule" size={20} />{over}분 모자라요. 가다가 건너뛰어도 돼요</p>}
+          {!thumb && <button className="wc-btn is-filled tw-start" onClick={() => { setStep(0); see(title); }}>이 길로 보기</button>}</>
+          : <><ol className="ou-line">{stops.map((s, i) => <li key={s.id} data-done={i < step || undefined} aria-current={i === step ? 'step' : undefined}><span className="tr-dot">{i < step ? <Icon name="check" size={16} /> : i + 1}</span><span className="ai-grow"><b>{s.name}</b><small>{s.at}{i === step && ', 지금'}</small></span>{s.rest && <Icon name="chair" size={20} />}</li>)}</ol>
+            <div className="wc-row">{!end && <><button className="wc-btn is-filled" onClick={() => next()}>{step === stops.length - 1 ? '끝내기' : '다음으로'}</button>{!now.rest && step < stops.length - 1 && <button className="wc-btn is-outline" onClick={() => next(now.id)}>건너뛰기</button>}</>}<button className="wc-btn is-text" onClick={() => { setStep(-1); setSkip([]); demo.back(); see(title); }}>다른 길 고르기</button></div></>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 전시실 지도 ── */
+
+type Room = { id: string; name: string; way: string; stair: string; x: number; y: number; w: number; h: number; shut?: boolean; kind?: 'wc' | 'lift' };
+const FLOORS: { name: string; rooms: Room[] }[] = [
+  { name: '1층', rooms: [{ id: '1', name: '1실 처음 사람들', way: '정문에서 바로 왼쪽', stair: '정문에서 바로 왼쪽', x: 4, y: 4, w: 88, h: 70 }, { id: '2', name: '2실 그릇', way: '1실을 지나 오른쪽', stair: '1실을 지나 오른쪽', x: 96, y: 4, w: 88, h: 70 }, { id: '3', name: '3실 금과 은', way: '2실 맞은편', stair: '2실 맞은편', x: 188, y: 4, w: 108, h: 70, shut: true }, { id: 'w1', name: '화장실', way: '정문 오른쪽 복도 끝', stair: '정문 오른쪽 복도 끝', x: 226, y: 106, w: 70, h: 50, kind: 'wc' }, { id: 'l1', name: '승강기', way: '안내소 옆', stair: '안내소 옆', x: 150, y: 106, w: 72, h: 50, kind: 'lift' }] },
+  { name: '2층', rooms: [{ id: '5', name: '5실 편지', way: '승강기로 2층, 내려서 왼쪽 두 번째', stair: '가운데 계단으로 2층, 바로 앞', x: 4, y: 4, w: 140, h: 70 }, { id: '6', name: '6실 별과 하늘', way: '승강기로 2층, 내려서 오른쪽', stair: '가운데 계단으로 2층, 오른쪽', x: 148, y: 4, w: 148, h: 70 }, { id: 'w2', name: '화장실', way: '승강기로 2층, 창가 의자 옆', stair: '가운데 계단으로 2층, 창가 의자 옆', x: 226, y: 106, w: 70, h: 50, kind: 'wc' }, { id: 'l2', name: '승강기', way: '승강기로 2층, 바로 여기', stair: '계단에서 오른쪽', x: 150, y: 106, w: 72, h: 50, kind: 'lift' }] },
+];
+
+/** 지도와 같은 것을 목록과 말로 준다. 계단 없는 길을 고를 수 있고 닫힌 방을 표시한다. */
+export function GalleryMap({ thumb = false }: P = {}) {
+  const [floor, setFloor] = useState(0);
+  const [pick, setPick] = useState('2');
+  const [lift, setLift] = useState(false);
+  const [q, setQ] = useState('');
+  const [here, setHere] = useState(true);
+  const demo = useDemoState((s) => { setFloor(s === 'second' || s === 'lift' ? 1 : 0); setPick(s === 'second' || s === 'lift' ? '5' : s === 'shut' ? '3' : '2'); setLift(s === 'lift'); setQ(s === 'nomatch' ? '도서관' : ''); setHere(s !== 'lost'); });
+  const id = useId();
+  const f = FLOORS[floor], rooms = q.trim() ? FLOORS.flatMap((x) => x.rooms).filter((r) => r.name.includes(q.trim())) : f.rooms, sel = FLOORS.flatMap((x) => x.rooms).find((r) => r.id === pick);
+  const go = (r: Room) => { setPick(r.id); setFloor(FLOORS.findIndex((x) => x.rooms.includes(r))); };
+  const way = sel && (sel.shut ? '오늘은 닫혔어요. 다음에 여는 날은 안내소에서 알려 줘요' : lift ? sel.way : sel.stair);
+  return (
+    <States demo={demo} thumb={thumb} more={{ second: '다른 층', lift: '계단 없이', shut: '닫힌 방', lost: '지금 자리를 모름', nomatch: '없는 곳' }} show={{ offline: null }}>
+      <div className="wc ai">
+        <div><h3>{sel ? sel.name : f.name}</h3><p role="status">{way}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="지도는 받아 뒀어요. 오늘 닫힌 방은 다를 수 있어요." />}
+        {!here && <Notice kind="info" title="지금 어디인지 몰라요" text="가까운 방 번호를 목록에서 골라 보세요. 방 앞 기둥에 적혀 있어요." />}
+        <div className="ai-ways" role="group" aria-label="층">{FLOORS.map((x, i) => <button key={x.name} className="ai-chip" aria-pressed={floor === i} onClick={() => { setFloor(i); setPick(x.rooms[0].id); }}>{x.name}</button>)}</div>
+        <figure className="ou-plan" aria-hidden="true"><svg viewBox="0 0 300 160">{f.rooms.map((r) => <g key={r.id} data-on={r.id === pick || undefined} data-shut={r.shut || undefined} data-kind={r.kind}><rect x={r.x} y={r.y} width={r.w} height={r.h} rx="6" /><text x={r.x + r.w / 2} y={r.y + r.h / 2 + 5} textAnchor="middle">{r.kind ? r.name : \`\${r.id}실\`}</text>{r.shut && <text data-small="" x={r.x + r.w / 2} y={r.y + r.h / 2 + 21} textAnchor="middle">닫힘</text>}</g>)}{here && floor === 0 && <><circle cx="60" cy="130" r="7" /><text x="73" y="135">지금 여기</text></>}</svg></figure>
+        {!thumb && <><label className="tr-switch"><input type="checkbox" role="switch" checked={lift} onChange={(e) => setLift(e.target.checked)} /><span>계단 없는 길만 보기</span></label>
+          <div className="ai-field"><label htmlFor={\`\${id}q\`}>방이나 화장실 찾기</label><input id={\`\${id}q\`} type="search" className="wc-input" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+          {rooms.length ? <ul className="ai-list">{rooms.map((r) => <li key={r.id}><button className="wc-btn is-text lv-row ou-room" aria-pressed={pick === r.id} onClick={() => go(r)}><Icon name={r.kind === 'wc' ? 'wc' : r.kind === 'lift' ? 'elevator' : 'meeting_room'} size={20} /><span className="ai-grow">{q.trim() && \`\${FLOORS.find((x) => x.rooms.includes(r))!.name} \`}{r.name}</span>{r.shut && <Mark state="bad" icon="block">닫힘</Mark>}{pick === r.id && <Icon name="check" size={20} />}</button></li>)}</ul> : <p role="status">‘{q}’에 맞는 곳이 이 건물에 없어요. 안내소에 물어보세요.</p>}</>}
+      </div>
+    </States>
+  );
+}
+
+/* ── 작품 설명 ── */
+
+/** 무엇인지 한 줄로 먼저 쓴다. 쉬운 글과 자세한 글을 고르고, 모르는 것은 모른다고 쓴다. */
+export function ExhibitLabel({ thumb = false }: P = {}) {
+  const [deep, setDeep] = useState(false);
+  const [big, setBig] = useState(false);
+  const [kept, setKept] = useState(false);
+  const demo = useDemoState((s) => { setDeep(s === 'deep'); setBig(false); setKept(s === 'kept'); });
+  const text = useRef<HTMLDivElement>(null);
+  const no = demo.is('nophoto'), away = demo.is('away');
+  return (
+    <States demo={demo} thumb={thumb} more={{ deep: '자세한 글', nophoto: '찍을 수 없음', away: '자리가 빔', kept: '담음' }} show={{ loading: <Loading what="작품 설명" shape="text" title="작품 설명" />, offline: null, error: <LoadError what="설명을" heading="작품 설명" retry={demo.back} /> }}>
+      <article className="wc ai" data-big={big || undefined}>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="글은 받아 뒀어요. 다른 말로 바꾸는 것은 이어져야 해요." />}
+        <div className="ou-label"><figure className="ou-art"><Jar label="배가 둥근 흰 항아리. 가운데에 푸른 물고기 한 마리가 그려져 있다" /></figure><div><p className="wc-muted">2실, 204번</p><h3>물고기 항아리</h3><p className="tr-big">물이나 간장을 담아 두던 큰 그릇이에요.</p></div></div>
+        {away && <Notice kind="info" title="지금은 이 자리에 없어요" text="다른 박물관에 빌려줬어요. 3월 2일 화요일에 돌아와요. 자리에는 사진이 있어요." />}
+        {!thumb && <div className="ai-ways" role="group" aria-label="글">{([[false, '쉬운 글'], [true, '자세한 글']] as const).map(([v, n]) => <button key={n} className="ai-chip" aria-pressed={deep === v} onClick={() => { setDeep(v); see(text); }}>{n}</button>)}<button className="ai-chip" aria-pressed={big} onClick={() => setBig(!big)}>글자 크게</button></div>}
+        <div ref={text} tabIndex={-1} className="ou-read">{deep ? <><p>백토로 빚어 두 부분을 이어 붙였다. 허리에 이은 자국이 남아 있다. 산화코발트로 물고기 한 마리를 그리고 유약을 입혀 구웠다. 오른쪽 어깨의 금은 땅속에 있는 동안 생긴 것으로 본다.</p></> : <><p>흙으로 빚고 푸른 물감으로 물고기를 그렸어요. 너무 커서 위와 아래를 따로 만들어 붙였어요.</p></>}</div>
+        <p className="lv-line"><Icon name="visibility" size={20} />허리를 보세요. 붙인 자국이 살짝 튀어나와 있어요</p>
+        <dl className="tr-kv"><div><dt>만든 때</dt><dd>1400년대로 봐요</dd></div><div><dt>만든 사람</dt><dd>모름</dd></div>{!thumb && <><div><dt>크기</dt><dd>높이 41cm, 가장 넓은 곳 36cm</dd></div>{deep && <div><dt>나온 곳</dt><dd>한빛강 가의 가마터</dd></div>}<div><dt>사진</dt><dd>{no ? <Mark state="bad" icon="no_photography">찍을 수 없어요</Mark> : <Mark state="ok" icon="photo_camera">찍어도 돼요</Mark>}<small className="ou-note">{no ? '빛에 약한 그림이라 눈으로만 봐 주세요' : '플래시, 삼각대, 셀카봉은 쓸 수 없어요'}</small></dd></div></>}</dl>
+        {!thumb && <button className="wc-btn is-outline tw-start" aria-pressed={kept} onClick={() => setKept(!kept)}><Icon name={kept ? 'bookmark_added' : 'bookmark'} size={20} />{kept ? '담았어요' : '담아 두기'}</button>}
+        <Say thumb={thumb}>{kept ? '관람 기록에 담았어요.' : ''}</Say>
+      </article>
+    </States>
+  );
+}
+
+/* ── 오디오 안내 ── */
+
+type Talk = { no: string; name: string; sec: number; text: string; seen: string };
+const TALKS: Talk[] = [
+  { no: '204', name: '물고기 항아리', sec: 160, text: '이 항아리는 물이나 간장을 담아 두던 그릇입니다. 물고기는 알을 많이 낳아서, 식구가 많아지기를 바라는 뜻으로 그렸다고 합니다. 허리를 보세요. 위와 아래를 따로 만들어 붙인 자국이 보입니다.', seen: '배가 둥글고 입이 좁은 흰 항아리입니다. 어른이 두 팔로 안을 만한 크기입니다. 가운데에 푸른색 물고기 한 마리가 오른쪽을 보고 있습니다.' },
+  { no: '205', name: '금으로 만든 관', sec: 135, text: '얇은 금판을 오려 나뭇가지 모양으로 세웠습니다. 걸을 때마다 달린 잎이 흔들려 소리가 났을 것입니다.', seen: '머리띠 위에 나뭇가지 모양 기둥 세 개가 서 있습니다. 기둥마다 동전만 한 금 잎이 매달려 있습니다.' },
+];
+const mmss = (n: number) => \`\${Math.floor(n / 60)}분 \${n % 60}초\`;
+
+/** 번호를 직접 치고, 들은 말을 모두 글로도 준다. 이어폰이 없으면 소리를 내기 전에 묻는다. 다음 것을 저절로 틀지 않는다. */
+export function AudioGuide({ thumb = false, talks = TALKS }: P & { talks?: Talk[] } = {}) {
+  const [no, setNo] = useState('204');
+  const [on, setOn] = useState<Talk | null>(talks[0]);
+  const [play, setPlay] = useState(false);
+  const [sec, setSec] = useState(thumb ? 80 : 0);
+  const [fast, setFast] = useState(1);
+  const [seen, setSeen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [bad, setBad] = useState('');
+  const [ask, setAsk] = useState(false);
+  const demo = useDemoState((s) => { setNo(s === 'wrong' ? '999' : '204'); setBad(s === 'wrong' ? '999번은 없어요. 작품 옆 작은 숫자를 봐 주세요' : ''); setOn(talks[0]); setPlay(s === 'playing' || s === 'text'); setSec(s === 'ended' ? talks[0].sec : ['playing', 'paused', 'text', 'offline'].includes(s) ? 80 : 0); setOpen(s === 'text'); setSeen(s === 'seen'); setAsk(false); });
+  const box = useRef<HTMLInputElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const id = useId();
+  const loud = demo.is('loud');
+  useTick(play && !thumb, 1000 / fast, () => { if (!on) return; if (sec + 1 >= on.sec) { setSec(on.sec); setPlay(false); } else setSec(sec + 1); });
+  const find = () => { const t = talks.find((x) => x.no === no.trim()); if (!t) { setBad(no.trim() ? \`\${no}번은 없어요. 작품 옆 작은 숫자를 봐 주세요\` : '번호를 써 주세요'); box.current?.focus(); return; } setBad(''); setOn(t); setSec(0); setPlay(false); see(title); };
+  const toggle = () => { if (!play && loud) { setAsk(true); return; } if (on && sec >= on.sec) setSec(0); setPlay(!play); };
+  const next = on && talks[talks.indexOf(on) + 1];
+  return (
+    <States demo={demo} thumb={thumb} more={{ playing: '듣는 중', paused: '멈춤', ended: '끝남', wrong: '없는 번호', seen: '화면해설', text: '글로 보기', loud: '이어폰 없음' }} show={{ loading: <Loading what="설명" title="오디오 안내" />, offline: null }}>
+      <div className="wc ai">
+        {!thumb && <form className="wc-row tr-add" onSubmit={(e) => { e.preventDefault(); find(); }}><div className="ai-field ai-grow"><label htmlFor={\`\${id}n\`}>작품 번호</label><input ref={box} id={\`\${id}n\`} className="wc-input lv-digits" inputMode="numeric" maxLength={4} value={no} aria-invalid={!!bad || undefined} aria-describedby={bad ? \`\${id}e\` : undefined} onChange={(e) => { setNo(e.target.value.replace(/\\D/g, '')); setBad(''); }} /></div><button className="wc-btn is-outline">찾기</button></form>}
+        {bad && <small id={\`\${id}e\`} className="cr-warn" role="alert">{bad}</small>}
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="이 층의 설명 14개는 받아 뒀어요." />}
+        {on && <><div><h3 ref={title} tabIndex={-1}>{on.name}</h3><p className="wc-muted">{on.no}번{seen ? ' · 보이는 것을 말로 풀어 줘요' : ''}</p></div>
+          <div className="ou-player"><button className="ou-play" aria-label={play ? '멈추기' : sec >= on.sec ? '처음부터 듣기' : '듣기'} onClick={toggle}><Icon name={play ? 'pause' : sec >= on.sec ? 'replay' : 'play_arrow'} size={36} /></button><div className="ai-grow"><input type="range" aria-label="듣는 자리" min={0} max={on.sec} value={sec} aria-valuetext={\`\${mmss(sec)}, 전체 \${mmss(on.sec)}\`} onChange={(e) => setSec(Number(e.target.value))} /><p className="wc-muted"><span>{mmss(sec)}</span><span>{mmss(on.sec)}</span></p></div></div>
+          {ask && <div className="ai-box" role="alert"><h4>이어폰이 없어요</h4><p>옆 사람에게도 들려요. 글로 볼까요?</p><div className="wc-row"><button className="wc-btn is-filled" onClick={() => { setAsk(false); setOpen(true); }}>글로 보기</button><button className="wc-btn is-outline" onClick={() => { setAsk(false); setPlay(true); }}>작게 틀기</button></div></div>}
+          {!thumb && <><div className="ai-ways"><button className="ai-chip" onClick={() => setSec(Math.max(0, sec - 15))}>15초 뒤로</button><button className="ai-chip" aria-label={\`빠르기 \${fast}배, 누르면 바뀌어요\`} onClick={() => setFast(fast === 1 ? 1.5 : fast === 1.5 ? 0.75 : 1)}>빠르기 {fast}배</button><button className="ai-chip" aria-pressed={seen} onClick={() => { setSeen(!seen); setSec(0); setPlay(false); }}>화면해설</button><button className="ai-chip" aria-expanded={open} aria-controls={\`\${id}t\`} onClick={() => setOpen(!open)}>글로 보기</button></div>
+            <p id={\`\${id}t\`} hidden={!open} className="ai-text">{seen ? on.seen : on.text}</p>
+            {next && <p className="wc-row"><span className="ai-grow">이다음은 {next.no}번 {next.name}이에요</span><button className="wc-btn is-text" aria-label={\`\${next.no}번 \${next.name} 고르기\`} onClick={() => { setNo(next.no); setOn(next); setSec(0); setPlay(false); see(title); }}>고르기</button></p>}</>}</>}
+        <Say thumb={thumb}>{on && sec >= on.sec ? '설명이 끝났어요. 다음 것은 직접 골라 주세요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 작품 크게 보기 ── */
+
+const SPOTS = [{ id: 'fish', name: '물고기', text: '비늘을 점으로 찍었어요. 붓을 세 번 댔어요', x: 104, y: 105, z: 3 }, { id: 'seam', name: '붙인 자국', text: '위와 아래를 이은 곳이에요. 손으로 문지른 자국이 있어요', x: 60, y: 126, z: 3 }, { id: 'crack', name: '가는 금', text: '땅속에 있을 때 생긴 것으로 봐요. 고치지 않고 그대로 뒀어요', x: 142, y: 76, z: 4 }];
+
+/** 손가락으로도 버튼으로도 크게 한다. 볼 곳을 목록으로 주고 실제로 몇 cm인지 쓴다. */
+export function ArtworkZoom({ thumb = false }: P = {}) {
+  const [view, setView] = useState({ x: 100, y: 100, z: 1 });
+  const [spot, setSpot] = useState('');
+  const demo = useDemoState((s) => { const p = s === 'spot' ? SPOTS[0] : null; setSpot(p ? 'fish' : ''); setView(p ? { x: p.x, y: p.y, z: p.z } : { x: 100, y: 100, z: s === 'max' ? 5 : 1 }); });
+  const half = 100 / view.z, lim = (v: number) => Math.min(200 - half, Math.max(half, v)), cx = lim(view.x), cy = lim(view.y), cur = SPOTS.find((s) => s.id === spot);
+  const zoom = (d: number) => { setView({ x: cx, y: cy, z: Math.min(5, Math.max(1, view.z + d)) }); };
+  const move = (dx: number, dy: number) => { const step = half / 2; setView({ ...view, x: lim(cx + dx * step), y: lim(cy + dy * step) }); };
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const none = demo.is('noimage'), cm = Math.round((50 / view.z) * 10) / 10;
+  return (
+    <States demo={demo} thumb={thumb} more={{ spot: '볼 곳을 고름', max: '가장 크게', blurry: '흐린 그림', noimage: '그림 없음' }} show={{ loading: <Loading what="그림" shape="media" title="물고기 항아리" />, offline: null }}>
+      <div className="wc ai">
+        <h3>물고기 항아리</h3>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="받아 둔 작은 그림이라 크게 하면 흐려요." />}
+        {none ? <Message icon="image" title="이 작품은 그림을 보여 줄 수 없어요" text="아래 글로 볼 곳을 알려 드려요." /> : <>
+          <div className="ou-zoom" role="group" aria-label={\`그림, \${view.z}배. 화살표로 옮기고 더하기와 빼기로 크기를 바꿔요\`} tabIndex={thumb ? undefined : 0} onKeyDown={(e) => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m) { e.preventDefault(); move(m[0], m[1]); } else if (e.key === '+' || e.key === '=') zoom(1); else if (e.key === '-') zoom(-1); }}
+            onPointerDown={(e) => { if (view.z > 1) { drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); } }} onPointerMove={(e) => { if (!drag.current) return; const k = (2 * half) / e.currentTarget.clientHeight; setView({ ...view, x: lim(cx - (e.clientX - drag.current.x) * k), y: lim(cy - (e.clientY - drag.current.y) * k) }); drag.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} data-big={view.z > 1 || undefined}>
+            <div style={{ transform: \`scale(\${view.z}) translate(\${(100 - cx) / 2}%, \${(100 - cy) / 2}%)\` }} data-blur={demo.is('blurry') || undefined}><Jar label="배가 둥근 흰 항아리. 가운데에 푸른 물고기 한 마리가 그려져 있다" /></div>
+            {!thumb && <span className="ou-scale" aria-hidden="true">화면 너비가 실제 {cm}cm</span>}</div>
+          {demo.is('blurry') && <p className="lv-line"><Icon name="info" size={20} />아직 흐린 그림이에요. 받는 중이라 조금 뒤 또렷해져요</p>}
+          {!thumb && <div className="wc-row"><button className="wc-btn is-outline" disabled={view.z <= 1} onClick={() => zoom(-1)}><Icon name="zoom_out" size={20} />작게</button><button className="wc-btn is-outline" disabled={view.z >= 5} onClick={() => zoom(1)}><Icon name="zoom_in" size={20} />크게</button><button className="wc-btn is-text" disabled={view.z === 1} onClick={() => { setView({ x: 100, y: 100, z: 1 }); setSpot(''); }}>처음으로</button></div>}</>}
+        <div><h4>볼 곳</h4><ul className="ai-list">{SPOTS.slice(0, thumb ? 1 : undefined).map((s) => <li key={s.id}>{none || thumb ? <span className="ai-grow"><b>{s.name}</b><small>{s.text}</small></span> : <button className="wc-btn is-text lv-row ou-room" aria-pressed={spot === s.id} onClick={() => { setSpot(s.id); setView({ x: s.x, y: s.y, z: s.z }); }}><span className="ai-grow"><b>{s.name}</b><small>{s.text}</small></span>{spot === s.id && <Icon name="check" size={20} />}</button>}</li>)}</ul></div>
+        <Say thumb={thumb}>{!none && view.z > 1 ? \`\${cur ? \`\${cur.name}, \` : ''}\${view.z}배로 보고 있어요. 화면 너비가 실제 \${cm}cm예요.\` : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 붐비는 때 ── */
+
+const BUSY: [string, number][] = [['오전 10시', 25], ['오전 11시', 45], ['낮 12시', 60], ['오후 1시', 80], ['오후 2시', 95], ['오후 3시', 85], ['오후 4시', 30]];
+const word = (n: number) => (n < 35 ? '한산해요' : n < 70 ? '보통이에요' : '붐벼요');
+
+/** 덜 붐비는 때를 말로 먼저 쓴다. 지난 기록인지 지금 잰 것인지 가르고, 붐빔은 색만으로 나누지 않는다. */
+export function CrowdTimes({ thumb = false }: P = {}) {
+  const [day, setDay] = useState('토요일');
+  const [pick, setPick] = useState('');
+  const [set, setSet] = useState(false);
+  const demo = useDemoState((s) => { setDay('토요일'); setPick(s === 'picked' ? '오후 4시' : ''); setSet(s === 'picked'); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const id = useId();
+  const live = demo.is('live'), full = demo.is('full'), none = demo.is('nodata'), shut = day === '월요일';
+  const rows = BUSY.map(([t, n]) => [t, day === '일요일' ? Math.min(100, n + 5) : n] as [string, number]);
+  return (
+    <States demo={demo} thumb={thumb} more={{ live: '지금 잰 것', full: '꽉 참', nodata: '기록 없음', picked: '정함' }} show={{ loading: <Loading what="붐비는 때" shape="chart" title="붐비는 때" />, offline: null, error: <LoadError what="기록을" heading="붐비는 때" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">한빛박물관, 물고기를 그린 그릇</p><h3 ref={title} tabIndex={-1}>{set ? \`\${day} \${pick}에 가기로 했어요\` : full ? '지금은 더 들어갈 수 없어요' : live ? '지금은 붐벼요' : none ? '아직 기록이 모자라요' : shut ? '월요일은 쉬어요' : \`\${day}은 오전 10시와 오후 4시가 한산해요\`}</h3><p className="wc-muted">{set ? '들어갈 자리를 잡은 것은 아니에요' : full ? '앞에 40명쯤 기다려요. 35분쯤 걸려요' : live ? '10분 전에 셌어요. 들어가는 데 20분쯤 기다려요' : none ? '연 지 사흘밖에 안 됐어요. 전화로 물어보세요' : shut ? '화요일 오전 9시 30분에 열어요' : '지난 네 주의 기록이에요. 그날은 다를 수 있어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="지난 기록만 보여요. 지금 얼마나 붐비는지는 몰라요." />}
+        {!set && !none && <>{!thumb && <div className="ai-ways" role="group" aria-label="요일">{['토요일', '일요일', '월요일'].map((d) => <button key={d} className="ai-chip" aria-pressed={day === d} onClick={() => { setDay(d); setPick(''); }}>{d}</button>)}</div>}
+          {!shut && <fieldset className="fa-set"><legend className="wc-visually-hidden">갈 때</legend><div className="ou-crowd">{rows.slice(0, thumb ? 4 : undefined).map(([t, n]) => { const now = (live || full) && t === '오후 2시'; return <label key={t} data-on={pick === t || undefined}><input type="radio" name={\`\${id}t\`} checked={pick === t} onChange={() => setPick(t)} /><span>{t}{now && <b>지금</b>}</span><span className="lv-bar" aria-hidden="true"><i style={{ width: \`\${n}%\` }} /></span><span data-busy={n >= 70 || undefined}>{word(n)}</span></label>; })}</div></fieldset>}
+          {!thumb && !shut && <><p role="status">{pick ? \`\${pick}에는 \${(rows.find((r) => r[0] === pick)![1] ?? 0) < 35 ? '거의 기다리지 않아요' : rows.find((r) => r[0] === pick)![1] < 70 ? '5분쯤 기다려요' : '20분쯤 기다려요'}\` : '때를 고르면 얼마나 기다리는지 알려 드려요'}</p><p className="lv-line"><Icon name="volume_off" size={20} />일요일 오전 9시 30분부터 1시간은 소리와 빛을 줄인 조용한 때예요</p><button className="wc-btn is-filled tw-start" disabled={!pick} onClick={() => { setSet(true); see(title); }}>이때 가기</button></>}</>}
+        {!thumb && set && <button className="wc-btn is-outline tw-start" onClick={() => { setSet(false); demo.back(); see(title); }}>다시 고르기</button>}
+      </div>
+    </States>
+  );
+}
+
+/* ── 관람 기록 ── */
+
+type Kept = { id: string; name: string; at: string; photo: boolean };
+const KEPT: Kept[] = [{ id: 'a', name: '물고기 항아리', at: '2실, 오후 2시 10분', photo: true }, { id: 'b', name: '금으로 만든 관', at: '3실, 오후 2시 25분', photo: false }, { id: 'c', name: '바다를 건넌 편지', at: '5실, 오후 3시', photo: true }];
+const LIMIT = 100;
+
+/** 본 차례로 보이고 느낌은 안 써도 된다. 나누기 전에 무엇이 보이는지 보여 준다. 본 수를 점수로 만들지 않는다. */
+export function VisitKeepsake({ thumb = false }: P = {}) {
+  const [list, setList] = useState(KEPT);
+  const [text, setText] = useState('');
+  const [saved, setSaved] = useState('');
+  const [gone, setGone] = useState<{ k: Kept; at: number } | null>(null);
+  const [step, setStep] = useState<'list' | 'share' | 'shared'>('list');
+  const [withText, setWithText] = useState(false);
+  const demo = useDemoState((s) => { const t = s === 'saved' || s === 'sharing' || s === 'shared' || s === 'failed' ? '붙인 자국이 제일 기억에 남는다.' : ''; setList(KEPT); setSaved(t); setText(t); setGone(null); setStep(s === 'sharing' || s === 'failed' ? 'share' : s === 'shared' ? 'shared' : 'list'); setSay(''); setWithText(false); send.reset(); });
+  const [say, setSay] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const over = text.length - LIMIT;
+  return (
+    <States demo={demo} thumb={thumb} more={{ saved: '느낌을 씀', sharing: '나누기 전', shared: '나눔' }} show={{ empty: <Message heading="관람 기록" icon="bookmark" title="담은 작품이 없어요" text="작품 설명에서 담아 두면 여기에 모여요." />, failed: null, offline: null, error: <LoadError what="기록을" heading="관람 기록" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">한빛박물관, 12월 25일 금요일</p><h3 ref={title} tabIndex={-1}>{step === 'share' ? '이만큼 보여요' : step === 'shared' ? '바다에게 보냈어요' : '물고기를 그린 그릇'}</h3></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="쓴 것은 기기에 남아요. 나누기는 이어지면 할 수 있어요." />}
+        {step === 'list' ? <><ol className="ai-list">{list.slice(0, thumb ? 2 : undefined).map((k) => <li key={k.id}><span className="ou-thumb" aria-hidden="true">{k.photo && k.id === 'a' ? <Jar /> : <Icon name={k.photo ? 'image' : 'no_photography'} size={24} />}</span><span className="ai-grow"><b>{k.name}</b><small>{k.at}{!k.photo && ', 찍을 수 없는 작품'}</small></span>{!thumb && <button className="wc-btn is-text" aria-label={\`\${k.name} 빼기\`} onClick={() => { setGone({ k, at: list.indexOf(k) }); setList(list.filter((x) => x.id !== k.id)); setSay(''); see(undo); }}>빼기</button>}</li>)}</ol>
+          {gone && <p className="wc-row"><span className="ai-grow">{josa(gone.k.name, '을/를')} 뺐어요</span><button ref={undo} className="wc-btn is-outline" onClick={() => { const n = [...list]; n.splice(gone.at, 0, gone.k); setList(n); setGone(null); setSay('되돌렸어요.'); see(title); }}>되돌리기</button></p>}
+          {!thumb && <><div className="ai-field"><label htmlFor={\`\${id}t\`}>한 줄 느낌 (안 써도 돼요)</label><textarea id={\`\${id}t\`} className="wc-input" rows={3} value={text} aria-invalid={over > 0 || undefined} aria-describedby={\`\${id}h\`} onChange={(e) => { setText(e.target.value); setSay(''); }} /><small id={\`\${id}h\`} className={over > 0 ? 'cr-warn' : ''}>{over > 0 ? \`\${over}자 넘었어요. 줄여 주세요\` : '나만 볼 수 있어요'}</small></div>
+            <div className="wc-row"><button className="wc-btn is-filled" disabled={over > 0 || text === saved} onClick={() => { setSaved(text); setSay('기기에 적어 뒀어요.'); see(title); }}>적어 두기</button><button className="wc-btn is-outline" disabled={!list.length || demo.is('offline')} onClick={() => { setStep('share'); see(title); }}>나누기</button></div></>}</>
+          : <><dl className="tr-kv"><div><dt>보이는 것</dt><dd>전시 이름, 본 날, {list.map((k) => k.name).join(', ')}</dd></div><div><dt>안 보이는 것</dt><dd>본 시각, 함께 간 사람{!withText && saved && ', 한 줄 느낌'}</dd></div>{withText && <div><dt>한 줄 느낌</dt><dd>{saved}</dd></div>}</dl>
+            {step === 'share' ? <>{saved && <label className="tr-switch"><input type="checkbox" checked={withText} onChange={(e) => setWithText(e.target.checked)} /><span>한 줄 느낌도 보이기</span></label>}{send.failed && <Notice title="보내지 못했어요" text="아직 아무도 볼 수 없어요." />}<div className="wc-row"><button className="wc-btn is-filled" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => send.go(() => { setStep('shared'); send.reset(); })}>{send.busy ? '보내는 중' : send.failed ? '다시 보내기' : '바다에게 보내기'}</button><button className="wc-btn is-text" onClick={() => { setStep('list'); send.reset(); see(title); }}>그만두기</button></div></>
+              : <button className="wc-btn is-outline tw-start" onClick={() => { setStep('list'); setSay('바다가 더는 볼 수 없어요.'); see(title); }}>그만 보이기</button>}</>}
+        <Say thumb={thumb}>{send.busy ? '보내는 중이에요.' : say}</Say>
       </div>
     </States>
   );
@@ -22083,6 +23025,347 @@ export function HazardLevel({ thumb = false }: P = {}) {
           <div aria-live="polite"><p className="wc-muted">{h.name}</p><h3 className="ci-left">{h.names[at - 1]}</h3><p className="tr-big">{h.doing[at - 1]}</p></div>
           <ol className="tr-levels" aria-label={\`네 단계 가운데 \${at}번째, \${h.names[at - 1]}\`}>{h.names.map((n, i) => <li key={n} data-on={i < at || undefined} data-level={at} aria-hidden="true"><i /><span>{i === at - 1 ? <b>{n}</b> : n}</span></li>)}</ol>
           {!thumb && <><p>{h.weak}</p><p className={demo.is('old') ? 'cr-warn' : 'wc-muted'}>{unit} · {demo.is('old') ? '3시간 전에 잰 값이에요. 지금은 다를 수 있어요.' : \`\${h.from}에 잰 값\`}</p></>}</>}
+      </div>
+    </States>
+  );
+}
+`,"./common/Salon.tsx":`import { useId, useRef, useState } from 'react';
+import { Icon } from '../Icon';
+import { Ask } from './Actions';
+import { josa } from './josa';
+import { Mark } from './People';
+import { Pick, Say, won } from './Place';
+import { useSend } from './send';
+import { LoadError, Loading, Message, Notice, States, useDemoState } from './States';
+import './common.css';
+import './svc.css';
+import './study.css';
+import './ops.css';
+import './town.css';
+import './craft.css';
+import './city.css';
+import './fair.css';
+import './field.css';
+import './deed.css';
+import './core.css';
+import './trail.css';
+import './daily.css';
+import './living.css';
+import './outing.css';
+
+/*
+ * WSDS 1.25.0 미용실·네일 8종.
+ * 사람과 값은 지어낸 예시다. 머리나 피부 상태를 재거나 정하지 않는다. 값과 걸리는 때, 조심할 점은 앱이 넘긴다고 본다.
+ */
+type P = { thumb?: boolean };
+
+const see = (r: { current: HTMLElement | null }) => setTimeout(() => r.current?.focus());
+const mins = (n: number) => (n < 60 ? \`\${n}분\` : \`\${Math.floor(n / 60)}시간\${n % 60 ? \` \${n % 60}분\` : ''}\`);
+const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+/** 머리 모양 그림. 얼굴은 그리지 않는다. len 은 아래로 내려오는 길이, wave 는 물결이다. */
+const Hair = ({ len, wave }: { len: number; wave?: boolean }) => (
+  <svg viewBox="0 0 100 110" aria-hidden="true"><path data-body d="M14 110c0-20 16-28 36-28s36 8 36 28Z" /><path data-hair d={wave ? \`M50 10C24 10 20 32 22 48C14 \${len - 24} 28 \${len - 16} 20 \${len}H80C72 \${len - 16} 86 \${len - 24} 78 48C80 32 76 10 50 10Z\` : \`M50 10C26 10 22 30 22 46V\${len}H78V46C78 30 74 10 50 10Z\`} /><path data-face d="M34 42C44 42 54 36 58 28C62 38 66 42 66 46V56C66 68 58 76 50 76S34 68 34 56Z" /></svg>
+);
+
+/* ── 원하는 모양 보여주기 ── */
+
+const LOOKS = [
+  { id: 'a', name: '어깨에 닿는 굵은 물결', len: 90, wave: true, likes: ['끝의 물결', '앞머리 없음', '갈색'] },
+  { id: 'b', name: '턱까지 오는 곧은 단발', len: 68, likes: ['짧은 길이', '곧은 끝', '한쪽 가르마'] },
+  { id: 'c', name: '가슴까지 오는 곧은 머리', len: 106, likes: ['긴 길이', '층이 적음', '검은색'] },
+];
+const DISLIKE = ['층이 많은 것', '밝은 색', '앞머리', '귀가 보이는 것'];
+const CARE = ['말리기만 해요', '10분쯤 만져요', '20분 넘게 만져요'];
+
+/** 사진에서 어디가 좋은지와 싫은 것을 묻는다. 보내기 전에 전할 글을 보여 준다. 사진이 없어도 보낼 수 있다. */
+export function StyleRequest({ thumb = false }: P = {}) {
+  const [look, setLook] = useState('a');
+  const [like, setLike] = useState<string[]>(thumb ? ['끝의 물결'] : []);
+  const [hate, setHate] = useState<string[]>([]);
+  const [care, setCare] = useState(CARE[0]);
+  const [words, setWords] = useState('');
+  const [step, setStep] = useState<'pick' | 'read' | 'sent'>('pick');
+  const [bad, setBad] = useState('');
+  const demo = useDemoState((s) => { const full = ['read', 'sent', 'answered', 'failed'].includes(s); setLook(s === 'nophoto' ? '' : 'a'); setLike(full ? ['끝의 물결', '갈색'] : []); setHate(full ? ['층이 많은 것'] : []); setStep(s === 'read' || s === 'failed' ? 'read' : s === 'sent' || s === 'answered' ? 'sent' : 'pick'); setWords(''); setBad(''); send.reset(); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLFieldSetElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const l = LOOKS.find((x) => x.id === look), answered = demo.is('answered');
+  const next = () => { const why = l && !like.length ? 'like' : !l && !words.trim() ? 'words' : !hate.length ? 'hate' : ''; setBad(why); if (why === 'words') { box.current?.focus(); return; } if (why) { (why === 'like' ? area : hateArea).current?.querySelector('button')?.focus(); return; } setStep('read'); see(title); };
+  const hateArea = useRef<HTMLFieldSetElement>(null);
+  const none = '딱히 없어요';
+  return (
+    <States demo={demo} thumb={thumb} more={{ nophoto: '사진 없음', read: '보내기 전', sent: '보냄', answered: '답이 옴' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{step === 'read' ? '이렇게 전할게요' : step === 'sent' ? (answered ? '하늘 디자이너가 답했어요' : '하늘 디자이너에게 보냈어요') : '어떤 모양을 바라세요?'}</h3><p className="wc-muted">{step === 'sent' ? (answered ? '오늘 오전 11시 20분' : '오늘 안에 답해요. 답이 오면 알려 드려요') : '똑같이 되지 않을 수 있어요. 어디가 좋은지 말해 주면 가까워져요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="고른 것은 기기에 남아요. 이어지면 보낼 수 있어요." />}
+        {step === 'pick' && <>
+          <fieldset className="fa-set"><legend>가까운 모양</legend><div className="ou-looks">{LOOKS.map((x) => <button key={x.id} aria-pressed={x.id === look} onClick={() => { setLook(look === x.id ? '' : x.id); setLike([]); setBad(''); }}><Hair len={x.len} wave={x.wave} /><b>{x.name}</b></button>)}</div></fieldset>
+          {!thumb && <>{l ? <fieldset ref={area} className="fa-set" aria-describedby={bad === 'like' ? \`\${id}k\` : undefined}><legend>이 모양에서 좋은 곳</legend><div className="ai-ways">{l.likes.map((x) => <button key={x} className="ai-chip" aria-pressed={like.includes(x)} onClick={() => { setLike(flip(like, x)); setBad(''); }}>{x}</button>)}</div>{bad === 'like' && <small id={\`\${id}k\`} className="cr-warn">좋은 곳을 하나 넘게 골라 주세요</small>}</fieldset> : <p className="wc-muted">사진 없이 말로만 전해도 돼요.</p>}
+            <fieldset ref={hateArea} className="fa-set" aria-describedby={bad === 'hate' ? \`\${id}h\` : undefined}><legend>싫은 것</legend><div className="ai-ways">{[...DISLIKE, none].map((x) => <button key={x} className="ai-chip" aria-pressed={hate.includes(x)} onClick={() => { setHate(x === none ? [x] : flip(hate.filter((h) => h !== none), x)); setBad(''); }}>{x}</button>)}</div>{bad === 'hate' && <small id={\`\${id}h\`} className="cr-warn">싫은 것을 고르거나 ‘딱히 없어요’를 눌러 주세요</small>}</fieldset>
+            <fieldset className="fa-set"><legend>아침에 머리 만지는 때</legend><div className="sv-picks">{CARE.map((x) => <Pick key={x} name={\`\${id}c\`} on={care === x} onPick={() => setCare(x)} title={x} />)}</div></fieldset>
+            <div className="ai-field"><label htmlFor={\`\${id}w\`}>더 하고 싶은 말{l && ' (안 써도 돼요)'}</label><textarea ref={box} id={\`\${id}w\`} className="wc-input" rows={3} value={words} aria-invalid={bad === 'words' || undefined} aria-describedby={\`\${id}t\`} onChange={(e) => { setWords(e.target.value); setBad(''); }} /><small id={\`\${id}t\`} className={bad === 'words' ? 'cr-warn' : ''}>{bad === 'words' ? '사진이 없으면 바라는 길이나 모양을 써 주세요' : '길이는 “어깨에 닿게”처럼 써 주세요'}</small></div>
+            <button className="wc-btn is-filled tw-start" onClick={next}>보낼 글 보기</button></>}</>}
+        {step === 'read' && <><dl className="tr-kv"><div><dt>가까운 모양</dt><dd>{l ? l.name : '사진 없음'}</dd></div>{l && <div><dt>좋은 곳</dt><dd>{like.join(', ')}</dd></div>}<div><dt>싫은 것</dt><dd>{hate.join(', ')}</dd></div><div><dt>아침에</dt><dd>{care}</dd></div>{words.trim() && <div><dt>더 하고 싶은 말</dt><dd>{words}</dd></div>}</dl>{send.failed && <Notice title="보내지 못했어요" text="고른 것은 그대로 있어요." />}<div className="wc-row"><button className="wc-btn is-filled" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => send.go(() => { setStep('sent'); send.reset(); })}>{send.busy ? '보내는 중' : send.failed ? '다시 보내기' : '보내기'}</button><button className="wc-btn is-text" onClick={() => { setStep('pick'); send.reset(); see(title); }}>고치기</button></div></>}
+        {step === 'sent' && <>{answered && <><blockquote className="ai-box">물결은 바라는 대로 할 수 있어요. 갈색은 지금 머리에 검은 물이 들어 있어서 한 번에 밝아지지 않아요. 이번에는 조금 어두운 갈색을 권해요.</blockquote><p className="wc-muted">가까운 모양: 어깨에 닿는 굵은 물결, 어두운 갈색</p></>}<button className="wc-btn is-outline tw-start" onClick={() => { setStep('pick'); see(title); }}>고쳐서 다시 보내기</button></>}
+        <Say thumb={thumb}>{send.busy ? '보내는 중이에요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 디자이너 고르기 ── */
+
+export type Stylist = { id: string; name: string; good: string[]; soon: string; extra: number; before?: string; away?: string };
+const PEOPLE: Stylist[] = [
+  { id: 'sky', name: '하늘', good: ['곱슬머리', '파마'], soon: '내일 오후 2시', extra: 0, before: '10월 18일에 함께했어요' },
+  { id: 'sea', name: '바다', good: ['짧은 머리', '두피가 약한 사람'], soon: '오늘 오후 5시', extra: 0 },
+  { id: 'star', name: '별', good: ['염색', '파마'], soon: '12월 29일 화요일 오전 11시', extra: 20000 },
+  { id: 'moon', name: '달', good: ['짧은 머리'], soon: '', extra: 0, away: '1월 4일 월요일에 돌아와요' },
+];
+const WANTS = ['곱슬머리', '짧은 머리', '염색', '두피가 약한 사람'];
+
+/** 전에 한 사람을 먼저, 더 드는 돈은 고르기 전에 쓴다. 순위를 매기지 않는다. */
+export function StylistPicker({ thumb = false, people = PEOPLE }: P & { people?: Stylist[] } = {}) {
+  const [want, setWant] = useState('');
+  const [pick, setPick] = useState('any');
+  const [set, setSet] = useState(false);
+  const demo = useDemoState((s) => { setWant(s === 'filtered' ? '짧은 머리' : s === 'nomatch' ? '두피가 약한 사람' : ''); setPick(s === 'extra' ? 'star' : 'any'); setSet(false); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const id = useId();
+  const all = demo.is('nomatch') ? people.filter((x) => x.id !== 'sea') : people;
+  const list = all.filter((x) => !want || x.good.includes(want)), p = people.find((x) => x.id === pick);
+  return (
+    <States demo={demo} thumb={thumb} more={{ filtered: '거름', nomatch: '맞는 사람 없음', extra: '더 드는 돈' }} show={{ loading: <Loading what="디자이너" title="누구에게 맡길까요?" />, offline: null, error: <LoadError what="디자이너를" heading="누구에게 맡길까요?" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{set ? (p ? \`\${p.name} 디자이너로 골랐어요\` : '가장 빠른 사람에게 맡길게요') : '누구에게 맡길까요?'}</h3><p className="wc-muted">{set ? \`\${p ? p.soon : '오늘 오후 5시'}부터 돼요\${p?.extra ? \`. 값에 \${won(p.extra)}을 더해요\` : ''}\` : '가장 빨리 되는 때를 함께 적었어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="아까 받은 때예요. 이어지면 다시 확인해요." />}
+        {set ? <button className="wc-btn is-outline tw-start" onClick={() => { setSet(false); see(title); }}>바꾸기</button> : <>
+          {!thumb && <fieldset className="fa-set"><legend>무엇이 필요한가요?</legend><div className="ai-ways">{WANTS.map((w) => <button key={w} className="ai-chip" aria-pressed={want === w} onClick={() => { setWant(want === w ? '' : w); setPick('any'); }}>{w}</button>)}</div></fieldset>}
+          <fieldset className="fa-set"><legend>맡길 사람</legend><div className="sv-picks"><Pick name={\`\${id}p\`} on={pick === 'any'} onPick={() => setPick('any')} title="누구든 괜찮아요" note="오늘 오후 5시부터 돼요" />{list.slice(0, thumb ? 2 : undefined).map((x) => <Pick key={x.id} name={\`\${id}p\`} on={pick === x.id} off={!!x.away} onPick={() => setPick(x.id)} title={x.name} note={<>{x.good.join(', ')} · {x.away ?? \`\${x.soon}부터\`}{x.before && <><br />{x.before}</>}</>} end={x.extra ? \`\${won(x.extra)} 더\` : undefined} />)}</div></fieldset>
+          {!list.length && <p role="status">{want}에 맞는 사람이 지금은 없어요. 누구든 괜찮다면 가게가 정해 줘요.</p>}
+          {!thumb && <button className="wc-btn is-filled tw-start" disabled={demo.is('offline')} onClick={() => { setSet(true); see(title); }}>{p ? \`\${josa(p.name, '으로/로')} 고르기\` : '누구든 좋아요'}</button>}</>}
+        <Say thumb={thumb}>{want && list.length ? \`\${want}, \${list.length}명이에요\` : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 시술 고르기 ── */
+
+export type Service = { id: string; name: string; note: string; price: [number, number, number]; time: number; not?: string };
+const MENU: Service[] = [
+  { id: 'cut', name: '자르기', note: '감기고 말리기까지', price: [25000, 25000, 25000], time: 50 },
+  { id: 'perm', name: '파마', note: '약값까지', price: [90000, 120000, 150000], time: 150 },
+  { id: 'dye', name: '염색', note: '약값까지. 이틀 전에 피부 시험을 해요', price: [70000, 95000, 120000], time: 90, not: 'perm' },
+  { id: 'care', name: '두피 씻기', note: '다른 것과 함께 할 수 있어요', price: [20000, 20000, 20000], time: 15 },
+];
+const LENS = ['귀까지', '어깨까지', '어깨 아래'];
+
+/** 재료와 세금까지 더한 마지막 값과 걸리는 때를 늘 보인다. 함께 못 하는 것은 까닭을 쓴다. */
+export function ServiceMenu({ thumb = false, menu = MENU }: P & { menu?: Service[] } = {}) {
+  const [len, setLen] = useState(1);
+  const [pick, setPick] = useState<string[]>(['cut']);
+  const demo = useDemoState((s) => { setPick(s === 'none' ? [] : s === 'clash' ? ['cut', 'perm', 'dye'] : s === 'long' ? ['cut', 'perm', 'care'] : ['cut']); setLen(1); setBad(false); send.reset(); });
+  const [bad, setBad] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const area = useRef<HTMLFieldSetElement>(null);
+  const send = useSend(demo, title);
+  const id = useId();
+  const got = menu.filter((m) => pick.includes(m.id)), sum = got.reduce((n, m) => n + m.price[len], 0), time = got.reduce((n, m) => n + m.time, 0);
+  const clash = got.find((m) => m.not && pick.includes(m.not)), late = demo.is('long');
+  const go = () => { if (!got.length) { setBad(true); area.current?.querySelector('input')?.focus(); return; } send.go(); };
+  return (
+    <States demo={demo} thumb={thumb} more={{ none: '안 고름', clash: '함께 못 함', long: '문 닫을 때를 넘김' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{send.done ? '예약했어요' : '무엇을 받을까요?'}</h3><p className="wc-muted">{send.done ? \`12월 28일 월요일 오후 4시, \${got.map((m) => m.name).join(', ')}\` : '재료와 세금까지 더한 값이에요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="값은 볼 수 있어요. 이어지면 예약할 수 있어요." />}
+        {!send.done && <>
+          {!thumb && <fieldset className="fa-set"><legend>지금 머리 길이</legend><div className="ai-ways">{LENS.map((x, i) => <button key={x} className="ai-chip" aria-pressed={len === i} onClick={() => setLen(i)}>{x}</button>)}</div></fieldset>}
+          <fieldset ref={area} className="fa-set" aria-describedby={bad ? \`\${id}b\` : undefined}><legend>받을 것</legend><ul className="ou-menu">{menu.slice(0, thumb ? 3 : undefined).map((m) => <li key={m.id}><label><input type="checkbox" checked={pick.includes(m.id)} onChange={() => { setPick(flip(pick, m.id)); setBad(false); }} /><span className="ai-grow"><b>{m.name}</b><small>{m.note} · {mins(m.time)}</small></span><span>{won(m.price[len])}</span></label></li>)}</ul>{bad && <small id={\`\${id}b\`} className="cr-warn">하나 넘게 골라 주세요</small>}</fieldset>
+          {clash && <Notice title="파마와 염색은 같은 날 하지 않아요" text="머리와 두피가 상할 수 있어요. 보통 2주를 띄우니 하나만 골라 주세요." />}
+          {late && <Notice kind="info" title="오후 8시에 문을 닫아요" text={\`오후 4시 40분에 시작하면 \${mins(time)} 걸려서 다 못 끝내요. 오후 4시 전을 골라 주세요.\`} />}
+          {send.failed && <Notice title="예약하지 못했어요" text="고른 것은 그대로 있어요." />}</>}
+        <div className="ou-sum"><p role="status"><b>{won(sum)}</b><span>{got.length ? \`\${mins(time)} 걸려요\` : '아직 고르지 않았어요'}</span></p>{!thumb && !send.done && <button className="wc-btn is-filled" disabled={!!clash || late || demo.is('offline')} aria-disabled={send.busy || undefined} onClick={go}>{send.busy ? '예약하는 중' : send.failed ? '다시 예약하기' : '이대로 예약하기'}</button>}</div>
+        {!thumb && !send.done && <p className="wc-muted">머리숱에 따라 파마 값이 {won(20000)}까지 더 들 수 있어요. 그때는 시작하기 전에 물어봐요.</p>}
+        <Say thumb={thumb}>{send.busy ? '예약하는 중이에요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 시술 기록 ── */
+
+type Did = { id: string; day: string; iso: string; what: string; how: string; home?: boolean };
+const DID: Did[] = [
+  { id: 'a', day: '10월 18일 일요일', iso: '2026-10-18', what: '파마', how: '굵은 물결, 하늘 디자이너' },
+  { id: 'b', day: '8월 2일 일요일', iso: '2026-08-02', what: '염색', how: '어두운 갈색, 별 디자이너' },
+  { id: 'c', day: '6월 13일 토요일', iso: '2026-06-13', what: '자르기', how: '어깨까지, 하늘 디자이너' },
+];
+
+/** 최근에 한 것부터 보이고 집에서 한 것도 적게 한다. 고른 것만 가게에 보이고 언제든 멈춘다. */
+export function HairHistory({ thumb = false }: P = {}) {
+  const [list, setList] = useState<Did[]>(DID);
+  const [shared, setShared] = useState(false);
+  const [gone, setGone] = useState<{ d: Did; at: number } | null>(null);
+  const [what, setWhat] = useState('');
+  const [day, setDay] = useState('2026-12-20');
+  const [open, setOpen] = useState(false);
+  const [bad, setBad] = useState('');
+  const [say, setSay] = useState('');
+  const demo = useDemoState((s) => { setList(s === 'home' ? [HOME, ...DID] : DID); setShared(s === 'shared'); setGone(null); setOpen(false); setSay(''); setBad(''); setWhat(''); });
+  const title = useRef<HTMLHeadingElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  const date = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const home = list.some((d) => d.home && d.what !== '두피 씻기');
+  const add = () => { const why = !what ? 'what' : !day || day > '2026-12-25' ? 'day' : ''; setBad(why); if (why) { (why === 'what' ? first : date).current?.focus(); return; } const t = new Date(\`\${day}T00:00\`); setList([...list, { id: \`n\${Date.now()}\`, day: t.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }), iso: day, what, how: '집에서', home: true }].sort((x, y) => y.iso.localeCompare(x.iso))); setSay(\`집에서 한 \${josa(what, '을/를')} 적었어요.\`); setOpen(false); setWhat(''); see(title); };
+  return (
+    <States demo={demo} thumb={thumb} more={{ home: '집에서 한 것', shared: '가게에 보임' }} show={{ empty: <Message heading="시술 기록" icon="content_cut" title="아직 적은 것이 없어요" text="집에서 한 염색부터 적어 두면 다음에 말하기 쉬워요." />, offline: null, error: <LoadError what="기록을" heading="시술 기록" retry={demo.back} /> }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>시술 기록 {list.length}번</h3><p className="wc-muted">{shared ? '별빛 미용실에 보이고 있어요' : '나만 볼 수 있어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="적은 것은 기기에 남아요. 가게에는 이어진 뒤에 보여요." />}
+        {home && <Notice kind="info" title="집에서 한 염색을 디자이너에게 말해 주세요" text="약이 겹치면 상할 수 있어요. 해도 되는지는 머리를 직접 보고 정해요." />}
+        <ol className="ai-list">{list.slice(0, thumb ? 3 : undefined).map((d) => <li key={d.id}><span className="ai-grow"><b>{d.what}{d.home && ' (집에서)'}</b><small><time dateTime={d.iso}>{d.day}</time>, {d.how}</small></span>{!thumb && <button className="wc-btn is-text" aria-label={\`\${d.day} \${d.what} 지우기\`} onClick={() => { setGone({ d, at: list.indexOf(d) }); setList(list.filter((x) => x.id !== d.id)); setSay(''); see(undo); }}>지우기</button>}</li>)}</ol>
+        {gone && <p className="wc-row"><span className="ai-grow">{gone.d.day} {josa(gone.d.what, '을/를')} 지웠어요</span><button ref={undo} className="wc-btn is-outline" onClick={() => { const n = [...list]; n.splice(gone.at, 0, gone.d); setList(n); setGone(null); setSay('되돌렸어요.'); see(title); }}>되돌리기</button></p>}
+        {!thumb && <>{!open ? <button className="wc-btn is-outline tw-start" onClick={() => { setOpen(true); see(first); }}><Icon name="add" size={20} />집에서 한 것 적기</button> : <div className="fa-form"><h4>집에서 한 것</h4><fieldset className="fa-set" aria-describedby={bad === 'what' ? \`\${id}w\` : undefined}><legend>무엇을 했나요?</legend><div className="ai-ways">{['염색', '파마', '탈색', '두피 씻기'].map((x, i) => <button key={x} ref={i ? undefined : first} className="ai-chip" aria-pressed={what === x} onClick={() => { setWhat(x); setBad(''); }}>{x}</button>)}</div>{bad === 'what' && <small id={\`\${id}w\`} className="cr-warn">무엇을 했는지 골라 주세요</small>}</fieldset><div className="ai-field"><label htmlFor={\`\${id}d\`}>한 날</label><input ref={date} id={\`\${id}d\`} type="date" className="wc-input ci-short" max="2026-12-25" value={day} aria-invalid={bad === 'day' || undefined} aria-describedby={\`\${id}e\`} onChange={(e) => { setDay(e.target.value); setBad(''); }} /><small id={\`\${id}e\`} className={bad === 'day' ? 'cr-warn' : ''}>{bad === 'day' ? '오늘이나 그 전 날을 골라 주세요' : '어림해도 괜찮아요'}</small></div><div className="wc-row"><button className="wc-btn is-filled" onClick={add}>적기</button><button className="wc-btn is-text" onClick={() => { setOpen(false); see(title); }}>그만두기</button></div></div>}
+          <label className="tr-switch"><input type="checkbox" role="switch" checked={shared} disabled={demo.is('offline')} onChange={(e) => { setShared(e.target.checked); setSay(e.target.checked ? '별빛 미용실이 볼 수 있어요. (예시)' : '이제 가게가 볼 수 없어요.'); }} /><span className="ai-grow"><b>별빛 미용실에 보이기</b><small>한 날, 한 것, 쓴 색이 보여요. 다른 가게 이름은 안 보여요</small></span></label></>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+const HOME: Did = { id: 'h', day: '12월 6일 일요일', iso: '2026-12-06', what: '염색', how: '검은색', home: true };
+
+/* ── 피부 시험 ── */
+
+const SIGNS = ['빨개졌어요', '가려워요', '부었어요', '따가워요'];
+
+/** 바른 때부터 48시간을 센다. 그 전에는 결과를 정하지 않고, 다 지나도 괜찮다고 약속하지 않는다. */
+export function PatchTest({ thumb = false }: P = {}) {
+  const [step, setStep] = useState<'before' | 'watch' | 'due' | 'clear' | 'bad'>(thumb ? 'watch' : 'before');
+  const demo = useDemoState((s) => { setStep(s === 'watch' || s === 'offline' ? 'watch' : s === 'due' ? 'due' : s === 'clear' || s === 'expired' ? 'clear' : s === 'bad' ? 'bad' : 'before'); setSigns(s === 'bad' ? ['가려워요'] : []); });
+  const [signs, setSigns] = useState<string[]>([]);
+  const title = useRef<HTMLHeadingElement>(null);
+  const old = demo.is('expired');
+  const head = { before: '염색 이틀 전에 조금 발라 보세요', watch: '30시간 더 지켜봐요', due: '48시간이 지났어요', clear: old ? '지난번 시험은 쓸 수 없어요' : '이상이 없다고 적었어요', bad: '이 약은 쓰지 마세요' }[step];
+  const sub = { before: '12월 28일 월요일 오후 4시에 염색해요', watch: '12월 26일 토요일 오후 4시까지예요. 어제 오후 4시에 발랐어요', due: '바른 자리를 살펴보고 골라 주세요', clear: old ? '10월에 했던 시험이에요. 약이 달라졌을 수 있어 할 때마다 다시 해요' : '그래도 염색하다가 따갑거나 가려우면 바로 말해 주세요', bad: '디자이너에게도 알려 주세요' }[step];
+  return (
+    <States demo={demo} thumb={thumb} more={{ watch: '지켜보는 중', due: '볼 때가 됨', clear: '이상 없음', bad: '이상함', expired: '오래된 시험' }} show={{ offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1} className={step === 'watch' ? 'lv-head' : undefined}>{head}</h3><p className="wc-muted">{sub}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="때는 기기에서 세고 있어요." />}
+        {step === 'before' && <><ol className="lv-ol"><li>팔 안쪽이나 귀 뒤를 씻고 말려요</li><li>쓸 약을 동전만큼 얇게 발라요</li><li>48시간 동안 씻지 않고 지켜봐요</li></ol>{!thumb && <button className="wc-btn is-filled tw-start" onClick={() => { setStep('watch'); see(title); }}>지금 발랐어요</button>}</>}
+        {step === 'watch' && <><span className="lv-bar" aria-hidden="true"><i style={{ width: '37.5%' }} /></span><p>48시간 가운데 18시간이 지났어요. 아무렇지 않아 보여도 끝까지 기다려요.</p></>}
+        {(step === 'watch' || step === 'due') && !thumb && <><fieldset className="fa-set"><legend>바른 자리가 어떤가요?</legend>{SIGNS.map((s) => <label key={s} className="tr-switch"><input type="checkbox" checked={signs.includes(s)} onChange={() => setSigns(flip(signs, s))} /><span>{s}</span></label>)}</fieldset><div className="wc-row"><button className={\`wc-btn \${signs.length ? 'is-filled' : 'is-outline'}\`} disabled={!signs.length} onClick={() => { setStep('bad'); see(title); }}>이상해요</button>{step === 'due' && <button className="wc-btn is-filled" disabled={!!signs.length} onClick={() => { setStep('clear'); see(title); }}>아무렇지 않아요</button>}</div></>}
+        {step === 'bad' && <><Mark state="bad" icon="error">{signs.join(', ')}</Mark><ol className="lv-ol"><li>바른 자리를 바로 물로 씻어요</li><li>긁지 말고, 가라앉지 않으면 피부과에 물어보세요</li><li>약 이름을 적어 두고 다음에도 보여 주세요</li></ol><p className="lv-line" data-warn=""><Icon name="emergency" size={20} />숨쉬기 어렵거나 얼굴이 부으면 119에 전화하세요</p></>}
+        {!thumb && (step === 'clear' || step === 'bad') && <button className="wc-btn is-outline tw-start" onClick={() => { setSigns([]); setStep('before'); see(title); }}>{old ? '다시 시험하기' : '처음부터'}</button>}
+      </div>
+    </States>
+  );
+}
+
+/* ── 시술 중 바꾸기 ── */
+
+/** 까닭을 먼저, 전과 새 값을 나란히 쓴다. 처음대로 하기를 같은 크기로 두고 답을 받기 전에는 바꾸지 않는다. */
+export function ServiceChange({ thumb = false, was = { price: 120000, end: '오후 6시 30분' }, now = { price: 140000, end: '오후 7시' } }: P & { was?: { price: number; end: string }; now?: { price: number; end: string } } = {}) {
+  const [step, setStep] = useState<'ask' | 'yes' | 'no' | 'talk'>('ask');
+  const demo = useDemoState((s) => { setStep((['yes', 'no', 'talk'] as const).find((x) => x === s) ?? 'ask'); send.reset(); setTo('yes'); });
+  const [to, setTo] = useState<'yes' | 'no'>('yes');
+  const title = useRef<HTMLHeadingElement>(null);
+  const send = useSend(demo, title);
+  const answer = (v: 'yes' | 'no') => { setTo(v); send.go(() => { setStep(v); send.reset(); }); };
+  const late = demo.is('expired');
+  return (
+    <States demo={demo} thumb={thumb} more={{ talk: '다시 묻는 중', yes: '바꾸기로 함', no: '처음대로 함', expired: '물음이 끝남' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{late ? '이제 바꿀 수 없어요' : step === 'yes' ? '바꾸기로 했어요' : step === 'no' ? '처음 정한 대로 해요' : step === 'talk' ? '디자이너가 와서 말해 줘요' : '약을 한 번 더 쓸까요?'}</h3><p className="wc-muted">{late ? '답이 없어서 처음 정한 대로 하고 있어요' : step === 'yes' ? \`\${won(now.price)}, \${now.end}에 끝나요\` : step === 'no' ? \`\${won(was.price)}, \${was.end}에 끝나요\` : '머리숱이 많아서 끝까지 고르게 물결을 내려면 약이 더 필요해요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="디자이너에게 바로 말해 주세요. 답하기 전에는 바꾸지 않아요." />}
+        {(step === 'ask' || step === 'talk') && !late && <>
+          <table className="lv-bill ou-diff"><caption className="wc-visually-hidden">바꾸면 달라지는 것</caption><thead><tr><td /><th scope="col">처음대로</th><th scope="col">바꾸면</th></tr></thead><tbody><tr><th scope="row">값</th><td>{won(was.price)}</td><td><b>{won(now.price)}</b></td></tr><tr><th scope="row">끝나는 때</th><td>{was.end}</td><td><b>{now.end}</b></td></tr></tbody></table>
+          <p>{won(now.price - was.price)}이 더 들고 30분 늦게 끝나요. 처음대로 하면 끝부분 물결이 조금 약할 수 있어요.</p>
+          {!thumb && <>{send.failed && <Notice title="답을 보내지 못했어요" text="아직 아무것도 바뀌지 않았어요. 디자이너에게 바로 말해도 돼요." />}
+            <div className="tr-two"><button className="wc-btn is-outline" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} aria-label={\`처음대로 하기, \${won(was.price)}\`} onClick={() => answer('no')}>{send.busy && to === 'no' ? '보내는 중' : '처음대로 하기'}</button><button className="wc-btn is-outline" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} aria-label={\`바꾸기, \${won(now.price)}\`} onClick={() => answer('yes')}>{send.busy && to === 'yes' ? '보내는 중' : '바꾸기'}</button></div>
+            {step === 'ask' && <button className="wc-btn is-text tw-start" disabled={demo.is('offline')} onClick={() => { setStep('talk'); see(title); }}>더 물어보기</button>}
+            <p className="wc-muted">답하기 전에는 바꾸지 않아요.</p></>}</>}
+        <Say thumb={thumb}>{send.busy ? '답을 보내는 중이에요.' : step === 'yes' || step === 'no' ? '정한 것은 영수증에도 적혀요.' : ''}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 시술 뒤 돌보기 ── */
+
+const TODO = [
+  { id: 'a', when: '오늘', do: '머리를 묶지 않아요', why: '묶은 자국이 남아요', no: true },
+  { id: 'b', when: '오늘', do: '찬 바람으로 말려요', why: '뜨거우면 물결이 풀려요' },
+  { id: 'c', when: '12월 27일 일요일 저녁까지', do: '감지 않아요', why: '약이 자리 잡는 데 이틀이 걸려요', no: true },
+  { id: 'd', when: '1월 3일 일요일까지', do: '수영장에 가지 않아요', why: '소독약이 색을 바꿔요', no: true },
+];
+
+/** 끝나는 때와 까닭을 쓴다. 이상할 때 할 일은 늘 보인다. 다시 올 때는 어림이고 재촉하지 않는다. */
+export function AftercarePlan({ thumb = false }: P = {}) {
+  const [done, setDone] = useState<string[]>(['b']);
+  const [bell, setBell] = useState(false);
+  const [trouble, setTrouble] = useState(false);
+  const demo = useDemoState((s) => { setDone(s === 'all' ? TODO.map((t) => t.id) : ['b']); setBell(s === 'bell'); setTrouble(s === 'problem'); setSay(''); });
+  const [say, setSay] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const aid = useRef<HTMLHeadingElement>(null);
+  const left = TODO.length - done.length, days = [...new Set(TODO.map((t) => t.when))].slice(0, thumb ? 2 : undefined);
+  return (
+    <States demo={demo} thumb={thumb} more={{ all: '다 함', problem: '이상함', bell: '알림 켬' }} show={{ offline: null }}>
+      <div className="wc ai">
+        <div><h3 ref={title} tabIndex={-1}>{left ? '파마한 뒤 돌보기' : '돌볼 일이 끝났어요'}</h3><p className="wc-muted">12월 25일 금요일 오후 6시 30분에 끝났어요</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="적어 둔 것은 그대로 볼 수 있어요." />}
+        {trouble && <div className="ai-box"><h4 ref={aid} tabIndex={-1}>두피가 따갑거나 부었나요?</h4><p>미지근한 물로 씻고 아무것도 바르지 마세요. 하루가 지나도 그대로면 피부과에 가세요.</p><div className="wc-row"><button className="wc-btn is-filled" disabled={demo.is('offline')} onClick={() => setSay('별빛 미용실에 전화를 걸어요. (예시)')}><Icon name="call" size={18} />가게에 전화</button><button className="wc-btn is-text" onClick={() => { setTrouble(false); see(title); }}>닫기</button></div></div>}
+        {days.map((d) => <fieldset key={d} className="fa-set"><legend>{d}</legend>{TODO.filter((t) => t.when === d).map((t) => <label key={t.id} className="tr-switch ou-todo"><input type="checkbox" checked={done.includes(t.id)} onChange={() => setDone(flip(done, t.id))} /><span className="ai-grow"><b>{t.do}</b><small>{t.why}</small></span>{t.no && <Icon name="block" size={20} />}</label>)}</fieldset>)}
+        {!thumb && <>{!trouble && <button className="wc-btn is-outline tw-start" onClick={() => { setTrouble(true); see(aid); }}>따갑거나 이상해요</button>}
+          <div><h4>다시 올 때</h4><p>물결은 보통 석 달쯤 가요. 3월 하순쯤이면 풀리기 시작해요.</p><label className="tr-switch"><input type="checkbox" role="switch" checked={bell} onChange={(e) => { setBell(e.target.checked); setSay(e.target.checked ? '3월 20일 토요일 오전 10시에 한 번만 알려 드려요.' : '알리지 않을게요.'); }} /><span>3월 20일에 한 번 알려 주기</span></label></div></>}
+        <Say thumb={thumb}>{say}</Say>
+      </div>
+    </States>
+  );
+}
+
+/* ── 횟수권 ── */
+
+const USED = ['12월 11일 금요일', '11월 20일 금요일', '10월 30일 금요일', '10월 9일 금요일', '9월 18일 금요일', '8월 28일 금요일'];
+
+/** 남은 횟수를 가장 크게, 쓰기 전에 몇 번이 남는지 쓴다. 그만둘 때 돌려받을 돈은 셈한 길까지 보인다. */
+export function VisitPass({ thumb = false, total = 10, paid = 200000, single = 24000 }: P & { total?: number; paid?: number; single?: number } = {}) {
+  const [used, setUsed] = useState(6);
+  const [open, setOpen] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const [justUsed, setJust] = useState(false);
+  const [back, setBack] = useState(false);
+  const demo = useDemoState((s) => { setUsed(s === 'last' ? 9 : s === 'empty0' ? 10 : 6); setOpen(false); setAsk(false); setJust(false); setBack(s === 'refund'); setSay(''); send.reset(); });
+  const [say, setSay] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const send = useSend(demo, title);
+  const left = total - used, soon = demo.is('soon'), over = demo.is('expired'), money = Math.max(0, paid - used * single);
+  return (
+    <States demo={demo} thumb={thumb} more={{ soon: '곧 끝남', last: '한 번 남음', empty0: '다 씀', expired: '날이 지남', refund: '돌려받기 신청' }} show={{ failed: null, offline: null }}>
+      <div className="wc ai">
+        <div><p className="wc-muted">별빛 미용실, 두피 씻기 {total}번</p><h3 ref={title} tabIndex={-1} className="ou-left" aria-label={back ? '돌려받기를 신청했어요' : over ? '쓸 수 있는 날이 지났어요' : \`\${total}번 가운데 \${left}번 남았어요\`}>{back ? '돌려받기를 신청했어요' : over ? '쓸 수 있는 날이 지났어요' : left ? <><b>{left}</b>번 남았어요</> : '다 썼어요'}</h3><p className="wc-muted">{over ? '12월 20일 일요일까지였어요' : soon ? '12월 31일 목요일까지 쓸 수 있어요. 6일 남았어요' : '2027년 6월 30일 수요일까지 쓸 수 있어요'}</p></div>
+        {demo.is('offline') && <Notice kind="offline" title="인터넷이 끊겼어요" text="아까 받은 횟수예요. 이어져야 쓸 수 있어요." />}
+        <ul className="ou-dots" aria-hidden="true">{Array.from({ length: total }, (_, i) => <li key={i} data-used={i < used || undefined}>{i < used && <Icon name="check" size={16} />}</li>)}</ul>
+        {soon && <p className="lv-line" data-warn=""><Icon name="schedule" size={20} />다 못 쓸 것 같으면 가게에 날을 늘려 달라고 해 보세요</p>}
+        {over && <p>남은 {left}번을 돌려받을 수 있는지는 살 때 받은 약속에 적혀 있어요. 가게에 물어보세요.</p>}
+        {back && <Notice kind="info" title={\`\${won(money)}을 돌려 달라고 했어요\`} text="가게가 확인하면 알려 드려요. 그때까지 횟수는 쓸 수 없어요." action="신청 거두기" onAction={() => { setBack(false); setSay('신청을 거뒀어요.'); see(title); }} />}
+        {send.failed && <Notice title="쓰지 못했어요" text="횟수는 줄지 않았어요. 다시 해 주세요." />}
+        {justUsed && <p className="wc-row"><span className="ai-grow">한 번 썼어요. {left}번 남았어요</span><button ref={undo} className="wc-btn is-outline" onClick={() => { setUsed(used - 1); setJust(false); setSay('되돌렸어요.'); see(title); }}>되돌리기</button></p>}
+        {!thumb && !back && !over && <>{left > 0 && !justUsed && <button className="wc-btn is-filled tw-start" disabled={demo.is('offline')} aria-disabled={send.busy || undefined} onClick={() => send.go(() => { setUsed(used + 1); setJust(true); send.reset(); })}>{send.busy ? '쓰는 중' : \`한 번 쓰기 (쓰면 \${left - 1}번 남아요)\`}</button>}
+          <button className="wc-btn is-outline tw-start" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '쓴 날 접기' : \`쓴 날 \${used}번 보기\`}</button>
+          {open && <ol className="ai-list">{Array.from({ length: used }, (_, i) => <li key={i}>{i < used - 6 ? '오늘' : USED[i - (used - 6)] ?? ''}</li>)}</ol>}
+          {left > 0 && <button className="wc-btn is-text tw-start" disabled={demo.is('offline')} onClick={() => setAsk(true)}>그만두고 돌려받기</button>}</>}
+        {ask && <Ask title={\`\${won(money)}을 돌려받아요\`} yes="신청하기" no="계속 쓰기" onNo={() => setAsk(false)} onYes={() => { setAsk(false); setBack(true); setJust(false); see(title); }}><p>낸 돈 {won(paid)}에서 쓴 {used}번을 한 번 값 {won(single)}으로 셈해 {won(used * single)}을 뺐어요. 가게마다 셈이 다를 수 있어 가게가 확인해요.</p></Ask>}
+        <Say thumb={thumb}>{send.busy ? '쓰는 중이에요.' : say}</Say>
       </div>
     </States>
   );
@@ -35242,9 +36525,9 @@ export function useLater() {
 .wc .lv-code { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
 .wc blockquote.ai-box { margin: 0; }
 .lv-where { color: var(--ws-primary); }
-.wc .lv-ol { margin: 0; padding-left: 1.4em; }
+.wc.ai .lv-ol { margin: 0; padding-left: 1.4em; list-style: decimal; }
 .lv-ol > li { padding: 4px 0; }
-.wc .wc-btn.lv-row { justify-content: flex-start; width: 100%; margin: -6px 0; padding: 0; color: var(--ws-on); font-weight: 500; text-align: left; }
+.wc .wc-btn.lv-row { justify-content: flex-start; width: 100%; margin: -6px 0; padding: 0; color: var(--ws-on); font-weight: 500; text-align: left; white-space: normal; }
 .wc .lv-meter { max-width: 300px; margin: 0; }
 .lv-meter svg { display: block; width: 100%; }
 .lv-meter rect { fill: var(--ws-on); }
@@ -35465,6 +36748,148 @@ export function useLater() {
 
 .ai-list > li > .op-wide { flex: 1 0 100%; }
 .op-chart g .op-out { fill: var(--ws-surface); stroke-dasharray: none; stroke-linejoin: round; }
+`,"./common/outing.css":`/* WSDS 1.25.0 미용실·네일, 세탁, 공항, 박물관·전시. 바탕은 ai.css, ops.css, trail.css, living.css 를 함께 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+
+/* 미용실 */
+.ou-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.wc .ou-looks button { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; padding: 12px 8px; border: 0; border-radius: var(--ws-radius-md); background: none; box-shadow: inset 0 0 0 1px var(--ws-outline-variant); color: var(--ws-on); font: inherit; line-height: 1.35; text-align: center; cursor: pointer; }
+.wc .ou-looks button:hover { background: var(--ws-hover); }
+.wc .ou-looks button[aria-pressed='true'] { background: var(--ws-selected); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.wc .ou-looks button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.ou-looks svg { width: 76px; }
+.ou-looks [data-hair] { fill: var(--ws-primary); }
+.ou-looks [data-face] { fill: var(--ws-surface); }
+.ou-looks [data-body] { fill: var(--ws-outline-variant); }
+.wc .ou-menu { display: grid; margin: 0; padding: 0; list-style: none; }
+.ou-menu label { display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--ws-outline-variant); cursor: pointer; }
+.wc.ai .ou-menu :is(b, small) { display: block; }
+.ou-menu label > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ou-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 2px solid var(--ws-on); }
+.wc .ou-sum p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.wc.ai .ou-sum b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.ou-diff thead :is(td, th) { border-top: 0; color: var(--ws-on-variant); font-size: 14px; }
+.ou-diff td + td, .ou-diff thead th + th { width: 8.5em; padding-left: 12px; color: var(--ws-on); }
+.ou-diff thead th { text-align: right; }
+.wc .ou-todo { min-height: 60px; }
+.wc.ai .ou-todo :is(b, small) { display: block; }
+.ou-todo > .ws-icon { flex: none; color: var(--ws-danger); }
+.wc.ai h3.ou-left { font-size: 22px; }
+.wc.ai .ou-left b { margin-right: 2px; font-size: 48px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.wc .ou-dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 6px; max-width: 360px; margin: 0; padding: 0; list-style: none; }
+.ou-dots li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.ou-dots li[data-used] { background: var(--ws-surface-high); box-shadow: none; color: var(--ws-on-variant); }
+
+/* 세탁 */
+.ou-pile { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--ws-outline-variant); }
+.wc .ou-pile p { margin: 0; }
+.wc .ou-move { width: 9.5em; }
+.wc .ou-way { display: grid; gap: 12px; }
+.wc .ou-never { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--ws-radius-md); background: var(--ws-danger-container); color: var(--ws-on-danger-container); }
+.ou-never .ws-icon { flex: none; }
+.wc.ai .ou-never b { color: inherit; }
+.wc :is(.ou-washers) { display: grid; margin: 0; padding: 0; list-style: none; }
+.ou-washers > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 0; border-top: 1px solid var(--ws-outline-variant); }
+.ou-washers > li > .ai-grow { display: grid; gap: 4px; flex-basis: 190px; }
+.wc .ou-washers p { margin: 0; }
+.wc .ou-drop { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.wc .ou-drop p { margin: 0; }
+.ou-drop > legend { padding: 0 0 4px; font-size: 18px; font-weight: 700; }
+
+/* 공항 */
+.wc .ou-line { display: grid; margin: 0; padding: 0; list-style: none; }
+.ou-line > li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--ws-outline-variant); }
+.ou-line > li > time { flex: none; width: 7em; font-variant-numeric: tabular-nums; font-weight: 600; }
+.wc.ai .ou-line :is(b, small) { display: block; }
+.ou-line > li[data-key] { border-top: 2px solid var(--ws-danger); }
+.wc .ou-min { flex: none; width: 7em; }
+.wc .ou-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; }
+.ou-two dt { color: var(--ws-on-variant); font-size: 14px; }
+.ou-two dd { display: grid; gap: 2px; margin: 4px 0 0; }
+.wc.ai .ou-two b { font-size: 24px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.wc.ai s { color: var(--ws-on-variant); }
+.wc .ou-rule { display: grid; gap: 12px; margin: 0; }
+.ou-rule > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 8px; }
+.ou-rule dt { padding-top: 2px; font-weight: 600; }
+.ou-rule dd { display: grid; justify-items: start; margin: 0; }
+.ou-gate { display: flex; align-items: baseline; gap: 12px; }
+.wc.ai .ou-gate b { font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
+.wc.ai .ou-gate s { font-size: 28px; }
+.wc .ou-groups { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ou-groups li { display: grid; align-content: start; justify-items: center; gap: 2px; padding: 10px 2px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); text-align: center; }
+.ou-groups li[data-mine] { box-shadow: inset 0 0 0 2px var(--ws-on); }
+.ou-groups li[data-now] { background: var(--ws-primary); box-shadow: none; }
+.wc.ai .ou-groups li[data-now] :is(b, small) { color: var(--ws-on-primary); }
+.wc.ai .ou-groups b { font-size: 20px; }
+.wc .ou-key { display: flex; align-items: flex-start; gap: 12px; margin: 0; }
+.ou-key .ws-icon { flex: none; }
+.wc.ai .ou-key :is(b, small) { display: block; }
+
+/* 박물관 */
+.wc .ou-shows { display: grid; margin: 0; padding: 0; list-style: none; }
+.ou-shows > li { display: grid; gap: 6px; padding: 16px 0; border-top: 1px solid var(--ws-outline-variant); }
+.wc .ou-shows p { margin: 0; }
+.wc.ai .ou-shows h4 { font-size: 18px; }
+.ou-line > li[data-done] { color: var(--ws-on-variant); }
+.ou-line > li[aria-current] .tr-dot { background: var(--ws-primary); box-shadow: none; color: var(--ws-on-primary); }
+.wc .ou-plan { overflow: hidden; margin: 0; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ou-plan svg { display: block; width: 100%; max-height: 260px; }
+.ou-plan rect { fill: var(--ws-surface); stroke: var(--ws-outline); }
+.ou-plan g[data-kind] rect { fill: none; }
+.ou-plan g[data-shut] rect { stroke-dasharray: 4 3; }
+.ou-plan g[data-on] rect { fill: var(--ws-primary); stroke: var(--ws-primary); }
+.ou-plan text { fill: var(--ws-on); font-size: 14px; font-weight: 600; }
+.ou-plan g[data-on] text { fill: var(--ws-on-primary); }
+.ou-plan circle { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 2; }
+.wc .wc-btn.ou-room { gap: 12px; min-height: 48px; margin: 0; padding: 6px 10px; border-radius: 10px; }
+.wc .wc-btn.ou-room[aria-pressed='true'] { background: var(--ws-selected); box-shadow: inset 0 0 0 2px var(--ws-primary); color: var(--ws-on); }
+.ou-room > .ws-icon { flex: none; }
+.wc.ai .ou-room :is(b, small) { display: block; }
+.ou-label { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ou-label > div { display: grid; flex: 1 1 190px; gap: 4px; }
+.wc .ou-label p { margin: 0; }
+.wc .ou-art { flex: none; margin: 0; width: 132px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+:is(.ou-art, .ou-zoom, .ou-thumb) svg:not(.ws-icon) { display: block; width: 100%; height: 100%; }
+[data-jar] { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 1.5; }
+[data-line] { fill: none; stroke: var(--ws-primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+[data-crack] { fill: none; stroke: var(--ws-on-variant); stroke-width: 1; }
+.wc .ou-read { font-size: 17px; line-height: 1.7; }
+.wc .ou-read p { margin: 0; }
+.wc[data-big] .ou-read { font-size: 24px; }
+.wc.ai .ou-note { display: block; }
+.ou-player { display: flex; align-items: center; gap: 16px; }
+.wc .ou-play { display: grid; flex: none; place-items: center; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: var(--ws-primary); color: var(--ws-on-primary); cursor: pointer; }
+.wc .ou-play:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 3px; }
+.ou-player input { width: 100%; min-height: 32px; margin: 0; accent-color: var(--ws-primary); }
+.wc .ou-player p { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; }
+.ou-zoom { position: relative; overflow: hidden; aspect-ratio: 1; width: 100%; max-width: 380px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ou-zoom[data-big] { cursor: grab; touch-action: none; }
+.wc .ou-zoom:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.ou-zoom > div { width: 100%; height: 100%; }
+.ou-zoom > div[data-blur] { filter: blur(3px); }
+@media (prefers-reduced-motion: no-preference) { .ou-zoom:not(:active) > div { transition: transform 0.25s ease-out; } }
+.ou-scale { position: absolute; bottom: 10px; left: 10px; padding: 4px 10px; border-radius: 8px; background: var(--ws-on); color: var(--ws-surface); font-size: 14px; }
+.ou-crowd { display: grid; }
+.ou-crowd label { display: grid; grid-template-columns: 24px 7.5em minmax(0, 1fr) 5.2em; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--ws-outline-variant); cursor: pointer; }
+.ou-crowd label[data-on] { background: var(--ws-selected); }
+.ou-crowd label > input { margin: 0 0 0 4px; }
+.wc.ai .ou-crowd b { margin-left: 6px; color: var(--ws-primary); }
+.ou-crowd [data-busy] { font-weight: 700; }
+.ou-thumb { display: grid; flex: none; place-items: center; width: 56px; height: 56px; border-radius: 8px; background: var(--ws-surface-high); color: var(--ws-on-variant); }
+
+@container (max-width: 480px) {
+  .ou-line > li:has(> time) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .ou-line > li > time { grid-column: 1; width: auto; color: var(--ws-on-variant); font-size: 15px; }
+  .ou-line > li > time + .ai-grow { grid-column: 1; }
+  .ou-line > li > time ~ .ou-min { grid-column: 2; grid-row: 1 / 3; width: 8.6em; }
+  .wc.ai .ou-two b { font-size: 20px; }
+  .ou-diff td + td, .ou-diff thead th + th { width: 6.6em; }
+  .ou-crowd label { grid-template-columns: 24px 6em minmax(0, 1fr) 5em; gap: 6px; }
+  .ou-groups small { font-size: 12px; }
+  .wc.ai .ou-gate b { font-size: 60px; }
+}
+@media (forced-colors: active) {
+  .ou-looks button[aria-pressed='true'], .ou-groups li:is([data-mine], [data-now]) { outline: 3px solid Highlight; outline-offset: -3px; }
+}
 `,"./common/physics.ts":`import { useEffect, useRef } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 
@@ -36671,6 +38096,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AdoptionCard thumb={thumb} />;
 }
+`,"./macos/AftercarePlan.tsx":`import { AftercarePlan } from '../common/Salon';
+
+/** 시술 뒤 돌보기(Aftercare plan)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AftercarePlan thumb={thumb} />;
+}
 `,"./macos/AgentStatus.tsx":`import { AgentStatus } from '../common/Support';
 
 /** WSDS 1.11.0 Agent status 명세의 macos 예제. 동작은 common/Support.tsx 에 있다. */
@@ -36712,6 +38143,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.6.0 AI response 명세의 macos 예제. 동작은 common/Ai.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AiResponse thumb={thumb} />;
+}
+`,"./macos/AirportPlan.tsx":`import { AirportPlan } from '../common/Airport';
+
+/** 공항 가는 때(Airport plan)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AirportPlan thumb={thumb} />;
 }
 `,"./macos/Alert.tsx":`import { Dialog } from '../common/Basics';
 
@@ -36773,6 +38210,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AreaInfo thumb={thumb} />;
 }
+`,"./macos/ArtworkZoom.tsx":`import { ArtworkZoom } from '../common/Museum';
+
+/** 작품 크게 보기(Artwork zoom)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ArtworkZoom thumb={thumb} />;
+}
+`,"./macos/AudioGuide.tsx":`import { AudioGuide } from '../common/Museum';
+
+/** 오디오 안내(Audio guide)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AudioGuide thumb={thumb} />;
+}
 `,"./macos/AudioPlayer.tsx":`import { AudioPlayer } from '../common/Plus';
 
 /** WSDS 1.2.0 Audio player 명세의 macos 예제. 동작은 common/Plus.tsx 에 있다. */
@@ -36802,6 +38251,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.13.0 Baby log 명세의 macos 예제. 동작은 common/Family.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <BabyLog thumb={thumb} />;
+}
+`,"./macos/BagClaim.tsx":`import { BagClaim } from '../common/Airport';
+
+/** 짐 찾기(Bag claim)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagClaim thumb={thumb} />;
+}
+`,"./macos/BagRules.tsx":`import { BagRules } from '../common/Airport';
+
+/** 짐에 넣어도 되나(Bag rules)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagRules thumb={thumb} />;
 }
 `,"./macos/BankReconciliation.tsx":`import { BankReconciliation } from '../common/Finance';
 
@@ -36868,6 +38329,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.4.0 Board post 명세의 macos 예제. 동작은 common/Comms.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <BoardPost thumb={thumb} />;
+}
+`,"./macos/BoardingGate.tsx":`import { BoardingGate } from '../common/Airport';
+
+/** 탑승구 가기(Boarding gate)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BoardingGate thumb={thumb} />;
 }
 `,"./macos/BookAvailability.tsx":`import { BookAvailability } from '../common/Library';
 
@@ -37067,6 +38534,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ClauseCheck thumb={thumb} />;
 }
+`,"./macos/CleanerDropoff.tsx":`import { CleanerDropoff } from '../common/Laundry';
+
+/** 세탁소 맡기기(Cleaner drop-off)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CleanerDropoff thumb={thumb} />;
+}
 `,"./macos/ClinicFinder.tsx":`import { ClinicFinder } from '../common/Clinic';
 
 /** WSDS 1.13.0 Clinic finder 명세의 macos 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -37120,6 +38593,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.3.0 Comparison table 명세의 macos 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ComparisonTable thumb={thumb} />;
+}
+`,"./macos/ConnectionPlan.tsx":`import { ConnectionPlan } from '../common/Airport';
+
+/** 갈아타기(Connection plan)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ConnectionPlan thumb={thumb} />;
 }
 `,"./macos/ContactForm.tsx":`import { ContactForm } from '../common/Support';
 
@@ -37210,6 +38689,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 겹치는 보장(Coverage overlap)의 macos 예제. 동작은 common/Insure.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <CoverageOverlap thumb={thumb} />;
+}
+`,"./macos/CrowdTimes.tsx":`import { CrowdTimes } from '../common/Museum';
+
+/** 붐비는 때(Crowd times)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CrowdTimes thumb={thumb} />;
 }
 `,"./macos/DashboardGrid.tsx":`import { DashboardGrid } from '../common/Dash';
 
@@ -37433,6 +38918,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ExamSchedule thumb={thumb} />;
 }
+`,"./macos/ExhibitFinder.tsx":`import { ExhibitFinder } from '../common/Museum';
+
+/** 전시 찾기(Exhibit finder)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitFinder thumb={thumb} />;
+}
+`,"./macos/ExhibitLabel.tsx":`import { ExhibitLabel } from '../common/Museum';
+
+/** 작품 설명(Exhibit label)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitLabel thumb={thumb} />;
+}
 `,"./macos/ExportQueue.tsx":`import { ExportQueue } from '../common/Studio';
 
 /** WSDS 1.13.0 Export queue 명세의 macos 예제. 동작은 common/Studio.tsx 에 있다. */
@@ -37523,11 +39020,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlashCard thumb={thumb} />;
 }
+`,"./macos/FlightDisruption.tsx":`import { FlightDisruption } from '../common/Airport';
+
+/** 비행기가 취소됐을 때(Flight disruption)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightDisruption thumb={thumb} />;
+}
 `,"./macos/FlightResults.tsx":`import { FlightResults } from '../common/Travel';
 
 /** WSDS 1.12.0 Flight results 명세의 macos 예제. 동작은 common/Travel.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlightResults thumb={thumb} />;
+}
+`,"./macos/FlightStatus.tsx":`import { FlightStatus } from '../common/Airport';
+
+/** 비행기 상황(Flight status)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightStatus thumb={thumb} />;
 }
 `,"./macos/FloatingToolbar.tsx":`import { FloatingToolbar } from '../common/Assist';
 
@@ -37559,17 +39068,35 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FunnelChart thumb={thumb} />;
 }
+`,"./macos/GalleryMap.tsx":`import { GalleryMap } from '../common/Museum';
+
+/** 전시실 지도(Gallery map)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GalleryMap thumb={thumb} />;
+}
 `,"./macos/GanttChart.tsx":`import { GanttChart } from '../common/Work';
 
 /** WSDS 1.3.0 Gantt chart 명세의 macos 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GanttChart thumb={thumb} />;
 }
+`,"./macos/GarmentClaim.tsx":`import { GarmentClaim } from '../common/Laundry';
+
+/** 옷이 상했을 때(Garment claim)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentClaim thumb={thumb} />;
+}
 `,"./macos/GarmentMeasure.tsx":`import { GarmentMeasure } from '../common/Fashion';
 
 /** 내 옷과 재어 보기(Garment measure)의 macos 예제. 동작은 common/Fashion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GarmentMeasure thumb={thumb} />;
+}
+`,"./macos/GarmentPickup.tsx":`import { GarmentPickup } from '../common/Laundry';
+
+/** 맡긴 옷 찾기(Garment pickup)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentPickup thumb={thumb} />;
 }
 `,"./macos/GateScan.tsx":`import { GateScan } from '../common/Event';
 
@@ -37630,6 +39157,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 손님 명단(Guest list)의 macos 예제. 동작은 common/Occasion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GuestList thumb={thumb} />;
+}
+`,"./macos/HairHistory.tsx":`import { HairHistory } from '../common/Salon';
+
+/** 시술 기록(Treatment history)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <HairHistory thumb={thumb} />;
 }
 `,"./macos/HandQueue.tsx":`import { HandQueue } from '../common/Classroom';
 
@@ -37912,6 +39445,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 막차 보기(Last train)의 macos 예제. 동작은 common/Ride.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <LastTrain thumb={thumb} />;
+}
+`,"./macos/LaundrySorter.tsx":`import { LaundrySorter } from '../common/Laundry';
+
+/** 빨래 나누기(Laundry sorter)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <LaundrySorter thumb={thumb} />;
 }
 `,"./macos/LeagueTable.tsx":`import { LeagueTable } from '../common/Sport';
 
@@ -38249,6 +39788,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <OnboardingChecklist thumb={thumb} />;
 }
+`,"./macos/OnlineCheckin.tsx":`import { OnlineCheckin } from '../common/Airport';
+
+/** 탑승 수속(Online check-in)의 macos 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <OnlineCheckin thumb={thumb} />;
+}
 `,"./macos/OrderBasket.tsx":`import { OrderBasket } from '../common/Food';
 
 /** WSDS 1.12.0 Order basket 명세의 macos 예제. 동작은 common/Food.tsx 에 있다. */
@@ -38344,6 +39889,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.2.0 Password field 명세의 macos 예제. 동작은 common/Plus.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <PasswordField thumb={thumb} />;
+}
+`,"./macos/PatchTest.tsx":`import { PatchTest } from '../common/Salon';
+
+/** 피부 시험(Patch test)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PatchTest thumb={thumb} />;
 }
 `,"./macos/PathControl.tsx":`import { Breadcrumb } from '../common/Structure';
 
@@ -38903,11 +40454,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <SentenceBuilder thumb={thumb} />;
 }
+`,"./macos/ServiceChange.tsx":`import { ServiceChange } from '../common/Salon';
+
+/** 시술 중 바꾸기(Service change)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceChange thumb={thumb} />;
+}
 `,"./macos/ServiceFinder.tsx":`import { ServiceFinder } from '../common/Civic';
 
 /** 민원 찾기(Service finder)의 macos 예제. 동작은 common/Civic.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ServiceFinder thumb={thumb} />;
+}
+`,"./macos/ServiceMenu.tsx":`import { ServiceMenu } from '../common/Salon';
+
+/** 시술 고르기(Service menu)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceMenu thumb={thumb} />;
 }
 `,"./macos/SessionPlanner.tsx":`import { SessionPlanner } from '../common/Event';
 
@@ -39211,6 +40774,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <SprayLog thumb={thumb} />;
 }
+`,"./macos/StainGuide.tsx":`import { StainGuide } from '../common/Laundry';
+
+/** 얼룩 지우기(Stain guide)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StainGuide thumb={thumb} />;
+}
 `,"./macos/StatTile.tsx":`import { StatTile } from '../common/Plus';
 
 /** WSDS 1.2.0 Stat tile 명세의 macos 예제. 동작은 common/Plus.tsx 에 있다. */
@@ -39282,6 +40851,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.10.0 Study plan 명세의 macos 예제. 동작은 common/Exam.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <StudyPlan thumb={thumb} />;
+}
+`,"./macos/StyleRequest.tsx":`import { StyleRequest } from '../common/Salon';
+
+/** 원하는 모양 보여주기(Style request)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StyleRequest thumb={thumb} />;
+}
+`,"./macos/StylistPicker.tsx":`import { StylistPicker } from '../common/Salon';
+
+/** 디자이너 고르기(Stylist picker)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StylistPicker thumb={thumb} />;
 }
 `,"./macos/SubscriptionCard.tsx":`import { SubscriptionCard } from '../common/Billing';
 
@@ -39649,6 +41230,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <VisitCheckin thumb={thumb} />;
 }
+`,"./macos/VisitKeepsake.tsx":`import { VisitKeepsake } from '../common/Museum';
+
+/** 관람 기록(Visit keepsake)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitKeepsake thumb={thumb} />;
+}
+`,"./macos/VisitPass.tsx":`import { VisitPass } from '../common/Salon';
+
+/** 횟수권(Visit pass)의 macos 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitPass thumb={thumb} />;
+}
+`,"./macos/VisitRoute.tsx":`import { VisitRoute } from '../common/Museum';
+
+/** 관람 길 고르기(Visit route)의 macos 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitRoute thumb={thumb} />;
+}
 `,"./macos/VisitSummary.tsx":`import { VisitSummary } from '../common/Clinic';
 
 /** WSDS 1.13.0 Visit summary 명세의 macos 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -39702,6 +41301,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.11.0 Warehouse map 명세의 macos 예제. 동작은 common/Stock.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <WarehouseMap thumb={thumb} />;
+}
+`,"./macos/WashCourse.tsx":`import { WashCourse } from '../common/Laundry';
+
+/** 세탁 코스 고르기(Wash course)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashCourse thumb={thumb} />;
+}
+`,"./macos/WashTimer.tsx":`import { WashTimer } from '../common/Laundry';
+
+/** 내 빨래 보기(Wash timer)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashTimer thumb={thumb} />;
+}
+`,"./macos/WasherStatus.tsx":`import { WasherStatus } from '../common/Laundry';
+
+/** 빈 세탁기 보기(Washer status)의 macos 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WasherStatus thumb={thumb} />;
 }
 `,"./macos/WasteGuide.tsx":`import { WasteGuide } from '../common/Apt';
 
@@ -39994,6 +41611,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AdoptionCard thumb={thumb} />;
 }
+`,"./mobile/AftercarePlan.tsx":`import { AftercarePlan } from '../common/Salon';
+
+/** 시술 뒤 돌보기(Aftercare plan)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AftercarePlan thumb={thumb} />;
+}
 `,"./mobile/AgentStatus.tsx":`import { AgentStatus } from '../common/Support';
 
 /** WSDS 1.11.0 Agent status 명세의 mobile 예제. 동작은 common/Support.tsx 에 있다. */
@@ -40035,6 +41658,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.6.0 AI response 명세의 mobile 예제. 동작은 common/Ai.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AiResponse thumb={thumb} />;
+}
+`,"./mobile/AirportPlan.tsx":`import { AirportPlan } from '../common/Airport';
+
+/** 공항 가는 때(Airport plan)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AirportPlan thumb={thumb} />;
 }
 `,"./mobile/AllergyFilter.tsx":`import { AllergyFilter } from '../common/Food';
 
@@ -40096,11 +41725,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AreaInfo thumb={thumb} />;
 }
+`,"./mobile/ArtworkZoom.tsx":`import { ArtworkZoom } from '../common/Museum';
+
+/** 작품 크게 보기(Artwork zoom)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ArtworkZoom thumb={thumb} />;
+}
 `,"./mobile/AttendanceReward.tsx":`import { AttendanceReward } from '../common/Learn';
 
 /** WSDS 1.3.0 Attendance reward 명세의 mobile 예제. 동작은 common/Learn.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AttendanceReward thumb={thumb} />;
+}
+`,"./mobile/AudioGuide.tsx":`import { AudioGuide } from '../common/Museum';
+
+/** 오디오 안내(Audio guide)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AudioGuide thumb={thumb} />;
 }
 `,"./mobile/AudioPlayer.tsx":`import { AudioPlayer } from '../common/Plus';
 
@@ -40137,6 +41778,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 0.1.7 명세의 mobile 예제. 동작은 common/Structure.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <BadgeIcons />;
+}
+`,"./mobile/BagClaim.tsx":`import { BagClaim } from '../common/Airport';
+
+/** 짐 찾기(Bag claim)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagClaim thumb={thumb} />;
+}
+`,"./mobile/BagRules.tsx":`import { BagRules } from '../common/Airport';
+
+/** 짐에 넣어도 되나(Bag rules)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagRules thumb={thumb} />;
 }
 `,"./mobile/BankReconciliation.tsx":`import { BankReconciliation } from '../common/Finance';
 
@@ -40209,6 +41862,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.4.0 Board post 명세의 mobile 예제. 동작은 common/Comms.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <BoardPost thumb={thumb} />;
+}
+`,"./mobile/BoardingGate.tsx":`import { BoardingGate } from '../common/Airport';
+
+/** 탑승구 가기(Boarding gate)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BoardingGate thumb={thumb} />;
 }
 `,"./mobile/BookAvailability.tsx":`import { BookAvailability } from '../common/Library';
 
@@ -40632,6 +42291,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ClauseCheck thumb={thumb} />;
 }
+`,"./mobile/CleanerDropoff.tsx":`import { CleanerDropoff } from '../common/Laundry';
+
+/** 세탁소 맡기기(Cleaner drop-off)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CleanerDropoff thumb={thumb} />;
+}
 `,"./mobile/ClinicFinder.tsx":`import { ClinicFinder } from '../common/Clinic';
 
 /** WSDS 1.13.0 Clinic finder 명세의 mobile 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -40697,6 +42362,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 컨펌(mobile). 동작은 common/Basics.tsx 에 있다. */
 export function Demo({ thumb }: { thumb?: boolean } = {}) {
   return <Dialog thumb={thumb} opener="기록 초기화" title="학습 기록을 초기화할까요?" text="공부한 날과 점수가 모두 지워지고 되돌릴 수 없어요." choices={[{ label: '초기화', kind: 'danger', done: '학습 기록을 초기화했어요.' }]} />;
+}
+`,"./mobile/ConnectionPlan.tsx":`import { ConnectionPlan } from '../common/Airport';
+
+/** 갈아타기(Connection plan)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ConnectionPlan thumb={thumb} />;
 }
 `,"./mobile/ContactForm.tsx":`import { ContactForm } from '../common/Support';
 
@@ -40787,6 +42458,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.3.0 Crafting panel 명세의 mobile 예제. 동작은 common/Learn.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <CraftingPanel thumb={thumb} />;
+}
+`,"./mobile/CrowdTimes.tsx":`import { CrowdTimes } from '../common/Museum';
+
+/** 붐비는 때(Crowd times)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CrowdTimes thumb={thumb} />;
 }
 `,"./mobile/CurrencyBar.tsx":`import { CurrencyBar } from '../common/Game';
 
@@ -41088,6 +42765,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ExamSchedule thumb={thumb} />;
 }
+`,"./mobile/ExhibitFinder.tsx":`import { ExhibitFinder } from '../common/Museum';
+
+/** 전시 찾기(Exhibit finder)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitFinder thumb={thumb} />;
+}
+`,"./mobile/ExhibitLabel.tsx":`import { ExhibitLabel } from '../common/Museum';
+
+/** 작품 설명(Exhibit label)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitLabel thumb={thumb} />;
+}
 `,"./mobile/Expansion.tsx":`import { Accordion } from '../common/Structure';
 
 /** WSDS 0.1.7 명세의 mobile 예제. 동작은 common/Structure.tsx 에 있다. */
@@ -41190,11 +42879,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlickCarousel thumb={thumb} />;
 }
+`,"./mobile/FlightDisruption.tsx":`import { FlightDisruption } from '../common/Airport';
+
+/** 비행기가 취소됐을 때(Flight disruption)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightDisruption thumb={thumb} />;
+}
 `,"./mobile/FlightResults.tsx":`import { FlightResults } from '../common/Travel';
 
 /** WSDS 1.12.0 Flight results 명세의 mobile 예제. 동작은 common/Travel.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlightResults thumb={thumb} />;
+}
+`,"./mobile/FlightStatus.tsx":`import { FlightStatus } from '../common/Airport';
+
+/** 비행기 상황(Flight status)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightStatus thumb={thumb} />;
 }
 `,"./mobile/FloatingButton.tsx":`import { FloatingButton } from '../common/Shell';
 
@@ -41663,17 +43364,35 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
     </div>
   );
 }
+`,"./mobile/GalleryMap.tsx":`import { GalleryMap } from '../common/Museum';
+
+/** 전시실 지도(Gallery map)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GalleryMap thumb={thumb} />;
+}
 `,"./mobile/GanttChart.tsx":`import { GanttChart } from '../common/Work';
 
 /** WSDS 1.3.0 Gantt chart 명세의 mobile 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GanttChart thumb={thumb} />;
 }
+`,"./mobile/GarmentClaim.tsx":`import { GarmentClaim } from '../common/Laundry';
+
+/** 옷이 상했을 때(Garment claim)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentClaim thumb={thumb} />;
+}
 `,"./mobile/GarmentMeasure.tsx":`import { GarmentMeasure } from '../common/Fashion';
 
 /** 내 옷과 재어 보기(Garment measure)의 mobile 예제. 동작은 common/Fashion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GarmentMeasure thumb={thumb} />;
+}
+`,"./mobile/GarmentPickup.tsx":`import { GarmentPickup } from '../common/Laundry';
+
+/** 맡긴 옷 찾기(Garment pickup)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentPickup thumb={thumb} />;
 }
 `,"./mobile/GateScan.tsx":`import { GateScan } from '../common/Event';
 
@@ -41734,6 +43453,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 손님 명단(Guest list)의 mobile 예제. 동작은 common/Occasion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GuestList thumb={thumb} />;
+}
+`,"./mobile/HairHistory.tsx":`import { HairHistory } from '../common/Salon';
+
+/** 시술 기록(Treatment history)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <HairHistory thumb={thumb} />;
 }
 `,"./mobile/HandCards.tsx":`import { HandCards } from '../common/Battle';
 
@@ -42287,6 +44012,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 막차 보기(Last train)의 mobile 예제. 동작은 common/Ride.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <LastTrain thumb={thumb} />;
+}
+`,"./mobile/LaundrySorter.tsx":`import { LaundrySorter } from '../common/Laundry';
+
+/** 빨래 나누기(Laundry sorter)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <LaundrySorter thumb={thumb} />;
 }
 `,"./mobile/Leaderboard.tsx":`import { Leaderboard } from '../common/Game';
 
@@ -43183,6 +44914,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <OnboardingTemplate thumb={thumb} />;
 }
+`,"./mobile/OnlineCheckin.tsx":`import { OnlineCheckin } from '../common/Airport';
+
+/** 탑승 수속(Online check-in)의 mobile 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <OnlineCheckin thumb={thumb} />;
+}
 `,"./mobile/OrderBasket.tsx":`import { OrderBasket } from '../common/Food';
 
 /** WSDS 1.12.0 Order basket 명세의 mobile 예제. 동작은 common/Food.tsx 에 있다. */
@@ -43278,6 +45015,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.2.0 Password field 명세의 mobile 예제. 동작은 common/Plus.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <PasswordField thumb={thumb} />;
+}
+`,"./mobile/PatchTest.tsx":`import { PatchTest } from '../common/Salon';
+
+/** 피부 시험(Patch test)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PatchTest thumb={thumb} />;
 }
 `,"./mobile/PaymentMethod.tsx":`import { PaymentMethod } from '../common/Billing';
 
@@ -43855,11 +45598,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <SentenceBuilder thumb={thumb} />;
 }
+`,"./mobile/ServiceChange.tsx":`import { ServiceChange } from '../common/Salon';
+
+/** 시술 중 바꾸기(Service change)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceChange thumb={thumb} />;
+}
 `,"./mobile/ServiceFinder.tsx":`import { ServiceFinder } from '../common/Civic';
 
 /** 민원 찾기(Service finder)의 mobile 예제. 동작은 common/Civic.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ServiceFinder thumb={thumb} />;
+}
+`,"./mobile/ServiceMenu.tsx":`import { ServiceMenu } from '../common/Salon';
+
+/** 시술 고르기(Service menu)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceMenu thumb={thumb} />;
 }
 `,"./mobile/SessionPlanner.tsx":`import { SessionPlanner } from '../common/Event';
 
@@ -44035,6 +45790,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <StageMap thumb={thumb} />;
 }
+`,"./mobile/StainGuide.tsx":`import { StainGuide } from '../common/Laundry';
+
+/** 얼룩 지우기(Stain guide)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StainGuide thumb={thumb} />;
+}
 `,"./mobile/StatTile.tsx":`import { StatTile } from '../common/Plus';
 
 /** WSDS 1.2.0 Stat tile 명세의 mobile 예제. 동작은 common/Plus.tsx 에 있다. */
@@ -44124,6 +45885,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.10.0 Study plan 명세의 mobile 예제. 동작은 common/Exam.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <StudyPlan thumb={thumb} />;
+}
+`,"./mobile/StyleRequest.tsx":`import { StyleRequest } from '../common/Salon';
+
+/** 원하는 모양 보여주기(Style request)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StyleRequest thumb={thumb} />;
+}
+`,"./mobile/StylistPicker.tsx":`import { StylistPicker } from '../common/Salon';
+
+/** 디자이너 고르기(Stylist picker)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StylistPicker thumb={thumb} />;
 }
 `,"./mobile/SubscriptionCard.tsx":`import { SubscriptionCard } from '../common/Billing';
 
@@ -44497,6 +46270,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <VisitCheckin thumb={thumb} />;
 }
+`,"./mobile/VisitKeepsake.tsx":`import { VisitKeepsake } from '../common/Museum';
+
+/** 관람 기록(Visit keepsake)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitKeepsake thumb={thumb} />;
+}
+`,"./mobile/VisitPass.tsx":`import { VisitPass } from '../common/Salon';
+
+/** 횟수권(Visit pass)의 mobile 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitPass thumb={thumb} />;
+}
+`,"./mobile/VisitRoute.tsx":`import { VisitRoute } from '../common/Museum';
+
+/** 관람 길 고르기(Visit route)의 mobile 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitRoute thumb={thumb} />;
+}
 `,"./mobile/VisitSummary.tsx":`import { VisitSummary } from '../common/Clinic';
 
 /** WSDS 1.13.0 Visit summary 명세의 mobile 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -44550,6 +46341,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.11.0 Warehouse map 명세의 mobile 예제. 동작은 common/Stock.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <WarehouseMap thumb={thumb} />;
+}
+`,"./mobile/WashCourse.tsx":`import { WashCourse } from '../common/Laundry';
+
+/** 세탁 코스 고르기(Wash course)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashCourse thumb={thumb} />;
+}
+`,"./mobile/WashTimer.tsx":`import { WashTimer } from '../common/Laundry';
+
+/** 내 빨래 보기(Wash timer)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashTimer thumb={thumb} />;
+}
+`,"./mobile/WasherStatus.tsx":`import { WasherStatus } from '../common/Laundry';
+
+/** 빈 세탁기 보기(Washer status)의 mobile 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WasherStatus thumb={thumb} />;
 }
 `,"./mobile/WasteGuide.tsx":`import { WasteGuide } from '../common/Apt';
 
@@ -45708,6 +47517,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AdoptionCard thumb={thumb} />;
 }
+`,"./web/AftercarePlan.tsx":`import { AftercarePlan } from '../common/Salon';
+
+/** 시술 뒤 돌보기(Aftercare plan)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AftercarePlan thumb={thumb} />;
+}
 `,"./web/AgentStatus.tsx":`import { AgentStatus } from '../common/Support';
 
 /** WSDS 1.11.0 Agent status 명세의 web 예제. 동작은 common/Support.tsx 에 있다. */
@@ -45749,6 +47564,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.6.0 AI response 명세의 web 예제. 동작은 common/Ai.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AiResponse thumb={thumb} />;
+}
+`,"./web/AirportPlan.tsx":`import { AirportPlan } from '../common/Airport';
+
+/** 공항 가는 때(Airport plan)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AirportPlan thumb={thumb} />;
 }
 `,"./web/AllergyFilter.tsx":`import { AllergyFilter } from '../common/Food';
 
@@ -45804,11 +47625,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AreaInfo thumb={thumb} />;
 }
+`,"./web/ArtworkZoom.tsx":`import { ArtworkZoom } from '../common/Museum';
+
+/** 작품 크게 보기(Artwork zoom)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ArtworkZoom thumb={thumb} />;
+}
 `,"./web/AttendanceReward.tsx":`import { AttendanceReward } from '../common/Learn';
 
 /** WSDS 1.3.0 Attendance reward 명세의 web 예제. 동작은 common/Learn.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AttendanceReward thumb={thumb} />;
+}
+`,"./web/AudioGuide.tsx":`import { AudioGuide } from '../common/Museum';
+
+/** 오디오 안내(Audio guide)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AudioGuide thumb={thumb} />;
 }
 `,"./web/AudioPlayer.tsx":`import { AudioPlayer } from '../common/Plus';
 
@@ -45845,6 +47678,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 0.1.7 명세의 web 예제. 동작은 common/Structure.tsx 에 있다. */
 export function Demo(_: { thumb?: boolean } = {}) {
   return <BadgeIcons />;
+}
+`,"./web/BagClaim.tsx":`import { BagClaim } from '../common/Airport';
+
+/** 짐 찾기(Bag claim)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagClaim thumb={thumb} />;
+}
+`,"./web/BagRules.tsx":`import { BagRules } from '../common/Airport';
+
+/** 짐에 넣어도 되나(Bag rules)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagRules thumb={thumb} />;
 }
 `,"./web/BankReconciliation.tsx":`import { BankReconciliation } from '../common/Finance';
 
@@ -45911,6 +47756,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.4.0 Board post 명세의 web 예제. 동작은 common/Comms.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <BoardPost thumb={thumb} />;
+}
+`,"./web/BoardingGate.tsx":`import { BoardingGate } from '../common/Airport';
+
+/** 탑승구 가기(Boarding gate)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BoardingGate thumb={thumb} />;
 }
 `,"./web/BookAvailability.tsx":`import { BookAvailability } from '../common/Library';
 
@@ -46134,6 +47985,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ClauseCheck thumb={thumb} />;
 }
+`,"./web/CleanerDropoff.tsx":`import { CleanerDropoff } from '../common/Laundry';
+
+/** 세탁소 맡기기(Cleaner drop-off)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CleanerDropoff thumb={thumb} />;
+}
 `,"./web/ClinicFinder.tsx":`import { ClinicFinder } from '../common/Clinic';
 
 /** WSDS 1.13.0 Clinic finder 명세의 web 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -46199,6 +48056,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.3.0 Comparison table 명세의 web 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ComparisonTable thumb={thumb} />;
+}
+`,"./web/ConnectionPlan.tsx":`import { ConnectionPlan } from '../common/Airport';
+
+/** 갈아타기(Connection plan)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ConnectionPlan thumb={thumb} />;
 }
 `,"./web/ContactForm.tsx":`import { ContactForm } from '../common/Support';
 
@@ -46295,6 +48158,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.3.0 Crafting panel 명세의 web 예제. 동작은 common/Learn.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <CraftingPanel thumb={thumb} />;
+}
+`,"./web/CrowdTimes.tsx":`import { CrowdTimes } from '../common/Museum';
+
+/** 붐비는 때(Crowd times)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CrowdTimes thumb={thumb} />;
 }
 `,"./web/CurrencyBar.tsx":`import { CurrencyBar } from '../common/Game';
 
@@ -46608,6 +48477,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ExamSchedule thumb={thumb} />;
 }
+`,"./web/ExhibitFinder.tsx":`import { ExhibitFinder } from '../common/Museum';
+
+/** 전시 찾기(Exhibit finder)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitFinder thumb={thumb} />;
+}
+`,"./web/ExhibitLabel.tsx":`import { ExhibitLabel } from '../common/Museum';
+
+/** 작품 설명(Exhibit label)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitLabel thumb={thumb} />;
+}
 `,"./web/ExportQueue.tsx":`import { ExportQueue } from '../common/Studio';
 
 /** WSDS 1.13.0 Export queue 명세의 web 예제. 동작은 common/Studio.tsx 에 있다. */
@@ -46704,11 +48585,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlickCarousel thumb={thumb} />;
 }
+`,"./web/FlightDisruption.tsx":`import { FlightDisruption } from '../common/Airport';
+
+/** 비행기가 취소됐을 때(Flight disruption)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightDisruption thumb={thumb} />;
+}
 `,"./web/FlightResults.tsx":`import { FlightResults } from '../common/Travel';
 
 /** WSDS 1.12.0 Flight results 명세의 web 예제. 동작은 common/Travel.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlightResults thumb={thumb} />;
+}
+`,"./web/FlightStatus.tsx":`import { FlightStatus } from '../common/Airport';
+
+/** 비행기 상황(Flight status)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightStatus thumb={thumb} />;
 }
 `,"./web/FloatingToolbar.tsx":`import { FloatingToolbar } from '../common/Assist';
 
@@ -46758,17 +48651,35 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GachaResult thumb={thumb} />;
 }
+`,"./web/GalleryMap.tsx":`import { GalleryMap } from '../common/Museum';
+
+/** 전시실 지도(Gallery map)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GalleryMap thumb={thumb} />;
+}
 `,"./web/GanttChart.tsx":`import { GanttChart } from '../common/Work';
 
 /** WSDS 1.3.0 Gantt chart 명세의 web 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GanttChart thumb={thumb} />;
 }
+`,"./web/GarmentClaim.tsx":`import { GarmentClaim } from '../common/Laundry';
+
+/** 옷이 상했을 때(Garment claim)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentClaim thumb={thumb} />;
+}
 `,"./web/GarmentMeasure.tsx":`import { GarmentMeasure } from '../common/Fashion';
 
 /** 내 옷과 재어 보기(Garment measure)의 web 예제. 동작은 common/Fashion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GarmentMeasure thumb={thumb} />;
+}
+`,"./web/GarmentPickup.tsx":`import { GarmentPickup } from '../common/Laundry';
+
+/** 맡긴 옷 찾기(Garment pickup)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentPickup thumb={thumb} />;
 }
 `,"./web/GateScan.tsx":`import { GateScan } from '../common/Event';
 
@@ -46835,6 +48746,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 손님 명단(Guest list)의 web 예제. 동작은 common/Occasion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GuestList thumb={thumb} />;
+}
+`,"./web/HairHistory.tsx":`import { HairHistory } from '../common/Salon';
+
+/** 시술 기록(Treatment history)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <HairHistory thumb={thumb} />;
 }
 `,"./web/HandCards.tsx":`import { HandCards } from '../common/Battle';
 
@@ -47153,6 +49070,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 막차 보기(Last train)의 web 예제. 동작은 common/Ride.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <LastTrain thumb={thumb} />;
+}
+`,"./web/LaundrySorter.tsx":`import { LaundrySorter } from '../common/Laundry';
+
+/** 빨래 나누기(Laundry sorter)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <LaundrySorter thumb={thumb} />;
 }
 `,"./web/Leaderboard.tsx":`import { Leaderboard } from '../common/Game';
 
@@ -47532,6 +49455,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <OnboardingTemplate thumb={thumb} />;
 }
+`,"./web/OnlineCheckin.tsx":`import { OnlineCheckin } from '../common/Airport';
+
+/** 탑승 수속(Online check-in)의 web 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <OnlineCheckin thumb={thumb} />;
+}
 `,"./web/OrderBasket.tsx":`import { OrderBasket } from '../common/Food';
 
 /** WSDS 1.12.0 Order basket 명세의 web 예제. 동작은 common/Food.tsx 에 있다. */
@@ -47633,6 +49562,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.2.0 Password field 명세의 web 예제. 동작은 common/Plus.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <PasswordField thumb={thumb} />;
+}
+`,"./web/PatchTest.tsx":`import { PatchTest } from '../common/Salon';
+
+/** 피부 시험(Patch test)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PatchTest thumb={thumb} />;
 }
 `,"./web/PaymentMethod.tsx":`import { PaymentMethod } from '../common/Billing';
 
@@ -48216,11 +50151,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <SentenceBuilder thumb={thumb} />;
 }
+`,"./web/ServiceChange.tsx":`import { ServiceChange } from '../common/Salon';
+
+/** 시술 중 바꾸기(Service change)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceChange thumb={thumb} />;
+}
 `,"./web/ServiceFinder.tsx":`import { ServiceFinder } from '../common/Civic';
 
 /** 민원 찾기(Service finder)의 web 예제. 동작은 common/Civic.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ServiceFinder thumb={thumb} />;
+}
+`,"./web/ServiceMenu.tsx":`import { ServiceMenu } from '../common/Salon';
+
+/** 시술 고르기(Service menu)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceMenu thumb={thumb} />;
 }
 `,"./web/SessionPlanner.tsx":`import { SessionPlanner } from '../common/Event';
 
@@ -48426,6 +50373,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <StageMap thumb={thumb} />;
 }
+`,"./web/StainGuide.tsx":`import { StainGuide } from '../common/Laundry';
+
+/** 얼룩 지우기(Stain guide)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StainGuide thumb={thumb} />;
+}
 `,"./web/StatTile.tsx":`import { StatTile } from '../common/Plus';
 
 /** WSDS 1.2.0 Stat tile 명세의 web 예제. 동작은 common/Plus.tsx 에 있다. */
@@ -48509,6 +50462,18 @@ export function Demo(_: { thumb?: boolean } = {}) {
 /** WSDS 1.10.0 Study plan 명세의 web 예제. 동작은 common/Exam.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <StudyPlan thumb={thumb} />;
+}
+`,"./web/StyleRequest.tsx":`import { StyleRequest } from '../common/Salon';
+
+/** 원하는 모양 보여주기(Style request)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StyleRequest thumb={thumb} />;
+}
+`,"./web/StylistPicker.tsx":`import { StylistPicker } from '../common/Salon';
+
+/** 디자이너 고르기(Stylist picker)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StylistPicker thumb={thumb} />;
 }
 `,"./web/SubscriptionCard.tsx":`import { SubscriptionCard } from '../common/Billing';
 
@@ -49433,6 +51398,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <VisitCheckin thumb={thumb} />;
 }
+`,"./web/VisitKeepsake.tsx":`import { VisitKeepsake } from '../common/Museum';
+
+/** 관람 기록(Visit keepsake)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitKeepsake thumb={thumb} />;
+}
+`,"./web/VisitPass.tsx":`import { VisitPass } from '../common/Salon';
+
+/** 횟수권(Visit pass)의 web 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitPass thumb={thumb} />;
+}
+`,"./web/VisitRoute.tsx":`import { VisitRoute } from '../common/Museum';
+
+/** 관람 길 고르기(Visit route)의 web 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitRoute thumb={thumb} />;
+}
 `,"./web/VisitSummary.tsx":`import { VisitSummary } from '../common/Clinic';
 
 /** WSDS 1.13.0 Visit summary 명세의 web 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -49486,6 +51469,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.11.0 Warehouse map 명세의 web 예제. 동작은 common/Stock.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <WarehouseMap thumb={thumb} />;
+}
+`,"./web/WashCourse.tsx":`import { WashCourse } from '../common/Laundry';
+
+/** 세탁 코스 고르기(Wash course)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashCourse thumb={thumb} />;
+}
+`,"./web/WashTimer.tsx":`import { WashTimer } from '../common/Laundry';
+
+/** 내 빨래 보기(Wash timer)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashTimer thumb={thumb} />;
+}
+`,"./web/WasherStatus.tsx":`import { WasherStatus } from '../common/Laundry';
+
+/** 빈 세탁기 보기(Washer status)의 web 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WasherStatus thumb={thumb} />;
 }
 `,"./web/WasteGuide.tsx":`import { WasteGuide } from '../common/Apt';
 
@@ -49765,6 +51766,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AdoptionCard thumb={thumb} />;
 }
+`,"./windows/AftercarePlan.tsx":`import { AftercarePlan } from '../common/Salon';
+
+/** 시술 뒤 돌보기(Aftercare plan)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AftercarePlan thumb={thumb} />;
+}
 `,"./windows/AgentStatus.tsx":`import { AgentStatus } from '../common/Support';
 
 /** WSDS 1.11.0 Agent status 명세의 windows 예제. 동작은 common/Support.tsx 에 있다. */
@@ -49806,6 +51813,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.6.0 AI response 명세의 windows 예제. 동작은 common/Ai.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AiResponse thumb={thumb} />;
+}
+`,"./windows/AirportPlan.tsx":`import { AirportPlan } from '../common/Airport';
+
+/** 공항 가는 때(Airport plan)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AirportPlan thumb={thumb} />;
 }
 `,"./windows/AllergyFilter.tsx":`import { AllergyFilter } from '../common/Food';
 
@@ -49861,6 +51874,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <AreaInfo thumb={thumb} />;
 }
+`,"./windows/ArtworkZoom.tsx":`import { ArtworkZoom } from '../common/Museum';
+
+/** 작품 크게 보기(Artwork zoom)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ArtworkZoom thumb={thumb} />;
+}
+`,"./windows/AudioGuide.tsx":`import { AudioGuide } from '../common/Museum';
+
+/** 오디오 안내(Audio guide)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <AudioGuide thumb={thumb} />;
+}
 `,"./windows/AudioPlayer.tsx":`import { AudioPlayer } from '../common/Plus';
 
 /** WSDS 1.2.0 Audio player 명세의 windows 예제. 동작은 common/Plus.tsx 에 있다. */
@@ -49890,6 +51915,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.13.0 Baby log 명세의 windows 예제. 동작은 common/Family.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <BabyLog thumb={thumb} />;
+}
+`,"./windows/BagClaim.tsx":`import { BagClaim } from '../common/Airport';
+
+/** 짐 찾기(Bag claim)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagClaim thumb={thumb} />;
+}
+`,"./windows/BagRules.tsx":`import { BagRules } from '../common/Airport';
+
+/** 짐에 넣어도 되나(Bag rules)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BagRules thumb={thumb} />;
 }
 `,"./windows/BankReconciliation.tsx":`import { BankReconciliation } from '../common/Finance';
 
@@ -49950,6 +51987,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.4.0 Board post 명세의 windows 예제. 동작은 common/Comms.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <BoardPost thumb={thumb} />;
+}
+`,"./windows/BoardingGate.tsx":`import { BoardingGate } from '../common/Airport';
+
+/** 탑승구 가기(Boarding gate)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <BoardingGate thumb={thumb} />;
 }
 `,"./windows/BookAvailability.tsx":`import { BookAvailability } from '../common/Library';
 
@@ -50155,6 +52198,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ClauseCheck thumb={thumb} />;
 }
+`,"./windows/CleanerDropoff.tsx":`import { CleanerDropoff } from '../common/Laundry';
+
+/** 세탁소 맡기기(Cleaner drop-off)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CleanerDropoff thumb={thumb} />;
+}
 `,"./windows/ClinicFinder.tsx":`import { ClinicFinder } from '../common/Clinic';
 
 /** WSDS 1.13.0 Clinic finder 명세의 windows 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -50220,6 +52269,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.3.0 Comparison table 명세의 windows 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ComparisonTable thumb={thumb} />;
+}
+`,"./windows/ConnectionPlan.tsx":`import { ConnectionPlan } from '../common/Airport';
+
+/** 갈아타기(Connection plan)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ConnectionPlan thumb={thumb} />;
 }
 `,"./windows/ContactForm.tsx":`import { ContactForm } from '../common/Support';
 
@@ -50423,6 +52478,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 겹치는 보장(Coverage overlap)의 windows 예제. 동작은 common/Insure.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <CoverageOverlap thumb={thumb} />;
+}
+`,"./windows/CrowdTimes.tsx":`import { CrowdTimes } from '../common/Museum';
+
+/** 붐비는 때(Crowd times)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <CrowdTimes thumb={thumb} />;
 }
 `,"./windows/DashboardGrid.tsx":`import { DashboardGrid } from '../common/Dash';
 
@@ -50646,6 +52707,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ExamSchedule thumb={thumb} />;
 }
+`,"./windows/ExhibitFinder.tsx":`import { ExhibitFinder } from '../common/Museum';
+
+/** 전시 찾기(Exhibit finder)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitFinder thumb={thumb} />;
+}
+`,"./windows/ExhibitLabel.tsx":`import { ExhibitLabel } from '../common/Museum';
+
+/** 작품 설명(Exhibit label)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ExhibitLabel thumb={thumb} />;
+}
 `,"./windows/Expander.tsx":`import { Accordion } from '../common/Structure';
 
 /** WSDS 0.1.7 명세의 windows 예제. 동작은 common/Structure.tsx 에 있다. */
@@ -50742,11 +52815,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlashCard thumb={thumb} />;
 }
+`,"./windows/FlightDisruption.tsx":`import { FlightDisruption } from '../common/Airport';
+
+/** 비행기가 취소됐을 때(Flight disruption)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightDisruption thumb={thumb} />;
+}
 `,"./windows/FlightResults.tsx":`import { FlightResults } from '../common/Travel';
 
 /** WSDS 1.12.0 Flight results 명세의 windows 예제. 동작은 common/Travel.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FlightResults thumb={thumb} />;
+}
+`,"./windows/FlightStatus.tsx":`import { FlightStatus } from '../common/Airport';
+
+/** 비행기 상황(Flight status)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FlightStatus thumb={thumb} />;
 }
 `,"./windows/FlipView.tsx":`import { Carousel } from '../common/Structure';
 
@@ -50784,17 +52869,35 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <FunnelChart thumb={thumb} />;
 }
+`,"./windows/GalleryMap.tsx":`import { GalleryMap } from '../common/Museum';
+
+/** 전시실 지도(Gallery map)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GalleryMap thumb={thumb} />;
+}
 `,"./windows/GanttChart.tsx":`import { GanttChart } from '../common/Work';
 
 /** WSDS 1.3.0 Gantt chart 명세의 windows 예제. 동작은 common/Work.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GanttChart thumb={thumb} />;
 }
+`,"./windows/GarmentClaim.tsx":`import { GarmentClaim } from '../common/Laundry';
+
+/** 옷이 상했을 때(Garment claim)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentClaim thumb={thumb} />;
+}
 `,"./windows/GarmentMeasure.tsx":`import { GarmentMeasure } from '../common/Fashion';
 
 /** 내 옷과 재어 보기(Garment measure)의 windows 예제. 동작은 common/Fashion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GarmentMeasure thumb={thumb} />;
+}
+`,"./windows/GarmentPickup.tsx":`import { GarmentPickup } from '../common/Laundry';
+
+/** 맡긴 옷 찾기(Garment pickup)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <GarmentPickup thumb={thumb} />;
 }
 `,"./windows/GateScan.tsx":`import { GateScan } from '../common/Event';
 
@@ -50855,6 +52958,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 손님 명단(Guest list)의 windows 예제. 동작은 common/Occasion.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <GuestList thumb={thumb} />;
+}
+`,"./windows/HairHistory.tsx":`import { HairHistory } from '../common/Salon';
+
+/** 시술 기록(Treatment history)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <HairHistory thumb={thumb} />;
 }
 `,"./windows/HandQueue.tsx":`import { HandQueue } from '../common/Classroom';
 
@@ -51143,6 +53252,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** 막차 보기(Last train)의 windows 예제. 동작은 common/Ride.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <LastTrain thumb={thumb} />;
+}
+`,"./windows/LaundrySorter.tsx":`import { LaundrySorter } from '../common/Laundry';
+
+/** 빨래 나누기(Laundry sorter)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <LaundrySorter thumb={thumb} />;
 }
 `,"./windows/LeagueTable.tsx":`import { LeagueTable } from '../common/Sport';
 
@@ -51498,6 +53613,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <OnboardingChecklist thumb={thumb} />;
 }
+`,"./windows/OnlineCheckin.tsx":`import { OnlineCheckin } from '../common/Airport';
+
+/** 탑승 수속(Online check-in)의 windows 예제. 동작은 common/Airport.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <OnlineCheckin thumb={thumb} />;
+}
 `,"./windows/OrderBasket.tsx":`import { OrderBasket } from '../common/Food';
 
 /** WSDS 1.12.0 Order basket 명세의 windows 예제. 동작은 common/Food.tsx 에 있다. */
@@ -51593,6 +53714,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.2.0 Password field 명세의 windows 예제. 동작은 common/Plus.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <PasswordField thumb={thumb} />;
+}
+`,"./windows/PatchTest.tsx":`import { PatchTest } from '../common/Salon';
+
+/** 피부 시험(Patch test)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PatchTest thumb={thumb} />;
 }
 `,"./windows/PaymentMethod.tsx":`import { PaymentMethod } from '../common/Billing';
 
@@ -52134,11 +54261,23 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <SentenceBuilder thumb={thumb} />;
 }
+`,"./windows/ServiceChange.tsx":`import { ServiceChange } from '../common/Salon';
+
+/** 시술 중 바꾸기(Service change)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceChange thumb={thumb} />;
+}
 `,"./windows/ServiceFinder.tsx":`import { ServiceFinder } from '../common/Civic';
 
 /** 민원 찾기(Service finder)의 windows 예제. 동작은 common/Civic.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <ServiceFinder thumb={thumb} />;
+}
+`,"./windows/ServiceMenu.tsx":`import { ServiceMenu } from '../common/Salon';
+
+/** 시술 고르기(Service menu)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <ServiceMenu thumb={thumb} />;
 }
 `,"./windows/SessionPlanner.tsx":`import { SessionPlanner } from '../common/Event';
 
@@ -52290,6 +54429,12 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <SprayLog thumb={thumb} />;
 }
+`,"./windows/StainGuide.tsx":`import { StainGuide } from '../common/Laundry';
+
+/** 얼룩 지우기(Stain guide)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StainGuide thumb={thumb} />;
+}
 `,"./windows/StatTile.tsx":`import { StatTile } from '../common/Plus';
 
 /** WSDS 1.2.0 Stat tile 명세의 windows 예제. 동작은 common/Plus.tsx 에 있다. */
@@ -52361,6 +54506,18 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.10.0 Study plan 명세의 windows 예제. 동작은 common/Exam.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <StudyPlan thumb={thumb} />;
+}
+`,"./windows/StyleRequest.tsx":`import { StyleRequest } from '../common/Salon';
+
+/** 원하는 모양 보여주기(Style request)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StyleRequest thumb={thumb} />;
+}
+`,"./windows/StylistPicker.tsx":`import { StylistPicker } from '../common/Salon';
+
+/** 디자이너 고르기(Stylist picker)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <StylistPicker thumb={thumb} />;
 }
 `,"./windows/SubscriptionCard.tsx":`import { SubscriptionCard } from '../common/Billing';
 
@@ -52734,6 +54891,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <VisitCheckin thumb={thumb} />;
 }
+`,"./windows/VisitKeepsake.tsx":`import { VisitKeepsake } from '../common/Museum';
+
+/** 관람 기록(Visit keepsake)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitKeepsake thumb={thumb} />;
+}
+`,"./windows/VisitPass.tsx":`import { VisitPass } from '../common/Salon';
+
+/** 횟수권(Visit pass)의 windows 예제. 동작은 common/Salon.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitPass thumb={thumb} />;
+}
+`,"./windows/VisitRoute.tsx":`import { VisitRoute } from '../common/Museum';
+
+/** 관람 길 고르기(Visit route)의 windows 예제. 동작은 common/Museum.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitRoute thumb={thumb} />;
+}
 `,"./windows/VisitSummary.tsx":`import { VisitSummary } from '../common/Clinic';
 
 /** WSDS 1.13.0 Visit summary 명세의 windows 예제. 동작은 common/Clinic.tsx 에 있다. */
@@ -52787,6 +54962,24 @@ export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
 /** WSDS 1.11.0 Warehouse map 명세의 windows 예제. 동작은 common/Stock.tsx 에 있다. */
 export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
   return <WarehouseMap thumb={thumb} />;
+}
+`,"./windows/WashCourse.tsx":`import { WashCourse } from '../common/Laundry';
+
+/** 세탁 코스 고르기(Wash course)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashCourse thumb={thumb} />;
+}
+`,"./windows/WashTimer.tsx":`import { WashTimer } from '../common/Laundry';
+
+/** 내 빨래 보기(Wash timer)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WashTimer thumb={thumb} />;
+}
+`,"./windows/WasherStatus.tsx":`import { WasherStatus } from '../common/Laundry';
+
+/** 빈 세탁기 보기(Washer status)의 windows 예제. 동작은 common/Laundry.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WasherStatus thumb={thumb} />;
 }
 `,"./windows/WasteGuide.tsx":`import { WasteGuide } from '../common/Apt';
 
