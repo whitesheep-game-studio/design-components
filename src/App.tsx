@@ -288,6 +288,10 @@ export function App() {
                     ['laundry', '세탁'],
                     ['airport', '공항'],
                     ['museum', '박물관·전시'],
+                    ['crm', '고객 관리'],
+                    ['sales', '영업 관리'],
+                    ['outsource', '외주 관리'],
+                    ['trade', '무역 관리'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

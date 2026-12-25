@@ -25,7 +25,7 @@
 .lv-wrap > .ai-grow { flex-basis: 150px; }
 .wc.ai .lv-place { font-size: 22px; }
 .wc .lv-code { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
-.wc blockquote.ai-box { margin: 0; }
+.wc blockquote.ai-box { margin: 0; padding: 14px 16px; }
 .lv-where { color: var(--ws-primary); }
 .wc.ai .lv-ol { margin: 0; padding-left: 1.4em; list-style: decimal; }
 .lv-ol > li { padding: 4px 0; }
