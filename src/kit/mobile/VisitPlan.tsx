@@ -1,0 +1,6 @@
+import { VisitPlan } from '../common/Sales';
+
+/** 방문 계획(Visit plan)의 mobile 예제. 동작은 common/Sales.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <VisitPlan thumb={thumb} />;
+}

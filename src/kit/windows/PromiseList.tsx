@@ -1,0 +1,6 @@
+import { PromiseList } from '../common/Crm';
+
+/** 고객에게 한 약속(Promise list)의 windows 예제. 동작은 common/Crm.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <PromiseList thumb={thumb} />;
+}
