@@ -176,6 +176,8 @@
 .dy-moon svg { flex: none; }
 .dy-moon circle { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 1.5; }
 .dy-moon path { fill: var(--ws-on); fill-opacity: 0.12; }
+[data-theme='dark'] .dy-moon circle { fill: var(--ws-on); }
+[data-theme='dark'] .dy-moon path { fill: var(--ws-surface); fill-opacity: 0.55; }
 .wc.ai .dy-tide { display: flex; align-items: center; gap: 8px; }
 .wc .dy-leave { display: flex; gap: 14px; padding: 18px; border-radius: var(--ws-radius-md); background: var(--ws-danger); color: var(--ws-on-danger); }
 .wc.ai .dy-leave :is(h3, p) { margin: 0; color: inherit; }
