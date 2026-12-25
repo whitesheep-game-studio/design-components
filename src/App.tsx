@@ -296,6 +296,9 @@ export function App() {
                     ['logistics', '물류 관리'],
                     ['purchase', '구매 관리'],
                     ['costing', '원가 관리'],
+                    ['staff', '인사 관리'],
+                    ['attend', '근태 관리'],
+                    ['storage', '재고 관리'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

@@ -1,0 +1,8 @@
+/* WSDS 1.28.0 인사·근태·재고 관리. 나머지는 desk.css 와 office.css 를 쓴다. */
+.cw-paper { display: grid; gap: 6px; max-width: 100%; padding: 12px; border-radius: 4px; background: #fff; color: #111; box-shadow: 0 0 0 1px var(--ws-outline-variant); font-size: 14px; font-variant-numeric: tabular-nums; }
+.cw-paper b { font-size: 16px; line-height: 1.3; }
+.cw-paper i { height: 28px; background: repeating-linear-gradient(90deg, #111 0 2px, #fff 2px 4px, #111 4px 7px, #fff 7px 9px, #111 9px 10px, #fff 10px 13px); }
+.cw-paper[data-big] i { height: 72px; }
+.cw-paper mark { background: none; color: #b3261e; }
+.wc .of-wide { flex: 1 0 100%; }
+@media (forced-colors: active) { .cw-paper { forced-color-adjust: none; } }
