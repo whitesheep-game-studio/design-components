@@ -276,6 +276,10 @@ export function App() {
                     ['safety', '재난·안전'],
                     ['outdoor', '캠핑·등산'],
                     ['photo', '사진·앨범'],
+                    ['cook', '요리·레시피'],
+                    ['resale', '중고거래'],
+                    ['classroom', '수업·교실'],
+                    ['weather', '날씨'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
