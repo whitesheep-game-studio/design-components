@@ -1,0 +1,69 @@
+/* WSDS 1.27.0 병원 업무·물류·구매·원가 관리. 바탕은 ai.css, trail.css, living.css, desk.css 를 함께 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc .of-beds { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.of-beds > li { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.wc .of-beds p { margin: 0; }
+.of-beds > li > .wc-btn { justify-self: start; }
+.wc .of-calm { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.of-calm > li { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.wc.ai .of-ask { margin: 0; font-size: 20px; font-weight: 700; }
+.wc .of-term { display: grid; gap: 8px; }
+.wc .of-term p { margin: 0; }
+.wc .of-val { margin: 0; font-size: 40px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.wc .of-val small { font-size: 18px; font-weight: 600; }
+.wc .of-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.of-three > li { display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; text-align: center; word-break: keep-all; }
+.of-three > li[data-state='now'] { font-weight: 700; }
+.wc .of-big { width: 100%; min-height: 64px; font-size: 18px; }
+.of-count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* 막대. 같은 수를 늘 글로도 쓴다. */
+.of-bar { position: relative; display: flex; gap: 2px; height: 16px; border-radius: 6px; background: var(--ws-outline-variant); }
+.of-bar i { background: var(--ws-primary); }
+.of-bar i:first-child { border-radius: 6px 0 0 6px; }
+.of-bar i:last-of-type { border-radius: 0 6px 6px 0; }
+.of-bar i:only-of-type { border-radius: 6px; }
+.of-bar i:nth-of-type(2) { background: repeating-linear-gradient(135deg, var(--ws-primary) 0 3px, var(--ws-surface) 3px 7px); }
+.of-bar i:nth-of-type(3) { background: var(--ws-surface); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.of-bar[data-over] i { background: var(--ws-danger); }
+.of-bar span { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: var(--ws-on); }
+.wc .of-meter { display: grid; gap: 8px; }
+.wc .of-meter p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0; }
+.of-key { flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--ws-primary); }
+.of-key[data-k='1'] { background: repeating-linear-gradient(135deg, var(--ws-primary) 0 3px, var(--ws-surface) 3px 6px); box-shadow: inset 0 0 0 1px var(--ws-primary); }
+.of-key[data-k='2'] { background: var(--ws-surface); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+
+/* 문마다 시간 */
+.wc .of-docks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.of-docks > section { display: grid; align-content: start; gap: 8px; }
+.wc .of-docks ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.of-docks li { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.of-docks li[data-bad] { box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.of-docks li > .wc-btn { justify-self: start; margin-left: -12px; }
+
+/* 온도 */
+.of-temp { display: block; width: 100%; height: 132px; overflow: visible; }
+.of-temp .safe { fill: var(--ws-selected); }
+.of-temp path { fill: none; stroke: var(--ws-primary); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.of-temp path[data-out] { stroke: var(--ws-danger); }
+.of-temp .hole { fill: none; stroke: var(--ws-on-variant); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.of-axis { display: flex; justify-content: space-between; font-size: 14px; color: var(--ws-on-variant); }
+
+/* 셋 맞추기 */
+.wc .of-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.of-table :is(th, td) { padding: 8px 4px; border-top: 1px solid var(--ws-outline-variant); text-align: right; vertical-align: top; }
+.of-table :is(th, td):first-child { padding-left: 0; text-align: left; font-weight: 400; }
+.of-table thead :is(th, td) { border-top: 0; color: var(--ws-on-variant); font-size: 14px; font-weight: 600; }
+.of-table [data-bad] { color: var(--ws-danger); font-weight: 700; }
+.wc.ai .of-parts { flex: 1 0 100%; margin: 0 0 8px; padding: 0 0 0 16px; border-left: 2px solid var(--ws-outline-variant); list-style: none; }
+.wc.ai .of-parts > li { display: flex; justify-content: space-between; gap: 12px; min-height: 0; padding: 6px 0; border: 0; }
+.wc.ai :is(.of-beds, .of-mline) > li > .is-text { justify-self: start; margin: -4px 0 -4px -12px; }
+.wc .of-mline { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.of-mline > li { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--ws-outline-variant); }
+.of-mline .of-bar { height: 8px; }
+
+@container (max-width: 520px) {
+  .wc .of-docks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .of-bar i, .of-key { forced-color-adjust: none; }
+}
