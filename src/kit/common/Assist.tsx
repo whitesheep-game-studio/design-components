@@ -228,7 +228,7 @@ export function Timestamp({ thumb = false }: P = {}) {
   due.setHours(18, 0, 0, 0);
   const rows: { id: string; title: string; what: string; at?: Date; zone?: string }[] = demo.is('odd')
     ? [{ id: 'a', title: '옮겨 온 옛 문서', what: '만듦' }, { id: 'b', title: '시계가 빠른 기기에서 보낸 글', what: '올림', at: back(-3 * MIN) }, { id: 'c', title: '뉴욕 지점의 보고', what: '올림', at: back(2 * 60 * MIN), zone: '서울 시각' }]
-    : [{ id: 'a', title: '봄 메뉴 초안', what: '고침', at: back(20_000) }, { id: 'b', title: '원두 주문서', what: '고침', at: back(5 * MIN) }, { id: 'c', title: '직원 근무표', what: '고침', at: back(3 * 60 * MIN) }, { id: 'd', title: '단골 손님 설문', what: '고침', at: back(26 * 60 * MIN) }, { id: 'e', title: '간판 견적', what: '고침', at: back(5 * DAY) }, { id: 'f', title: '첫 달 매출', what: '고침', at: back(40 * DAY) }];
+    : [{ id: 'a', title: '봄 메뉴 초안', what: '고침', at: back(20_000) }, { id: 'b', title: '원두 주문서', what: '고침', at: back(5 * MIN) }, { id: 'c', title: '직원 근무표', what: '고침', at: back(3 * 60 * MIN) }, { id: 'd', title: '단골 손님 설문', what: '고침', at: back(24 * 60 * MIN + 1000) }, { id: 'e', title: '간판 견적', what: '고침', at: back(5 * DAY) }, { id: 'f', title: '첫 달 매출', what: '고침', at: back(40 * DAY) }];
   return (
     <States demo={demo} thumb={thumb} show={{}} more={{ odd: '모름, 앞날, 다른 시간대' }}>
       <div className="wc ai co as">
