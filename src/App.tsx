@@ -280,6 +280,10 @@ export function App() {
                     ['resale', '중고거래'],
                     ['classroom', '수업·교실'],
                     ['weather', '날씨'],
+                    ['apt', '아파트 생활'],
+                    ['ride', '택시·공유 이동'],
+                    ['tv', '방송·영상'],
+                    ['factory', '공장·현장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
