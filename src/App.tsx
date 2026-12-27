@@ -292,6 +292,10 @@ export function App() {
                     ['sales', '영업 관리'],
                     ['outsource', '외주 관리'],
                     ['trade', '무역 관리'],
+                    ['ward', '병원 업무'],
+                    ['logistics', '물류 관리'],
+                    ['purchase', '구매 관리'],
+                    ['costing', '원가 관리'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
