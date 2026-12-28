@@ -1,4 +1,4 @@
-import{t as e}from"./index-B0RFg558.js";var t=new Map(Object.entries(Object.assign({"./Icon.tsx":`import { icons } from './icons.generated';
+import{t as e}from"./index-CcNSgwLH.js";var t=new Map(Object.entries(Object.assign({"./Icon.tsx":`import { icons } from './icons.generated';
 
 export type IconName = keyof typeof icons;
 export type IconProps = {
@@ -27981,7 +27981,7 @@ export function States({ demo, show, more = {}, thumb, children }: { demo: Demo;
     <div className="ex">
       <label className="ex-tools">
         상태
-        <select className="ws-select" aria-label="상태" value={demo.state} onChange={(e) => demo.set(e.target.value)}>
+        <select className="ws-select is-compact" aria-label="상태" value={demo.state} onChange={(e) => demo.set(e.target.value)}>
           {['normal', ...Object.keys(more), ...Object.keys(show)].map((s) => (
             <option key={s} value={s}>
               {more[s] ?? NAMES[s as DemoState]}
@@ -29977,7 +29977,7 @@ function Template({
         <div className="tp-tools">
           <label>
             상태
-            <select className="ws-select" aria-label="상태" value={state} disabled={wrong} onChange={(e) => setState(e.target.value as TemplateState)}>
+            <select className="ws-select is-compact" aria-label="상태" value={state} disabled={wrong} onChange={(e) => setState(e.target.value as TemplateState)}>
               {states.map((s) => (
                 <option key={s} value={s}>
                   {STATE_NAMES[s]}
@@ -40568,7 +40568,7 @@ export function useSend(demo: Demo, focus?: RefObject<HTMLElement | null>) {
 }
 `,"./common/states.css":`/* 예제 상태 고르기와 로딩·빈 상태·오류·실패·오프라인 안내. */
 .ex { display: flex; flex-direction: column; min-height: 100%; }
-.ex-tools { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 16px; background: var(--ws-surface-high); color: var(--ws-on); font-size: 13px; }
+.ex-tools { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 16px; border-bottom: 1px solid var(--ws-hairline); background: var(--ws-surface); color: var(--ws-on-variant); font-size: 13px; }
 .ex-body { flex: 1; display: flex; flex-direction: column; min-width: 0; outline: 0; }
 .ex-body > * { flex: 1 0 auto; min-width: 0; min-height: 0; }
 
@@ -40862,7 +40862,7 @@ export function useSend(demo: Demo, focus?: RefObject<HTMLElement | null>) {
 }
 `,"./common/templates.css":`/* WSDS 화면 템플릿 8종. 색은 --ws-* 의미 색만 쓴다. 넓은 화면은 @container ws 로 옆 칸을 연다. */
 .wc.tp { gap: 0; padding: 0; height: 100%; }
-.tp-tools { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 16px; background: var(--ws-surface-high); font-size: 13px; }
+.tp-tools { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 16px; border-bottom: 1px solid var(--ws-hairline); background: var(--ws-surface); color: var(--ws-on-variant); font-size: 13px; }
 .wc .tp-tools label { gap: 8px; min-height: 48px; }
 .tp-why { flex: none; display: flex; gap: 8px; padding: 12px 16px; background: var(--ws-danger-container); color: var(--ws-on-danger-container); font-size: 14px; }
 .tp-why > svg { color: var(--ws-danger); }
@@ -51700,6 +51700,22 @@ button.wm-row:hover { background: var(--ws-hover); }
 .ws .ws-select.ws-select.ws-select[aria-expanded='true'] { border-color: var(--ws-primary); box-shadow: var(--ws-select-focus); }
 .ws .ws-select.ws-select.ws-select[aria-invalid='true'] { border-color: var(--ws-danger); }
 .ws .ws-select.ws-select.ws-select:disabled { opacity: 0.38; cursor: not-allowed; }
+/* 도구 줄에 두는 작은 알약. 보이는 높이는 36이고 투명한 테두리까지 44를 누를 수 있다. 데스크톱 OS 는 원래 칸이 작아 그대로 쓴다. */
+.ws:not(.wn, .wx) .ws-select.ws-select.ws-select.is-compact {
+  --ws-opt-h: 44px;
+  --ws-opt-font: 15px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 4px solid transparent;
+  border-radius: 22px;
+  background-color: var(--ws-surface-high);
+  background-clip: padding-box;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ws:not(.wn, .wx) .ws-select.ws-select.ws-select.is-compact:hover:not(:disabled) { background-image: linear-gradient(var(--ws-hover), var(--ws-hover)); }
+.ws:not(.wn, .wx) .ws-select.ws-select.ws-select.is-compact:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: -3px; }
 @supports (appearance: base-select) {
   .ws select.ws-select, .ws select.ws-select::picker(select) { appearance: base-select; }
   .ws select.ws-select:open:open:open { border-color: var(--ws-primary); box-shadow: var(--ws-select-focus); }
@@ -51707,10 +51723,10 @@ button.wm-row:hover { background: var(--ws-hover); }
   .ws .ws-select::picker-icon {
     content: '';
     flex: none;
-    width: 10px;
-    height: 5px;
-    background: var(--ws-on-variant);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    width: 12px;
+    height: 7px;
+    background: currentColor;
+    clip-path: polygon(0 1px, 1px 0, 50% 5px, calc(100% - 1px) 0, 100% 1px, 50% 100%);
   }
   .ws .ws-select::picker(select) {
     box-sizing: border-box;
@@ -51733,9 +51749,11 @@ button.wm-row:hover { background: var(--ws-hover); }
     padding: 4px var(--ws-opt-pad);
     border-radius: var(--ws-opt-radius);
     font-size: var(--ws-opt-font);
+    font-weight: 400;
     line-height: 1.4;
     cursor: pointer;
   }
+  .ws:not(.wn, .wx) .ws-select.is-compact::picker(select) { margin: 2px 4px; }
   .ws .ws-select option:checked { background: var(--ws-selected); font-weight: 600; }
   .ws .ws-select option:is(:hover, :focus-visible):not(:disabled) { outline: 0; background: var(--ws-opt-hover); color: var(--ws-opt-hover-on); }
   .ws .ws-select option:focus-visible { box-shadow: var(--ws-opt-ring); }
