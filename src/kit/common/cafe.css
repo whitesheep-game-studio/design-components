@@ -1,0 +1,46 @@
+/* WSDS 1.44.0 카페 운영. 나머지는 desk.css, crew.css, pharmacy.css, bank.css, florist.css, bakery.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc .cf-pic { display: block; width: min(100%, 420px); height: auto; }
+.cf-pic text { fill: var(--ws-on); font-size: 20px; font-weight: 600; }
+.cf-pic .dim { fill: var(--ws-on-variant); font-weight: 500; }
+.cf-pic .rail { stroke: var(--ws-outline-variant); stroke-width: 12; stroke-linecap: round; }
+.cf-pic .band { stroke: var(--ws-primary); stroke-width: 12; }
+.cf-pic .old { fill: var(--ws-surface); stroke: var(--ws-on-variant); stroke-width: 3; }
+.cf-pic .new { fill: var(--ws-on); stroke: var(--ws-surface); stroke-width: 3; }
+.cf-pic .glass { fill: none; stroke: var(--ws-outline); stroke-width: 3; stroke-linejoin: round; }
+.cf-pic .fill { fill: var(--ws-on-variant); }
+.cf-pic .fill[data-over] { fill: var(--ws-danger); }
+.cf-pic .mark { stroke: var(--ws-on); stroke-width: 2; stroke-dasharray: 5 4; }
+.wc .cf-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; max-width: 560px; }
+.wc.ai ul.cf-change { display: grid; gap: 4px; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--ws-surface-high); list-style: none; }
+.cf-change > li { font-size: 20px; font-weight: 700; }
+.cf-change small { display: block; font-size: 15px; font-weight: 400; color: var(--ws-on-variant); }
+.wc .cf-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-steps > li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 4px 12px; min-height: 56px; padding: 10px 12px; border-bottom: 1px solid var(--ws-outline-variant); }
+.cf-steps > li[data-on] { border-radius: 12px; border-bottom-color: transparent; background: var(--ws-surface-high); }
+.cf-steps > li[data-on] > span { font-size: 20px; font-weight: 700; }
+.cf-steps > li[data-done] > :is(span, b) { color: var(--ws-on-variant); }
+.cf-steps > li > i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--ws-on-variant); }
+.cf-steps > li > i svg { display: block; }
+.cf-steps > li > b { font-size: 20px; font-variant-numeric: tabular-nums; text-align: right; }
+.cf-steps small { display: block; font-size: 15px; font-weight: 400; color: var(--ws-on-variant); }
+.wc .cf-tag { display: grid; gap: 6px; width: min(100%, 300px); margin: 0; padding: 16px 18px; border: 2px solid var(--ws-outline); border-radius: 4px; background: var(--ws-surface); }
+.cf-tag b { font-size: 24px; }
+.wc .cf-tag p { margin: 0; }
+.cf-tag strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.wc .cf-count { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cf-count > li { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--ws-outline-variant); border-radius: 50%; font-weight: 700; color: var(--ws-on-variant); }
+.cf-count > li[data-on] { border-color: var(--ws-primary); color: var(--ws-on); }
+.cf-count > li[data-done] { border-color: var(--ws-primary); background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .cf-call { display: grid; gap: 4px; padding: 20px; border-radius: 16px; background: var(--ws-surface-high); text-align: center; }
+.wc .cf-call p { margin: 0; }
+.wc .cf-call .no { font-size: clamp(32px, 9vw, 52px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.wc .cf-cups { margin: 0; padding: 0; list-style: none; }
+.cf-cups > li { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.cf-cups > li[data-wait] { color: var(--ws-on-variant); }
+.wc .cf-tanks { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-tanks > li { display: grid; grid-template-columns: 56px 1fr; gap: 8px 16px; padding: 16px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.cf-tanks > li > div { display: grid; gap: 6px; justify-items: start; }
+.wc .cf-tanks h4 { margin: 0; font-size: 18px; }
+.wc .cf-tanks p { margin: 0; }
+.cf-tanks .cf-pic { width: 56px; }
+@media (forced-colors: active) { .cf-steps > li[data-on], .cf-count > li[data-done] { outline: 2px solid CanvasText; } .cf-call, .cf-change { border: 1px solid CanvasText; } }
