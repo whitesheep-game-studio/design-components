@@ -1,0 +1,6 @@
+import { LensPlan } from '../common/Optic';
+
+/** 안경알 고르기(Lens plan)의 web 예제. 동작은 common/Optic.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <LensPlan thumb={thumb} />;
+}
