@@ -1,0 +1,6 @@
+import { TradeScreen } from '../common/OfficeScreens';
+
+/** 무역 대표 화면의 web 예제. 동작은 common/OfficeScreens.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <TradeScreen thumb={thumb} />;
+}
