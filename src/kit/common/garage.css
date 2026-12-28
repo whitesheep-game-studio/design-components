@@ -1,0 +1,29 @@
+/* WSDS 1.36.0 자동차 정비소. 나머지는 desk.css, crew.css, pharmacy.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc.ai .gg-quote { display: grid; gap: 4px; margin: 0; padding: 14px 16px; border-left: 4px solid var(--ws-outline); }
+.wc .gg-quote p { margin: 0; font-size: 18px; }
+.gg-hurt { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.gg-hurt > .ai-field { flex: 1 1 150px; }
+.wc .gg-sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 14px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.wc .gg-sum b { font-size: 26px; }
+.wc .gg-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gg-steps > li { display: grid; gap: 12px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.gg-steps > li[data-on] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.gg-steps > li[data-stop] { box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.wc .gg-steps h4 { margin: 0; }
+.wc .gg-code { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: .06em; }
+.gg-wheel { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.gg-wheel > svg { flex: none; width: 200px; height: 200px; }
+.gg-wheel .rim { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 3; }
+.gg-wheel .nut { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2.5; }
+.gg-wheel .nut[data-s='ok'] { stroke: var(--ws-success); stroke-width: 4; }
+.gg-wheel .nut[data-s='bad'] { stroke: var(--ws-danger); stroke-width: 4; }
+.gg-wheel .nut[data-s='on'] { fill: var(--ws-primary); stroke: var(--ws-primary); }
+.gg-wheel text { font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: currentColor; }
+.gg-wheel text[data-s='on'] { fill: var(--ws-on-primary); }
+.gg-wheel ol { display: grid; flex: 1 1 200px; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gg-wheel li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.gg-photo { width: 100%; max-width: 420px; height: auto; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.gg-photo path { fill: none; stroke: var(--ws-on-variant); stroke-width: 12; stroke-linecap: round; }
+.gg-photo .crack { stroke: var(--ws-danger); stroke-width: 3; }
+.gg-photo circle { fill: none; stroke: var(--ws-danger); stroke-width: 3; }
+@media (forced-colors: active) { .gg-steps > li, .gg-sum { border: 1px solid CanvasText; } }
