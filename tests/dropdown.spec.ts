@@ -42,3 +42,17 @@ test('every native select in the kit shares one field and keeps keyboard selecti
   await page.keyboard.press('Enter');
   await expect(select).toHaveValue('학습 앱');
 });
+
+test('예제 상태 고르기는 작은 알약이고 누르는 자리는 44를 지킨다', async ({ page }) => {
+  for (const [path, compact] of [['mobile/template-home', true], ['web/data-table', true], ['windows/bill-of-materials', false], ['macos/bill-of-materials', false]] as const) {
+    await page.goto(`#/${path}`);
+    const select = page.locator('.ws select[aria-label="상태"]');
+    await expect(select).toHaveClass(/is-compact/);
+    const look = await select.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { height: el.offsetHeight, seen: el.offsetHeight - 2 * parseFloat(s.borderTopWidth), clip: s.backgroundClip };
+    });
+    if (compact) expect(look, path).toEqual({ height: 44, seen: 36, clip: 'padding-box' });
+    else expect(look.height, path).toBeLessThanOrEqual(32);
+  }
+});
