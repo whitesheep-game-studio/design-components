@@ -1,0 +1,47 @@
+/* WSDS 1.31.0 연구·실험, 뉴스. 나머지는 desk.css, crew.css, club.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.pr-old { display: grid; gap: 2px; margin: 4px 0; padding: 8px 12px; border-inline-start: 3px solid var(--ws-outline-variant); color: var(--ws-on-variant); }
+.pr-signal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.pr-signal strong { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 2px solid currentColor; border-radius: var(--ws-radius-sm, 8px); font-size: 16px; }
+.wc.ai .pr-signal strong[data-bad] { color: var(--ws-danger); }
+.wc .pr-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pr-gear li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 14px 8px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); text-align: center; word-break: keep-all; }
+.pr-id { color: var(--ws-on-variant); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pr-reads { display: grid; gap: 12px; }
+.pr-read { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-variant-numeric: tabular-nums; }
+.pr-read > span.ai-grow { display: grid; gap: 2px; }
+.pr-paper { display: grid; justify-items: start; gap: 2px; }
+.pr-acts { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 8px; }
+.wc.ai .pr-said { margin: 0; padding: 12px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); overflow-wrap: anywhere; }
+.pr-parts { display: grid; gap: 16px; }
+.wc .pr-parts :is(h4, p) { margin: 0; }
+.wc .pr-parts p { margin-top: 4px; line-height: 1.6; }
+.pr-even { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.wc.ai .pr-even > .wc-btn { width: 100%; min-height: 48px; white-space: normal; }
+
+/* 뉴스 */
+.wc .pr-kind { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 700; }
+.wc.ai .pr-body { display: grid; gap: 1em; max-width: 34em; line-height: 1.75; }
+.wc.ai .pr-body p { margin: 0; font-size: inherit; line-height: inherit; }
+.pr-figure { display: grid; gap: 6px; margin: 0; }
+.pr-figure > div { display: grid; place-items: center; min-height: 140px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); color: var(--ws-on-variant); }
+.pr-figure figcaption { font-size: 14px; color: var(--ws-on-variant); }
+.wc .pr-heads { display: grid; margin: 0; padding: 0; list-style: none; }
+.pr-heads > li { padding: 14px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.pr-heads a { display: grid; gap: 4px; min-height: 48px; align-content: center; color: var(--ws-on); text-decoration: none; border-radius: 4px; }
+.pr-heads a:hover b { text-decoration: underline; }
+.pr-heads a:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.pr-heads b { font-size: 18px; line-height: 1.4; word-break: keep-all; }
+.pr-heads a[data-read] b { font-weight: 400; }
+.pr-heads small { color: var(--ws-on-variant); }
+.pr-heads .pr-here { display: flex; align-items: center; gap: 12px; color: var(--ws-on-variant); font-size: 14px; }
+.pr-heads .pr-here::before, .pr-heads .pr-here::after { content: ''; flex: 1; height: 1px; background: var(--ws-outline-variant); }
+.pr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0; }
+.pr-pair > div { display: grid; align-content: start; gap: 6px; padding: 14px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.pr-pair dt { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.pr-pair dd { margin: 0; font-size: 18px; line-height: 1.5; word-break: keep-all; }
+.wc .pr-flow { display: grid; margin: 0; padding: 0; list-style: none; }
+.pr-flow > li { display: grid; gap: 6px; padding: 14px 0 14px 20px; border-inline-start: 2px solid var(--ws-outline-variant); }
+.pr-flow > li:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); }
+.wc .pr-flow p { margin: 0; line-height: 1.6; }
+.pr-flow time { font-size: 14px; color: var(--ws-on-variant); }
+@media (forced-colors: active) { .pr-gear li, .pr-pair > div { border: 1px solid CanvasText; } }
