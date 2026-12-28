@@ -326,6 +326,7 @@ export function App() {
                     ['vet', '동물병원'],
                     ['gym', '헬스장 운영'],
                     ['dental', '치과'],
+                    ['portrait', '사진관'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
