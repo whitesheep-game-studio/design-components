@@ -1,0 +1,49 @@
+/* WSDS 1.45.0 동물병원 8종. */
+.wc .ve-group h4 { margin: 0; font-size: 18px; }
+.wc.ai .ve-group h4 small { display: inline; margin-left: 6px; font-weight: 500; color: var(--ws-on-variant); }
+.ve-group[data-now] { padding: 14px 16px 4px; border: 2px solid var(--ws-danger); border-radius: var(--ws-radius-md); }
+.ve-group[data-now] .by-rows > li { border-bottom: 0; }
+.wc .ve-sum { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ve-sum span { display: block; color: var(--ws-on-variant); }
+.ve-sum b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.wc .ve-pic { display: block; width: min(100%, 420px); height: auto; }
+.ve-pic text { fill: var(--ws-on); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ve-pic .dim { fill: var(--ws-on-variant); }
+.ve-pic .line { fill: none; stroke: var(--ws-outline); stroke-width: 3; stroke-linejoin: round; }
+.ve-pic .fill { fill: var(--ws-primary); }
+.ve-pic .rail { stroke: var(--ws-outline-variant); stroke-width: 12; stroke-linecap: round; }
+.ve-pic .band { stroke: var(--ws-primary); stroke-width: 12; }
+.ve-pic .band[data-warn] { stroke: var(--ws-danger); }
+.ve-pic .mark { stroke: var(--ws-on); stroke-width: 3; }
+.ve-pic .dot { fill: var(--ws-on); stroke: var(--ws-surface); stroke-width: 3; }
+.wc .ve-vitals { display: grid; margin: 0; padding: 0; list-style: none; }
+.ve-vitals > li { display: grid; grid-template-columns: minmax(72px, 1fr) minmax(64px, 126px) minmax(64px, auto); align-items: center; gap: 4px 12px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.ve-vitals > li > span > * { display: block; }
+.ve-vitals small { font-size: 14px; font-weight: 400; color: var(--ws-on-variant); }
+.ve-vitals strong { font-size: 24px; font-variant-numeric: tabular-nums; text-align: right; }
+.ve-vitals em { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 15px; font-style: normal; color: var(--ws-danger); }
+.ve-spark { display: block; width: 100%; height: auto; }
+.ve-spark .zone { fill: var(--ws-surface-high); }
+.ve-spark .trend { fill: none; stroke: var(--ws-on-variant); stroke-width: 2.5; stroke-linejoin: round; }
+.ve-spark .none { stroke: var(--ws-on-variant); stroke-width: 2; stroke-dasharray: 3 4; }
+.ve-spark .end { fill: var(--ws-primary); }
+.ve-spark .end[data-out] { fill: var(--ws-danger); }
+.wc .ve-five { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.wc .ve-five .dk-unit { white-space: nowrap; }
+.ve-five .dk-unit > input { min-width: 0; max-width: 96px; }
+.ve-no { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--ws-surface-high); font-size: 18px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ve-cages > li > .ai-grow { flex-basis: 110px; }
+.wc .ve-apart { display: grid; gap: 12px; padding: 16px; border: 2px dashed var(--ws-outline); border-radius: var(--ws-radius-md); }
+.wc .ve-apart h4 { margin: 0; font-size: 18px; }
+.wc.ai .ve-apart h4 small { display: inline; margin-left: 6px; font-weight: 500; color: var(--ws-on-variant); }
+.ve-apart .by-rows > li { border-bottom: 0; }
+.wc .ve-wear { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.wc .ve-fees { display: grid; margin: 0; padding: 0; list-style: none; }
+.ve-fees > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.ve-fees small { display: block; color: var(--ws-on-variant); }
+.ve-fees b { font-variant-numeric: tabular-nums; }
+.wc.ve-quiet { gap: 24px; }
+.wc .ve-later { display: grid; gap: 16px; margin: 0; }
+.ve-later dt { font-weight: 700; }
+.ve-later dd { margin: 2px 0 0; color: var(--ws-on-variant); }
+@media (forced-colors: active) { .ve-no, .ve-spark { border: 1px solid CanvasText; } }

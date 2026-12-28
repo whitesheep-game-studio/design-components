@@ -49,10 +49,10 @@ export function Chips({ legend, all, on, onPick, err, area }: { legend: string; 
 }
 
 /** 이름과 도움말이 이어진 한 칸. */
-export function Field({ label, value, onChange, hint, err, at, unit, type = 'text', rows, short }: { label: string; value: string; onChange: (v: string) => void; hint?: string; err?: string | false; at?: Ref<HTMLInputElement & HTMLTextAreaElement>; unit?: string; type?: string; rows?: number; short?: boolean }) {
+export function Field({ label, value, onChange, hint, err, at, unit, type = 'text', rows, short, deci }: { label: string; value: string; onChange: (v: string) => void; hint?: string; err?: string | false; at?: Ref<HTMLInputElement & HTMLTextAreaElement>; unit?: string; type?: string; rows?: number; short?: boolean; /** 소수점을 쓰는 숫자 */ deci?: boolean }) {
   const id = useId();
   const all = { id, value, 'aria-invalid': err ? true : undefined, 'aria-describedby': hint || err ? `${id}h` : undefined, onChange: (e: { target: { value: string } }) => onChange(e.target.value) };
-  return <div className="ai-field"><label htmlFor={id}>{label}</label>{rows ? <textarea ref={at} className="wc-input" rows={rows} {...all} /> : unit ? <span className="dk-unit"><input ref={at} className="wc-input ci-short" inputMode="numeric" {...all} />{unit}</span> : <input ref={at} type={type} className={`wc-input${short ? ' ci-short' : ''}`} {...all} />}{(hint || err) && <small id={`${id}h`} className={err ? 'cr-warn' : ''}>{err || hint}</small>}</div>;
+  return <div className="ai-field"><label htmlFor={id}>{label}</label>{rows ? <textarea ref={at} className="wc-input" rows={rows} {...all} /> : unit ? <span className="dk-unit"><input ref={at} className="wc-input ci-short" inputMode={deci ? 'decimal' : 'numeric'} {...all} />{unit}</span> : <input ref={at} type={type} className={`wc-input${short ? ' ci-short' : ''}`} {...all} />}{(hint || err) && <small id={`${id}h`} className={err ? 'cr-warn' : ''}>{err || hint}</small>}</div>;
 }
 
 export const Kv = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="tr-kv">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
