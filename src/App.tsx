@@ -321,6 +321,7 @@ export function App() {
                     ['optic', '안경점'],
                     ['florist', '꽃집'],
                     ['pool', '수영장'],
+                    ['bakery', '빵집'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
