@@ -308,6 +308,8 @@ export function App() {
                     ['facility', '건물·시설 관리'],
                     ['lab', '연구·실험'],
                     ['news', '뉴스'],
+                    ['site', '건설 현장'],
+                    ['campus', '대학 생활'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
