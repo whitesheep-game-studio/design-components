@@ -3,8 +3,10 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 
-for (const platform of ['web', 'mobile', 'windows', 'macos'])
-  test('every ' + platform + ' kit fits a phone and exports its complete dependency tree', async ({ page }) => {
+// 예제가 800종을 넘어 한 테스트로는 6분을 넘기도 한다. 플랫폼마다 넷으로 나눠 빠짐없이 본다.
+const PARTS = 4;
+for (const platform of ['web', 'mobile', 'windows', 'macos']) for (let part = 0; part < PARTS; part++)
+  test(`every ${platform} kit fits a phone and exports its complete dependency tree (${part + 1}/${PARTS})`, async ({ page }) => {
     test.setTimeout(360000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -14,7 +16,7 @@ for (const platform of ['web', 'mobile', 'windows', 'macos'])
     await links.first().waitFor();
     const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
     expect(new Set(paths).size).toBe(paths.length);
-    for (const path of paths) {
+    for (const path of paths.filter((_, i) => i % PARTS === part)) {
       await page.goto(path);
       await page.locator('.stage .kit-view').waitFor();
       // 같은 문서 안의 주소 이동이라 이전 항목의 화면이 잠시 남는다. 이 항목의 ZIP 링크가 뜰 때까지 기다린다.
