@@ -306,6 +306,8 @@ export function App() {
                     ['invest', '투자'],
                     ['elder', '어르신 돌봄'],
                     ['facility', '건물·시설 관리'],
+                    ['lab', '연구·실험'],
+                    ['news', '뉴스'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
