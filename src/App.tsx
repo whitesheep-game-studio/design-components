@@ -319,6 +319,7 @@ export function App() {
                     ['bank', '은행 창구'],
                     ['post', '우체국·택배 접수'],
                     ['optic', '안경점'],
+                    ['florist', '꽃집'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
