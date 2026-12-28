@@ -68,7 +68,7 @@ export function States({ demo, show, more = {}, thumb, children }: { demo: Demo;
     <div className="ex">
       <label className="ex-tools">
         상태
-        <select className="ws-select" aria-label="상태" value={demo.state} onChange={(e) => demo.set(e.target.value)}>
+        <select className="ws-select is-compact" aria-label="상태" value={demo.state} onChange={(e) => demo.set(e.target.value)}>
           {['normal', ...Object.keys(more), ...Object.keys(show)].map((s) => (
             <option key={s} value={s}>
               {more[s] ?? NAMES[s as DemoState]}

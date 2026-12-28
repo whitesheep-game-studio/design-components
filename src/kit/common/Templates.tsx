@@ -34,7 +34,7 @@ function Template({
         <div className="tp-tools">
           <label>
             상태
-            <select className="ws-select" aria-label="상태" value={state} disabled={wrong} onChange={(e) => setState(e.target.value as TemplateState)}>
+            <select className="ws-select is-compact" aria-label="상태" value={state} disabled={wrong} onChange={(e) => setState(e.target.value as TemplateState)}>
               {states.map((s) => (
                 <option key={s} value={s}>
                   {STATE_NAMES[s]}
