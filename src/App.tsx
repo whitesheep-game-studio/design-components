@@ -314,6 +314,7 @@ export function App() {
                     ['craft', '공예·만들기'],
                     ['daycare', '어린이집'],
                     ['pharmacy', '약국'],
+                    ['garage', '자동차 정비소'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
