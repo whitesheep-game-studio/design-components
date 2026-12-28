@@ -1,0 +1,44 @@
+/* WSDS 1.30.0 투자, 어르신 돌봄, 건물·시설 관리. 나머지는 desk.css, office.css, crew.css, club.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.ns-end { display: grid; justify-items: end; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; }
+.wc .ns-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; }
+.ns-big b { font-size: 20px; }
+.wc .ns-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 8px; padding: 0; list-style: none; }
+.ns-two > li { display: grid; gap: 4px; padding: 14px 16px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); word-break: keep-all; }
+.ns-two b { font-size: 22px; font-variant-numeric: tabular-nums; }
+
+/* 호가: 쌓인 만큼 뒤에 옅은 막대를 둔다. 수는 늘 글로 있다. */
+.ns-book caption { padding: 4px 0; text-align: left; font-size: 14px; font-weight: 600; color: var(--ws-on-variant); }
+.of-table.ns-book { width: 100%; font-variant-numeric: tabular-nums; }
+.of-table.ns-book :is(th, td) { width: 50%; vertical-align: middle; }
+.ns-book tr[data-near] { background: var(--ws-selected); }
+.ns-book tr[data-near] :is(th, td) { font-weight: 700; }
+.ns-stack { position: relative; display: block; padding: 4px 8px; }
+.ns-stack i { position: absolute; inset-block: 0; right: 0; border-radius: 4px; background: var(--ws-primary); opacity: 0.18; }
+.ns-stack i[data-side] { background: var(--ws-on-variant); }
+.ns-stack span { position: relative; }
+
+/* 어르신이 누르는 큰 단추 */
+.wc .ns-call { display: grid; gap: 12px; }
+.wc.ai .ns-call .wc-btn { width: 100%; min-height: 72px; font-size: 20px; text-align: center; white-space: normal; }
+.wc.ai .ns-call .wc-btn.is-far { margin-top: 20px; }
+.wc .ns-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ns-faces button { display: grid; align-content: center; justify-items: center; gap: 6px; width: 100%; min-height: 128px; padding: 16px 12px; border: 0; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); color: var(--ws-on); font: inherit; cursor: pointer; }
+.ns-faces button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.ns-faces button:active { background: var(--ws-selected); }
+.wc.ai .ns-faces :is(b, small) { display: block; color: inherit; }
+.ns-faces b { font-size: 22px; }
+.ns-faces small { font-size: 16px; }
+.ns-face { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ws-primary); color: var(--ws-on-primary); font-size: 22px; font-weight: 700; }
+.wc .ns-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ns-steps > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--ws-outline-variant); }
+.ns-steps > li:first-child { border-top: 0; }
+.ns-steps > li > .cb-no { width: 28px; height: 28px; font-size: 14px; }
+.ns-steps > li:not([data-now]) > .cb-no { background: var(--ws-surface-high); color: var(--ws-on); }
+.ns-temp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-variant-numeric: tabular-nums; }
+.ns-temp b { font-size: 22px; }
+@media (forced-colors: active) {
+  .ns-face, .ns-stack i { forced-color-adjust: none; }
+  .ns-book tr[data-near] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+/* 세로로 쌓인 자리에서는 flex-basis 100% 가 높이가 되므로 늘어나지 않게 한다. */
+.wc.ai > .of-wide { flex: none; }
