@@ -1,0 +1,32 @@
+/* WSDS 1.41.0 꽃집. 나머지는 desk.css, crew.css, pharmacy.css, garage.css, bank.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.fw-asks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.wc .fw-stems { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.fw-stems > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.fw-stems .ai-grow { display: grid; gap: 2px; flex: 1 1 200px; }
+.fw-stems b { font-size: 18px; }
+.fw-stems > li[data-out] .ai-grow { color: var(--ws-on-variant); }
+.fw-stems del { color: var(--ws-on-variant); }
+.wc.ai .fw-low { font-weight: 700; color: var(--ws-on); }
+.fw-ribbons { display: flex; justify-content: center; gap: 28px; padding: 18px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.fw-ribbons > span { display: flex; align-items: center; justify-content: center; width: 56px; min-height: 300px; padding: 18px 0 30px; writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; font-size: 20px; font-weight: 700; letter-spacing: .04em; color: var(--ws-on); background: var(--ws-surface); border: 1px solid var(--ws-outline); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 16px), 0 100%); }
+.fw-ribbons > span[data-long] { font-size: 13px; letter-spacing: 0; }
+.wc .fw-letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.fw-letters > span { display: grid; place-items: center; width: 40px; height: 44px; border-radius: var(--ws-radius-sm); background: var(--ws-surface); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); font-size: 22px; font-weight: 700; }
+.fw-letters > span[data-gap] { width: 14px; background: none; box-shadow: none; }
+.fw-kind { font-weight: 800; }
+.fw-kind[data-again] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.fw-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; align-items: start; }
+.wc .fw-photo { display: grid; gap: 6px; justify-items: center; width: min(100%, 280px); margin: 0; padding: 12px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.fw-photo svg { width: 180px; height: auto; }
+.fw-photo .leg { fill: none; stroke: var(--ws-on-variant); stroke-width: 4; stroke-linecap: round; }
+.fw-photo .leaf { fill: var(--ws-success); }
+.fw-photo .petal { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 1.5; }
+.fw-photo .tail { fill: none; stroke: var(--ws-surface); stroke-width: 9; }
+.wc .fw-say { display: grid; gap: 8px; margin: 0; font-size: 20px; font-weight: 600; line-height: 1.5; }
+.wc .fw-four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; max-width: 560px; }
+.fw-cat { display: grid; gap: 10px; padding: 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.wc .fw-cat :is(h4, p) { margin: 0; }
+.fw-cat h4 { display: flex; align-items: center; gap: 8px; }
+.fw-cut { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wc .fw-gap { margin-top: 12px; }
+@media (forced-colors: active) { .fw-cat, .fw-letters > span { border: 1px solid CanvasText; } }
