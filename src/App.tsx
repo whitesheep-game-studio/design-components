@@ -303,6 +303,9 @@ export function App() {
                     ['survey', '설문·양식'],
                     ['campaign', '마케팅'],
                     ['store', '가게 운영'],
+                    ['invest', '투자'],
+                    ['elder', '어르신 돌봄'],
+                    ['facility', '건물·시설 관리'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
