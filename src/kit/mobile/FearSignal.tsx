@@ -1,0 +1,6 @@
+import { FearSignal } from '../common/Dental';
+
+/** 멈춤 신호 정하기(Fear signal)의 mobile 예제. 동작은 common/Dental.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <FearSignal thumb={thumb} />;
+}

@@ -1,0 +1,60 @@
+/* WSDS 1.47.0 치과 8종. */
+.dt-mouth .tooth { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2; }
+.dt-mouth .gone { fill: none; stroke: var(--ws-on); stroke-width: 2; stroke-dasharray: 4 4; }
+.dt-mouth .on { fill: var(--ws-primary); stroke: var(--ws-on); stroke-width: 2.5; }
+.dt-mouth .no { font-size: 20px; font-weight: 700; }
+.wc .dt-ends { display: flex; justify-content: space-between; max-width: 520px; margin: 0 0 6px; }
+.dt-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; max-width: 520px; }
+/* 이 하나가 48px보다 좁아지면 넷씩 두 줄로 놓는다. */
+.dt-side { container-type: inline-size; }
+@container (max-width: 411px) { .dt-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dt-row[data-n='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 400px; }
+.wc .dt-pick { display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 72px; padding: 8px 1px 6px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
+.wc .dt-pick:hover { background: var(--ws-surface-high); }
+.wc .dt-pick[aria-pressed='true'] { border-color: var(--ws-primary); background: var(--ws-primary-container, var(--ws-surface-high)); color: var(--ws-on-primary-container, var(--ws-on)); }
+.wc .dt-pick:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.dt-pick b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.dt-tooth { display: block; width: min(100%, 34px); height: auto; }
+.dt-tooth path { fill: var(--ws-surface); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.dt-tooth .root { fill: none; }
+.dt-pick[aria-pressed='true'] .crown { fill: var(--ws-primary); }
+.dt-tooth[data-gone] path { fill: none; stroke-dasharray: 3 4; }
+.dt-gum .gum { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+.dt-gum .now { fill: var(--ws-primary); }
+.dt-gum .deep { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 4; }
+.dt-gum .last { stroke: var(--ws-on); stroke-width: 3; stroke-dasharray: 5 4; }
+.dt-gum .blood { fill: var(--ws-danger); font-size: 16px; }
+.gy-key i.dt-line { height: 0; border: 0; border-top: 3px dashed var(--ws-on); border-radius: 0; background: none; }
+.gy-key i.dt-deep { border: 3px solid var(--ws-danger); background: var(--ws-surface); }
+.dt-spots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 480px; }
+.wc .dt-spots .ai-chip { display: grid; align-content: space-between; justify-items: start; gap: 2px; min-height: 56px; padding: 8px 10px; border-radius: var(--ws-radius-sm); text-align: left; white-space: normal; }
+.dt-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; max-width: 520px; }
+.wc .dt-nums .ai-chip { min-width: 0; min-height: 48px; padding: 0; justify-content: center; text-align: center; font-size: 18px; }
+.wc .dt-label { display: grid; gap: 10px; max-width: 360px; padding: 18px 20px; border: 2px dashed var(--ws-on); border-radius: var(--ws-radius-sm); background: var(--ws-surface); }
+.dt-label > b { font-size: 24px; }
+.wc .dt-label dl { display: grid; gap: 6px; margin: 0; }
+.dt-label dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.dt-label dt { color: var(--ws-on-variant); }
+.dt-label dd { margin: 0; font-weight: 600; }
+.dt-days .was { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.dt-days .come { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 2; }
+.dt-days .seat { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 5; }
+.dt-days text { font-size: 17px; }
+.wc .dt-stop { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 480px); min-height: 128px; border: 0; border-radius: var(--ws-radius-lg, 20px); background: var(--ws-danger); color: var(--ws-on-danger, var(--ws-surface)); font: inherit; font-size: 30px; font-weight: 700; cursor: pointer; }
+.wc .dt-stop:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 3px; }
+.wc .dt-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.dt-ways > label { display: grid; align-content: start; gap: 10px; padding: 16px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-md); background: var(--ws-surface); cursor: pointer; }
+.dt-ways > label[data-on] { border-color: var(--ws-primary); }
+.dt-ways > label[data-no] { border-style: dashed; cursor: default; }
+.dt-ways > label:has(input:focus-visible) { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.dt-top { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.dt-top input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ws-primary); }
+.wc .dt-ways dl { display: grid; gap: 6px; margin: 0; }
+.dt-ways dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+.dt-ways dt { color: var(--ws-on-variant); }
+.dt-ways dd { margin: 0; font-variant-numeric: tabular-nums; }
+.wc .dt-steps { display: grid; gap: 0; max-width: 520px; margin: 0; padding: 0; list-style: none; }
+.dt-steps > li { display: grid; gap: 2px; padding: 0 0 16px 22px; border-left: 3px solid var(--ws-outline-variant); position: relative; }
+.dt-steps > li::before { content: ''; position: absolute; left: -9px; top: 4px; width: 15px; height: 15px; box-sizing: border-box; border: 3px solid var(--ws-primary); border-radius: 50%; background: var(--ws-surface); }
+.dt-steps > li:last-child { border-color: transparent; padding-bottom: 0; }
+@media (forced-colors: active) { .dt-pick[aria-pressed='true'] { outline: 3px solid Highlight; } }
