@@ -1,0 +1,64 @@
+/* WSDS 1.50.0 주차장 운영 8종. */
+:is(.pk-gate, .pk-lift, .pk-top, .pk-flood) .ground { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+:is(.pk-gate, .pk-lift) .car .body { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+:is(.pk-gate, .pk-lift) .car.bad .body { stroke: var(--ws-danger); stroke-width: 5; }
+:is(.pk-gate, .pk-top) .glass { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2; }
+.pk-gate .lid, .pk-plate .lid { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.pk-gate .lid + text { font-size: 16px; }
+:is(.pk-gate, .pk-lift) .tyre { fill: var(--ws-on); stroke: var(--ws-surface); stroke-width: 3; }
+.pk-gate .post { fill: var(--ws-on); }
+.pk-gate .pin { fill: var(--ws-surface); }
+.pk-gate .arm { stroke: var(--ws-danger); stroke-width: 12; stroke-linecap: round; }
+.pk-gate .spot { fill: none; stroke: var(--ws-outline); stroke-width: 2.5; stroke-dasharray: 8 6; }
+.pk-gate .spot.blind { fill: var(--ws-surface-high); stroke: var(--ws-danger); }
+.gy-pic.pk-plate text { font-size: 46px; font-weight: 700; }
+.pk-plate .let rect { fill: none; stroke: var(--ws-primary); stroke-width: 4; }
+.pk-plate .let.dim rect { fill: var(--ws-surface-high); stroke: var(--ws-danger); stroke-dasharray: 7 5; }
+.pk-lift .bay { fill: none; stroke: var(--ws-on); stroke-width: 2.5; stroke-dasharray: 8 5; }
+.pk-lift .plate { stroke: var(--ws-on); stroke-width: 10; stroke-linecap: round; }
+.pk-size { width: min(100%, 420px); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pk-size :is(th, td) { padding: 10px 4px; border-bottom: 1px solid var(--ws-outline-variant); text-align: right; font-weight: 400; }
+.pk-size th:first-child { text-align: left; }
+.pk-size tbody td:nth-child(2) { font-weight: 700; }
+.pk-size thead th { color: var(--ws-on-variant); font-size: 14px; }
+.pk-size tr[data-over] td:nth-child(2) { color: var(--ws-danger); }
+.pk-sign { display: grid; place-items: center; gap: 2px; width: min(100%, 360px); min-height: 124px; box-sizing: border-box; padding: 14px; border: 4px solid var(--ws-on); border-radius: var(--ws-radius-sm); background: var(--ws-surface); text-align: center; }
+.pk-sign > b { font-size: 44px; line-height: 1.15; }
+.pk-sign[data-full] { background: var(--ws-on); color: var(--ws-surface); }
+.wc .pk-floors { display: grid; gap: 0; max-width: 420px; margin: 0; }
+.pk-floors > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.pk-floors dd { margin: 0; color: var(--ws-on-variant); font-variant-numeric: tabular-nums; }
+.pk-floors dd b { color: var(--ws-on); font-size: 22px; }
+.pk-step { display: flex; align-items: center; gap: 8px; }
+.pk-step > b { min-width: 40px; text-align: center; }
+.wc .pk-step > .wc-btn { min-width: 52px; padding: 0; justify-content: center; }
+.wc .pk-bays { display: grid; gap: 10px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.pk-bays > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 14px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); font-variant-numeric: tabular-nums; }
+.wc .pk-bays small { display: inline; color: var(--ws-on-variant); }
+.pk-bays > li > :is(i, span:last-child) { grid-column: 1 / -1; }
+.pk-bays i { display: block; height: 10px; border: 1.5px solid var(--ws-outline); border-radius: 6px; overflow: hidden; }
+.pk-bays u { display: block; height: 100%; background: var(--ws-primary); }
+.pk-bays > li[data-is='free'] { border-style: dashed; }
+.pk-bays > li[data-is='free'] > span { color: var(--ws-on-variant); }
+.pk-bays > li[data-is='soon'] { border: 4px solid var(--ws-primary); padding: 10px 12px; }
+.pk-bays > li[data-is='over'] { border: 4px solid var(--ws-danger); padding: 10px 12px; }
+.pk-bays > li[data-is='over'] u { background: var(--ws-danger); }
+.wc.ai blockquote.pk-note { max-width: 480px; box-sizing: border-box; margin: 0; padding: 14px 16px; border-left: 5px solid var(--ws-primary); border-radius: 0 var(--ws-radius-sm) var(--ws-radius-sm) 0; background: var(--ws-surface-high); }
+.wc .pk-note > p { margin: 0; }
+.wc .pk-hooks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.wc .pk-hooks button { display: grid; justify-items: center; gap: 0; width: 100%; min-height: 76px; padding: 8px 4px; border: 2px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.pk-hooks button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.pk-hooks b { font-size: 26px; line-height: 1.2; }
+.wc .pk-hooks small { color: var(--ws-on-variant); }
+.wc .pk-hooks button:disabled { cursor: default; }
+.wc .pk-hooks > li[data-is='none'] button { border-style: dashed; border-color: var(--ws-outline-variant); color: var(--ws-on-variant); }
+.wc .pk-hooks > li[data-is='on'] button { border: 4px solid var(--ws-primary); background: var(--ws-surface-high); }
+.wc .pk-hooks > li[data-is='off'] button { border: 4px solid var(--ws-danger); }
+.pk-top .body { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; }
+.pk-top .roof { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2; }
+.pk-top .mark circle { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 5; }
+.pk-top .mark path { fill: none; stroke: var(--ws-danger); stroke-width: 4; stroke-linecap: round; }
+.pk-flood .water { fill: var(--ws-primary); }
+.pk-flood .rain { fill: none; stroke: var(--ws-on-variant); stroke-width: 3; stroke-linecap: round; }
+.pk-flood .roof { stroke: var(--ws-on); stroke-width: 8; }
+.pk-flood .board { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
