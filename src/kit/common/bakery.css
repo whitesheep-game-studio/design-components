@@ -1,0 +1,29 @@
+/* WSDS 1.43.0 빵집. 나머지는 desk.css, crew.css, pharmacy.css, garage.css, bank.css, florist.css, pool.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc .by-rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.by-rows > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 72px; padding: 12px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.by-rows > li > .ai-grow { display: grid; gap: 2px; flex: 1 1 180px; }
+.by-rows b { font-size: 18px; }
+.by-rows del { color: var(--ws-on-variant); }
+.wc .by-cake { display: grid; place-items: center; width: min(100%, 260px); aspect-ratio: 1; margin: 0; border-radius: 50%; background: var(--ws-surface-high); box-shadow: inset 0 0 0 2px var(--ws-outline), inset 0 0 0 14px var(--ws-surface-high), inset 0 0 0 16px var(--ws-outline-variant); }
+.by-cake p { max-width: 172px; margin: 0; font-size: 26px; font-weight: 800; line-height: 1.35; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wc .by-cake p[data-none] { font-size: 16px; font-weight: 400; color: var(--ws-on-variant); }
+.wc .by-pic { display: block; width: min(100%, 420px); height: auto; }
+.by-pic .body { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2.5; }
+.by-pic .cut { stroke: var(--ws-on-variant); stroke-width: 2; stroke-dasharray: 5 4; }
+.by-pic .line { fill: none; stroke: var(--ws-outline); stroke-width: 2.5; stroke-linecap: round; }
+.by-pic .bun { fill: var(--ws-on-variant); }
+.by-pic .deck { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2.5; }
+.by-pic .deck[data-s='look'] { stroke: var(--ws-primary); stroke-width: 5; }
+.by-pic .deck[data-s='past'] { stroke: var(--ws-danger); stroke-width: 5; }
+.by-pic text { fill: var(--ws-on); font-size: 22px; font-weight: 700; }
+.by-pic .soft { fill: none; stroke: var(--ws-on-variant); stroke-width: 2; stroke-linecap: round; }
+.by-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.by-count > span:first-child { display: grid; flex: 1 1 78px; }
+.wc .by-count output { min-width: 44px; font-size: 18px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.wc .by-week { width: 100%; max-width: 520px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.by-week :is(th, td) { padding: 8px 6px; border-bottom: 1px solid var(--ws-outline-variant); text-align: left; font-size: 15px; }
+.by-week thead th { color: var(--ws-on-variant); font-weight: 500; }
+.wc .by-breads { display: grid; gap: 28px; }
+.by-breads > section { display: grid; gap: 12px; }
+.wc .by-breads h4 { margin: 0; font-size: 20px; }
+@media (forced-colors: active) { .by-cake { border: 1px solid CanvasText; } }
