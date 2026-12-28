@@ -317,6 +317,7 @@ export function App() {
                     ['garage', '자동차 정비소'],
                     ['theater', '영화관·공연장'],
                     ['bank', '은행 창구'],
+                    ['post', '우체국·택배 접수'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

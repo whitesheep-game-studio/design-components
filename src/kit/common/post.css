@@ -1,0 +1,19 @@
+/* WSDS 1.39.0 우체국·택배 접수. 나머지는 desk.css, crew.css, pharmacy.css, garage.css, bank.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.po-box { display: block; width: 100%; max-width: 380px; height: auto; }
+.po-box .face { fill: var(--ws-surface-high); stroke: var(--ws-on-variant); stroke-width: 2.5; stroke-linejoin: round; }
+.po-box .tape { fill: none; stroke: var(--ws-outline); stroke-width: 12; }
+.po-box circle { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 3; }
+.po-box circle[data-s='good'] { stroke: var(--ws-success); stroke-width: 5; }
+.po-box circle[data-s='weak'] { stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: 6 4; }
+.po-box text { font-size: 18px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: currentColor; }
+.wc .po-count { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px; margin: 0; }
+.po-count > div { display: grid; gap: 2px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 2px var(--ws-outline); }
+.po-count > div[data-s='ok'] { box-shadow: inset 0 0 0 3px var(--ws-success); }
+.wc .po-count dt { font-size: 15px; }
+.wc .po-count dd { margin: 0; font-size: 44px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.po-form { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
+.po-form > .ai-field { flex: 1 1 200px; }
+.po-form > .ai-field:has(.dk-unit) { flex: 1 1 140px; }
+.po-form .dk-unit { white-space: nowrap; }
+.po-form .dk-unit > input { min-width: 0; }
+@media (forced-colors: active) { .po-count > div { border: 1px solid CanvasText; } }
