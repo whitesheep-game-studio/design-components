@@ -1,0 +1,39 @@
+/* WSDS 1.46.0 헬스장 운영 8종. */
+.wc .gy-pic { display: block; width: min(100%, 420px); height: auto; }
+.gy-pic text { fill: var(--ws-on); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gy-pic .dim { fill: var(--ws-on-variant); }
+.gy-pic .used { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2; }
+.gy-pic .left { fill: var(--ws-primary); }
+.gy-pic .rest { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.gy-pic .fee { fill: var(--ws-on-variant); }
+.gy-pic .plus { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 3; }
+.gy-pic .tick { fill: none; stroke: var(--ws-on-variant); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gy-pic .rail { stroke: var(--ws-outline-variant); stroke-width: 6; stroke-linecap: round; }
+.gy-pic .band { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 1.5; }
+.gy-pic .was { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.gy-pic .now { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 2; }
+.wc .gy-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; max-width: 480px; }
+.wc .gy-two > .tw-start { justify-self: stretch; align-self: stretch; }
+.wc .gy-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.gy-key > li { display: flex; align-items: center; gap: 8px; }
+.gy-key i { flex: none; width: 16px; height: 16px; border: 2px solid var(--ws-outline); border-radius: 4px; background: var(--ws-surface-high); }
+.gy-key i[data-k='left'] { border-color: var(--ws-primary); background: var(--ws-primary); }
+.gy-key i[data-k='rest'] { border: 2px dashed var(--ws-on); background: var(--ws-surface); }
+.gy-key i[data-k='fee'] { border-color: var(--ws-on-variant); background: var(--ws-on-variant); }
+.gy-key i[data-k='plus'] { border-color: var(--ws-primary); background: var(--ws-surface); }
+.wc .gy-sum { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.gy-sum > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.gy-sum small { display: block; color: var(--ws-on-variant); }
+.gy-sum b { margin-left: auto; font-size: 18px; font-variant-numeric: tabular-nums; }
+.gy-sum > li:last-child { border-bottom: 0; }
+.gy-sum > li:last-child b { font-size: 22px; }
+.wc .gy-sign { display: grid; gap: 10px; max-width: 400px; padding: 22px 20px; border: 4px solid var(--ws-danger); border-radius: var(--ws-radius-md); background: var(--ws-surface); }
+.wc .gy-sign :is(h4, p) { margin: 0; }
+.wc .gy-sign h4 { display: flex; align-items: center; gap: 10px; font-size: 28px; line-height: 1.2; }
+.gy-sign h4 svg { color: var(--ws-danger); }
+.gy-sign p { font-size: 18px; }
+.wc .gy-meas { display: grid; gap: 24px; }
+.gy-meas > section { display: grid; gap: 8px; }
+.wc .gy-meas h4 { margin: 0; font-size: 18px; }
+.gy-meas p { margin: 0; }
+@media (forced-colors: active) { .gy-key i { forced-color-adjust: none; } }
