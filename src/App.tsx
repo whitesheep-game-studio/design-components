@@ -299,6 +299,10 @@ export function App() {
                     ['staff', '인사 관리'],
                     ['attend', '근태 관리'],
                     ['storage', '재고 관리'],
+                    ['project', '회의·프로젝트'],
+                    ['survey', '설문·양식'],
+                    ['campaign', '마케팅'],
+                    ['store', '가게 운영'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
