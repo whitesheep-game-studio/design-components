@@ -1,0 +1,18 @@
+/* WSDS 1.42.0 수영장. 나머지는 desk.css, crew.css, pharmacy.css, garage.css, bank.css, florist.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc .pz-map { display: block; width: min(100%, 560px); height: auto; }
+.pz-map .water { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2; }
+.pz-map .rope { stroke: var(--ws-outline); stroke-width: 2; stroke-dasharray: 8 6; }
+.pz-map .flow { fill: none; stroke: var(--ws-on-variant); stroke-width: 2; }
+.pz-map .head { fill: var(--ws-on); }
+.pz-map .on { fill: var(--ws-primary-container); stroke: var(--ws-primary); stroke-width: 3; }
+.pz-map text { fill: var(--ws-on); font-size: 15px; font-weight: 700; }
+.pz-map .deep { fill: none; stroke: var(--ws-on-variant); stroke-width: 2; }
+.wc .pz-now { display: grid; gap: 4px; margin: 0; padding: 18px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.pz-now b { font-size: 30px; line-height: 1.25; overflow-wrap: anywhere; }
+.pz-now[data-none] { background: none; box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.wc .pz-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: po; }
+.pz-steps > li { display: flex; gap: 12px; align-items: baseline; counter-increment: po; font-size: 18px; font-weight: 600; line-height: 1.45; }
+.pz-steps > li::before { content: counter(po); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ws-surface-high); text-align: center; line-height: 28px; font-size: 15px; font-weight: 800; }
+.wc .pz-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; align-items: start; }
+.wc.ai .pz-person { justify-self: start; color: var(--ws-danger); }
+@media (forced-colors: active) { .pz-now, .pz-steps > li::before { border: 1px solid CanvasText; } }
