@@ -1,0 +1,28 @@
+/* WSDS 1.34.0 어린이집. 나머지는 desk.css 와 crew.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc .dc-home { box-shadow: inset 0 0 0 1px var(--ws-warning); }
+.wc .dc-home h4 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.wc .dc-home p { margin: 0; }
+
+.wc .dc-walk { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dc-walk > li { display: flex; gap: 8px; padding: 12px; border-radius: var(--ws-radius-md); color: var(--ws-on-variant); background: var(--ws-surface-high); }
+.dc-walk > li[data-on] { color: var(--ws-on); }
+.dc-walk span { display: grid; }
+
+.wc .dc-naps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dc-naps > li { display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.dc-naps > li[data-due] { box-shadow: inset 0 0 0 2px var(--ws-warning); }
+.wc .dc-naps h4 { margin: 0; font-size: 20px; }
+.wc .dc-steps { display: grid; gap: 8px; margin: 0; padding-left: 24px; font-size: 17px; list-style: decimal; }
+
+.dc-kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+.wc .dc-kids > button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; border: 0; border-radius: var(--ws-radius-md); color: var(--ws-on); background: var(--ws-surface-high); font: inherit; font-size: 18px; font-weight: 600; cursor: pointer; }
+.wc .dc-kids > button[aria-pressed='true'] { background: var(--ws-selected, var(--ws-primary-container)); box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.dc-kids > button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+
+.wc .dc-shots { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.dc-shots > li { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 14px; align-items: start; }
+.dc-shots > li[data-out] .dc-pic { opacity: .4; }
+.dc-pic { display: flex; align-items: center; justify-content: center; gap: 4px; aspect-ratio: 4 / 3; border-radius: var(--ws-radius-md); color: var(--ws-on-variant); background: var(--ws-surface-high); }
+.dc-shot { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+@container ws (max-width: 420px) { .dc-shots > li { grid-template-columns: minmax(0, 1fr); } .dc-pic { aspect-ratio: 5 / 2; } }
+@media (forced-colors: active) { .dc-kids > button, .dc-naps > li, .dc-walk > li, .dc-pic { border: 1px solid CanvasText; } }
