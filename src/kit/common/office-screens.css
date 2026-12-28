@@ -1,0 +1,54 @@
+/* 업무 분야 15개의 대표 화면. 색은 --ws-* 의미 색만 쓴다. */
+.wc.os { gap: 20px; }
+.wc.os h4 { margin: 0; font-size: 16px; }
+.wc.os small { color: var(--ws-on-variant); font-size: 13px; font-weight: 400; }
+.wc .os-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0; }
+.os-tiles > div { padding: 12px 14px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.os-tiles dt { color: var(--ws-on-variant); font-size: 13px; }
+.os-tiles dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.os-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
+.os-scroll:focus-visible { outline: 2px solid var(--ws-primary); outline-offset: 2px; }
+.os-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.os-table :is(th, td) { height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--ws-outline-variant); text-align: left; font-weight: 400; white-space: nowrap; }
+.os-table thead th { color: var(--ws-on-variant); font-size: 13px; font-weight: 600; }
+.os-table tbody th { font-weight: 600; }
+.os-table tfoot :is(th, td) { border-bottom: 0; background: var(--ws-surface-high); font-weight: 700; }
+.os-table [data-num] { text-align: right; }
+.os-table [data-num] .op-mark { justify-content: flex-end; }
+.os-table .op-mark { white-space: nowrap; }
+.os-entry > span { display: block; }
+.os-table th small { display: block; }
+.os-table .os-in { padding-left: 16px; font-weight: 400; }
+.os-name { display: inline-flex; align-items: center; gap: 8px; }
+
+.wc .os-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.os-flow > li { display: grid; align-content: start; gap: 2px; padding: 12px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.os-flow > li[aria-current] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.os-flow > li[data-past] { color: var(--ws-on-variant); }
+
+.wc :is(.os-bars, .os-cards, .os-board ul) { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wc.os section > .os-bars { margin-top: 10px; }
+.os-bars > li { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
+.os-bars b { text-align: right; }
+.os-cards > li { display: grid; justify-items: stretch; gap: 8px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.os-cards .wc-btn { justify-self: start; }
+.os-check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.os-check input { width: 20px; height: 20px; accent-color: var(--ws-primary); }
+.os-check input:checked + span { color: var(--ws-on-variant); text-decoration: line-through; }
+
+.os-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.os-board > section { display: grid; align-content: start; gap: 8px; padding: 12px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.os-board li { display: grid; justify-items: start; gap: 2px; padding: 10px 12px; border-radius: var(--ws-radius-sm); background: var(--ws-surface); }
+.wc .os-board .os-none { color: var(--ws-on-variant); background: none; }
+.os-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 좁은 화면: 숫자 상자는 한 줄에 둘씩 두고, 표는 칸을 줄여 상태 열까지 되도록 보인다. */
+@container ws (max-width: 480px) {
+  .wc .os-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .os-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .os-tiles dd { font-size: 16px; }
+  .os-table { font-size: 13px; }
+  .os-table :is(th, td) { padding-inline: 4px; }
+  .os-table :is(th, td):not([data-num]) { white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+}
