@@ -1,0 +1,37 @@
+/* WSDS 1.35.0 약국. 나머지는 desk.css 와 crew.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. */
+.wc .ph-pairs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ph-pairs > li { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.ph-pairs > li[data-bad] { box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.wc .ph-pairs h4 { margin: 0; font-size: 18px; }
+.ph-pairs dd > small { display: block; }
+.wc .ph-diff { padding: 0 2px; color: inherit; background: none; font-size: 1.2em; font-weight: 800; text-decoration: underline 3px; text-underline-offset: 4px; }
+.ph-ticks { display: grid; }
+
+.ph-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; align-items: start; }
+.wc .ph-two h4, .wc .ph-two p { margin: 0; }
+
+.ph-sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; max-width: 720px; }
+.ph-sheet { display: grid; gap: 8px; align-content: start; padding: 20px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 2px var(--ws-outline); }
+.wc .ph-sheet h4, .wc .ph-sheet p, .wc .ph-sheet ul { margin: 0; padding: 0; }
+.wc .ph-sheet .ph-when { font-size: 28px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+.wc .ph-sheet .ph-each { font-size: 22px; font-weight: 700; }
+.ph-sheet ul { display: grid; gap: 10px; list-style: none; }
+.ph-sheet li { display: grid; }
+.ph-care { display: flex; gap: 8px; }
+.wc .ph-sheets[data-big] :is(p, li, b, span, small, h4) { font-size: 24px; line-height: 1.4; }
+.wc .ph-sheets[data-big] .ph-when { font-size: 40px; }
+.wc .ph-sheets[data-big] .ph-each { font-size: 30px; }
+
+.wc .ph-talks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ph-talks > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-radius: var(--ws-radius-md); background: var(--ws-surface-high); }
+.ph-talks > li[data-on] { box-shadow: inset 0 0 0 2px var(--ws-primary); }
+.ph-talks small { display: block; }
+
+.wc .ph-twice { box-shadow: inset 0 0 0 2px var(--ws-warning); }
+.wc .ph-twice h4 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.wc .ph-twice ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ph-twice li { display: grid; }
+.ph-add { align-items: end; }
+.ph-add > .ai-field { flex: 1 1 200px; }
+.wc .ph-how { display: grid; gap: 8px; margin: 0; padding-left: 24px; font-size: 17px; list-style: decimal; }
+@media (forced-colors: active) { .ph-pairs > li, .ph-sheet, .ph-talks > li, .ph-twice { border: 1px solid CanvasText; } }
