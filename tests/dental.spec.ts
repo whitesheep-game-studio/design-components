@@ -214,6 +214,17 @@ test('the time is written, and a bad sign tells who to call first', async ({ pag
   await expect(heading(s)).toHaveText('적었어요');
 });
 
+test('eight teeth take two rows on a phone, each at least 48 wide', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const s = await open(page, 'tooth-chart', 'mobile');
+  await chip(s, /어느 쪽/, '오른쪽 아래');
+  const row = s.getByRole('group', { name: '오른쪽 아래 이' }).getByRole('button');
+  await expect(row).toHaveCount(8);
+  const boxes = await row.evaluateAll((all) => all.map((x) => x.getBoundingClientRect()).map((r) => ({ w: r.width, h: r.height, y: Math.round(r.y) })));
+  expect(Math.min(...boxes.map((b) => Math.min(b.w, b.h)))).toBeGreaterThanOrEqual(48);
+  expect(new Set(boxes.map((b) => b.y)).size).toBe(2);
+});
+
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
   test(`${platform}: every state fits a 360px phone`, async ({ page }) => {
     test.slow();

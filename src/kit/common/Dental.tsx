@@ -77,7 +77,7 @@ function Picker({ side, onSide, on, onPick, gone = [], kid = false, err, area }:
   return (
     <div className="fw-asks">
       <Chips legend="환자의 어느 쪽인가요?" area={area} all={LAID} on={[side]} onPick={onSide} err={err} />
-      {q >= 0 && <div><p className="wc-muted dt-ends"><span>{q === 0 || q === 3 ? '안쪽 어금니' : '가운데 앞니'}</span><span>{q === 0 || q === 3 ? '가운데 앞니' : '안쪽 어금니'}</span></p><div className="dt-row" data-n={n} role="group" aria-label={`${side} 이`} onKeyDown={move}>{list.map((no) => <button key={no} type="button" className="dt-pick" aria-pressed={on.includes(no)} aria-label={`${toothName(no)}, ${no}번${gone.includes(no) ? ', 없는 이' : ''}`} onClick={() => onPick(no)}><Tooth no={no} gone={gone.includes(no)} /><b>{no}</b></button>)}</div></div>}
+      {q >= 0 && <div className="dt-side"><p className="wc-muted dt-ends"><span>{q === 0 || q === 3 ? '안쪽 어금니' : '가운데 앞니'}</span><span>{q === 0 || q === 3 ? '가운데 앞니' : '안쪽 어금니'}</span></p><div className="dt-row" data-n={n} role="group" aria-label={`${side} 이`} onKeyDown={move}>{list.map((no) => <button key={no} type="button" className="dt-pick" aria-pressed={on.includes(no)} aria-label={`${toothName(no)}, ${no}번${gone.includes(no) ? ', 없는 이' : ''}`} onClick={() => onPick(no)}><Tooth no={no} gone={gone.includes(no)} /><b>{no}</b></button>)}</div></div>}
     </div>
   );
 }

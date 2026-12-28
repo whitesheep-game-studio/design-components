@@ -256,7 +256,7 @@ test('home links to the Godot widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Godot 위젯 갤러리' }).getByRole('link');
   await expect(links).toHaveCount(103);
-  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=gym$/);
+  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=dental$/);
   const res = await page.request.get('godot-gallery/');
   expect(res.ok()).toBeTruthy();
   expect(await res.text()).toContain('index.wasm');

@@ -5,6 +5,9 @@
 .dt-mouth .no { font-size: 20px; font-weight: 700; }
 .wc .dt-ends { display: flex; justify-content: space-between; max-width: 520px; margin: 0 0 6px; }
 .dt-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; max-width: 520px; }
+/* 이 하나가 48px보다 좁아지면 넷씩 두 줄로 놓는다. */
+.dt-side { container-type: inline-size; }
+@container (max-width: 411px) { .dt-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dt-row[data-n='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 400px; }
 .wc .dt-pick { display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 72px; padding: 8px 1px 6px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
 .wc .dt-pick:hover { background: var(--ws-surface-high); }
