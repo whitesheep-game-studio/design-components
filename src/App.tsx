@@ -310,6 +310,8 @@ export function App() {
                     ['news', '뉴스'],
                     ['site', '건설 현장'],
                     ['campus', '대학 생활'],
+                    ['hotel', '호텔 운영'],
+                    ['craft', '공예·만들기'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

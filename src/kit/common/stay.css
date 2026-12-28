@@ -1,0 +1,46 @@
+/* WSDS 1.33.0 호텔 운영, 공예·만들기. 나머지는 desk.css, crew.css, club.css, yard.css 를 쓴다. 색은 --ws-* 의미 색만 쓴다. 실과 천의 색은 앱이 넘긴 재료의 색이다. */
+.wc .ho-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ho-rooms > li { display: grid; align-content: start; justify-items: start; gap: 6px; padding: 14px 16px; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 1px var(--ws-outline-variant); }
+.ho-rooms > li[data-odd] { box-shadow: inset 0 0 0 2px var(--ws-danger); }
+.wc .ho-rooms p { margin: 0; }
+.wc .ho-no { display: flex; align-items: baseline; gap: 8px; }
+.ho-no b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.wc .ho-walk { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ho-walk > li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--ws-radius-md); color: var(--ws-on-variant); background: var(--ws-surface-high); }
+.ho-walk > li[data-on] { color: var(--ws-on); }
+.ho-walk > li[aria-current] { font-weight: 700; box-shadow: inset 0 0 0 2px var(--ws-primary); }
+
+.wc .ho-two { align-items: start; }
+.wc .ho-two .dk-unit { white-space: nowrap; }
+
+/* 단 세기 */
+.wc .cr-row { margin: 0; font-size: 72px; font-weight: 700; line-height: 1.1; justify-self: center; font-variant-numeric: tabular-nums; }
+.wc .cr-row small { font-size: 22px; font-weight: 600; }
+.wc.ai .cr-plus { width: 100%; height: 112px; border-radius: 28px; font-size: 24px; }
+
+/* 도안과 그림 */
+.cr-art { overflow: auto; max-width: 100%; border: 1px solid var(--ws-outline-variant); border-radius: var(--ws-radius-md); background: var(--ws-surface); color: var(--ws-on); }
+.cr-art:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.cr-art svg { display: block; width: 100%; height: auto; }
+.cr-art text { font-size: 13px; fill: currentColor; text-anchor: middle; }
+.cr-art .cell { fill: var(--ws-surface); stroke: var(--ws-outline-variant); }
+.cr-art .far { opacity: .5; }
+.cr-art .now { fill: var(--ws-selected, var(--ws-primary-container)); }
+.cr-art .edge { fill: none; stroke: var(--ws-primary); stroke-width: 3; }
+.cr-art .rep { fill: none; stroke: var(--ws-warning); stroke-width: 3; stroke-dasharray: 6 4; }
+.cr-art .cloth { fill: var(--ws-surface-high); stroke: var(--ws-outline); }
+.cr-art .part { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 1.5; }
+.cr-art .part[data-on] { fill: var(--ws-selected, var(--ws-primary-container)); stroke: var(--ws-primary); stroke-width: 3; }
+.cr-art .fold { stroke: var(--ws-on); stroke-width: 6; }
+.cr-art .grain { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.cr-art .plan { fill: none; stroke: var(--ws-on-variant); stroke-width: 2; stroke-dasharray: 6 5; }
+.cr-art .real { fill: none; stroke: var(--ws-primary); stroke-width: 4; stroke-linejoin: round; }
+.cr-art .dot { fill: var(--ws-primary); }
+.cr-art .open { stroke: var(--ws-success); stroke-width: 2; }
+.wc .cr-keys { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.cr-keys > li { display: inline-flex; align-items: center; gap: 6px; }
+.cr-keys b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ws-outline); }
+.cr-dye { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--dye); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ws-outline); font-size: 14px; font-weight: 700; }
+.wc .cr-knit { display: grid; margin: 0; overflow: hidden; border-radius: var(--ws-radius-md); box-shadow: 0 0 0 1px var(--ws-outline); }
+.cr-knit > i { display: grid; place-items: center; background: var(--dye); color: var(--ink); font-size: 13px; font-style: normal; font-weight: 700; }
+@media (forced-colors: active) { .cr-dye, .cr-knit > i { forced-color-adjust: none; } .ho-rooms > li, .ho-walk > li { border: 1px solid CanvasText; } }
