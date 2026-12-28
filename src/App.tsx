@@ -313,6 +313,7 @@ export function App() {
                     ['hotel', '호텔 운영'],
                     ['craft', '공예·만들기'],
                     ['daycare', '어린이집'],
+                    ['pharmacy', '약국'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
