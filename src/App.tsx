@@ -320,6 +320,7 @@ export function App() {
                     ['post', '우체국·택배 접수'],
                     ['optic', '안경점'],
                     ['florist', '꽃집'],
+                    ['pool', '수영장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
