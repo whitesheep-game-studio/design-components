@@ -1,0 +1,62 @@
+/* WSDS 1.51.0 청소 업체 8종. */
+.cl-mix .body { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+.cl-mix .body.none { fill: none; stroke: var(--ws-outline); stroke-dasharray: 8 6; }
+.cl-mix .lid { fill: var(--ws-on); }
+.cl-mix .label { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2; }
+.cl-mix .stop { fill: none; stroke: var(--ws-danger); stroke-width: 9; stroke-linecap: round; }
+.cl-mix .gap { stroke: var(--ws-outline); stroke-width: 3; stroke-dasharray: 8 8; }
+.cl-mix .rinse path { fill: var(--ws-primary); }
+.gy-pic.cl-mix .ask { font-size: 64px; }
+.cl-pour .water { fill: var(--ws-primary); }
+.cl-pour :is(.pail, .cup) { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.cl-pour .tick { stroke: var(--ws-on); stroke-width: 3; }
+.cl-pour .soap { fill: var(--ws-on-variant); }
+.cl-pour .soap.none { fill: none; }
+.wc .cl-steps { margin: 0; }
+.cl-tag { width: min(100%, 420px); box-sizing: border-box; padding: 6px 18px; border: 3px solid var(--ws-on); border-radius: var(--ws-radius-sm); background: var(--ws-surface); }
+.cl-tag[data-old] { border-color: var(--ws-danger); border-style: dashed; }
+.wc .cl-rags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 480px; margin: 0; padding: 0; border: 0; }
+.cl-rags legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.wc .cl-rags button { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 12px 8px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
+.cl-rags button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.wc .cl-rags small { color: var(--ws-on-variant); }
+.wc .cl-rags button[data-is='need'] { border: 2px dashed var(--ws-primary); }
+.wc .cl-rags button[data-is='on'] { border: 4px solid var(--ws-primary); padding: 10px 6px; background: var(--ws-surface-high); }
+.wc .cl-rags button[data-is='off'] { border: 4px solid var(--ws-danger); padding: 10px 6px; }
+.cl-rag { width: 88px; height: 70px; }
+.cl-rag .face { stroke: var(--ws-on); stroke-width: 2.5; }
+.cl-rag .ink { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.cl-rag .dots { fill: #fff; }
+.cl-rag[data-pale] { opacity: 0.35; }
+.cl-one { display: flex; align-items: center; gap: 16px; font-size: 20px; }
+.cl-one .cl-rag { width: 130px; height: 104px; }
+.cl-slab .slab { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.cl-slab .vein { fill: none; stroke: var(--ws-outline); stroke-width: 2; }
+.cl-slab .spot { fill: none; stroke: var(--ws-primary); stroke-width: 4; stroke-dasharray: 7 5; }
+.cl-slab .spot.dull { fill: var(--ws-on-variant); stroke: var(--ws-danger); stroke-dasharray: none; }
+.cl-bar { width: min(100%, 420px); height: 14px; box-sizing: border-box; border: 2px solid var(--ws-outline); border-radius: 8px; overflow: hidden; }
+.cl-bar i { display: block; height: 100%; background: var(--ws-primary); }
+.cl-plan rect { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.cl-plan [data-is='now'] rect { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 6; }
+.cl-plan [data-is='dry'] rect { fill: var(--ws-surface-high); }
+.cl-plan .wave { fill: none; stroke: var(--ws-primary); stroke-width: 4; stroke-linecap: round; }
+.gy-pic.cl-plan .word { font-size: 16px; font-weight: 400; }
+.cl-plan .door { stroke: var(--ws-surface); stroke-width: 9; }
+.wc .cl-wet { max-width: 480px; min-height: 60px; margin: 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.cl-code { display: flex; justify-content: center; gap: 10px; width: min(100%, 420px); box-sizing: border-box; padding: 22px 12px; border: 2px dashed var(--ws-outline); border-radius: var(--ws-radius-sm); }
+.cl-code[data-open] { border: 3px solid var(--ws-primary); background: var(--ws-surface-high); }
+.cl-code b { min-width: 34px; font-size: 40px; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
+:is(.cl-vase, .cl-wall) .ground { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+.cl-vase :is(.whole, .bits) path { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+.cl-vase .bits path { stroke: var(--ws-danger); }
+.cl-vase .whole .crack { fill: none; stroke: var(--ws-danger); stroke-width: 5; stroke-linecap: round; }
+.cl-wall .limit { stroke: var(--ws-danger); stroke-width: 3; stroke-dasharray: 10 7; }
+.cl-wall .pane rect { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; }
+.cl-wall .pane path { stroke: var(--ws-on); stroke-width: 3; }
+.cl-wall .pane.no rect { stroke: var(--ws-danger); }
+.cl-wall .pane .x { stroke: var(--ws-danger); stroke-width: 5; }
+.cl-wall .ladder { fill: none; stroke: var(--ws-on-variant); stroke-width: 5; stroke-linecap: round; }
+.cl-wall .man { fill: var(--ws-on); }
+.cl-wall .man path { fill: none; stroke: var(--ws-on); stroke-width: 7; stroke-linecap: round; }
+.cl-wall .man .arm { stroke: var(--ws-primary); }
+.cl-wall .reach { stroke: var(--ws-primary); stroke-width: 3; stroke-dasharray: 6 5; }
