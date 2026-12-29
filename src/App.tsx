@@ -330,6 +330,7 @@ export function App() {
                     ['fuel', '주유소'],
                     ['parking', '주차장 운영'],
                     ['cleaning', '청소 업체'],
+                    ['butcher', '정육점'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
