@@ -1,0 +1,52 @@
+/* WSDS 1.55.0 반찬가게 8종. */
+.sd-pic .glass { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.sd-pic .glass.thin { stroke: var(--ws-primary); }
+.sd-pic .raw { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2.5; }
+.sd-pic .sure { fill: var(--ws-primary); }
+.sd-pic .guess { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 4; stroke-dasharray: 8 5; }
+.wc .sd-dots { display: flex; gap: 10px; margin: 0; }
+.sd-dots i { width: 28px; height: 28px; box-sizing: border-box; border: 3px solid var(--ws-on); border-radius: 50%; }
+.sd-dots i[data-on] { background: var(--ws-primary); border-color: var(--ws-primary); }
+.sd-pic .band2 { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 4; }
+.sd-pic .pin { stroke: var(--ws-on); stroke-width: 6; stroke-linecap: round; }
+.sd-pic .soup { fill: #d9a35f; }
+.sd-pic .axis { fill: none; stroke: var(--ws-outline); stroke-width: 2.5; }
+.sd-pic .target { fill: none; stroke: var(--ws-primary); stroke-width: 4; stroke-dasharray: 10 6; }
+.sd-pic .ran { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+.sd-pic .dot2 { fill: var(--ws-on); stroke: var(--ws-surface); stroke-width: 2; }
+.sd-pic .dot2[data-bad] { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 5; }
+.sd-oil .oil { fill: #f0c95a; }
+.sd-oil .dark { fill: #6b3d1e; }
+.sd-oil .fume { fill: none; stroke: var(--ws-on-variant); stroke-width: 6; stroke-linecap: round; }
+.sd-oil .foam { fill: #fdf3d3; stroke: #6b3d1e; stroke-width: 2; }
+.sd-oil .flame { fill: var(--ws-danger); }
+.sd-pic .cover { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.wc .sd-big .wc-btn { min-height: 72px; font-size: 20px; }
+.wc .sd-trays { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 1fr)); gap: 8px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .sd-trays button { display: grid; justify-items: start; align-content: start; gap: 4px; width: 100%; height: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; text-align: left; cursor: pointer; }
+.wc .sd-trays button[aria-pressed='true'] { padding: 8px; border: 4px solid var(--ws-primary); }
+.sd-trays button:focus-visible, .sd-slots button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.wc .sd-trays small { color: var(--ws-on-variant); }
+.sd-trays .tub { display: flex; align-items: flex-end; width: 100%; height: 48px; box-sizing: border-box; border: 3px solid var(--ws-on); border-top: 0; }
+.sd-trays .tub i { width: 100%; background: #b9803f; }
+.sd-trays .tub i[data-old] { background: repeating-linear-gradient(45deg, var(--ws-danger) 0 5px, var(--ws-surface) 5px 10px); }
+.sd-pic .old { fill: #b9803f; }
+.sd-pic .new { fill: #6f9a4c; }
+.sd-jar .kim { fill: #c4523a; }
+.sd-jar .kim[data-over] { stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: 9 5; }
+.sd-jar .leaf { fill: #f3e2b8; }
+.sd-jar .gas { fill: #fff; stroke: #5b2417; stroke-width: 2; }
+.sd-jar .max { stroke: var(--ws-on); stroke-width: 3; stroke-dasharray: 6 4; }
+.wc .sd-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .sd-slots > li { display: grid; min-height: 76px; border: 2px dashed var(--ws-outline); border-radius: var(--ws-radius-sm); }
+.wc .sd-slots > li:has(button) { border: 0; }
+.sd-slots span { place-self: center; padding: 4px; color: var(--ws-on-variant); text-align: center; }
+.wc .sd-slots button { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 0; padding: 6px; border: 3px solid var(--ws-primary); border-radius: var(--ws-radius-sm); background: var(--ws-surface-high); color: var(--ws-on); font: inherit; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
+.wc .sd-slots button[data-gone] { border: 4px dashed var(--ws-danger); background: var(--ws-surface); }
+.wc .sd-menu > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; max-width: 480px; }
+.wc .sd-menu .wc-btn { justify-content: space-between; gap: 8px; padding-inline: 14px; }
+.wc .sd-bag { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .sd-bag > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 12px 4px; border-bottom: 1px solid var(--ws-outline-variant); }
+.sd-bag span { color: var(--ws-on-variant); }
+.wc .sd-bag > li[data-bad] { padding-left: 12px; border-left: 6px solid var(--ws-danger); }
+.sd-bag > li[data-bad] span { color: var(--ws-danger); font-weight: 600; }
