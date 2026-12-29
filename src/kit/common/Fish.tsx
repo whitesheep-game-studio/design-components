@@ -191,8 +191,8 @@ export function LiveTank({ thumb = false, pools = POOLS, gauges = GAUGES }: P & 
   const send = useSend(demo, title);
   const p = pools.find((x) => x.name === name) ?? pools[0], v = now[name] ?? p.now, gone = dead[name] ?? p.dead ?? 0, none = v.some((x) => x === null);
   const off = gauges.map((g, i) => ({ g, i, x: v[i] })).filter(({ g, x }) => x !== null && (x < g.lo || x > g.hi)), first = off[0], low = first && first.x! < first.g.lo;
-  const say = none ? '값이 오지 않아요' : gone ? '뒤집힌 물고기부터 빼요' : first ? (acted ? `${josa(first.g.name, '을/를')} 다시 재요` : `${josa(first.g.name, '이/가')} ${low ? '낮아요' : '높아요'}`) : '범위 안이에요';
-  const sub = none ? '마지막 값은 쓰지 않아요. 직접 재 주세요' : gone ? `${gone}마리. 팔지 않고 따로 둬요` : first ? (acted ? '다시 잰 값이 들어와야 끝나요' : low ? first.g.low : first.g.high) : '다음에는 두 시간 뒤에 봐요';
+  const say = gone ? '뒤집힌 물고기부터 빼요' : none ? '값이 오지 않아요' : first ? (acted ? `${josa(first.g.name, '을/를')} 다시 재요` : `${josa(first.g.name, '이/가')} ${low ? '낮아요' : '높아요'}`) : '범위 안이에요';
+  const sub = gone ? `${gone}마리. 팔지 않고 따로 둬요` : none ? '마지막 값은 쓰지 않아요. 직접 재 주세요' : first ? (acted ? '다시 잰 값이 들어와야 끝나요' : low ? first.g.low : first.g.high) : '다음에는 두 시간 뒤에 봐요';
   const put = (x: (number | null)[]) => { setNow({ ...now, [name]: x }); setActed(false); send.reset(); see(title); };
   return (
     <States demo={demo} thumb={thumb} more={{ ok: '범위 안', warm: '따뜻함', thin: '소금기 옅음', acted: '하고 나서', dead: '뒤집힘', taken: '빼 둠', none: '값 없음' }} show={{ offline: null, failed: null }}>
@@ -207,8 +207,8 @@ export function LiveTank({ thumb = false, pools = POOLS, gauges = GAUGES }: P & 
         </svg>
         <ul className="fm-gauges" aria-label="잰 값">{gauges.map((g, i) => { const x = v[i], out = x !== null && (x < g.lo || x > g.hi), at = x === null ? 0 : Math.max(0, Math.min(1, (x - g.lo + (g.hi - g.lo) * 0.6) / ((g.hi - g.lo) * 2.2))); return <li key={g.name} data-out={out ? '' : undefined}><b>{g.name}</b><span>{x === null ? '?' : `${x}${g.unit}`}</span><svg viewBox="0 0 200 22" aria-hidden="true"><path className="rail" d="M6 11H194" /><path className="zone" d={`M${6 + 188 * (0.6 / 2.2)} 11H${6 + 188 * (1.6 / 2.2)}`} />{x !== null && <path className="pin" d={`M${6 + 188 * at} 1V21`} />}</svg><small>{`${g.lo}~${g.hi}${g.unit}${out ? (x! < g.lo ? '보다 낮음' : '보다 높음') : ''}`}</small></li>; })}</ul>
         {!thumb && <>
-          {none && <Btn main onClick={() => put(gauges.map((g) => g.next))}>직접 쟀어요</Btn>}
-          {!none && gone > 0 && <><Fail on={send.failed}>적지 못했어요. 물고기는 지금 빼 주세요</Fail><Go send={send} demo={keep(demo)} label="빼서 따로 뒀어요" busy="적는 중" again="다시 적기" onGo={() => send.go(() => { setDead({ ...dead, [name]: 0 }); send.reset(); })} /></>}
+          {none && !gone && <Btn main onClick={() => put(gauges.map((g) => g.next))}>직접 쟀어요</Btn>}
+          {gone > 0 && <><Fail on={send.failed}>적지 못했어요. 물고기는 지금 빼 주세요</Fail><Go send={send} demo={keep(demo)} label="빼서 따로 뒀어요" busy="적는 중" again="다시 적기" onGo={() => send.go(() => { setDead({ ...dead, [name]: 0 }); send.reset(); })} /></>}
           {!none && !gone && first && (acted ? <Btn main onClick={() => put(v.map((x, i) => (i === first.i ? first.g.next : x)))}>{`다시 쟀어요. ${first.g.next}${first.g.unit}`}</Btn> : <Btn main onClick={() => { setActed(true); see(title); }}>했어요</Btn>)}
           {!none && !gone && off.length > 1 && <Line icon="info">{`그다음: ${off.slice(1).map((x) => x.g.name).join(', ')}`}</Line>}
         </>}
@@ -233,7 +233,7 @@ export function IceBed({ thumb = false, beds = BEDS, thick = 20, limit = 5, time
   const title = useRef<HTMLHeadingElement>(null);
   const demo = useDemoState((s) => { setAt(s === 'ok' ? 0 : ['warm', 'short', 'long', 'out'].includes(s) ? 2 : ['beside', 'moved'].includes(s) ? 3 : 1); setWhen(s === 'short' ? times[0] : s === 'long' ? times[1] : ''); setDid(s === 'filled' ? { 1: 'filled' } : s === 'moved' ? { 3: 'moved' } : s === 'out' ? { 2: 'out' } : {}); send.reset(); });
   const send = useSend(demo, title);
-  const need = (b: Bed): '' | 'beside' | 'warm' | 'thin' => (b.beside ? 'beside' : b.temp > limit ? 'warm' : b.ice < thick ? 'thin' : '');
+  const need = (b: Bed): '' | 'beside' | 'warm' | 'thin' => (b.temp > limit ? 'warm' : b.beside ? 'beside' : b.ice < thick ? 'thin' : '');
   const b = beds[at] ?? beds[0], n = need(b), d = did[at], ok = when === times[0];
   const say = d ? { filled: '얼음을 채웠어요', moved: '떼어 뒀어요', out: '빼 뒀어요' }[d] : !n ? '그대로 둬요' : n === 'beside' ? '날것과 떼어 둬요' : n === 'thin' ? '얼음을 더 깔아요' : !when ? '생선이 따뜻해요' : ok ? '얼음을 채워요' : '팔지 않고 빼 둬요';
   const sub = d ? { filled: '30분 뒤에 온도를 다시 재요', moved: '집게와 접시도 따로 써요', out: '사장님께 알리고 정해요' }[d] : !n ? `얼음 ${b.ice}cm, 생선 ${b.temp}℃` : n === 'beside' ? `바로 먹는 것이 ${b.beside} 옆에 있어요` : n === 'thin' ? `지금 ${b.ice}cm예요. ${thick}cm까지 깔아요` : !when ? `지금 ${b.temp}℃예요. ${limit}℃까지 둬요` : ok ? '채우고 30분 뒤에 다시 재요' : when === times[2] ? '언제부터 따뜻했는지 몰라요' : '다시 차가워져도 팔지 않아요';
