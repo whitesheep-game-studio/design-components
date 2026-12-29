@@ -152,9 +152,11 @@ test('small screen has no document overflow and all reference screens remain scr
   await page.screenshot({path:'/tmp/catalog-mobile.png',fullPage:true});
 });
 test('platform galleries and detail routes survive refresh',async({page})=>{
+  // 묶음마다 링크를 하나씩 열어서, 묶음이 늘수록 오래 걸린다.
+  test.setTimeout(90_000);
   await page.goto('#/');
   await expect(page.locator('.collections section')).toHaveCount(4);
-  for(const [platform,count] of Object.entries({web:950,mobile:947,windows:892,macos:889})){
+  for(const [platform,count] of Object.entries({web:958,mobile:955,windows:900,macos:897})){
     await page.goto('#/'+platform+'/overview');
     await expect(page.locator('.shelf article.tile')).toHaveCount(count);
     await page.locator('.tile a').first().click();
@@ -245,7 +247,7 @@ test('glossary is the first drawer destination and survives reload', async ({pag
 test('home links to the Flutter widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Flutter 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(107);
+  await expect(links).toHaveCount(108);
   await expect(links.first()).toHaveAttribute('href', /flutter-gallery\/\?group=basic$/);
   const res = await page.request.get('flutter-gallery/');
   expect(res.ok()).toBeTruthy();
@@ -255,8 +257,8 @@ test('home links to the Flutter widget gallery build', async ({ page }) => {
 test('home links to the Godot widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Godot 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(107);
-  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=cleaning$/);
+  await expect(links).toHaveCount(108);
+  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=butcher$/);
   const res = await page.request.get('godot-gallery/');
   expect(res.ok()).toBeTruthy();
   expect(await res.text()).toContain('index.wasm');

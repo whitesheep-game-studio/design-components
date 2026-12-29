@@ -1,0 +1,68 @@
+/* WSDS 1.52.0 정육점 8종. */
+.bu-map .body { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.bu-map .zone { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.bu-map g[data-is='fit'] .zone { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 4; stroke-dasharray: 8 5; }
+.bu-map g[data-is='on'] .zone { fill: var(--ws-primary); }
+.bu-map g[data-is='on'] text { fill: var(--ws-on-primary); }
+.bu-map g[data-sold] text { text-decoration: line-through; }
+.bu-map g { cursor: pointer; }
+.bu-tag { display: grid; gap: 4px; width: min(100%, 440px); margin: 0; }
+.bu-tag > div { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid var(--ws-outline-variant); }
+.bu-tag dt { color: var(--ws-on-variant); }
+.bu-tag dd { display: flex; gap: clamp(6px, 2.4vw, 14px); margin: 0; font-size: clamp(19px, 5.6vw, 26px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bu-tag dd span { display: flex; }
+.bu-tag dd i { display: block; min-width: 0.66em; padding: 2px 0 1px; border-bottom: 4px solid transparent; font-style: normal; text-align: center; }
+.bu-tag dd i[data-off] { border-bottom-color: var(--ws-danger); background: var(--ws-surface-high); }
+.bu-tag dd em { font-size: 18px; font-style: normal; color: var(--ws-on-variant); }
+.bu-scale .meat, .bu-ice .meat { fill: #b5483f; stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.bu-scale .fat, .bu-ice .fat, .bu-thick .fat { fill: none; stroke: #f6e3d6; stroke-width: 5; stroke-linecap: round; }
+.bu-scale :is(.pan, .plate, .box) { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.bu-scale .screen { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2.5; }
+.gy-pic.bu-scale .read { font-size: 26px; }
+.bu-thick { display: block; max-width: 100%; }
+.bu-thick text { fill: var(--ws-on); font-size: 13px; }
+.bu-thick .ruler { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 1.5; }
+.bu-thick .tick { stroke: var(--ws-on); stroke-width: 1; }
+.bu-thick .slice { fill: #b5483f; stroke: var(--ws-on); stroke-width: 1.5; }
+.bu-thick .ground, .bu-grind .ground, .bu-slicer .ground { stroke: var(--ws-on); stroke-width: 2.5; }
+.bu-grind .case { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.bu-grind .crank { fill: none; stroke: var(--ws-on); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.bu-grind .old rect { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 3; stroke-dasharray: 7 4; }
+.bu-grind .string { fill: none; stroke: #b5483f; stroke-width: 6; stroke-linecap: round; }
+.wc .bu-log { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.bu-log > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 10px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.bu-log small { color: var(--ws-on-variant); font-variant-numeric: tabular-nums; }
+.wc .bu-case { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 480px; margin: 0; padding: 0; border: 0; }
+.bu-case legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.wc .bu-case button { display: grid; justify-items: start; gap: 2px; min-width: 0; padding: 12px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; text-align: left; cursor: pointer; }
+.bu-case button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.wc .bu-case button[aria-pressed='true'] { border: 4px solid var(--ws-primary); padding: 10px; background: var(--ws-surface-high); }
+.wc .bu-case button[data-hot] { border-color: var(--ws-danger); }
+.bu-case .deg { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bu-case svg { width: 100%; max-width: 160px; height: auto; }
+.bu-case .tube { stroke: var(--ws-outline-variant); stroke-width: 10; stroke-linecap: round; }
+.bu-case .fill { stroke: var(--ws-primary); stroke-width: 10; stroke-linecap: round; }
+.bu-case .fill.hot { stroke: var(--ws-danger); }
+.bu-case .end { stroke: var(--ws-on); stroke-width: 3; }
+.wc .bu-case small { color: var(--ws-on-variant); }
+.wc .bu-case button[data-hot] small { color: var(--ws-danger); font-weight: 600; }
+.bu-slicer :is(.case, .wall, .plug) { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.bu-slicer .blade { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.bu-slicer .blade.on { stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: 10 6; }
+.bu-slicer .hub { fill: var(--ws-on); }
+.bu-slicer .turn { fill: none; stroke: var(--ws-danger); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.bu-slicer .plate { stroke: var(--ws-on); stroke-width: 8; stroke-linecap: round; }
+.bu-slicer .dial { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.bu-slicer .cord { fill: none; stroke: var(--ws-on); stroke-width: 4; }
+.wc .bu-steps { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; counter-reset: b; list-style: none; }
+.wc .bu-steps > li { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--ws-outline-variant); counter-increment: b; color: var(--ws-on-variant); }
+.bu-steps > li::before { content: counter(b); min-width: 1.2em; font-weight: 600; }
+.bu-steps > li small { margin-left: auto; }
+.wc .bu-steps > li[data-is='now'] { color: var(--ws-on); font-weight: 600; border-bottom: 3px solid var(--ws-primary); }
+.wc .bu-steps > li[data-is='done'] { color: var(--ws-on); }
+.bu-steps > li[data-is='done']::before { content: '✓'; color: var(--ws-primary); }
+.bu-ice .edge { fill: none; stroke: var(--ws-on); stroke-width: 2; }
+.bu-ice .snow { fill: none; stroke: var(--ws-primary); stroke-width: 4; stroke-linecap: round; }
+.bu-ice .drop { fill: var(--ws-primary); stroke: var(--ws-primary); stroke-width: 3; }
+.bu-label { display: grid; gap: 4px; width: min(100%, 420px); box-sizing: border-box; padding: 12px 18px; border: 3px solid var(--ws-on); border-radius: var(--ws-radius-sm); background: var(--ws-surface); }
+.bu-label strong { font-size: 22px; }
