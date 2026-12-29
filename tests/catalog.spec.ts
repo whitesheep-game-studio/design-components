@@ -156,7 +156,7 @@ test('platform galleries and detail routes survive refresh',async({page})=>{
   test.setTimeout(90_000);
   await page.goto('#/');
   await expect(page.locator('.collections section')).toHaveCount(4);
-  for(const [platform,count] of Object.entries({web:966,mobile:963,windows:908,macos:905})){
+  for(const [platform,count] of Object.entries({web:974,mobile:971,windows:916,macos:913})){
     await page.goto('#/'+platform+'/overview');
     await expect(page.locator('.shelf article.tile')).toHaveCount(count);
     await page.locator('.tile a').first().click();
@@ -247,7 +247,7 @@ test('glossary is the first drawer destination and survives reload', async ({pag
 test('home links to the Flutter widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Flutter 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(109);
+  await expect(links).toHaveCount(110);
   await expect(links.first()).toHaveAttribute('href', /flutter-gallery\/\?group=basic$/);
   const res = await page.request.get('flutter-gallery/');
   expect(res.ok()).toBeTruthy();
@@ -257,8 +257,8 @@ test('home links to the Flutter widget gallery build', async ({ page }) => {
 test('home links to the Godot widget gallery build', async ({ page }) => {
   await page.goto('./');
   const links = page.getByRole('region', { name: 'Godot 위젯 갤러리' }).getByRole('link');
-  await expect(links).toHaveCount(109);
-  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=fishmonger$/);
+  await expect(links).toHaveCount(110);
+  await expect(links.last()).toHaveAttribute('href', /godot-gallery\/\?group=ricecake$/);
   const res = await page.request.get('godot-gallery/');
   expect(res.ok()).toBeTruthy();
   expect(await res.text()).toContain('index.wasm');

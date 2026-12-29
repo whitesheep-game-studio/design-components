@@ -1,0 +1,61 @@
+/* WSDS 1.54.0 떡집 8종. */
+.rc-pic .water { fill: var(--ws-surface-high); }
+.rc-pic .glass { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.rc-pic .glass.thin { stroke-width: 2; }
+.rc-pic .grain { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 1.5; }
+.rc-pic .on { stroke: var(--ws-primary); stroke-width: 14; }
+.rc-pic .dry { stroke: var(--ws-on-variant); stroke-width: 14; stroke-dasharray: 5 3; }
+.rc-pic .pin { stroke: var(--ws-on); stroke-width: 5; }
+.wc .rc-water { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 480px; min-height: 52px; box-sizing: border-box; padding: 4px 12px 14px; border: 2px solid var(--ws-on); border-radius: var(--ws-radius-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rc-water i { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--ws-primary); }
+.wc .rc-feel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 84px), 1fr)); gap: 8px; max-width: 480px; margin: 0; padding: 0; border: 0; }
+.rc-feel legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.wc .rc-feel button { display: grid; align-content: start; justify-items: start; gap: 4px; min-width: 0; padding: 10px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; text-align: left; cursor: pointer; }
+.wc .rc-feel button:disabled { cursor: default; }
+.wc .rc-feel button[aria-pressed='true'] { border: 4px solid var(--ws-primary); padding: 8px; background: var(--ws-surface-high); }
+.rc-feel button:focus-visible, .rc-box button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 2px; }
+.rc-feel svg { width: 100%; max-width: 120px; height: auto; }
+.wc .rc-feel small { color: var(--ws-on-variant); }
+.rc-feel .lump { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 2; }
+.rc-feel .mark { fill: none; stroke: #4a3f2c; stroke-width: 2; stroke-linecap: round; }
+.rc-feel .drop { fill: var(--ws-primary); }
+.rc-siru .flour { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 1.5; }
+.rc-siru .bean { fill: #8a4a3c; stroke: #4a3f2c; stroke-width: 1.5; }
+.rc-siru .dot { fill: #f6efdf; }
+.rc-siru g[data-over] .flour { stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: 9 5; }
+.rc-pic .score { fill: none; stroke: #4a3f2c; stroke-width: 2.5; }
+.rc-pic .score.todo { stroke: var(--ws-danger); stroke-width: 4; stroke-dasharray: 8 5; }
+.rc-siru .lid { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.rc-pic .steam { fill: none; stroke: var(--ws-on-variant); stroke-width: 5; stroke-linecap: round; }
+.rc-siru .leak { stroke: var(--ws-danger); stroke-width: 7; stroke-linecap: round; }
+.rc-siru .stick { stroke: var(--ws-on); stroke-width: 6; stroke-linecap: round; }
+.rc-pic .sack { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 2.5; stroke-linejoin: round; }
+.rc-pic .tie { fill: none; stroke: #4a3f2c; stroke-width: 3; stroke-linecap: round; }
+.rc-pic .sack ~ text { fill: #2c2418; }
+.rc-pic .plate ~ text { fill: var(--ws-on); }
+.rc-pic .plate { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2.5; }
+.rc-pan .cake { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 3; }
+.rc-place .room { fill: var(--ws-surface); stroke: var(--ws-outline-variant); stroke-width: 3; }
+.rc-place .edge { fill: none; stroke: var(--ws-outline-variant); stroke-width: 4; stroke-linecap: round; }
+.rc-place g[data-on] .room { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 5; }
+.rc-place g[data-on] .edge { stroke: var(--ws-on); }
+.rc-place .tt rect { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 2; }
+.wc .rc-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; max-width: 360px; margin: 0; padding: 0; border: 3px solid var(--ws-on); border-radius: var(--ws-radius-sm); list-style: none; overflow: hidden; }
+.wc .rc-box > li { display: grid; min-height: 96px; border: 1px solid var(--ws-outline-variant); }
+.rc-box > li > span { place-self: center; color: var(--ws-on-variant); }
+.wc .rc-box button { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; padding: 8px; border: 0; background: var(--ws-surface); color: var(--ws-on); font: inherit; font-weight: 600; cursor: pointer; }
+.wc .rc-box button[data-dark] { outline: 4px dashed var(--ws-danger); outline-offset: -6px; }
+.rc-box svg { width: 60px; height: 44px; }
+.rc-box .p { fill: #f6efdf; stroke: #4a3f2c; stroke-width: 2; }
+.rc-box .p1 { fill: #b9cf9c; }
+.rc-box .p2 { fill: #a9693f; }
+.rc-box .p3 { fill: #6f8a5a; }
+.rc-tag { gap: 8px; }
+.wc.rc-choke .rc-big .wc-btn { min-height: 72px; font-size: 20px; }
+.wc .rc-beat.wc-btn { display: grid; height: auto; padding: 12px; border-radius: var(--ws-radius-sm); justify-items: center; align-content: center; gap: 2px; width: min(100%, 480px); min-height: 112px; }
+.rc-beat b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.rc-body .who { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.rc-body .who.back { stroke: var(--ws-on-variant); }
+.rc-body .who.thin { fill: none; stroke-width: 9; stroke-linecap: round; }
+.rc-body .arm { fill: none; stroke: var(--ws-on-variant); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.rc-body .hit { fill: none; stroke: var(--ws-danger); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
