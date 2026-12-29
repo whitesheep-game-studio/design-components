@@ -334,6 +334,7 @@ export function App() {
                     ['fishmonger', '생선가게'],
                     ['ricecake', '떡집'],
                     ['sidedish', '반찬가게'],
+                    ['pcroom', 'PC방'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
