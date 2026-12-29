@@ -1,0 +1,68 @@
+/* WSDS 1.53.0 생선가게 8종. */
+.fm-pic .fish, .fm-beds .fish { fill: #8fa9b8; stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.fm-pic .fin { fill: #6f8b9b; stroke: var(--ws-on); stroke-width: 2.5; stroke-linejoin: round; }
+.fm-pic .edge { fill: none; stroke: #1d2a31; stroke-width: 2.5; stroke-linecap: round; }
+.fm-pic .eye { fill: #fff; stroke: #1d2a31; stroke-width: 5; }
+.fm-pic .spot circle { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2.5; }
+.fm-pic .spot[data-is='now'] circle { fill: var(--ws-primary); stroke: var(--ws-surface); }
+.fm-pic .spot[data-is='now'] text { fill: var(--ws-on-primary); }
+.fm-pic .spot[data-is='bad'] circle { stroke: var(--ws-danger); stroke-width: 5; }
+.fm-pic .cut { fill: none; stroke: var(--ws-danger); stroke-width: 4; stroke-dasharray: 9 6; }
+.fm-pic .away { fill: none; stroke: #1d2a31; stroke-width: 3; }
+.wc .fm-list { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .fm-list > li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--ws-outline-variant); }
+.fm-list b { flex: 0 0 4em; }
+.fm-list span { flex: 1; color: var(--ws-on-variant); }
+.wc .fm-list > li[data-bad] span { color: var(--ws-danger); font-weight: 600; }
+.fm-signs { display: flex; flex-wrap: wrap; gap: 12px; }
+.wc .fm-sign { display: grid; justify-items: center; gap: 2px; min-width: min(100%, 210px); box-sizing: border-box; margin: 0; padding: 12px 22px; border: 3px solid var(--ws-on); border-radius: var(--ws-radius-sm); background: var(--ws-surface); text-align: center; }
+.fm-sign b { line-height: 1.2; }
+.fm-sign span { padding: 0 6px; border-bottom: 4px solid transparent; font-weight: 600; line-height: 1.3; }
+.fm-sign span[data-small] { border-bottom: 4px dashed var(--ws-danger); }
+.fm-signs[data-mixed] { gap: 0; }
+.fm-signs[data-mixed] .fm-sign { border-style: dashed; border-color: var(--ws-danger); }
+.fm-tank .water, .fm-bowl .water { fill: var(--ws-surface-high); }
+.fm-tank .glass, .fm-bowl .glass { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.fm-tank .stone { fill: var(--ws-on); }
+.fm-tank .bubble { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 3; }
+.wc .fm-gauges { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .fm-gauges > li { display: grid; grid-template-columns: 5em minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--ws-outline-variant); }
+.fm-gauges span { grid-column: 3; grid-row: 1; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fm-gauges svg { grid-column: 2; grid-row: 1; width: 100%; max-width: 220px; height: 22px; }
+.wc .fm-gauges small { grid-column: 2 / -1; color: var(--ws-on-variant); }
+.fm-gauges .rail { stroke: var(--ws-outline-variant); stroke-width: 6; stroke-linecap: round; }
+.fm-gauges .zone { stroke: var(--ws-primary); stroke-width: 10; }
+.fm-gauges .pin { stroke: var(--ws-on); stroke-width: 5; }
+.wc .fm-gauges > li[data-out] :is(span, small) { color: var(--ws-danger); }
+.fm-gauges > li[data-out] .pin { stroke: var(--ws-danger); }
+.wc .fm-beds svg { max-width: 170px; }
+.fm-beds .ice { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 2.5; stroke-linejoin: round; }
+.fm-beds .want { stroke: var(--ws-on); stroke-width: 2; stroke-dasharray: 5 4; }
+.fm-beds .tray { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+.fm-bowl .shell path { fill: #d9c3a0; stroke: #3a2f20; stroke-width: 2; stroke-linejoin: round; }
+.fm-bowl .shell .rib { fill: none; }
+.fm-pic.fm-bowl .shell .cut { fill: none; stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: none; }
+.fm-bowl .lid, .fm-bowl .cloth { fill: var(--ws-on); }
+.fm-bowl .todo { fill: none; stroke: var(--ws-surface); stroke-width: 2.5; }
+.fm-bowl .done { fill: var(--ws-surface); }
+.wc .fm-count { display: grid; gap: 0; max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.wc .fm-count > li { display: flex; align-items: center; gap: 8px; min-height: 60px; border-bottom: 1px solid var(--ws-outline-variant); }
+.fm-count b { flex: 1; }
+.fm-count output { min-width: 2em; font-size: 20px; font-weight: 600; text-align: center; }
+.fm-count .wc-btn { min-width: 48px; padding-inline: 0; }
+.fm-size .span { fill: none; stroke: var(--ws-primary); stroke-width: 3; }
+.fm-size .ruler { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 2; }
+.fm-size .tick { stroke: var(--ws-on); stroke-width: 1.5; }
+.gy-pic.fm-size .no { font-size: 12px; font-weight: 400; }
+.fm-size .min { stroke: var(--ws-danger); stroke-width: 4; }
+.fm-size .hole { fill: var(--ws-surface); stroke: #1d2a31; stroke-width: 3; }
+.wc .fm-range { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; max-width: 480px; font-weight: 600; }
+.wc .fm-range input { grid-column: 1 / -1; width: 100%; height: 48px; margin: 0; accent-color: var(--ws-primary); }
+.fm-boards .board { fill: var(--ws-surface); stroke: var(--ws-outline-variant); stroke-width: 3; }
+.fm-boards [data-on] .board { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 5; }
+.fm-boards .mark { fill: none; stroke: var(--ws-outline-variant); stroke-width: 4; }
+.fm-boards .hang { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2.5; }
+.fm-boards .meat path { fill: #f3d9d2; stroke: #5a3a34; stroke-width: 2; stroke-linejoin: round; }
+.fm-pic .edge.x { stroke-width: 6; }
+.wc .fm-beds button > span { font-size: 15px; white-space: nowrap; }
+.wc .fm-sign small { padding-bottom: 2px; line-height: 1.5; }
