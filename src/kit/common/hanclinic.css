@@ -1,0 +1,66 @@
+/* WSDS 1.60.0 한의원 8종. */
+.pr-pic .km-body { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2.5; stroke-linejoin: round; }
+.pr-pic .km-spot { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2.5; }
+.pr-pic .km-spot.is-left { fill: var(--ws-danger); stroke: var(--ws-surface); }
+.pr-pic text.km-in { fill: var(--ws-on-danger); font-weight: 700; }
+.pr-pic .gs-tick { fill: none; stroke: var(--ws-on); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.wc .km-rows { display: grid; max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .km-rows > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 4px 8px; border-bottom: 1px solid var(--ws-outline-variant); font-variant-numeric: tabular-nums; }
+.wc .km-rows > li[data-left] { border-left: 6px solid var(--ws-danger); }
+.km-rows > li > span:first-child { display: grid; }
+.wc .km-rows small { color: var(--ws-on-variant); font-size: 14px; }
+.km-count { display: inline-flex; align-items: center; }
+.wc .km-count button { display: grid; place-items: center; padding: 0; width: 48px; height: 48px; border: 1px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; font-size: 22px; cursor: pointer; }
+.wc .km-count button:disabled { border-color: var(--ws-outline-variant); color: var(--ws-on-variant); opacity: .6; cursor: default; }
+.km-count b { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+.wc .km-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 480px; }
+.km-now { font-size: 32px; font-variant-numeric: tabular-nums; }
+.km-steps { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.pr-pic .km-asked { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 3; }
+.pr-pic .km-asked.is-now { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 5; }
+.pr-pic .km-asked.is-next { stroke: var(--ws-outline); stroke-width: 2; }
+.pr-pic .km-cup { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; }
+.pr-pic .km-cup.is-due { stroke: var(--ws-danger); stroke-width: 7; }
+.pr-pic .km-cup.is-gone { fill: none; stroke: var(--ws-outline); stroke-width: 2; stroke-dasharray: 5 5; }
+.km-man { fill: none; stroke: var(--ws-on); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.km-man circle { fill: var(--ws-on); stroke: none; }
+.km-bed { fill: none; stroke: var(--ws-primary); stroke-width: 7; stroke-linecap: round; }
+.km-floor { fill: none; stroke: var(--ws-outline); stroke-width: 2; }
+.wc .km-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .km-rail > li { display: grid; justify-items: center; gap: 4px; padding-top: 6px; border-top: 4px solid var(--ws-outline-variant); color: var(--ws-on-variant); font-size: 14px; text-align: center; word-break: keep-all; }
+.km-rail b { font-size: 18px; }
+.wc .km-rail > li[data-k='done'] { border-top-color: var(--ws-primary); }
+.wc .km-rail > li[data-k='now'] { border-top: 8px solid var(--ws-on); padding-top: 2px; color: var(--ws-on); font-weight: 700; }
+.wc .km-slip { max-width: 480px; box-sizing: border-box; padding: 12px 16px 14px; border: 1px solid var(--ws-outline); border-top: 8px solid var(--ws-primary); background: var(--ws-surface); }
+.wc .km-slip h4 { margin: 0 0 4px; font-size: 14px; color: var(--ws-on-variant); font-weight: 400; }
+.wc .km-slip ul { margin: 0; padding: 0; list-style: none; }
+.wc .km-slip li { padding: 6px 0; font-size: 18px; font-weight: 700; }
+.wc .km-slip li + li { border-top: 1px solid var(--ws-outline-variant); }
+.wc .km-slip p { margin: 0; }
+.km-band { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 3; }
+.km-pin { fill: var(--ws-on); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.km-pin.is-miss { fill: var(--ws-danger); stroke: var(--ws-danger); }
+.wc .km-herbs > li[data-now] { border-left: 6px solid var(--ws-primary); padding-left: 10px; background: var(--ws-surface-high); }
+.wc .km-pots { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; max-width: 480px; }
+.wc .km-pots button { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 8px 4px 10px; border: 1px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
+.wc .km-pots button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ws-primary); }
+.wc .km-pots button[data-k='due'] { border-top: 8px solid var(--ws-warning); padding-top: 1px; }
+.wc .km-pots button[data-k='burnt'] { border-top: 8px solid var(--ws-danger); padding-top: 1px; }
+.km-pots svg { width: 80px; max-width: 100%; }
+.km-pot { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.km-water { fill: var(--ws-primary); }
+.km-pots button[data-k='burnt'] .km-water { fill: var(--ws-danger); }
+.wc .km-pots small { color: var(--ws-on-variant); font-size: 14px; word-break: keep-all; }
+.wc .km-chest { display: grid; max-width: 480px; border: 4px solid var(--ws-on); background: var(--ws-on); gap: 2px; }
+.wc :is(.km-chest, .km-safe) button { display: grid; justify-items: center; align-content: start; gap: 1px; min-width: 0; min-height: 84px; box-sizing: border-box; padding: 8px 4px; border: 0; border-radius: 0; background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
+.wc :is(.km-chest, .km-safe) button:disabled { cursor: default; opacity: 1; color: var(--ws-on-variant); }
+.wc :is(.km-chest, .km-safe) small { color: var(--ws-on-variant); font-size: 14px; }
+.wc .km-chest button:is([data-k='alike'], [data-k='low'], [data-k='near']) { box-shadow: inset 0 6px 0 var(--ws-warning); }
+.wc .km-chest button:is([data-k='moldy'], [data-k='past']) { box-shadow: inset 0 0 0 5px var(--ws-danger); }
+.wc .km-chest button:not([data-k='fine']) small:last-child { color: var(--ws-on); font-weight: 700; }
+.wc :is(.km-chest, .km-safe) button[aria-pressed='true'] { outline: 4px solid var(--ws-primary); outline-offset: 0; z-index: 1; }
+.wc .km-safe { max-width: 480px; box-sizing: border-box; padding: 8px 10px 10px; border: 3px dashed var(--ws-on); }
+.wc .km-safe h4 { margin: 0 0 6px; font-size: 14px; }
+.wc .km-safe > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.wc .km-safe button { border: 1px solid var(--ws-outline); }
+.wc .km-pots small { text-align: center; }
