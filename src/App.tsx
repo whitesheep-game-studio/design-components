@@ -343,6 +343,7 @@ export function App() {
                     ['bathhouse', '찜질방·목욕탕'],
                     ['songroom', '노래방'],
                     ['driveschool', '운전학원'],
+                    ['golfrange', '골프 연습장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

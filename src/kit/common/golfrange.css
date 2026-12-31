@@ -1,0 +1,82 @@
+/* WSDS 1.65.0 골프 연습장 8종. */
+.wc .gr-bays, .wc .gr-stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .gr-bays li, .wc .gr-stops li { min-width: 0; }
+.wc .gr-bays li > *, .wc .gr-stops li > * { display: grid; justify-items: center; align-content: center; width: 100%; min-height: 72px; box-sizing: border-box; padding: 4px 0; border: 2px solid var(--ws-outline); border-top-width: 10px; background: var(--ws-surface); color: var(--ws-on); font: inherit; }
+.wc .gr-bays button, .wc .gr-stops button { cursor: pointer; }
+.wc .gr-bays b, .wc .gr-stops b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.wc .gr-bays small, .wc .gr-stops small { font-size: 14px; color: inherit; }
+.wc .gr-bays li[data-k='used'] > * { background: var(--ws-surface-high); border-style: solid; border-color: var(--ws-outline-variant); }
+.wc .gr-bays li[data-k='shut'] > * { border-style: dashed; background: repeating-linear-gradient(135deg, var(--ws-surface-high) 0 5px, var(--ws-surface) 5px 13px); }
+.wc .gr-bays li[data-k='pick'] > * { border-color: var(--ws-primary); background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .gr-stops li[data-ok] > * { border: 4px solid var(--ws-primary); border-top-width: 10px; padding: 2px 0; }
+.wc .gr-field { display: flex; justify-content: center; align-items: center; gap: 14px; max-width: 480px; min-height: 76px; box-sizing: border-box; border: 2px solid var(--ws-outline); background: radial-gradient(circle, var(--ws-outline) 2px, transparent 2.5px) 0 0 / 26px 22px; }
+.wc .gr-field svg { fill: var(--ws-on); stroke: var(--ws-on); stroke-width: 4; background: var(--ws-surface); }
+.wc .gr-field em { padding: 0 8px; background: var(--ws-surface); font-style: normal; font-weight: 700; }
+.wc .gr-field em:empty { display: none; }
+.wc .gr-field[data-k='fly'] { border: 6px solid var(--ws-danger); }
+.wc .gr-balls { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; max-width: 480px; }
+.wc .gr-balls ul { display: grid; align-content: space-between; margin: 0; padding: 0; list-style: none; }
+.wc .gr-balls li { display: grid; grid-template-columns: minmax(0, 1fr) auto; font-variant-numeric: tabular-nums; }
+.wc .gr-balls li { min-height: 40px; align-content: start; }
+.wc .gr-balls li i { grid-column: 1 / -1; height: 12px; box-sizing: border-box; border: 2px solid var(--ws-on); }
+.wc .gr-balls li i[data-k='field'] { background: radial-gradient(circle, var(--ws-on) 1.5px, transparent 2px) 0 0 / 7px 7px; }
+.wc .gr-balls li i[data-k='wash'] { background: var(--ws-primary); border-color: var(--ws-primary); }
+.wc .gr-balls li i[data-k='cracked'] { background: var(--ws-danger); border-color: var(--ws-danger); }
+.wc .gr-balls li i[data-k='gone'] { border-style: dashed; }
+.wc .gr-tank { position: relative; height: 196px; box-sizing: border-box; border: 4px solid var(--ws-on); border-top-width: 0; border-radius: 0 0 26px 26px; overflow: hidden; }
+.wc .gr-tank i { position: absolute; inset: auto 0 0; background: radial-gradient(circle, var(--ws-surface) 3px, transparent 3.5px) 0 0 / 14px 14px, var(--ws-primary); }
+.wc .gr-tank[data-k='now'] i { background: radial-gradient(circle, var(--ws-surface) 3px, transparent 3.5px) 0 0 / 14px 14px, var(--ws-danger); }
+.wc .gr-tank em { position: absolute; left: 0; right: 0; border-bottom: 4px solid var(--ws-on); }
+.wc .gr-tank em { padding-left: 4px; font-size: 14px; font-style: normal; font-weight: 700; line-height: 1.2; }
+.wc .gr-tank em { background: var(--ws-surface); }
+.wc .gr-tank b, .wc .gr-tank small { position: absolute; left: 50%; transform: translateX(-50%); padding: 0 6px; background: var(--ws-surface); }
+.wc .gr-tank b { top: 8px; white-space: nowrap; font-size: 24px; font-variant-numeric: tabular-nums; }
+.wc .gr-tank small { top: 42px; font-size: 14px; }
+.gr-net, .gr-club, .gr-stray { max-width: 480px; }
+.gr-panel { fill: var(--ws-surface); }
+.gr-panel[data-k='ok'] { fill: var(--ws-surface-high); }
+.gr-panel[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.gr-panel[data-k='hole'] { stroke: var(--ws-danger); stroke-width: 5; }
+.gr-mesh { fill: none; stroke: var(--ws-outline); stroke-width: 1.5; }
+.gr-post { fill: none; stroke: var(--ws-on); stroke-width: 6; }
+.gr-hole { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: 7 4; }
+.wc .gr-wind { position: relative; max-width: 480px; height: 34px; margin-top: 22px; box-sizing: border-box; border: 2px solid var(--ws-on); }
+.wc .gr-wind i { position: absolute; inset: 0 auto 0 0; background: var(--ws-primary); }
+.wc .gr-wind i[data-k='near'] { background: var(--ws-warning); }
+.wc .gr-wind i[data-k='stop'] { background: var(--ws-danger); }
+.wc .gr-wind em { position: absolute; top: -24px; bottom: -2px; padding-left: 5px; border-left: 4px solid var(--ws-on); font-size: 14px; font-style: normal; font-weight: 700; line-height: 1.3; }
+.wc .gr-wind b { position: absolute; top: 3px; right: 4px; padding: 0 6px; background: var(--ws-surface); font-variant-numeric: tabular-nums; }
+.gr-rod { fill: none; stroke: var(--ws-on); stroke-width: 6; }
+.gr-rod.is-grip { stroke-width: 15; stroke-linecap: round; }
+.gr-rod[data-k='now'] { stroke: var(--ws-primary); stroke-width: 15; }
+.gr-rod.is-grip[data-k='now'] { stroke-width: 26; }
+.gr-rod[data-k='bad'] { stroke: var(--ws-danger); stroke-width: 15; stroke-dasharray: 16 7; }
+.gr-iron { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 5; stroke-linejoin: round; }
+.gr-iron[data-k='now'] { fill: var(--ws-primary); stroke: var(--ws-primary); stroke-width: 9; }
+.gr-iron[data-k='bad'] { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 9; stroke-dasharray: 12 6; }
+.wc .gr-mat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-width: 360px; padding: 10px; border: 3px solid var(--ws-on); border-radius: 10px; }
+.wc .gr-mat[data-shut] { border: 7px dashed var(--ws-danger); padding: 6px; }
+.wc .gr-mat > b { text-align: center; }
+.wc .gr-mat button, .wc .gr-mat span { display: grid; place-items: center; align-content: center; min-height: 62px; border: 2px solid var(--ws-outline); background: var(--ws-surface-high); color: var(--ws-on); font: inherit; font-weight: 700; }
+.wc .gr-mat button { cursor: pointer; }
+.wc .gr-mat small { font-size: 14px; font-weight: 400; }
+.wc .gr-mat [data-w='1'] { border: 5px dashed var(--ws-warning); background: var(--ws-surface); }
+.wc .gr-mat [data-w='2'] { border: 5px solid var(--ws-danger); background: var(--ws-surface); }
+.gr-bench { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; }
+.gr-mark { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 4; stroke-linejoin: round; }
+.gr-mark[data-k='hit'] { fill: var(--ws-surface-high); stroke: var(--ws-danger); stroke-width: 8; }
+.gr-path { fill: none; stroke: var(--ws-primary); stroke-width: 6; stroke-dasharray: 2 13; stroke-linecap: round; }
+.gr-ball { fill: var(--ws-on); }
+.wc .gr-hits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 480px; }
+.wc .gr-hits button { min-height: 56px; width: 100%; max-width: none; justify-self: stretch; justify-content: center; }
+.wc .gr-hits button:first-child { grid-column: 1 / -1; min-height: 72px; font-size: 22px; }
+.wc .gr-ask { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 16px; max-width: 480px; }
+.wc .gr-ask dl { display: grid; margin: 0; border-top: 2px solid var(--ws-on); }
+.wc .gr-ask dl div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; min-height: 40px; padding: 0 4px; border-bottom: 1px solid var(--ws-outline-variant); }
+.wc .gr-ask dd { margin: 0; color: var(--ws-on-variant); }
+.wc .gr-ask [data-k='yes'] dd { color: var(--ws-primary); font-weight: 700; }
+.wc .gr-ask [data-k='no'] dd { color: var(--ws-on); font-weight: 700; }
+.gr-frame { fill: none; stroke: var(--ws-outline); stroke-width: 4; stroke-dasharray: 5 6; }
+.gr-frame[data-on] { stroke: var(--ws-primary); stroke-width: 7; stroke-dasharray: none; }
+.gr-spot { fill: none; stroke: var(--ws-on); stroke-width: 5; stroke-dasharray: 6 5; }
+.gr-spot[data-k='hold'] { stroke: var(--ws-primary); stroke-width: 8; stroke-dasharray: none; }
