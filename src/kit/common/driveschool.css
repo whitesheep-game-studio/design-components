@@ -1,0 +1,76 @@
+/* WSDS 1.64.0 운전학원 8종. */
+.wc .dr-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
+.wc .dr-seats div { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 12px 4px; border: 2px solid var(--ws-outline); border-radius: 26px 26px 6px 6px; }
+.wc .dr-seats div[data-now] { border: 5px solid var(--ws-on); padding: 9px 1px; }
+.wc .dr-seats b { font-size: 20px; }
+.wc .dr-seats small { font-size: 14px; }
+.wc .dr-seats span { display: grid; grid-template-columns: repeat(5, minmax(0, 24px)); justify-content: center; gap: 3px; width: 100%; margin-top: 6px; }
+.wc .dr-seats i { display: grid; place-items: center; min-width: 0; height: 28px; box-sizing: border-box; border: 2px dashed var(--ws-outline); font-size: 16px; font-style: normal; font-weight: 700; }
+.wc .dr-seats i[data-k='ok'] { border: 2px solid var(--ws-primary); background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .dr-seats i[data-k='now'] { border: 3px solid var(--ws-on); }
+.wc .dr-seats i[data-k='bad'] { border: 3px solid var(--ws-danger); color: var(--ws-danger); }
+.dr-cabin, .dr-road, .dr-pedals { max-width: 480px; }
+.dr-body { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 4; stroke-linejoin: round; }
+.dr-floor { fill: none; stroke: var(--ws-on); stroke-width: 6; }
+.dr-part { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.dr-part[data-press] { fill: var(--ws-on); }
+.dr-part.is-now { fill: var(--ws-primary); stroke: var(--ws-primary); stroke-width: 9; }
+.dr-line { fill: none; stroke: var(--ws-on); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.dr-line.is-thin { stroke: var(--ws-outline); stroke-width: 5; }
+.dr-line.is-now { stroke: var(--ws-primary); stroke-width: 15; }
+.dr-stem { fill: none; stroke: var(--ws-outline); stroke-width: 6; }
+.dr-word { fill: var(--ws-on); font-size: 16px; font-weight: 700; }
+.wc .dr-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .dr-parts li { display: grid; place-items: center; min-width: 0; min-height: 36px; border-top: 4px solid var(--ws-outline); font-size: 14px; text-align: center; word-break: keep-all; }
+.wc .dr-parts li[data-done] { border-color: var(--ws-primary); }
+.wc .dr-parts li[aria-current] { border-top: 8px solid var(--ws-on); font-weight: 700; }
+.wc .dr-hours { display: grid; gap: 12px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .dr-hours li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 2.6em; align-items: center; gap: 2px 8px; font-variant-numeric: tabular-nums; }
+.wc .dr-hours b { font-size: 18px; }
+.wc .dr-hours em { font-style: normal; font-weight: 700; text-align: end; }
+.wc .dr-hours small { grid-column: 2 / span 2; font-size: 14px; color: var(--ws-on-variant); }
+.wc .dr-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.wc .dr-cells i { height: 36px; box-sizing: border-box; border: 2px solid var(--ws-outline); }
+.wc .dr-cells i[data-k='got'] { border-color: var(--ws-primary); background: var(--ws-primary); }
+.wc .dr-cells i[data-k='book'] { border: 4px dashed var(--ws-primary); }
+.wc .dr-cells i[data-k='sim'] { border-style: dashed; background: repeating-linear-gradient(135deg, var(--ws-outline) 0 2px, var(--ws-surface) 2px 8px); }
+.wc .dr-hours li[data-lock] .dr-cells i { border-style: dashed; background: var(--ws-surface-high); }
+.wc .dr-yard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .dr-yard li { display: grid; justify-items: center; align-content: space-between; min-width: 0; min-height: 88px; box-sizing: border-box; padding: 6px 2px; border: 2px solid var(--ws-outline); }
+.wc .dr-yard li:nth-child(4) { grid-area: 2 / 3; }
+.wc .dr-yard li:nth-child(5) { grid-area: 2 / 2; }
+.wc .dr-yard li:nth-child(6) { grid-area: 2 / 1; }
+.wc .dr-yard small, .wc .dr-yard em { font-size: 14px; font-style: normal; min-height: 1.3em; }
+.wc .dr-yard b { min-height: 1.3em; font-size: 22px; }
+.wc .dr-yard li[data-k='car'] { border: 4px solid var(--ws-primary); padding: 4px 0; background: var(--ws-surface-high); }
+.wc .dr-yard li[data-k='held'] { border: 4px solid var(--ws-danger); padding: 4px 0; }
+.wc .dr-yard li[data-k='lost'] { border: 4px dashed var(--ws-danger); padding: 4px 0; background: repeating-linear-gradient(135deg, var(--ws-surface-high) 0 5px, var(--ws-surface) 5px 12px); }
+.wc .dr-yard li[data-k='now'] { border: 7px solid var(--ws-on); padding: 1px 0; }
+.wc .dr-yard li[data-k='ok'] { border-color: var(--ws-primary); }
+.wc .dr-halt { min-height: 64px; font-size: 20px; }
+.wc .dr-cars, .wc .dr-marks { max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .dr-cars li, .wc .dr-marks li { display: grid; grid-template-columns: 2.8em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid var(--ws-outline-variant); font-variant-numeric: tabular-nums; }
+.wc .dr-cars b, .wc .dr-marks b { font-size: 18px; }
+.wc .dr-cars button, .wc .dr-marks button { min-width: 64px; min-height: 48px; padding: 0 12px; border: 1px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; font-weight: 700; cursor: pointer; }
+.dr-tar { fill: none; stroke: var(--ws-surface-high); stroke-width: 48; }
+.dr-dash { fill: none; stroke: var(--ws-outline); stroke-width: 3; stroke-dasharray: 16 12; }
+.dr-zone { fill: none; stroke: var(--ws-danger); stroke-width: 6; }
+.dr-say { fill: none; stroke: var(--ws-on); stroke-width: 6; }
+.dr-arrow { fill: none; stroke: var(--ws-primary); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.dr-block { fill: none; stroke: var(--ws-danger); stroke-width: 11; stroke-linecap: round; }
+.dr-car { fill: var(--ws-on); }
+.wc .dr-try { display: grid; gap: 4px; max-width: 480px; padding: 8px 10px; border: 1px dashed var(--ws-outline); font-size: 14px; }
+.wc .dr-try input { width: 100%; min-width: 0; height: 32px; margin: 0; accent-color: var(--ws-primary); }
+.wc .dr-strip { position: relative; max-width: 480px; height: 60px; background: linear-gradient(var(--ws-surface-high), var(--ws-surface-high)) center / 100% 26px no-repeat; }
+.wc .dr-strip i { position: absolute; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; box-sizing: border-box; border: 3px solid var(--ws-warning); border-radius: 50%; background: var(--ws-surface); font-size: 18px; font-style: normal; font-weight: 700; }
+.wc .dr-strip i[data-k='now'] { border: 7px solid var(--ws-on); }
+.wc .dr-strip i[data-k='ok'] { border-color: var(--ws-primary); background: var(--ws-primary); color: var(--ws-on-primary); }
+.wc .dr-notes { max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .dr-notes li { display: grid; gap: 2px; padding: 10px 4px; border-bottom: 1px solid var(--ws-outline-variant); }
+.wc .dr-notes em { font-style: normal; font-weight: 700; color: var(--ws-primary); }
+.wc .dr-score { position: relative; max-width: 480px; padding-bottom: 28px; }
+.wc .dr-score span { display: flex; height: 52px; box-sizing: border-box; border: 3px solid var(--ws-on); }
+.wc .dr-score i { display: grid; place-items: center; min-width: 0; box-sizing: border-box; overflow: hidden; background: var(--ws-primary); color: var(--ws-on-primary); font-size: 24px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wc .dr-score i[data-cut] { border-inline-start: 2px solid var(--ws-on); background: repeating-linear-gradient(135deg, var(--ws-danger) 0 3px, var(--ws-surface) 3px 9px); }
+.wc .dr-score em { position: absolute; top: -6px; bottom: 0; display: grid; align-items: end; margin-left: -2px; padding-left: 6px; border-left: 4px solid var(--ws-on); font-size: 14px; font-style: normal; font-weight: 700; }
+.wc .dr-basis { margin: 0; font-size: 14px; color: var(--ws-on-variant); }
