@@ -1,0 +1,32 @@
+/* WSDS 1.69.0 문구점 8종. */
+.st-sheet { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+.st-sheet[data-k='none'] { stroke: var(--ws-outline); stroke-dasharray: 7 6; }
+.st-box { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.st-box[data-k='ok'] { stroke: var(--ws-primary); }
+.st-box[data-k='bad'] { stroke: var(--ws-danger); }
+.st-tick { fill: none; stroke: var(--ws-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.st-cross { fill: none; stroke: var(--ws-danger); stroke-width: 6; stroke-linecap: round; }
+.st-lines { fill: none; stroke: var(--ws-outline); stroke-width: 4; }
+.st-lines-box { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2; }
+.st-ink { fill: none; stroke: var(--ws-primary); stroke-width: 4; stroke-dasharray: 9 6; }
+.st-body { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; }
+.st-hide { fill: var(--ws-on); stroke: var(--ws-on); stroke-width: 2; }
+.st-ask { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 3; stroke-dasharray: 5 4; }
+.st-refill { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+.st-refill[data-k='off'] { stroke: var(--ws-danger); stroke-width: 5; }
+.st-refill[data-k='none'] { fill: none; stroke: var(--ws-outline); stroke-dasharray: 6 5; }
+.st-mark { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+.st-pouch { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 4; }
+.st-pouch[data-k='off'] { stroke: var(--ws-danger); }
+.st-line { fill: var(--ws-primary); stroke: var(--ws-on); stroke-width: 2; }
+.st-line[data-k='none'] { fill: var(--ws-surface-high); }
+.st-kid { fill: var(--ws-on); }
+.st-kid[data-k='off'] { fill: var(--ws-danger); }
+.st-ring { fill: none; stroke: var(--ws-primary); stroke-width: 6; }
+.st-ring[data-k='off'] { stroke: var(--ws-danger); stroke-dasharray: 9 6; }
+.st-seal { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 6; }
+.st-seal[data-k='off'] { stroke: var(--ws-on); stroke-dasharray: 10 7; }
+.gy-pic .st-letter { fill: var(--ws-danger); font-weight: 800; }
+.gy-pic .st-letter[data-k='now'] { fill: var(--ws-on); text-decoration: underline; }
+.st-carve { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; }
+.gy-pic .st-flip { fill: var(--ws-on); font-weight: 800; }
