@@ -1,0 +1,43 @@
+/* WSDS 1.67.0 옷 수선집 8종. */
+.md-pic { max-width: 480px; }
+.md-cloth { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.md-seam { fill: none; stroke: var(--ws-outline); stroke-width: 2; stroke-dasharray: 7 5; }
+.md-cord { fill: none; stroke: var(--ws-on); stroke-width: 6; stroke-linecap: round; }
+.md-spot circle { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 3; }
+.md-spot path { fill: none; stroke: var(--ws-on); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.md-spot[data-k='ok'] circle { stroke: var(--ws-primary); stroke-width: 4; }
+.md-spot[data-k='now'] circle { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 5; }
+.md-spot[data-k='bad'] circle { stroke: var(--ws-danger); stroke-width: 6; }
+.md-off { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 3; stroke-dasharray: 4 4; }
+.md-fold { fill: none; stroke: var(--ws-primary); stroke-width: 8; stroke-dasharray: 14 7; }
+.gy-pic .md-num { font-size: 22px; font-weight: 800; }
+.md-top { fill: none; stroke: var(--ws-on); stroke-width: 9; }
+.md-stitch { fill: none; stroke: var(--ws-on); stroke-width: 5; stroke-dasharray: 10 7; }
+.md-free { fill: var(--ws-primary); }
+.md-stay { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; stroke-dasharray: 5 4; }
+.md-tooth { fill: none; stroke: var(--ws-on); stroke-width: 7; }
+.md-slide { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 5; }
+.md-slide[data-k='now'] { stroke: var(--ws-danger); stroke-width: 8; }
+.md-pull { fill: none; stroke: var(--ws-on); stroke-width: 11; stroke-linecap: round; }
+.md-stuck { fill: var(--ws-warning); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.wc .md-tries { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; }
+.wc .md-tries i { width: 26px; height: 12px; box-sizing: border-box; border: 2px solid var(--ws-on); }
+.wc .md-tries i[data-on] { background: var(--ws-primary); }
+.wc .md-tries b { margin-left: 8px; font-variant-numeric: tabular-nums; }
+.md-needle { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.md-needle[data-k='ok'] { fill: var(--ws-primary); }
+.md-needle[data-k='none'] { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 6; stroke-dasharray: 9 6; }
+.wc .md-place { display: grid; max-width: 480px; margin: 0; box-sizing: border-box; padding: 10px 14px; border: 3px solid var(--ws-on); }
+.wc .md-place b { font-size: 20px; }
+.wc .md-place small, .wc .md-place span { font-size: 14px; }
+.md-iron { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 7; stroke-linejoin: round; }
+.md-grip { fill: none; stroke: var(--ws-on); stroke-width: 12; stroke-linecap: round; }
+.md-dot { fill: var(--ws-on); }
+.wc .md-pins { display: flex; flex-wrap: wrap; gap: 8px; max-width: 480px; }
+.wc .md-pins i { position: relative; width: 14px; height: 46px; }
+.wc .md-pins i::before { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--ws-danger); }
+.wc .md-pins i::after { content: ''; position: absolute; left: 6px; top: 12px; width: 3px; height: 34px; background: var(--ws-on); }
+.wc .md-pins i[data-on]::before { box-sizing: border-box; border: 3px solid var(--ws-outline); background: var(--ws-surface); }
+.wc .md-pins i[data-on]::after { background: var(--ws-outline-variant); }
+.md-face { fill: var(--ws-on); }
+.md-man { fill: none; stroke: var(--ws-on); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
