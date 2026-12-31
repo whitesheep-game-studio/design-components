@@ -336,6 +336,7 @@ export function App() {
                     ['sidedish', '반찬가게'],
                     ['pcroom', 'PC방'],
                     ['bowling', '볼링·당구장'],
+                    ['studycafe', '스터디카페'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

@@ -1,0 +1,45 @@
+/* WSDS 1.58.0 스터디카페 8종. */
+.wc .sc-zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; max-width: 520px; margin: 0; padding: 0; list-style: none; }
+.wc .sc-zones > li { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 96px; box-sizing: border-box; padding: 12px; border: 2px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); }
+.wc .sc-zones > li[data-to] { padding: 10px; border: 4px solid var(--ws-primary); background: var(--ws-surface-high); }
+.wc .sc-zones > li[data-no] { border-style: dashed; color: var(--ws-on-variant); }
+.sc-zones b { font-size: 18px; }
+.sc-zones .sc-free { font-size: 18px; font-variant-numeric: tabular-nums; }
+.wc .sc-zones small { color: var(--ws-on-variant); font-size: 14px; line-height: 1.4; word-break: keep-all; }
+.wc .sc-note { max-width: 360px; margin: 0; }
+.wc .sc-note blockquote { margin: 0; padding: 28px 24px; border: 2px solid var(--ws-outline); border-radius: 2px; background: var(--ws-surface); color: var(--ws-on); font-size: 22px; line-height: 1.6; word-break: keep-all; }
+.wc .sc-note[data-put] blockquote { padding: 16px; border-style: dashed; font-size: 16px; }
+.wc .sc-note figcaption { margin-top: 6px; color: var(--ws-on-variant); font-size: 14px; }
+.wc .sc-turn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); max-width: 480px; border-top: 2px solid var(--ws-on); }
+.wc .sc-turn p { display: grid; align-content: start; gap: 2px; margin: 0; padding: 12px 12px 12px 0; }
+.wc .sc-turn p[data-new] { padding-left: 12px; border-left: 6px solid var(--ws-primary); }
+.wc .sc-turn small, .wc .sc-turn span { color: var(--ws-on-variant); font-size: 14px; }
+.sc-turn b { font-size: 24px; font-variant-numeric: tabular-nums; word-break: keep-all; }
+.pr-pic .sc-line { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pr-pic .sc-limit { stroke: var(--ws-outline); stroke-width: 2.5; stroke-dasharray: 8 6; }
+.pr-pic .sc-now { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 3; }
+.pr-pic .sc-now.is-bad { fill: var(--ws-danger); }
+.gy-pic.pr-pic .sc-tick { font-size: 16px; }
+.wc .sc-rooms { display: grid; gap: 0; max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .sc-rooms button { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; width: 100%; min-height: 60px; box-sizing: border-box; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--ws-outline-variant); border-left: 6px solid transparent; background: none; color: var(--ws-on); font: inherit; text-align: left; cursor: pointer; }
+.wc .sc-rooms button[data-k='turn'] { border-left-color: var(--ws-warning); }
+.wc .sc-rooms button[data-k='bad'] { border-left-color: var(--ws-danger); }
+.wc .sc-rooms button[aria-pressed='true'] { background: var(--ws-surface-high); box-shadow: inset 0 0 0 3px var(--ws-primary); }
+.sc-rooms span { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wc .sc-rooms small { grid-column: 1 / -1; color: var(--ws-on-variant); font-size: 14px; }
+.sc-rooms button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 3px; }
+.wc .sc-duty { display: grid; gap: 8px; max-width: 480px; margin: 0; padding: 0; border: 0; }
+.wc .sc-duty legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.wc .sc-duty .wc-btn { display: flex; justify-content: space-between; gap: 12px; min-height: 56px; }
+.wc .sc-next { display: grid; max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .sc-next > li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 12px 4px; border-bottom: 1px solid var(--ws-outline-variant); }
+.sc-next span { grid-row: 2; color: var(--ws-on-variant); }
+.wc .sc-next small { grid-column: 2; grid-row: 1; color: var(--ws-on-variant); font-size: 14px; }
+.pr-pic .sc-door { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 3; }
+.pr-pic .sc-top { fill: var(--ws-on); }
+.pr-pic .sc-path { fill: none; stroke: var(--ws-on-variant); stroke-width: 3; stroke-dasharray: 7 6; }
+.pr-pic .sc-pin { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.pr-pic .sc-pin.is-on { fill: var(--ws-primary); stroke: var(--ws-primary); }
+.pr-pic .sc-pin.is-hot { stroke: var(--ws-danger); stroke-width: 6; }
+.gy-pic.pr-pic .sc-num.is-on { fill: var(--ws-on-primary); }
+.gy-pic.pr-pic .is-hot + .sc-num.is-on { fill: var(--ws-on); }
