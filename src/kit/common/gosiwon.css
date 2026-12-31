@@ -1,0 +1,79 @@
+/* WSDS 1.59.0 고시원 8종. */
+.wc .gs-floor { display: grid; gap: 0; max-width: 480px; }
+.wc .gs-floor > p { margin: 0; padding: 6px; background: var(--ws-surface-high); color: var(--ws-on-variant); font-size: 14px; text-align: center; }
+.wc .gs-floor > ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
+.wc .gs-floor > ul > li { display: grid; min-width: 0; }
+.wc .gs-floor button { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 84px; box-sizing: border-box; padding: 6px 4px; border: 1px solid var(--ws-outline); border-radius: 0; background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
+.gs-floor b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.wc .gs-floor small { color: var(--ws-on-variant); font-size: 13px; line-height: 1.3; text-align: center; word-break: keep-all; }
+.wc .gs-floor button:disabled { border-style: dashed; cursor: default; }
+.wc .gs-floor button:disabled b { color: var(--ws-on-variant); font-weight: 400; }
+.wc .gs-floor button[data-fit] { box-shadow: inset 0 -6px 0 var(--ws-primary); }
+.wc .gs-floor button[aria-pressed='true'] { border: 4px solid var(--ws-primary); padding: 3px 1px; background: var(--ws-surface-high); }
+.gs-floor button:focus-visible, .gs-fridge button:focus-visible { outline: 3px solid var(--ws-focus, var(--ws-primary)); outline-offset: 3px; position: relative; z-index: 1; }
+.wc .gs-sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; max-width: 480px; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--ws-on); }
+.gs-sum small { font-size: 16px; }
+.gs-sum b { font-size: 28px; font-variant-numeric: tabular-nums; }
+.pr-pic .gs-lit { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 4; }
+.pr-pic .gs-dark { fill: var(--ws-on-variant); }
+.pr-pic .gs-room { fill: var(--ws-surface-high); stroke: var(--ws-outline); stroke-width: 2; }
+.pr-pic .gs-exit { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-dasharray: 7 5; }
+.pr-pic .gs-exit.is-open { stroke: var(--ws-primary); stroke-dasharray: none; }
+.pr-pic .gs-exit.is-locked, .pr-pic .gs-exit.is-stuck { stroke: var(--ws-danger); stroke-dasharray: none; }
+.pr-pic .gs-tick { fill: none; stroke: var(--ws-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pr-pic .gs-cross { fill: none; stroke: var(--ws-danger); stroke-width: 5; stroke-linecap: round; }
+.pr-pic .gs-way { fill: none; stroke: var(--ws-primary); stroke-width: 7; stroke-linecap: round; }
+.pr-pic .gs-way.is-cut { stroke: var(--ws-on-variant); stroke-dasharray: 2 13; }
+.pr-pic .gs-item { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.pr-pic .gs-item.is-now { stroke: var(--ws-danger); stroke-width: 6; }
+.wc .gs-list { display: grid; max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .gs-list > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 10px 4px; border-bottom: 1px solid var(--ws-outline-variant); }
+.gs-list span { color: var(--ws-on-variant); }
+.wc .gs-panel { display: grid; max-width: 480px; margin: 0; padding: 0; border: 3px solid var(--ws-on); border-radius: var(--ws-radius-sm); list-style: none; }
+.wc .gs-panel > li { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 12px; min-height: 44px; padding: 4px 14px; border-bottom: 1px solid var(--ws-outline-variant); }
+.wc .gs-panel > li:last-child { border-bottom: 0; }
+.gs-panel i { width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--ws-outline); border-radius: 50%; }
+.gs-panel b { font-weight: 400; }
+.gs-panel span { color: var(--ws-on-variant); font-size: 14px; }
+.wc .gs-panel > li[data-on] b, .wc .gs-panel > li[data-on] span { color: var(--ws-on); font-size: 18px; font-weight: 700; }
+.gs-panel li[data-on='ring'] i { border-color: var(--ws-danger); background: var(--ws-danger); outline: 3px solid var(--ws-danger); outline-offset: 2px; }
+.gs-panel li[data-on='off'] i { border: 4px solid var(--ws-on); }
+.wc .gs-out { max-width: 480px; margin: 0; padding: 0; border: 0; }
+.wc .gs-out legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.wc .gs-out > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wc .gs-out .wc-btn { display: grid; justify-items: center; gap: 0; min-height: 60px; padding: 4px; border: 2px dashed var(--ws-danger); }
+.wc .gs-out .wc-btn[aria-pressed='true'] { border: 2px solid var(--ws-primary); background: var(--ws-surface-high); }
+.gs-out b { font-size: 20px; }
+.wc .gs-out small { color: var(--ws-on-variant); font-size: 14px; }
+.pr-pic .gs-due { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2.5; }
+.pr-pic .gs-paid { fill: var(--ws-primary); }
+.wc .gs-plan { display: grid; max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .gs-plan > li { display: grid; grid-template-columns: 1fr auto 2.5em; align-items: baseline; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--ws-outline-variant); font-variant-numeric: tabular-nums; }
+.wc .gs-plan > li[data-now] { padding-left: 12px; border-left: 6px solid var(--ws-primary); background: var(--ws-surface-high); }
+.gs-plan b { font-size: 18px; }
+.wc .gs-plan small { color: var(--ws-on-variant); font-size: 14px; }
+.wc .gs-fridge { max-width: 480px; box-sizing: border-box; border: 4px solid var(--ws-on); border-radius: 14px; background: var(--ws-surface); }
+.wc .gs-fridge > section { padding: 10px 10px 12px; border-bottom: 4px solid var(--ws-outline); }
+.wc .gs-fridge > section:last-child { border-bottom: 0; }
+.wc .gs-fridge h4 { margin: 0 0 6px; color: var(--ws-on-variant); font-size: 14px; font-weight: 400; }
+.wc .gs-fridge ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); align-items: end; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wc .gs-fridge button { display: grid; justify-items: start; gap: 1px; width: 100%; min-height: 76px; box-sizing: border-box; padding: 8px; border: 2px solid var(--ws-outline); border-radius: 4px; background: var(--ws-surface-high); color: var(--ws-on); font: inherit; text-align: left; cursor: pointer; }
+.gs-fridge b { font-size: 16px; }
+.wc .gs-fridge small { color: var(--ws-on-variant); font-size: 13px; line-height: 1.35; word-break: keep-all; }
+.wc .gs-fridge button[data-k='label'], .wc .gs-fridge button[data-k='medicine'] { border-style: dashed; border-color: var(--ws-on); background: var(--ws-surface); }
+.wc .gs-fridge button[data-k='wait'], .wc .gs-fridge button[data-k='old'], .wc .gs-fridge button[data-k='due'] { border-top: 8px solid var(--ws-warning); }
+.wc .gs-fridge button[data-k='spoiled'] { border: 4px solid var(--ws-danger); padding: 6px; }
+.wc .gs-fridge button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--ws-primary); }
+.wc .gs-block { display: grid; max-width: 480px; border: 3px solid var(--ws-on); }
+.wc .gs-block > ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.wc .gs-block > ul + ul { border-top: 3px solid var(--ws-on); }
+.wc .gs-block li { display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 62px; box-sizing: border-box; border: 0 solid var(--ws-outline-variant); border-left-width: 1px; }
+.wc .gs-block li:first-child { border-left-width: 0; }
+.gs-block b { color: var(--ws-on-variant); font-size: 16px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wc .gs-block small { min-height: 1.3em; color: var(--ws-on-variant); font-size: 13px; }
+.wc .gs-block li[data-k] b, .wc .gs-block li[data-k] small { color: var(--ws-on); font-weight: 700; }
+.wc .gs-block li[data-k='found'] { box-shadow: inset 0 0 0 6px var(--ws-danger); }
+.wc .gs-block li[data-k='now'] { background: var(--ws-primary); }
+.wc .gs-block li[data-k='now'] b, .wc .gs-block li[data-k='now'] small { color: var(--ws-on-primary); }
+.wc .gs-block li[data-k='next'] { background: var(--ws-surface-high); box-shadow: inset 0 0 0 3px var(--ws-warning); }
+.wc .gs-spots { display: grid; max-width: 480px; }
