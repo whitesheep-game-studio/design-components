@@ -346,6 +346,7 @@ export function App() {
                     ['golfrange', '골프 연습장'],
                     ['printshop', '인쇄소'],
                     ['mending', '옷 수선집'],
+                    ['hardware', '철물점·열쇠'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

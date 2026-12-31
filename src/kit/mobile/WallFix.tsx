@@ -1,0 +1,6 @@
+import { WallFix } from '../common/Hardware';
+
+/** 벽에 맞는 못 고르기(Wall fix)의 mobile 예제. 동작은 common/Hardware.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <WallFix thumb={thumb} />;
+}

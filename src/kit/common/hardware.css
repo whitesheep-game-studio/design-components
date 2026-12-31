@@ -1,0 +1,29 @@
+/* WSDS 1.68.0 철물점·열쇠 8종. */
+.hw-void { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2; stroke-dasharray: 6 5; }
+.hw-stud { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 5; }
+.hw-fix { fill: none; stroke: var(--ws-primary); stroke-width: 11; stroke-linecap: round; }
+.hw-hang { fill: none; stroke: var(--ws-on); stroke-width: 4; }
+.hw-load { fill: var(--ws-on); }
+.gy-pic .hw-inv { fill: var(--ws-surface); font-size: 20px; font-weight: 800; }
+.hw-size { fill: none; stroke: var(--ws-primary); stroke-width: 7; }
+.hw-size[data-k='off'] { stroke: var(--ws-danger); }
+.hw-size[data-k='idle'] { stroke: var(--ws-outline); stroke-width: 3; }
+.hw-thread { fill: none; stroke: var(--ws-on); stroke-width: 5; }
+.hw-new { fill: none; stroke: var(--ws-primary); stroke-width: 5; stroke-dasharray: 10 6; stroke-linejoin: round; }
+.hw-new[data-k='off'] { stroke: var(--ws-danger); }
+.hw-pane { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; }
+.hw-lock { fill: var(--ws-on); }
+.hw-lock[data-k='open'] { fill: var(--ws-primary); }
+.hw-lock[data-k='stop'] { fill: var(--ws-danger); }
+.wc .hw-rows { display: grid; gap: 12px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .hw-rows li { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--ws-outline-variant); }
+.wc .hw-rows p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; }
+.wc .hw-rows small { font-size: 14px; }
+.wc .hw-bar { position: relative; display: block; height: 20px; box-sizing: border-box; border: 2px solid var(--ws-on); background: var(--ws-surface); }
+.wc .hw-bar i { display: block; height: 100%; background: var(--ws-primary); }
+.wc .hw-bar i[data-k='off'] { background: repeating-linear-gradient(135deg, var(--ws-danger) 0 8px, var(--ws-surface) 8px 12px); }
+.wc .hw-bar u { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: var(--ws-on); }
+.hw-item { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.hw-item[data-k='now'] { stroke: var(--ws-danger); stroke-width: 7; }
+.hw-item[data-k='out'] { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 3; stroke-dasharray: 6 5; }
+.hw-bag { fill: none; stroke: var(--ws-primary); stroke-width: 6; stroke-linejoin: round; }
