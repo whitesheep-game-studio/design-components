@@ -63,3 +63,4 @@
 .wc .km-safe h4 { margin: 0 0 6px; font-size: 14px; }
 .wc .km-safe > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 .wc .km-safe button { border: 1px solid var(--ws-outline); }
+.wc .km-pots small { text-align: center; }
