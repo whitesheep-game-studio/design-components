@@ -1,0 +1,63 @@
+/* WSDS 1.61.0 키즈카페 8종. */
+.wc .kz-mats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
+.wc .kz-mats button { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 116px; box-sizing: border-box; padding: 10px 6px; border: 7px solid var(--ws-outline-variant); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; cursor: pointer; }
+.wc .kz-mats button:disabled { opacity: 1; cursor: default; }
+.wc .kz-mats b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.wc .kz-mats small { color: var(--ws-on-variant); font-size: 14px; word-break: keep-all; }
+.wc .kz-mats button[data-k='free'] { border-style: dashed; border-width: 3px; border-color: var(--ws-outline); color: var(--ws-on-variant); }
+.wc .kz-mats button[data-k='now'] { border: 7px solid var(--ws-primary); color: var(--ws-on); }
+.wc .kz-mats button[data-k='bad'] { border-color: var(--ws-danger); }
+.wc .kz-mats button[data-k='stop'] { border-color: var(--ws-warning); }
+.wc .kz-bands { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; max-width: 480px; }
+.wc .kz-bands > div { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 12px 4px; border-block: 9px solid var(--ws-primary); background: var(--ws-surface-high); }
+.wc .kz-bands > div[data-none] { border-block-style: dotted; border-color: var(--ws-outline); }
+.wc .kz-bands b { font-size: 28px; font-variant-numeric: tabular-nums; }
+.wc .kz-bands small { color: var(--ws-on-variant); font-size: 14px; }
+.wc .kz-bands > span { font-size: 34px; font-weight: 700; }
+.wc .kz-bands[data-k='wrong'] > div:last-child { border-color: var(--ws-danger); }
+.wc .kz-door { max-width: 480px; box-sizing: border-box; margin: 0; padding: 8px 12px; border: 2px solid var(--ws-on); background: var(--ws-surface); font-weight: 700; text-align: center; }
+.wc .kz-door[data-open] { border: 2px dashed var(--ws-primary); }
+.kz-room { fill: none; stroke: var(--ws-on); stroke-width: 4; }
+.kz-spot { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 2; }
+.kz-spot.is-seen { fill: var(--ws-surface-high); stroke-dasharray: 5 5; }
+.kz-spot.is-now { stroke: var(--ws-primary); stroke-width: 6; stroke-dasharray: none; }
+.kz-exit { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 4; }
+.kz-exit.is-held { stroke: var(--ws-on); }
+.kz-guard { fill: var(--ws-on); }
+.wc .kz-signs { max-width: 480px; margin: 0; padding: 0; border-top: 2px solid var(--ws-on); list-style: none; }
+.wc .kz-signs > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 8px; border-bottom: 1px solid var(--ws-outline-variant); color: var(--ws-on-variant); word-break: keep-all; }
+.wc .kz-signs small { font-size: 14px; }
+.wc .kz-signs > li[data-k='now'] { border-left: 6px solid var(--ws-primary); background: var(--ws-surface-high); color: var(--ws-on); font-weight: 700; }
+.kz-tiles { fill: none; stroke: var(--ws-outline-variant); stroke-width: 1.5; }
+.kz-ring { fill: none; stroke: var(--ws-danger); stroke-width: 6; stroke-dasharray: 16 8; }
+.kz-ring.is-next { stroke: var(--ws-outline); stroke-width: 3; }
+.kz-sick { fill: var(--ws-warning); stroke: var(--ws-on); stroke-width: 2.5; }
+.kz-wet { fill: var(--ws-primary); }
+.kz-wet.is-next { fill: none; stroke: var(--ws-primary); stroke-width: 3; }
+.kz-poolshut { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 5; }
+.kz-ball { fill: var(--ws-primary); }
+.kz-ball[data-c='1'] { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 3; }
+.kz-ball[data-c='2'] { fill: var(--ws-outline); }
+.kz-tub { fill: none; stroke: var(--ws-on); stroke-width: 6; stroke-linejoin: round; }
+.kz-rope { fill: none; stroke: var(--ws-danger); stroke-width: 6; stroke-dasharray: 18 10; }
+.wc .kz-bags { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.wc .kz-bags > li { display: grid; justify-items: center; padding: 8px 2px; border: 1px solid var(--ws-outline); border-radius: 6px 6px 22px 22px; background: var(--ws-surface); font-size: 14px; }
+.wc .kz-bags b { font-size: 20px; }
+.wc .kz-bags > li[data-k='pool'] { border-style: dashed; color: var(--ws-on-variant); }
+.wc .kz-bags > li[data-k='wet'] { border: 3px dotted var(--ws-primary); padding: 6px 0; }
+.wc .kz-bags > li:is([data-k='dry'], [data-k='back']) { border: 3px solid var(--ws-primary); padding: 6px 0; }
+.wc .kz-bags > li[data-now] { box-shadow: 0 0 0 3px var(--ws-on); }
+.wc .kz-yard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 480px; }
+.wc .kz-yard button { display: grid; gap: 2px; justify-items: start; min-width: 0; min-height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--ws-outline); border-radius: var(--ws-radius-sm); background: var(--ws-surface); color: var(--ws-on); font: inherit; text-align: left; cursor: pointer; }
+.wc .kz-yard button:disabled { opacity: 1; cursor: default; }
+.wc .kz-yard small { color: var(--ws-on-variant); font-size: 14px; }
+.wc .kz-yard button[data-k='fine'] { border-bottom: 6px solid var(--ws-primary); }
+.wc .kz-yard button[data-k='bad'] { border: 4px solid var(--ws-danger); padding: 7px 9px; }
+.wc .kz-yard button[data-k='shut'] { border: 4px dashed var(--ws-danger); padding: 7px 9px; }
+.wc .kz-yard button:is([data-k='bad'], [data-k='shut']) small { color: var(--ws-on); font-weight: 700; }
+.wc .kz-yard button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ws-on); }
+.wc .kz-ask { max-width: 480px; margin: 0; font-size: 20px; font-weight: 700; word-break: keep-all; }
+.wc .kz-tubepic { max-width: 260px; }
+.kz-tube { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.kz-part { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 2.5; }
+.kz-part[data-bad] { fill: var(--ws-danger); }
