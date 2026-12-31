@@ -1,0 +1,6 @@
+import { LaneBoard } from '../common/Bowling';
+
+/** 레인 현황(Lane board)의 web 예제. 동작은 common/Bowling.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <LaneBoard thumb={thumb} />;
+}
