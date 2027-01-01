@@ -58,7 +58,9 @@ test('a nut is turned by hand first and never past its force', async ({ page }) 
   await expect(heading(s)).toHaveText('딱 맞게 조였어요');
   await more(s, /늘리기/, 1);
   await expect(heading(s)).toHaveText('너무 조였어요');
-  await expect(button(s, '그만 조이기')).toHaveCount(0);
+  // 한 번 눌린 끝은 힘을 낮춰도 되돌아오지 않는다.
+  await expect(s.getByRole('button')).toHaveText(['끝을 다시 만들었어요']);
+  await expect(heading(s)).toBeFocused();
   await go(s, '끝을 다시 만들었어요');
   await expect(heading(s)).toHaveText('손으로 먼저 돌려요');
 });
@@ -71,6 +73,10 @@ test('the air is pulled long enough, and a rising needle starts it over', async 
   await expect(button(s, '잠그고 껐어요')).toBeDisabled();
   await more(s, /늘리기/, 1);
   await go(s, '잠그고 껐어요');
+  await expect(button(s, '바늘이 그대로예요')).toBeDisabled();
+  await more(s, /늘리기/, 5);
+  await expect(heading(s)).toHaveText('바늘이 그대로인가요?');
+  await expect(button(s, '바늘이 그대로예요')).toBeEnabled();
   await go(s, '바늘이 올라와요');
   await go(s, '다시 조였어요');
   await expect(heading(s)).toHaveText('10분 더 돌려요');
@@ -92,6 +98,8 @@ test('only the same gas goes in, and only for the long part', async ({ page }) =
   await expect(button(s, '잠갔어요')).toBeDisabled();
   await more(s, /늘리기/, 2);
   await expect(heading(s)).toHaveText('너무 많이 넣었어요');
+  await expect(s.getByRole('button')).toHaveText(['모두 거뒀어요']);
+  await expect(heading(s)).toBeFocused();
   await go(s, '모두 거뒀어요');
   await more(s, /늘리기/, 2);
   await go(s, '잠갔어요');
@@ -102,7 +110,8 @@ test('the pipe stays on until the machine has stopped', async ({ page }) => {
   const s = await open(page, 'pump-stop');
   await go(s, '가는 밸브를 잠갔어요');
   await expect(button(s, '굵은 밸브를 잠갔어요')).toBeDisabled();
-  await more(s, /줄이기/, 4);
+  await more(s, /줄이기/, 1);
+  await go(s, '바늘이 0이에요');
   await expect(heading(s)).toHaveText('굵은 밸브를 바로 잠가요');
   await go(s, '굵은 밸브를 잠갔어요');
   await expect(heading(s)).toHaveText('지금 바로 꺼요');
@@ -141,6 +150,7 @@ test('the outlet is for one machine, and heat goes to the breaker', async ({ pag
   await expect(button(s, '에어컨 켜기')).toBeDisabled();
   for (const x of ['줄이 눌리거나 꺾이지 않았어요', '벗겨진 데가 없어요', '먼지를 닦고 끝까지 꽂았어요']) await tick(s, x);
   await go(s, '에어컨 켜기');
+  await expect(s.getByRole('button')).toHaveText(['플러그가 뜨거워요', '연기가 나요', '처음부터 보기']);
   await go(s, '플러그가 뜨거워요');
   await expect(heading(s)).toHaveText('차단기를 내려요');
   await go(s, '연기가 나요');
