@@ -1,0 +1,51 @@
+/* WSDS 1.72.0 캠핑장 운영 8종. */
+.cgd-tent { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.cgd-tent[data-k='off'] { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-dasharray: 8 5; }
+.cgd-tent[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.cgd-tent[data-k='gone'] { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-dasharray: 6 5; }
+.cgd-door { fill: none; stroke: var(--ws-outline); stroke-width: 2; }
+.cgd-site { fill: none; stroke: var(--ws-outline); stroke-width: 3; stroke-dasharray: 8 6; }
+.cgd-mine { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 6; stroke-linejoin: round; }
+.cgd-mine[data-k='off'] { stroke: var(--ws-danger); stroke-dasharray: 10 6; }
+.cgd-tarp { fill: var(--ws-surface-high); stroke: var(--ws-primary); stroke-width: 4; stroke-linejoin: round; }
+.cgd-span { fill: none; stroke: var(--ws-primary); stroke-width: 4; }
+.cgd-span[data-k='off'] { stroke: var(--ws-danger); stroke-dasharray: 6 4; }
+.cgd-body { fill: var(--ws-on); }
+.cgd-big { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 5; stroke-linejoin: round; }
+.cgd-big[data-k='open'] { stroke: none; }
+.cgd-wall { fill: none; stroke: var(--ws-on); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.cgd-wind { fill: none; stroke: var(--ws-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.cgd-bag { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.cgd-pot { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.cgd-cord { fill: none; stroke: var(--ws-on); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.cgd-alarm { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 5; stroke-linejoin: round; }
+.cgd-box { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 5; stroke-linejoin: round; }
+.cgd-slot { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.cgd-knob { fill: var(--ws-primary); stroke: var(--ws-on); stroke-width: 3; }
+.cgd-knob[data-k='off'] { fill: var(--ws-danger); }
+.cgd-load { fill: var(--ws-primary); stroke: var(--ws-surface); stroke-width: 3; }
+.cgd-load[data-k='off'] { fill: var(--ws-danger); }
+.cgd-ground { fill: none; stroke: var(--ws-outline); stroke-width: 4; }
+.cgd-fire { fill: var(--ws-danger); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+.cgd-pole { fill: none; stroke: var(--ws-on); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.cgd-hall { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 5; stroke-linejoin: round; }
+.cgd-river { fill: var(--ws-primary); }
+.cgd-land { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.cgd-drum { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.cgd-drum[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.cgd-drum[data-k='none'] { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-dasharray: 8 6; }
+.cgd-week { fill: none; stroke: var(--ws-outline); stroke-width: 6; }
+.cgd-week[data-k='on'] { stroke: var(--ws-on); stroke-width: 10; }
+.cgd-week[data-k='ok'] { stroke: var(--ws-primary); stroke-width: 10; }
+.cgd-road { fill: none; stroke: var(--ws-surface-high); stroke-width: 16; stroke-linejoin: round; }
+.cgd-way { fill: none; stroke: var(--ws-primary); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.cgd-way[data-k='foot'] { stroke-dasharray: 2 12; }
+.cgd-way[data-k='off'] { stroke: var(--ws-danger); stroke-dasharray: 12 8; }
+.cgd-van { fill: var(--ws-on); }
+.cgd-lamp { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 6; }
+.cgd-halt { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 7; }
+.cgd-link { fill: none; stroke: var(--ws-outline); stroke-width: 4; }
+.cgd-link[data-k='now'] { stroke: var(--ws-primary); stroke-width: 6; }
+.cgd-can { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.cgd-can[data-k='now'] { stroke: var(--ws-primary); stroke-width: 6; }
+.cgd-can[data-k='off'] { stroke: var(--ws-danger); stroke-width: 6; stroke-dasharray: 7 5; }
