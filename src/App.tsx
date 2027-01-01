@@ -357,6 +357,7 @@ export function App() {
                     ['nailshop', '네일숍'],
                     ['funeralhall', '장례식장'],
                     ['foodtruck', '푸드트럭'],
+                    ['aircon', '에어컨 설치·수리'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
