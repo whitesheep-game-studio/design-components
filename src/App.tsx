@@ -350,6 +350,7 @@ export function App() {
                     ['stationery', '문구점'],
                     ['bikeshop', '자전거 수리점'],
                     ['schoolmeal', '학교 급식실'],
+                    ['campground', '캠핑장 운영'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
