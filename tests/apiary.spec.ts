@@ -69,7 +69,10 @@ test('a smoker that is still warm is timed again from the start', async ({ page 
   await go(s, '손등 대 보기');
   await go(s, '다 차가워요');
   await go(s, '재에서 연기가 나요');
-  await expect(heading(s)).toHaveText('주둥이를 막아요');
+  await expect(heading(s)).toHaveText('물을 더 붓고 저어요');
+  await expect(button(s, '불이 옮겨붙었어요')).toBeVisible();
+  await go(s, '연기가 멎었어요');
+  await expect(heading(s)).toHaveText('재를 쇠통에 붓고 물로 적셔요');
   for (const label of ['풀 위에 있음', '식는 중', '대 보는 중', '적시는 중', '차에 실음']) { await at(s, label); await expect(button(s, '불이 옮겨붙었어요')).toBeVisible(); }
   await at(s, '적시는 중');
   await go(s, '불이 옮겨붙었어요');
@@ -196,6 +199,10 @@ test('a high swarm is left alone, and bees going back mean the queen is still ou
   await go(s, '누가 쏘였어요');
   await go(s, '그렇거나 모르겠어요');
   await expect(heading(s)).toHaveText('119에 전화하고 눕혀요');
+  await go(s, '숨을 안 쉬거나 모르겠어요');
+  await expect(heading(s)).toHaveText('가슴을 눌러요');
+  await go(s, '다시 숨을 쉬어요');
+  await expect(button(s, '잘못 눌렀어요')).toHaveCount(0);
   await go(s, '구급대에 맡겼어요');
   await expect(heading(s)).toHaveText('가지를 한 번에 세게 털어요');
   await go(s, '털었어요');
@@ -207,6 +214,43 @@ test('a high swarm is left alone, and bees going back mean the queen is still ou
   await go(s, '떨어진 데로 옮겼어요');
   await expect(heading(s)).toHaveText('떼를 담았어요');
   for (const label of ['너무 높음', '둘레 보기', '터는 중', '틈 보기', '가지로 돌아감', '저녁 기다림', '옮기는 중', '담음']) { await at(s, label); await expect(button(s, '누가 쏘였어요')).toBeVisible(); }
+});
+
+test('a sting elsewhere is watched, and the last frame can be looked at again', async ({ page }) => {
+  let s = await open(page, 'stinger-out');
+  await at(s, '쏘인 데 묻기');
+  await go(s, '그 밖의 한두 군데예요');
+  await expect(button(s, '새로 생긴 증상은 없어요')).toBeDisabled();
+  s = await open(page, 'queen-seen');
+  await at(s, '다 봐도 없음');
+  await go(s, '앞 판 다시 보기');
+  await expect(heading(s)).toHaveText('8번째 판에 무엇이 보이나요?');
+});
+
+test('the frames that were put back are the ones shown at the end', async ({ page }) => {
+  const s = await open(page, 'honey-ripe');
+  await at(s, '덜 익음');
+  await go(s, '돌려놨어요');
+  for (let i = 0; i < 2; i++) { await more(s, /늘리기/, 1); await go(s, '쟀어요'); }
+  await expect(s.getByRole('img').first()).toHaveAccessibleName(/돌려놓은 판 번호: 2$/);
+});
+
+test('a wrong number of strips can be corrected without losing the days', async ({ page }) => {
+  const s = await open(page, 'strip-days');
+  await go(s, '없어요');
+  await more(s, /늘리기/, 1);
+  await go(s, '넣었어요');
+  await more(s, /늘리기/, 6);
+  await go(s, '빼기 시작했어요');
+  await go(s, '안 보이는 것이 있어요');
+  await go(s, '넣은 수 고치기');
+  await expect(heading(s)).toHaveText('넣은 수를 다시 적어요');
+  await more(s, /늘리기/, 1);
+  await go(s, '고쳤어요');
+  await expect(heading(s)).toHaveText('넣은 수만큼 세며 빼요');
+  await expect(button(s, '다 뺐어요')).toBeDisabled();
+  await go(s, '잘못 눌렀어요');
+  await expect(heading(s)).toHaveText('이제 스트립을 빼요');
 });
 
 test('people come first, then pictures, then the bees are frozen before anything is cleaned', async ({ page }) => {
