@@ -12,24 +12,24 @@ import './phonefix.css';
  * 화면은 괜찮다고 정하지 않고, 본 것과 할 일을 쓴다.
  */
 
-type K = 'body' | 'sheet' | 'ink' | 'line' | 'soft' | 'go' | 'bad' | 'sel' | 'off' | 'full' | 'red';
+export type K = 'body' | 'sheet' | 'ink' | 'line' | 'soft' | 'go' | 'bad' | 'sel' | 'off' | 'full' | 'red';
 type Kit = ReturnType<typeof useDesk<object>>;
-const D = ({ d, k = 'line', w, dash }: { d: string; k?: K; w?: number; dash?: boolean }) => <path className={`cel${dash ? ' is-dash' : ''}`} data-k={k} d={d} style={w ? { strokeWidth: w } : undefined} />;
-const Dot = ({ x, y, r, k = 'sheet', w, dash }: { x: number; y: number; r: number; k?: K; w?: number; dash?: boolean }) => <circle className={`cel${dash ? ' is-dash' : ''}`} data-k={k} cx={x} cy={y} r={r} style={w ? { strokeWidth: w } : undefined} />;
+export const D = ({ d, k = 'line', w, dash }: { d: string; k?: K; w?: number; dash?: boolean }) => <path className={`cel${dash ? ' is-dash' : ''}`} data-k={k} d={d} style={w ? { strokeWidth: w } : undefined} />;
+export const Dot = ({ x, y, r, k = 'sheet', w, dash }: { x: number; y: number; r: number; k?: K; w?: number; dash?: boolean }) => <circle className={`cel${dash ? ' is-dash' : ''}`} data-k={k} cx={x} cy={y} r={r} style={w ? { strokeWidth: w } : undefined} />;
 /** 글자의 가운데가 (x, y)다. */
-const T = ({ x, y, left, children }: { x: number; y: number; left?: boolean; children: ReactNode }) => <text className="dr-word" x={x} y={y + 6} textAnchor={left ? undefined : 'middle'}>{children}</text>;
-const box = (x: number, y: number, w: number, h: number) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+export const T = ({ x, y, left, children }: { x: number; y: number; left?: boolean; children: ReactNode }) => <text className="dr-word" x={x} y={y + 6} textAnchor={left ? undefined : 'middle'}>{children}</text>;
+export const box = (x: number, y: number, w: number, h: number) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
 /** 모서리가 둥근 폰의 앞모습 */
-const phone = (x: number, y: number, w: number, h: number, r = 12) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+export const phone = (x: number, y: number, w: number, h: number, r = 12) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 const Man = ({ x, y }: { x: number; y: number }) => <><Dot x={x} y={y - 100} r={17} k="ink" /><D k="ink" d={`M${x - 20} ${y}V${y - 54}Q${x - 18} ${y - 78} ${x} ${y - 78}Q${x + 18} ${y - 78} ${x + 20} ${y - 54}V${y}Z`} /></>;
 /** 자물쇠. 몸통의 가운데가 (x, y)다. */
 const Lock = ({ x, y, open, k = 'sheet' }: { x: number; y: number; open?: boolean; k?: K }) => <><D w={5} k={k === 'off' ? 'bad' : k === 'sel' ? 'go' : 'line'} d={open ? `M${x - 10} ${y - 12}V${y - 26}Q${x - 10} ${y - 38} ${x + 2} ${y - 38}Q${x + 12} ${y - 38} ${x + 13} ${y - 30}` : `M${x - 10} ${y - 12}V${y - 20}Q${x - 10} ${y - 32} ${x} ${y - 32}Q${x + 10} ${y - 32} ${x + 10} ${y - 20}V${y - 12}`} /><D k={k} d={box(x - 17, y - 12, 34, 26)} /></>;
 /** 차례를 보이는 점 하나. 끝난 것은 찬 점, 지금은 굵은 고리 */
 const Stop = ({ x, y, now, done, bad }: { x: number; y: number; now: boolean; done: boolean; bad?: boolean }) => <Dot x={x} y={y} r={now ? 13 : 10} k={bad && now ? 'off' : now ? 'sel' : done ? 'full' : 'sheet'} w={now ? 7 : 3} />;
-const Ticks = ({ legend, all, on, set }: { legend: string; all: string[]; on: string[]; set: (v: string[]) => void }) => <div role="group" aria-label={legend}>{all.map((x) => <Check key={x} on={on.includes(x)} onFlip={() => set(flip(on, x))} title={x} />)}</div>;
+export const Ticks = ({ legend, all, on, set }: { legend: string; all: string[]; on: string[]; set: (v: string[]) => void }) => <div role="group" aria-label={legend}>{all.map((x) => <Check key={x} on={on.includes(x)} onFlip={() => set(flip(on, x))} title={x} />)}</div>;
 
 /** 여덟 화면이 같은 틀을 쓴다: 무엇, 지금 할 일, 그림, 누를 것 */
-function Page({ desk, thumb, more, off, over, say, sub, big, h, label, pic, children }: { desk: Pick<Kit, 'demo' | 'title'>; thumb: boolean; more: Record<string, string>; off: string; over: string; say: string; sub: string; big?: boolean; h: number; label: string; pic: ReactNode; children: ReactNode }) {
+export function Page({ desk, thumb, more, off, over, say, sub, big, h, label, pic, children }: { desk: Pick<Kit, 'demo' | 'title'>; thumb: boolean; more: Record<string, string>; off: string; over: string; say: string; sub: string; big?: boolean; h: number; label: string; pic: ReactNode; children: ReactNode }) {
   return (
     <States demo={desk.demo} thumb={thumb} more={more} show={{ offline: null }}>
       <div className="wc ai">
@@ -42,7 +42,7 @@ function Page({ desk, thumb, more, off, over, say, sub, big, h, label, pic, chil
     </States>
   );
 }
-const at = <V,>(all: Record<string, Partial<V>>) => (s: string) => all[s] ?? {};
+export const at = <V,>(all: Record<string, Partial<V>>) => (s: string) => all[s] ?? {};
 
 /* ── 부푼 배터리 다루기 ── */
 
