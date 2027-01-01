@@ -35,8 +35,8 @@ export function GasSwap({ thumb = false, checks = TIED, tries = 2, fire = '119' 
   const start: V = { step: 'ready', on: [], n: 0 };
   const desk = useDesk<V>(() => start, at<V>({ tied: { on: checks }, soap: { step: 'soap', on: checks }, leak: { step: 'leak', on: checks, n: 1 }, call: { step: 'call', on: checks, n: tries }, clear: { step: 'clear', on: checks }, out: { step: 'out' } })), { v, go } = desk, s = v.step;
   const left = checks.filter((c) => !v.on.includes(c)).length, bad = s === 'leak' || s === 'call' || s === 'out';
-  const say = { ready: left ? '통을 잇기 전에 봐요' : '이제 새 통을 이어요', soap: '이은 데에 비눗물을 발라요', leak: '밸브를 잠그고 다시 조여요', call: '쓰지 말고 가스 가게를 불러요', clear: '본 시각을 적고 밸브를 열어요', out: '모두 내리고 멀리 가요' }[s];
-  const sub = { ready: left ? `볼 것이 ${left}가지 남았어요` : '밸브는 아직 열지 않아요', soap: '불로 비춰 보지 않아요', leak: '거품이 커지면 새는 것이에요', call: '밸브를 잠근 채로 둬요', clear: '자리를 옮기면 다시 발라 봐요', out: `전기 스위치를 만지지 않아요. 밖에서 ${fire}에 전화해요` }[s];
+  const say = { ready: left ? '통을 잇기 전에 봐요' : '이제 새 통을 이어요', soap: '비눗물을 바르고 밸브를 열어요', leak: '밸브를 잠그고 다시 조여요', call: '쓰지 말고 가스 가게를 불러요', clear: '본 시각을 적고 불을 켜요', out: '모두 내리고 멀리 가요' }[s];
+  const sub = { ready: left ? `볼 것이 ${left}가지 남았어요` : '밸브는 비눗물을 바른 다음에 열어요', soap: '불은 켜지 않고 거품만 봐요', leak: '거품이 커지면 새는 것이에요', call: '밸브를 잠그고 그대로 둬요', clear: '자리를 옮기면 다시 발라 봐요', out: `전기 스위치를 만지지 않아요. 밖에서 ${fire}에 전화해요` }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ tied: '이을 준비', soap: '비눗물 바름', leak: '거품이 커짐', call: '또 샘', clear: '안 샘', out: '가스 냄새' }} off="본 기록은 이 기기에 남아 있어요." over="가스통 바꾸기" say={say} sub={sub} big={bad} h={200}
       label={`가스통과 불판. 이은 데 ${{ ready: '보기 전', soap: '비눗물 바름', leak: '샘', call: '샘', clear: '새지 않음', out: '냄새 남' }[s]}`}
