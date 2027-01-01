@@ -12,13 +12,13 @@ import type { K } from './PhoneFix';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 /** 서 있는 사람. y는 발이 닿는 높이이고 키는 70이다. */
-const Man = ({ x, y, k = 'full', dash }: { x: number; y: number; k?: K; dash?: boolean }) => <><Dot x={x} y={y - 58} r={12} k={k} dash={dash} w={4} /><D k={k} dash={dash} w={4} d={`M${x - 14} ${y}V${y - 28}Q${x - 14} ${y - 42} ${x} ${y - 42}Q${x + 14} ${y - 42} ${x + 14} ${y - 28}V${y}Z`} /></>;
+export const Man = ({ x, y, k = 'full', dash }: { x: number; y: number; k?: K; dash?: boolean }) => <><Dot x={x} y={y - 58} r={12} k={k} dash={dash} w={4} /><D k={k} dash={dash} w={4} d={`M${x - 14} ${y}V${y - 28}Q${x - 14} ${y - 42} ${x} ${y - 42}Q${x + 14} ${y - 42} ${x + 14} ${y - 28}V${y}Z`} /></>;
 /** 실외기와 날개. 가운데 둥근 것이 바람이 나가는 곳이다. */
 const Unit = ({ x, y, w, h, k = 'body' }: { x: number; y: number; w: number; h: number; k?: K }) => { const r = Math.min(w, h) / 2 - 10, cx = x + w / 2, cy = y + h / 2; return <><D k={k} w={k === 'off' ? 6 : 4} d={box(x, y, w, h)} /><Dot x={cx} y={cy} r={r} k="sheet" /><D w={4} d={`M${r1(cx - r * 0.6)} ${r1(cy - r * 0.6)}L${r1(cx + r * 0.6)} ${r1(cy + r * 0.6)}M${r1(cx + r * 0.6)} ${r1(cy - r * 0.6)}L${r1(cx - r * 0.6)} ${r1(cy + r * 0.6)}`} /></>; };
 /** 바늘 눈금판. part 0은 왼쪽 끝, 1은 오른쪽 끝이다. */
 const Dial = ({ x, y, part, bad, low, high }: { x: number; y: number; part: number; bad?: boolean; low: string; high: string }) => { const a = Math.PI * (1 - part); return <><Dot x={x} y={y} r={66} k="sheet" w={bad ? 7 : 4} /><D k="soft" w={6} d={`M${x - 52} ${y}A52 52 0 0 1 ${x + 52} ${y}`} /><D k={bad ? 'bad' : 'go'} w={8} d={`M${x} ${y}L${r1(x + 46 * Math.cos(a))} ${r1(y - 46 * Math.sin(a))}`} /><Dot x={x} y={y} r={7} k="ink" /><T x={x - 34} y={y + 26} >{low}</T><T x={x + 34} y={y + 26}>{high}</T></>; };
 /** 물결 모양의 김이나 열 */
-const wave = (x: number, y: number) => `M${x} ${y}Q${x - 12} ${y - 12} ${x} ${y - 22}Q${x + 12} ${y - 32} ${x} ${y - 42}`;
+export const wave = (x: number, y: number) => `M${x} ${y}Q${x - 12} ${y - 12} ${x} ${y - 22}Q${x + 12} ${y - 32} ${x} ${y - 42}`;
 
 /* ── 난간 밖 작업 ── */
 
@@ -112,7 +112,8 @@ export function FlareTurn({ thumb = false, pipes = PIPES, slack = 0.1, top = 90 
       </>}>
       {s === 'hand' && <><Btn onClick={() => go({ step: 'turn', n: 0 })}>끝까지 부드러워요</Btn><Btn onClick={() => go({ step: 'stiff' })}>뻑뻑해요</Btn></>}
       {s === 'stiff' && <Btn main onClick={() => go({ step: 'hand' })}>풀어서 다시 맞췄어요</Btn>}
-      {s === 'turn' && <><Chips legend="배관 굵기" all={pipes.map(([x]) => `${x}mm`)} on={[`${mm}mm`]} onPick={(x) => go({ i: pipes.findIndex(([m]) => `${m}mm` === x), n: 0 }, false)} /><Count name="조인 힘" n={v.n} max={top} step={3} unit="N·m" thumb={thumb} onSet={(n) => go({ n }, false)} />{over ? <Btn main onClick={() => go({ step: 'hand', n: 0 })}>끝을 다시 만들었어요</Btn> : <Btn main off={weak} onClick={() => go({ step: 'done' })}>그만 조이기</Btn>}</>}
+      {s === 'turn' && over && <Btn main onClick={() => go({ step: 'hand', n: 0 })}>끝을 다시 만들었어요</Btn>}
+      {s === 'turn' && !over && <><Chips legend="배관 굵기" all={pipes.map(([x]) => `${x}mm`)} on={[`${mm}mm`]} onPick={(x) => go({ i: pipes.findIndex(([m]) => `${m}mm` === x), n: 0 }, false)} /><Count name="조인 힘" n={v.n} max={top} step={3} unit="N·m" thumb={thumb} onSet={(n) => go({ n }, n > hi)} /><Btn main off={weak} onClick={() => go({ step: 'done' })}>그만 조이기</Btn></>}
       {s === 'done' && <Btn onClick={() => go(start)}>다음 너트 보기</Btn>}
     </Page>
   );
@@ -122,14 +123,14 @@ export function FlareTurn({ thumb = false, pipes = PIPES, slack = 0.1, top = 90 
 
 /** 펌프로 빼고 잠근 다음 바늘이 그대로인지 본다. 냉매로 밀어내지 않는다. */
 export function AirPull({ thumb = false, least = 10, wait = 5 }: P & { /** 펌프를 돌리는 분 */ least?: number; /** 잠그고 지켜보는 분 */ wait?: number } = {}) {
-  type V = { step: 'pull' | 'hold' | 'leak' | 'open' | 'none'; n: number };
-  const start: V = { step: 'pull', n: 0 };
-  const desk = useDesk<V>(() => start, at<V>({ half: { n: 5 }, full: { n: least }, hold: { step: 'hold', n: least }, leak: { step: 'leak', n: least }, open: { step: 'open', n: least }, none: { step: 'none' } })), { v, go } = desk, s = v.step;
+  type V = { step: 'pull' | 'hold' | 'leak' | 'open' | 'none'; n: number; /** 지켜본 분 */ m: number };
+  const start: V = { step: 'pull', n: 0, m: 0 };
+  const desk = useDesk<V>(() => start, at<V>({ half: { n: 5 }, full: { n: least }, hold: { step: 'hold', n: least, m: 2 }, seen: { step: 'hold', n: least, m: wait }, leak: { step: 'leak', n: least }, open: { step: 'open', n: least }, none: { step: 'none' } })), { v, go } = desk, s = v.step;
   const more = least - v.n, on = s === 'pull', part = s === 'leak' ? 0.5 : Math.max(0, 1 - v.n / least), bad = s === 'leak' || s === 'none';
-  const say = { pull: more > 0 ? `${more}분 더 돌려요` : '펌프 쪽을 잠그고 꺼요', hold: `${wait}분 동안 바늘을 봐요`, leak: '새는 데를 찾아요', open: '이제 밸브를 열어요', none: '오늘은 잇지 않아요' }[s];
+  const say = { pull: more > 0 ? `${more}분 더 돌려요` : '펌프 쪽을 잠그고 꺼요', hold: v.m < wait ? `${wait - v.m}분 동안 바늘을 봐요` : '바늘이 그대로인가요?', leak: '새는 데를 찾아요', open: '이제 밸브를 열어요', none: '오늘은 잇지 않아요' }[s];
   const sub = { pull: more > 0 ? '배관 안의 공기와 물기를 빼요' : '펌프를 먼저 끄면 공기가 다시 들어가요', hold: '바늘이 올라오면 새는 것이에요', leak: '너트를 다시 조이고 처음부터 빼요', open: '두 밸브를 끝까지 열고 켜 봐요', none: '냉매로 공기를 밀어내지 않아요' }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ half: '빼는 중', full: '다 뺌', hold: '지켜보는 중', leak: '바늘이 올라옴', open: '안 샘', none: '펌프 없음' }} off="시간은 기기의 시계로 계속 재요." over="배관 공기 빼기" say={say} sub={sub} big={bad} h={200}
+    <Page desk={desk} thumb={thumb} more={{ half: '빼는 중', full: '다 뺌', hold: '지켜보는 중', seen: '다 지켜봄', leak: '바늘이 올라옴', open: '안 샘', none: '펌프 없음' }} off="시간은 기기의 시계로 계속 재요." over="배관 공기 빼기" say={say} sub={sub} big={bad} h={200}
       label={`펌프 돌린 시간 ${v.n}분, 정한 시간 ${least}분. 바늘 ${s === 'leak' ? '올라옴' : more > 0 ? '내려가는 중' : '끝까지 내려감'}`}
       pic={<>
         <Dial x={84} y={92} part={part} bad={s === 'leak'} low="-0.1" high="0" /><T x={84} y={182}>MPa</T>
@@ -138,8 +139,8 @@ export function AirPull({ thumb = false, least = 10, wait = 5 }: P & { /** 펌�
         <D k={s === 'none' ? 'soft' : 'body'} dash={s === 'none'} d={box(244, 112, 162, 72)} /><T x={325} y={148}>진공 펌프</T>
         {s === 'none' ? <D k="bad" w={8} d="M290 28L350 80M350 28L290 80" /> : <><T x={325} y={34}>{`${v.n} / ${least}분`}</T><D k="soft" w={6} d="M260 70H390" />{v.n > 0 && <D k="go" w={12} d={`M260 70H${r1(260 + 130 * Math.min(1, v.n / least))}`} />}</>}
       </>}>
-      {s === 'pull' && <><Count name="돌린 시간" n={v.n} max={least + 10} step={5} unit="분" thumb={thumb} onSet={(n) => go({ n }, false)} /><Btn main off={more > 0} onClick={() => go({ step: 'hold' })}>잠그고 껐어요</Btn>{v.n === 0 && <Btn onClick={() => go({ step: 'none' })}>펌프가 없어요</Btn>}</>}
-      {s === 'hold' && <><Btn onClick={() => go({ step: 'open' })}>바늘이 그대로예요</Btn><Btn onClick={() => go({ step: 'leak' })}>바늘이 올라와요</Btn></>}
+      {s === 'pull' && <><Count name="돌린 시간" n={v.n} max={least + 10} step={5} unit="분" thumb={thumb} onSet={(n) => go({ n }, false)} /><Btn main off={more > 0} onClick={() => go({ step: 'hold', m: 0 })}>잠그고 껐어요</Btn>{v.n === 0 && <Btn onClick={() => go({ step: 'none' })}>펌프가 없어요</Btn>}</>}
+      {s === 'hold' && <><Count name="지켜본 시간" n={v.m} max={wait} unit="분" thumb={thumb} onSet={(m) => go({ m }, false)} /><Btn off={v.m < wait} onClick={() => go({ step: 'open' })}>바늘이 그대로예요</Btn><Btn onClick={() => go({ step: 'leak' })}>바늘이 올라와요</Btn></>}
       {s === 'leak' && <Btn main onClick={() => go(start)}>다시 조였어요</Btn>}
       {(s === 'open' || s === 'none') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
     </Page>
@@ -170,7 +171,8 @@ export function GasMatch({ thumb = false, kind = 'R32', other = 'R410A', free = 
       </>}>
       {s === 'ask' && <><Btn onClick={() => go({ step: 'long' })}>{`통에도 ${kind}예요`}</Btn><Btn onClick={() => go({ step: 'other' })}>다른 이름이에요</Btn><Btn onClick={() => go({ step: 'fake' })}>이름이 없거나 지워졌어요</Btn></>}
       {s === 'long' && <><Count name="배관 길이" n={v.m} min={2.5} max={15} step={2.5} unit="m" thumb={thumb} onSet={(m) => go({ m }, false)} /><Btn main onClick={() => go({ step: need ? 'pour' : 'done', g: 0 })}>{need ? '저울에 통 올리기' : '이대로 적기'}</Btn></>}
-      {s === 'pour' && <><Count name="넣은 양" n={v.g} max={200} step={25} unit="g" thumb={thumb} onSet={(n) => go({ g: n }, false)} />{over ? <Btn main onClick={() => go({ g: 0 })}>모두 거뒀어요</Btn> : <Btn main off={v.g < need} onClick={() => go({ step: 'done' })}>잠갔어요</Btn>}</>}
+      {s === 'pour' && over && <Btn main onClick={() => go({ g: 0 })}>모두 거뒀어요</Btn>}
+      {s === 'pour' && !over && <><Count name="넣은 양" n={v.g} max={200} step={25} unit="g" thumb={thumb} onSet={(n) => go({ g: n }, n > need)} /><Btn main off={v.g < need} onClick={() => go({ step: 'done' })}>잠갔어요</Btn></>}
       {(s === 'other' || s === 'fake' || s === 'done') && <Btn onClick={() => go(start)}>다른 통 보기</Btn>}
     </Page>
   );
@@ -198,7 +200,7 @@ export function PumpStop({ thumb = false, from = 0.8, fire = '119' }: P & { /** 
         {s === 'odd' && <D k="bad" w={6} d="M292 24L284 8M335 24V6M378 24L386 8" />}
       </>}>
       {s === 'run' && <Btn main onClick={() => go({ step: 'draw' })}>가는 밸브를 잠갔어요</Btn>}
-      {s === 'draw' && <><Count name="바늘" n={v.n} max={from} step={0.2} unit="MPa" thumb={thumb} onSet={(n) => go({ n }, false)} /><Btn main off={!zero} onClick={() => go({ step: 'shut' })}>굵은 밸브를 잠갔어요</Btn>{!zero && <Btn onClick={() => go({ step: 'stuck' })}>바늘이 안 내려가요</Btn>}</>}
+      {s === 'draw' && <><Count name="바늘" n={v.n} max={from} step={0.2} unit="MPa" thumb={thumb} onSet={(n) => go({ n }, false)} /><Btn main off={!zero} onClick={() => go({ step: 'shut' })}>굵은 밸브를 잠갔어요</Btn>{!zero && <Btn onClick={() => go({ n: 0 })}>바늘이 0이에요</Btn>}{!zero && <Btn onClick={() => go({ step: 'stuck' })}>바늘이 안 내려가요</Btn>}</>}
       {s === 'shut' && <Btn main onClick={() => go({ step: 'off' })}>에어컨을 껐어요</Btn>}
       {s === 'off' && <Btn main onClick={() => go({ step: 'free' })}>배관을 풀었어요</Btn>}
       {on && <Btn onClick={() => go({ step: 'odd' })}>소리가 이상해요</Btn>}
@@ -270,7 +272,7 @@ export function OwnOutlet({ thumb = false, checks = CORD, fire = '119' }: P & { 
       {s === 'share' && <Btn main onClick={() => go({ step: 'cord' })}>에어컨만 남겼어요</Btn>}
       {s === 'cord' && <><Ticks legend="줄과 플러그" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'on' })}>에어컨 켜기</Btn></>}
       {(s === 'on') && <Btn onClick={() => go({ step: 'hot' })}>플러그가 뜨거워요</Btn>}
-      {s === 'hot' && <Btn onClick={() => go({ step: 'smoke' })}>연기가 나요</Btn>}
+      {(s === 'on' || s === 'hot') && <Btn onClick={() => go({ step: 'smoke' })}>연기가 나요</Btn>}
       {s !== 'where' && s !== 'cord' && s !== 'share' && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
     </Page>
   );
