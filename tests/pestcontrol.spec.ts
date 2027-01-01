@@ -52,12 +52,16 @@ test('no can is opened before every flame is out, and never too many', async ({ 
 
 test('washing counts down, and trouble breathing goes to the phone at once', async ({ page }) => {
   const s = await open(page, 'splash-wash');
+  await go(s, '숨이 답답해요');
+  await expect(heading(s)).toHaveText('지금 전화해요');
+  await go(s, '처음부터 보기');
   await go(s, '눈');
   await more(s, /늘리기/, 1);
   await expect(s).toContainText('10분 더 씻고 안약은 넣지 않아요');
   await expect(button(s, '숨이 답답해요')).toBeVisible();
   await more(s, /늘리기/, 2);
   await expect(heading(s)).toHaveText('정한 시간만큼 씻었어요');
+  await expect(button(s, '숨이 답답해요')).toBeVisible();
   await expect(heading(s)).toBeFocused();
   await go(s, '아프지 않아요');
   await go(s, '아직 아파요');
@@ -69,12 +73,13 @@ test('the count ends only when every bait box is back', async ({ page }) => {
   await expect(button(s, '6개 놓기')).toBeDisabled();
   for (const x of ['열쇠로 잠기는 통이에요', '아이와 동물이 못 닿아요', '자리를 그림에 적었어요']) await tick(s, x);
   await go(s, '6개 놓기');
-  await more(s, /늘리기/, 5);
+  for (const n of ['1', '2', '3', '5', '6']) await chip(s, /거둔 통의 번호/, n);
   await expect(button(s, '끝내기')).toBeDisabled();
   await go(s, '통이 없어졌어요');
   await expect(s.getByRole('button')).toHaveText(['찾았어요', '누가 먹은 것 같아요']);
+  await expect(s.getByRole('img', { name: /없어진 통 4번/ })).toBeVisible();
   await go(s, '찾았어요');
-  await more(s, /늘리기/, 1);
+  await chip(s, /거둔 통의 번호/, '4');
   await expect(button(s, '통이 없어졌어요')).toHaveCount(0);
   await go(s, '끝내기');
   await expect(heading(s)).toHaveText('남은 약이 없어요');
@@ -82,14 +87,24 @@ test('the count ends only when every bait box is back', async ({ page }) => {
 
 test('the fullest room comes first, and an empty count means no chemical', async ({ page }) => {
   const s = await open(page, 'trap-tally');
+  await expect(heading(s)).toHaveText('모든 방을 세어 봐요');
+  await expect(button(s, '먹이약 놓기')).toHaveCount(0);
+  await go(s, '한 마리도 없어요');
+  await chip(s, /방 고르기/, '방');
+  await more(s, /늘리기/, 1);
   await expect(heading(s)).toHaveText('주방부터 해요');
+  await expect(button(s, '먹이약 놓기')).toBeDisabled();
   await chip(s, /방 고르기/, '화장실');
   await more(s, /늘리기/, 6);
   await expect(heading(s)).toHaveText('화장실부터 해요');
+  await tick(s, '숨은 데와 먹을 것을 찾았어요');
   await go(s, '먹이약 놓기');
-  await go(s, '한 마리도 없어요');
-  await expect(heading(s)).toHaveText('먹이약을 거둬요');
-  await go(s, '먹이약을 거뒀어요');
+  await go(s, '다시 세기');
+  await expect(heading(s)).toHaveText('모든 방을 세어 봐요');
+  for (const x of ['주방', '화장실', '거실', '방']) {
+    await chip(s, /방 고르기/, x);
+    await go(s, '한 마리도 없어요');
+  }
   await expect(heading(s)).toHaveText('약을 쓰지 않아요');
   await expect(button(s, '먹이약 놓기')).toHaveCount(0);
 });
@@ -100,6 +115,8 @@ test('a gap stays open while something is in the wall, and a wire stops the meta
   await expect(s.getByRole('button')).toHaveText(['소리가 멎었어요']);
   await go(s, '소리가 멎었어요');
   await go(s, '조용해요');
+  await expect(heading(s)).toHaveText('틈에 전선이 지나가나요?');
+  await go(s, '전선이 없어요');
   await expect(heading(s)).toHaveText('철 수세미를 넣고 막아요');
   await more(s, /줄이기/, 2);
   await expect(heading(s)).toHaveText('실리콘으로 막아요');
@@ -112,6 +129,11 @@ test('a gap stays open while something is in the wall, and a wire stops the meta
 test('people come back after the wait, the air and a dry floor', async ({ page }) => {
   const s = await open(page, 'dry-enter');
   await expect(button(s, '창을 모두 열었어요')).toBeDisabled();
+  await more(s, /늘리기/, 3);
+  await go(s, '창을 모두 열었어요');
+  await go(s, '어지럽대요');
+  await expect(s.getByRole('img', { name: /바닥: 보기 전/ })).toBeVisible();
+  await go(s, '처음부터 보기');
   await more(s, /늘리기/, 3);
   await go(s, '창을 모두 열었어요');
   await more(s, /늘리기/, 3);
@@ -136,7 +158,7 @@ test('a big or unknown nest is left alone, and a swarm means going away', async 
   await go(s, '벌이 몰려나와요');
   await expect(s).toContainText('20m 더 가요. 팔을 휘두르지 않아요');
   await expect(button(s, '숨이 답답하거나 어지러워요')).toBeVisible();
-  await more(s, /늘리기/, 4);
+  await go(s, '멀리 왔어요');
   await expect(heading(s)).toHaveText('쏘인 데가 있나요?');
   await go(s, '쏘인 데만 아파요');
   await go(s, '숨이 답답하거나 어지러워요');
