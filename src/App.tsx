@@ -367,6 +367,7 @@ export function App() {
                     ['climbgym', '실내 클라이밍장'],
                     ['apiary', '양봉장'],
                     ['riding', '승마장'],
+                    ['greenhouse', '비닐하우스'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

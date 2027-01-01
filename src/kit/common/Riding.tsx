@@ -17,7 +17,10 @@ const Saddle = ({ x, k = 'line' }: { x: number; k?: K }) => <g transform={`trans
 /** 말에 앉은 분 */
 const Rider = ({ x }: { x: number }) => <g transform={`translate(${x} 184)`}><Dot x={0} y={-166} r={11} k="sel" w={5} /><D k="sel" w={5} d="M-12 -150H12L8 -106H-8Z" /><D w={6} d="M0 -106L8 -64" /></g>;
 /** 본 것은 표시하고 안 본 것은 빈 줄로 둔다. */
-const Marks = ({ all, y, by }: { all: boolean[]; y: number; by: number }) => <>{all.map((ok, i) => <D key={i} k={ok ? 'go' : 'soft'} dash={!ok} w={8} d={ok ? `M334 ${y + i * by}l16 14l30 -32` : `M334 ${y + i * by}h46`} />)}</>;
+const Marks = ({ all, y, by }: { all: boolean[]; y: number; by: number }) => {
+  const last = Math.max(all.length - 1, 1), top = y + last * by <= 172 ? y : 28, step = Math.min(by, (172 - top) / last);
+  return <>{all.map((ok, i) => <D key={i} k={ok ? 'go' : 'soft'} dash={!ok} w={8} d={ok ? `M334 ${top + i * step}l16 14l30 -32` : `M334 ${top + i * step}h46`} />)}</>;
+};
 
 /* ── 안전모 맞추기 ── */
 
@@ -55,8 +58,8 @@ export function HelmetFit({ thumb = false, checks = HLM }: P & { checks?: string
 /** 귀를 눕히면 물러난다. 정한 횟수만큼 싫어하면 오늘은 쉬게 한다. */
 export function HorseMood({ thumb = false, most = 2, number = '119' }: P & { /** 쉬게 하기 전에 다시 볼 횟수 */ most?: number; number?: string } = {}) {
   type Step = 'look' | 'talk' | 'near' | 'ok' | 'back' | 'rest' | 'sick' | 'hurt';
-  type V = { step: Step; seen: number; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
-  const start: V = { step: 'look', seen: 0, prev: 'look' };
+  type V = { step: Step; seen: number; harmed: boolean; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
+  const start: V = { step: 'look', seen: 0, harmed: false, prev: 'look' };
   const desk = useDesk<V>(() => start, at<V>({ talk: { step: 'talk' }, near: { step: 'near' }, ok: { step: 'ok' }, back: { step: 'back', seen: 1 }, rest: { step: 'rest', seen: 2 }, sick: { step: 'sick' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
   const say = { look: '귀가 어디로 향했나요?', talk: '말을 걸며 어깨 쪽으로 가요', near: '줄을 접어서 잡아요', ok: '수업에 데려가요', back: '물러나서 혼자 둬요', rest: '이 말은 오늘 수업을 쉬어요', sick: '수업에서 빼고 수의사에게 전화해요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
   const sub = { look: '옆에서 몇 걸음 떨어져서 봐요', talk: '바로 뒤와 코앞은 말이 잘 못 봐요', near: '손에 감지 않아야 말이 뛸 때 놓을 수 있어요', ok: '가는 동안에도 귀를 봐요', back: '나무라거나 쫓지 않아요. 조금 뒤에 다시 봐요', rest: '돌보는 분과 까닭을 찾아봐요. 안장이 아플 수도 있어요', sick: '배앓이일 수 있어요. 먹이를 치워요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
@@ -78,9 +81,9 @@ export function HorseMood({ thumb = false, most = 2, number = '119' }: P & { /**
       {s === 'near' && <Btn main onClick={() => go({ step: 'ok' })}>잡았어요</Btn>}
       {s === 'ok' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn><Btn onClick={() => go({ step: v.seen + 1 >= most ? 'rest' : 'back', seen: v.seen + 1 })}>말의 기분이 바뀌었어요</Btn></>}
       {s === 'back' && <><Btn main onClick={() => go({ step: 'look' })}>다시 볼게요</Btn><Btn onClick={() => go({ step: 'look', seen: v.seen - 1 })}>잘못 봤어요</Btn></>}
-      {s === 'rest' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn>{v.seen > 0 && <Btn onClick={() => go({ step: 'look', seen: v.seen - 1 })}>잘못 봤어요</Btn>}</>}
-      {s === 'sick' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn><Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn></>}
-      {s === 'hurt' && <><Btn main onClick={() => go({ step: 'rest' })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
+      {s === 'rest' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn>{v.seen > 0 && !v.harmed && <Btn onClick={() => go({ step: 'look', seen: v.seen - 1 })}>잘못 봤어요</Btn>}</>}
+      {s === 'sick' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn>{!v.harmed && <Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn>}</>}
+      {s === 'hurt' && <><Btn main onClick={() => go({ step: v.prev === 'sick' ? 'sick' : 'rest', harmed: true })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
     </Page>
   );
@@ -120,7 +123,7 @@ export function GirthCheck({ thumb = false, most = 5, number = '119' }: P & { /*
       {s === 'tight' && <><Btn main onClick={() => go({ step: v.back })}>한 칸 조였어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 봤어요</Btn></>}
       {s === 'worn' && <><Btn main onClick={() => go({ step: 'first', seen: 0 })}>다른 끈으로 바꿨어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 봤어요</Btn></>}
       {s === 'slip' && <><Btn main onClick={() => go({ step: 'first', seen: 0 })}>내리고 안장도 벗겼어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
-      {s === 'hurt' && <><Btn main onClick={() => go({ step: 'first', seen: 0, minutes: 0 })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
+      {s === 'hurt' && <><Btn main onClick={() => go({ step: v.prev === 'worn' ? 'worn' : v.prev === 'slip' ? 'slip' : 'first', seen: 0, minutes: 0, back: 'first' })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
     </Page>
   );
@@ -132,16 +135,16 @@ const MNT = ['뱃대끈을 다시 봤어요', '한 분이 말 머리를 잡았�
 
 /** 움직이는 말에는 태우지 않는다. 발이 끼면 사람보다 말을 먼저 세운다. */
 export function MountBlock({ thumb = false, number = '119', checks = MNT }: P & { number?: string; checks?: string[] } = {}) {
-  type Step = 'set' | 'up' | 'move' | 'feet' | 'deep' | 'ok' | 'drag' | 'hurt';
+  type Step = 'set' | 'up' | 'move' | 'feet' | 'deep' | 'ok' | 'drag' | 'body' | 'hurt';
   type V = { step: Step; back: Step; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
   const start: V = { step: 'set', back: 'set', on: [], prev: 'set' };
-  const desk = useDesk<V>(() => start, at<V>({ set1: { step: 'set', on: checks.slice(0, 2) }, ready: { step: 'set', on: checks.slice(0, 4) }, up: { step: 'up' }, move: { step: 'move' }, feet: { step: 'feet' }, deep: { step: 'deep' }, ok: { step: 'ok' }, drag: { step: 'drag', back: 'ok' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
+  const desk = useDesk<V>(() => start, at<V>({ set1: { step: 'set', on: checks.slice(0, 2) }, ready: { step: 'set', on: checks.slice(0, 4) }, up: { step: 'up' }, move: { step: 'move' }, feet: { step: 'feet' }, deep: { step: 'deep' }, ok: { step: 'ok' }, drag: { step: 'drag', back: 'ok' }, body: { step: 'body', back: 'ok' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
   const left = checks.filter((c) => !v.on.includes(c)).length;
-  const say = { set: left > 0 ? '태우기 전에 둘레를 봐요' : '이제 태울 수 있어요', up: '천천히 내려앉아요', move: '발을 빼고 발판으로 돌아와요', feet: '발이 얼마나 들어갔나요?', deep: '발을 빼고 발걸이를 맞춰요', ok: '말 머리는 교관이 말한 다음 놓아요', drag: '말부터 세워요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
-  const sub = { set: left > 0 ? `볼 것이 ${left}가지 남았어요` : '한 분은 끝까지 말 머리를 잡아요', up: '다리로 엉덩이를 치면 말이 놀라요', move: '말이 설 때까지 다시 태우지 않아요', feet: '발볼을 걸치고 뒤꿈치를 내려요', deep: '깊이 낀 발은 떨어질 때 안 빠져요', ok: '처음 몇 걸음은 천천히 걸어요', drag: '소리치거나 쫓지 않아요. 머리를 잡은 다음 발을 빼요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
+  const say = { set: left > 0 ? '태우기 전에 둘레를 봐요' : '이제 태울 수 있어요', up: '천천히 내려앉아요', move: '발을 빼고 발판으로 돌아와요', feet: '발이 얼마나 들어갔나요?', deep: '발을 빼고 발걸이를 맞춰요', ok: '말 머리는 교관이 말한 다음 놓아요', drag: '말부터 세워요', body: '다친 데가 있나요?', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
+  const sub = { set: left > 0 ? `볼 것이 ${left}가지 남았어요` : '한 분은 끝까지 말 머리를 잡아요', up: '다리로 엉덩이를 치면 말이 놀라요', move: '말이 설 때까지 다시 태우지 않아요', feet: '발볼을 걸치고 뒤꿈치를 내려요', deep: '깊이 낀 발은 떨어질 때 안 빠져요', ok: '처음 몇 걸음은 천천히 걸어요', drag: '소리치거나 쫓지 않아요. 머리를 잡은 다음 발을 빼요', body: '일어나기 전에 다리, 머리, 목, 배를 물어요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ set1: '준비하는 중', ready: '준비됨', up: '올라타는 중', move: '말이 움직임', feet: '발 보기', deep: '발이 깊음', ok: '앉음', drag: '발이 낌', hurt: '누가 다침' }} off="전화는 인터넷이 없어도 돼요." over="발판에서 타기" say={say} sub={sub} big={s === 'move' || s === 'deep' || s === 'drag' || s === 'hurt'} h={196}
-      label={{ set: `발판 옆에 선 말. 본 것 ${checks.length - left}가지, 남은 것 ${left}가지`, up: '발판에서 올라타는 중', move: '말이 발판에서 멀어짐', feet: '발걸이에 넣은 발', deep: '발걸이 안쪽까지 들어간 발', ok: '말에 앉은 분', drag: '발이 발걸이에 낀 분이 바닥에 있음', hurt: '다친 분이 바닥에 있고 말을 떼어 놓는 중' }[s]}
+    <Page desk={desk} thumb={thumb} more={{ set1: '준비하는 중', ready: '준비됨', up: '올라타는 중', move: '말이 움직임', feet: '발 보기', deep: '발이 깊음', ok: '앉음', drag: '발이 낌', body: '발을 뺌', hurt: '누가 다침' }} off="전화는 인터넷이 없어도 돼요." over="발판에서 타기" say={say} sub={sub} big={s === 'move' || s === 'deep' || s === 'drag' || s === 'body' || s === 'hurt'} h={196}
+      label={{ set: `발판 옆에 선 말. 본 것 ${checks.length - left}가지, 남은 것 ${left}가지`, up: '발판에서 올라타는 중', move: '말이 발판에서 멀어짐', feet: '발걸이에 넣은 발', deep: '발걸이 안쪽까지 들어간 발', ok: '말에 앉은 분', drag: '발이 발걸이에 낀 분이 바닥에 있음', body: '발이 빠짐. 아픈 데를 묻는 중', hurt: '다친 분이 바닥에 있고 말을 떼어 놓는 중' }[s]}
       pic={<>{(s === 'set' || s === 'up' || s === 'move' || s === 'ok' || s === 'drag') && <><D w={6} d="M10 184H410" /><Horse x={130} k={s === 'move' || s === 'drag' ? 'off' : 'sheet'} /><Saddle x={130} /></>}
         {(s === 'set' || s === 'up') && <><D k="body" w={6} d="M64 184V152H128V184Z" /><Guy x={276} y={184} k="sheet" /><D w={5} d="M240 62Q246 110 264 132" /></>}
         {s === 'set' && <Marks all={checks.map((c) => v.on.includes(c))} y={34} by={42} />}
@@ -149,6 +152,7 @@ export function MountBlock({ thumb = false, number = '119', checks = MNT }: P & 
         {s === 'move' && <><D k="soft" w={7} d="M8 92H42M4 120H38M8 148H42" /><Cross x={336} y={98} /></>}
         {s === 'ok' && <><Rider x={130} /><Guy x={276} y={184} k="sheet" /><D w={5} d="M240 62Q246 110 264 132" /><Done x={312} y={76} /></>}
         {s === 'drag' && <><D w={5} d="M140 110L256 150" /><D k="off" w={6} d="M256 150H326V172H256Z" /><D k="off" w={6} d="M334 160Q334 149 345 149Q356 149 356 160Q356 171 345 171Q334 171 334 160Z" /></>}
+        {s === 'body' && <><Lie x={130} y={160} /><Guy x={236} y={184} /><T x={330} y={100}>?</T></>}
         {(s === 'feet' || s === 'deep') && <><D k={s === 'deep' ? 'off' : 'sel'} w={6} d="M60 40H112V112H196Q214 116 214 140H60Z" /><D w={5} d="M60 140H214" /></>}
         {s === 'feet' && <><D w={7} d="M176 10V60M150 148L176 60L202 148Z" /><T x={330} y={100}>?</T></>}
         {s === 'deep' && <><D k="bad" w={7} d="M100 10V60M74 148L100 60L126 148Z" /><Cross x={336} y={98} /></>}
@@ -159,7 +163,8 @@ export function MountBlock({ thumb = false, number = '119', checks = MNT }: P & 
       {s === 'feet' && <><Btn onClick={() => go({ step: 'ok' })}>발볼까지예요</Btn><Btn onClick={() => go({ step: 'deep' })}>깊이 들어갔거나 헐거워요</Btn><Btn onClick={() => go({ step: 'move' })}>말이 움직여요</Btn><Btn onClick={() => go({ step: 'drag', back: s })}>발이 낀 채 말이 움직여요</Btn></>}
       {s === 'deep' && <><Btn main onClick={() => go({ step: 'feet' })}>맞췄어요</Btn><Btn onClick={() => go({ step: 'drag', back: s })}>발이 낀 채 말이 움직여요</Btn></>}
       {s === 'ok' && <><Btn main onClick={() => go(start)}>다음 분 태우기</Btn><Btn onClick={() => go({ step: 'feet' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'drag', back: s })}>발이 낀 채 말이 움직여요</Btn></>}
-      {s === 'drag' && <><Btn main onClick={() => go({ step: 'hurt', prev: 'drag' })}>멈추고 발을 뺐어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'drag' && <><Btn main onClick={() => go({ step: 'body' })}>멈추고 발을 뺐어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'body' && <><Btn onClick={() => go({ step: 'hurt', prev: 'body' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'set', on: [] })}>아니에요</Btn><Btn onClick={() => go({ step: 'drag' })}>잘못 눌렀어요</Btn></>}
       {s === 'hurt' && <><Btn main onClick={() => go({ step: 'set', on: [] })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
     </Page>
@@ -180,8 +185,8 @@ export function HoofPick({ thumb = false, number = '119' }: P & { number?: strin
   const foot = feet[Math.min(v.at, 3)];
   const names = [...v.flags].sort().map((i) => feet[i]).join(', ');
   const show = v.flags.length;
-  const say = { look: `${foot} 발을 파요`, lift: '억지로 들지 않아요', note: `${foot} 발을 적어 둬요`, nail: '뽑지 말고 그 자리에 세워 둬요', out: '빠진 못을 두고 자리를 표시해요', done: v.given ? '이 말은 오늘 태우지 않아요' : show > 0 ? '이 말은 오늘 태우지 않아요' : '네 발을 다 봤어요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
-  const sub = { look: '꼬리 쪽을 보고 옆에 서요. 뒤꿈치에서 앞으로 파요', lift: '내려놓고 어깨로 살짝 기대요. 무릎은 꿇지 않아요', note: '장제사가 볼 때까지 태우지 않아요', nail: '한 걸음도 걷게 하지 않아요. 들어간 자리를 수의사가 봐야 해요', out: '잘 걸어도 얼마나 깊었는지 수의사에게 보여요', done: v.given ? '언제 다시 탈지는 수의사가 정해요' : show > 0 ? `장제사에게 보일 발: ${names}` : '탄 다음에도 한 번 더 봐요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
+  const say = { look: `${foot} 발을 파요`, lift: '억지로 들지 않아요', note: `${foot} 발을 적어 둬요`, nail: '뽑지 말고 그 자리에 세워 둬요', out: '빠진 못을 두고 자리를 표시해요', done: v.given && show > 0 ? '이 말은 오늘 태우지 않아요' : v.given ? '이 말은 오늘 태우지 않아요' : show > 0 ? '이 말은 오늘 태우지 않아요' : '네 발을 다 봤어요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
+  const sub = { look: '꼬리 쪽을 보고 옆에 서요. 뒤꿈치에서 앞으로 파요', lift: '내려놓고 어깨로 살짝 기대요. 무릎은 꿇지 않아요', note: '장제사가 볼 때까지 태우지 않아요', nail: '한 걸음도 걷게 하지 않아요. 들어간 자리를 수의사가 봐야 해요', out: '잘 걸어도 얼마나 깊었는지 수의사에게 보여요', done: v.given && show > 0 ? `언제 탈지는 수의사가 정해요. 장제사에게도 보일 발: ${names}` : v.given ? '언제 다시 탈지는 수의사가 정해요' : show > 0 ? `장제사에게 보일 발: ${names}` : '탄 다음에도 한 번 더 봐요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ look1: '파는 중', lift: '발을 안 듦', note: '보여야 할 발', nail: '못이 박힘', out: '못이 빠짐', done: '다 봄', show: '장제사에게 보임', vet: '수의사에게 맡김', hurt: '누가 다침' }} off="본 발은 이 기기에 남아 있어요." over="발굽 파기" say={say} sub={sub} big={s === 'lift' || s === 'nail' || s === 'out' || s === 'hurt'} h={196}
       label={{ look: `본 발 ${v.at}개, 남은 발 ${4 - v.at}개. 지금은 ${foot}`, lift: `${foot} 발을 땅에 두고 있음`, note: `${foot} 발은 보여야 할 발`, nail: `발굽에 못이 박힘. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, out: '발굽 옆에 둔 빠진 못', done: v.given ? '수의사에게 맡긴 말' : `네 발을 다 봄. 보여야 할 발 ${show}개`, hurt: '다친 분이 바닥에 있고 말을 떼어 놓는 중' }[s]}
@@ -199,7 +204,7 @@ export function HoofPick({ thumb = false, number = '119' }: P & { number?: strin
       {s === 'note' && <><Btn main onClick={() => go({ step: v.at + 1 >= 4 ? 'done' : 'look', at: v.at + 1, flags: [...v.flags.filter((i) => i !== v.at), v.at] })}>적었어요</Btn><Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn></>}
       {s === 'nail' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'done', given: true })}>수의사에게 맡겼어요</Btn><Btn onClick={() => go({ step: 'out' })}>이미 빠졌어요</Btn><Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn></>}
       {s === 'out' && <><Btn main onClick={() => go({ step: 'done', given: true })}>수의사에게 맡겼어요</Btn><Btn onClick={() => go({ step: 'nail' })}>잘못 눌렀어요</Btn></>}
-      {s === 'done' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn>{!v.given && <Btn onClick={() => go({ step: 'look', at: 3 })}>앞에 본 발 다시 보기</Btn>}</>}
+      {s === 'done' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn>{!v.given && <Btn onClick={() => go({ step: 'look', at: 3 })}>앞에 본 발 다시 보기</Btn>}{v.given && <Btn onClick={() => go({ step: 'nail', given: false })}>잘못 눌렀어요</Btn>}</>}
       {s === 'hurt' && <><Btn main onClick={() => go({ step: v.prev })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
     </Page>
@@ -211,13 +216,13 @@ export function HoofPick({ thumb = false, number = '119' }: P & { number?: strin
 /** 먹이를 치우고 맥박을 못 쟀어도 전화한다. 구르면 사람이 나온다. */
 export function ColicWatch({ thumb = false, most = 20, high = 60, number = '119' }: P & { /** 쉬기 전까지 걷게 할 시간(분) */ most?: number; /** 이 수를 넘으면 전화에서 먼저 말할 맥박 */ high?: number; number?: string } = {}) {
   type Step = 'feed' | 'call' | 'ask' | 'stand' | 'walk' | 'out' | 'came' | 'hurt';
-  type V = { step: Step; pulse: number | null; minutes: number; back: Step; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
-  const start: V = { step: 'feed', pulse: null, minutes: 0, back: 'feed', prev: 'feed' };
-  const desk = useDesk<V>(() => start, at<V>({ call: { step: 'call' }, fast: { step: 'call', pulse: 68 }, ask: { step: 'ask' }, stand: { step: 'stand' }, walk: { step: 'walk', minutes: 10 }, tired: { step: 'walk', minutes: 20 }, out: { step: 'out', back: 'stand' }, came: { step: 'came', pulse: 52, minutes: 10, back: 'stand' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
+  type V = { step: Step; pulse: number | null; minutes: number; back: Step; called: boolean; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
+  const start: V = { step: 'feed', pulse: null, minutes: 0, back: 'feed', called: false, prev: 'feed' };
+  const desk = useDesk<V>(() => start, at<V>({ call: { step: 'call' }, fast: { step: 'call', pulse: 68 }, ask: { step: 'ask', called: true }, stand: { step: 'stand', called: true }, walk: { step: 'walk', called: true, minutes: 10 }, tired: { step: 'walk', called: true, minutes: 20 }, out: { step: 'out', called: true, back: 'stand' }, came: { step: 'came', called: true, pulse: 52, minutes: 10, back: 'stand' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
   const beat = v.pulse === null ? '안 잼' : `${v.pulse}번`;
   const fast = (v.pulse ?? 0) > high;
   const say = { feed: '먹이부터 치워요', call: '수의사에게 전화해요', ask: '수의사가 걷게 하라고 했나요?', stand: '가만히 두고 지켜봐요', walk: v.minutes >= most ? '그만 걷고 쉬게 해요' : '천천히 걸려요', out: '사람은 마방에서 나와요', came: '본 것을 수의사에게 전해요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
-  const sub = { feed: '건초도 사료도 치워요. 가만히 서 있으면 물은 둬요', call: fast ? `맥박이 ${high}번을 넘었어요. 전화하면 그 말부터 해요` : '맥박을 못 쟀어도 전화해요. 약은 수의사가 정해요', ask: '걷는 것이 늘 도움이 되지는 않아요', stand: '조용히 누워 있으면 그대로 둬요', walk: v.minutes >= most ? '지치면 더 나빠져요. 다음에 할 일을 수의사에게 물어요' : '뛰게 하지 않아요. 더 아파하면 멈춰요', out: '일으키러 들어가지 않아요. 수의사에게 급하다고 다시 전화해요', came: `맥박: ${beat}. 걷게 한 시간: ${v.minutes}분`, hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
+  const sub = { feed: '건초도 사료도 치워요. 가만히 서 있으면 물은 둬요', call: fast ? `맥박이 ${high}번을 넘었어요. 전화하면 그 말부터 해요` : '맥박을 못 쟀어도 전화해요. 약은 수의사가 정해요', ask: '걷는 것이 늘 도움이 되지는 않아요', stand: '조용히 누워 있으면 그대로 둬요', walk: v.minutes >= most ? '지치면 더 나빠져요. 다음에 할 일을 수의사에게 물어요' : '뛰게 하지 않아요. 더 아파하면 멈춰요', out: v.called ? '일으키러 들어가지 않아요. 수의사에게 급하다고 다시 전화해요' : '일으키러 들어가지 않아요. 수의사에게 전화해 구른다고 말해요', came: `맥박: ${beat}. 걷게 한 시간: ${v.minutes}분`, hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ call: '전화하기', fast: '맥박이 빠름', ask: '걷게 할지 묻기', stand: '지켜보는 중', walk: '걷게 하는 중', tired: '그만 걸을 때', out: '구르는 중', came: '수의사가 옴', hurt: '누가 다침' }} off="전화는 인터넷이 없어도 돼요." over="배가 아픈 말" say={say} sub={sub} big={s === 'out' || s === 'hurt'} h={196}
       label={{ feed: '말 앞에 먹이통이 있음', call: `수의사에게 전화하는 중. 맥박 ${beat}`, ask: '말을 걷게 할지 묻는 중', stand: '마방 밖에서 말을 지켜보는 중', walk: `말을 걷게 하는 중. 지난 시간 ${v.minutes}분, 정한 시간 ${most}분`, out: '말이 구르고 사람은 밖에 있음', came: '수의사가 말 곁에 있음', hurt: '다친 분이 바닥에 있고 말을 떼어 놓는 중' }[s]}
@@ -233,11 +238,11 @@ export function ColicWatch({ thumb = false, most = 20, high = 60, number = '119'
         {s === 'came' && <><Guy x={276} y={184} /><Done x={312} y={76} /></>}
         {s === 'hurt' && <><D w={6} d="M10 184H410" /><Lie x={110} y={160} /><Guy x={210} y={184} k="sheet" /><Ring x={310} y={50} no={number} /></>}</>}>
       {s === 'feed' && <><Btn main onClick={() => go({ step: 'call' })}>치웠어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>구르거나 날뛰어요</Btn></>}
-      {s === 'call' && <><Reading name="1분 맥박" n={v.pulse} base={40} min={20} max={120} step={4} unit="번" none="안 잼" thumb={thumb} onSet={(pulse) => go({ pulse }, false)} /><Btn main onClick={() => go({ step: 'ask' })}>전화했어요</Btn><Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>구르거나 날뛰어요</Btn></>}
+      {s === 'call' && <><Reading name="1분 맥박" n={v.pulse} base={40} min={20} max={120} step={4} unit="번" none="안 잼" thumb={thumb} onSet={(pulse) => go({ pulse }, false)} /><Btn main onClick={() => go({ step: 'ask', called: true })}>전화했어요</Btn><Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>구르거나 날뛰어요</Btn></>}
       {s === 'ask' && <><Btn onClick={() => go({ step: 'walk' })}>네, 걸으라고 했어요</Btn><Btn onClick={() => go({ step: 'stand' })}>아니거나 못 들었어요</Btn><Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>구르거나 날뛰어요</Btn></>}
       {s === 'stand' && <><Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: 'call' })}>다시 전화하기</Btn><Btn onClick={() => go({ step: 'out', back: s })}>구르거나 날뛰어요</Btn></>}
       {s === 'walk' && <><Count name="지난 시간" n={v.minutes} max={most * 2} step={5} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main onClick={() => go({ step: 'stand' })}>멈추고 지켜보기</Btn><Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>구르거나 날뛰어요</Btn></>}
-      {s === 'out' && <><Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: v.back === 'out' ? 'stand' : v.back })}>가라앉았어요</Btn></>}
+      {s === 'out' && <>{!v.called && <Btn onClick={() => go({ step: 'out', called: true })}>전화했어요</Btn>}<Btn onClick={() => go({ step: 'came', back: s })}>수의사가 왔어요</Btn><Btn onClick={() => go({ step: v.back === 'feed' ? 'feed' : !v.called ? 'call' : 'stand' })}>가라앉았어요</Btn></>}
       {s === 'came' && <><Btn main onClick={() => go(start)}>다음 말 보기</Btn><Btn onClick={() => go({ step: v.back })}>아직 안 왔어요</Btn></>}
       {s === 'hurt' && <><Btn main onClick={() => go({ step: v.prev })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
@@ -250,13 +255,13 @@ export function ColicWatch({ thumb = false, most = 20, high = 60, number = '119'
 /** 모두 멈추고 나가는 길을 막는다. 쫓지 않는다. */
 export function LooseHorse({ thumb = false, number = '119' }: P & { number?: string } = {}) {
   type Step = 'shout' | 'gate' | 'road' | 'calm' | 'near' | 'look' | 'sore' | 'end' | 'hurt';
-  type V = { step: Step; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
-  const start: V = { step: 'shout', on: [], prev: 'shout' };
+  type V = { step: Step; shown: boolean; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
+  const start: V = { step: 'shout', shown: false, on: [], prev: 'shout' };
   const desk = useDesk<V>(() => start, at<V>({ gate: { step: 'gate' }, road: { step: 'road', on: [`${number}에 전화했어요`] }, calm: { step: 'calm' }, near: { step: 'near' }, look: { step: 'look', on: ['다리와 발굽을 봤어요'] }, ready: { step: 'look', on: ['다리와 발굽을 봤어요', '안장과 고삐를 봤어요', '모두에게 다친 데를 여쭸어요'] }, sore: { step: 'sore' }, end: { step: 'end' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
   const checks = s === 'road' ? [`${number}에 전화했어요`, '이웃에 알렸어요', '굴레와 먹이통을 챙겼어요'] : ['다리와 발굽을 봤어요', '안장과 고삐를 봤어요', '모두에게 다친 데를 여쭸어요'];
   const left = checks.filter((c) => !v.on.includes(c)).length;
-  const say = { shout: '“말이 풀렸어요” 하고 크게 알려요', gate: '바깥 문이 닫혔나요?', road: `찻길로 갈 수 있으면 ${number}에 전화해요`, calm: '쫓지 않고 서서 기다려요', near: '어깨 쪽으로 천천히 가요', look: left > 0 ? '다시 타기 전에 살펴봐요' : '잡았다고 모두에게 알려요', sore: '태우지 않고 수의사에게 보여요', end: '어떻게 풀렸는지 적어요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
-  const sub = { shout: '타고 있는 분은 그 자리에 말을 세워요', gate: '나가는 길부터 막아요', road: '어디서 나가 어느 쪽으로 갔는지 말해요', calm: '쫓으면 더 빨리 달려요. 앞을 막아서지 않아요', near: '머리를 낮추면 먹이통을 보여요', look: left > 0 ? `볼 것이 ${left}가지 남았어요` : '이어서 탈지는 탄 분이 정해요', sore: '나중에 절 수도 있어요', end: '문인지 줄인지 고리인지 적어요. 누구 탓인지는 적지 않아요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
+  const say = { shout: '“말이 풀렸어요” 하고 크게 알려요', gate: '바깥 문이 닫혔나요?', road: `찻길로 갈 수 있으면 ${number}에 전화해요`, calm: '쫓지 않고 서서 기다려요', near: '어깨 쪽으로 천천히 가요', look: left > 0 ? '다시 타기 전에 살펴봐요' : v.shown ? '이 말은 오늘 태우지 않아요' : '잡았다고 모두에게 알려요', sore: '태우지 않고 수의사에게 보여요', end: '어떻게 풀렸는지 적어요', hurt: '말을 떼어 놓고 다친 분을 봐요' }[s];
+  const sub = { shout: '타고 있는 분은 그 자리에 말을 세워요', gate: '나가는 길부터 막아요', road: '어디서 나가 어느 쪽으로 갔는지 말해요', calm: '쫓으면 더 빨리 달려요. 앞을 막아서지 않아요', near: '머리를 낮추면 먹이통을 보여요', look: left > 0 ? `볼 것이 ${left}가지 남았어요` : v.shown ? '언제 다시 탈지는 수의사가 정해요' : '이어서 탈지는 탄 분이 정해요', sore: '나중에 절 수도 있어요', end: '문인지 줄인지 고리인지 적어요. 누구 탓인지는 적지 않아요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ gate: '문 보기', road: '밖으로 나감', calm: '기다리는 중', near: '다가가는 중', look: '살펴보는 중', ready: '다 살펴봄', sore: '말이 다침', end: '마침', hurt: '누가 다침' }} off="전화는 인터넷이 없어도 돼요." over="풀려난 말" say={say} sub={sub} big={s === 'shout' || s === 'road' || s === 'sore' || s === 'hurt'} h={196}
       label={{ shout: '탄 사람 없이 달리는 말', gate: '바깥 문을 보는 중', road: `말이 길에 나가 있음. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, calm: '사람은 서 있고 말은 달림', near: '먹이통을 들고 어깨 쪽으로 가는 중', look: `말을 살펴보는 중. 본 것 ${checks.length - left}가지, 남은 것 ${left}가지`, sore: '다친 말', end: '다시 묶은 말', hurt: '다친 분이 바닥에 있고 말을 떼어 놓는 중' }[s]}
@@ -277,8 +282,8 @@ export function LooseHorse({ thumb = false, number = '119' }: P & { number?: str
       {s === 'road' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'calm' })}>말이 보여요</Btn><Btn onClick={() => go({ step: 'gate' })}>잘못 눌렀어요</Btn></>}
       {s === 'calm' && <><Btn onClick={() => go({ step: 'near' })}>걷거나 멈췄어요</Btn><Btn onClick={() => go({ step: 'road', on: [] })}>밖으로 나갔어요</Btn></>}
       {s === 'near' && <><Btn main onClick={() => go({ step: 'look', on: [] })}>줄을 걸었어요</Btn><Btn onClick={() => go({ step: 'calm' })}>다시 달아나요</Btn></>}
-      {s === 'look' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'end' })}>모두에게 알렸어요</Btn><Btn onClick={() => go({ step: 'sore' })}>말이 다쳤어요</Btn><Btn onClick={() => go({ step: 'shout' })}>다시 달아나요</Btn></>}
-      {s === 'sore' && <><Btn main onClick={() => go({ step: 'end' })}>수의사에게 알렸어요</Btn><Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn></>}
+      {s === 'look' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'end' })}>모두에게 알렸어요</Btn>{!v.shown && <Btn onClick={() => go({ step: 'sore' })}>말이 다쳤어요</Btn>}<Btn onClick={() => go({ step: 'shout' })}>다시 달아나요</Btn></>}
+      {s === 'sore' && <><Btn main onClick={() => go({ step: 'look', shown: true })}>수의사에게 알렸어요</Btn><Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn></>}
       {s === 'end' && <Btn main onClick={() => go(start)}>말이 또 풀렸어요</Btn>}
       {s === 'hurt' && <><Btn main onClick={() => go({ step: v.prev })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
@@ -291,8 +296,8 @@ export function LooseHorse({ thumb = false, number = '119' }: P & { number?: str
 /** 일으켜 세우지 않고 안전모를 둔다. 멍하면 그날은 다시 타지 않는다. */
 export function RiderDown({ thumb = false, number = '119' }: P & { number?: string } = {}) {
   type Step = 'horse' | 'talk' | 'neck' | 'head' | 'rest' | 'hospital' | 'still' | 'press' | 'end';
-  type V = { step: Step; back: Step; faint: boolean; given: boolean; on: string[] };
-  const start: V = { step: 'horse', back: 'horse', faint: false, given: false, on: [] };
+  type V = { step: Step; back: Step; asked: Step; faint: boolean; given: boolean; on: string[] };
+  const start: V = { step: 'horse', back: 'horse', asked: 'horse', faint: false, given: false, on: [] };
   const desk = useDesk<V>(() => start, at<V>({ talk: { step: 'talk' }, neck: { step: 'neck' }, head: { step: 'head' }, rest: { step: 'rest' }, hospital: { step: 'hospital' }, still: { step: 'still', back: 'neck', on: [`${number}에 전화했어요`] }, press: { step: 'press', back: 'neck' }, end: { step: 'end' }, hand: { step: 'end', given: true } })), { v, go } = desk, s = v.step;
   const checks = [`${number}에 전화했어요`, '한 분이 머리를 그대로 받쳤어요', '말을 마당 밖으로 냈어요'];
   const left = checks.filter((c) => !v.on.includes(c)).length;
@@ -317,9 +322,9 @@ export function RiderDown({ thumb = false, number = '119' }: P & { number?: stri
       {s === 'horse' && <Btn main onClick={() => go({ step: 'talk' })}>옆에 왔어요</Btn>}
       {s === 'talk' && <><Btn onClick={() => go({ step: 'neck' })}>네, 또렷해요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [] })}>아니거나 모르겠어요</Btn></>}
       {s === 'neck' && <><Btn onClick={() => go({ step: 'head' })}>아니에요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [] })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
-      {s === 'head' && <><Btn onClick={() => go({ step: 'rest' })}>아니에요</Btn><Btn onClick={() => go({ step: 'hospital' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
-      {s === 'rest' && <><Btn main onClick={() => go({ step: 'end' })}>새로 아픈 데는 없대요</Btn><Btn onClick={() => go({ step: 'hospital' })}>이제 멍해 보여요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
-      {s === 'hospital' && <><Btn main onClick={() => go({ step: 'end', given: true })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'head' })}>잘못 눌렀어요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
+      {s === 'head' && <><Btn onClick={() => go({ step: 'rest' })}>아니에요</Btn><Btn onClick={() => go({ step: 'hospital', asked: s })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
+      {s === 'rest' && <><Btn main onClick={() => go({ step: 'end' })}>새로 아픈 데는 없대요</Btn><Btn onClick={() => go({ step: 'hospital', asked: s })}>이제 멍해 보여요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
+      {s === 'hospital' && <><Btn main onClick={() => go({ step: 'end', given: true })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.asked })}>잘못 눌렀어요</Btn><Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn></>}
       {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'end', given: true })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn>}</>}
       {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'end', given: true })}>구급대에 맡겼어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>처음부터</Btn>{!v.given && <Btn onClick={() => go({ step: 'still', back: s, on: [], faint: false })}>쓰러지거나 이상해 보여요</Btn>}</>}
