@@ -1,0 +1,42 @@
+/* WSDS 1.73.0 애견 미용실 8종. */
+.grm-dog { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.grm-dog[data-k='off'] { stroke: var(--ws-danger); }
+.grm-tail { fill: none; stroke: var(--ws-on); stroke-width: 8; stroke-linecap: round; }
+.grm-ear { fill: var(--ws-on); }
+.grm-skin { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.grm-hair { fill: none; stroke: var(--ws-outline); stroke-width: 3; stroke-linecap: round; }
+.grm-mat { fill: var(--ws-on); }
+.grm-comb { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.grm-sore { fill: none; stroke: var(--ws-danger); stroke-width: 7; stroke-linecap: round; }
+.grm-spot { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.grm-spot[data-k='now'] { stroke: var(--ws-primary); stroke-width: 6; }
+.grm-spot[data-k='ok'] { fill: var(--ws-primary); }
+.grm-blade { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.grm-gone { fill: none; stroke: var(--ws-outline); stroke-width: 3; stroke-dasharray: 6 5; }
+.grm-nail { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.grm-nail[data-k='dark'] { fill: var(--ws-on); }
+.grm-quick { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-width: 4; stroke-linejoin: round; }
+.grm-drop { fill: var(--ws-danger); stroke: var(--ws-surface); stroke-width: 2; }
+.grm-face { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; }
+.grm-face[data-k='dark'] { fill: var(--ws-on); }
+.grm-chalk { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 2; }
+.grm-dust { fill: none; stroke: var(--ws-on-variant); stroke-width: 6; stroke-linecap: round; }
+.grm-oval { fill: var(--ws-surface-high); stroke: var(--ws-danger); stroke-width: 6; }
+.grm-loop { fill: none; stroke: var(--ws-primary); stroke-width: 5; stroke-linecap: round; }
+.grm-loop[data-k='off'] { stroke: var(--ws-danger); stroke-width: 7; }
+.grm-bars { fill: none; stroke: var(--ws-on); stroke-width: 3; }
+.grm-arm { fill: none; stroke: var(--ws-primary); stroke-width: 11; stroke-linecap: round; }
+.grm-water { fill: none; stroke: var(--ws-primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 12 11; }
+.grm-shake { fill: none; stroke: var(--ws-danger); stroke-width: 4; stroke-linecap: round; }
+.grm-rung { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-width: 3; stroke-linejoin: round; }
+.grm-rung[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.grm-rung[data-k='off'] { stroke: var(--ws-danger); stroke-width: 7; }
+.grm-pen { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; stroke-linejoin: round; }
+.grm-pen[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.grm-pen[data-k='off'] { stroke: var(--ws-danger); stroke-width: 7; stroke-dasharray: 10 6; }
+.grm-wound { fill: none; stroke: var(--ws-danger); stroke-width: 7; }
+.grm-wound[data-k='ok'] { stroke: var(--ws-primary); }
+.grm-step { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.grm-step[data-k='ok'] { fill: var(--ws-primary); }
+.grm-step[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.grm-step[data-k='none'] { stroke: var(--ws-outline); stroke-dasharray: 5 4; }
