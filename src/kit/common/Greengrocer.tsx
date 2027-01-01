@@ -126,9 +126,9 @@ export function PotatoGreen({ thumb = false, count = 5, number = '119' }: P & { 
         {gone && <D k={s === 'done' ? 'sel' : 'soft'} dash={s === 'cover'} w={6} d="M6 50Q210 -10 406 50V70Q210 14 6 70Z" />}
       </>}>
       {s === 'look' && <><Btn onClick={() => mark('ok')}>깨끗해요</Btn><Btn onClick={() => mark('sprout')}>싹이 났어요</Btn><Btn onClick={() => mark('green')}>초록색이에요</Btn></>}
-      {s === 'drop' && <Btn main onClick={() => go({ step: 'cover' })}>봉지에 담아 버렸어요</Btn>}
+      {s === 'drop' && <Btn main onClick={() => go({ step: v.who.includes('ok') ? 'cover' : 'hold' })}>봉지에 담아 버렸어요</Btn>}
       {s === 'cover' && <Btn main onClick={() => go({ step: 'done' })}>덮었어요</Btn>}
-      {!ill && <Btn onClick={() => go({ step: 'ill' })}>손님이 먹고 아프대요</Btn>}
+      {s !== 'ill' && <Btn onClick={() => go({ step: 'ill' })}>손님이 먹고 아프대요</Btn>}
       {s === 'ill' && <Btn main onClick={() => go({ step: 'hold' })}>알려 드렸어요</Btn>}
       {(s === 'done' || s === 'hold') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
     </Page>
@@ -168,7 +168,7 @@ export function WildFind({ thumb = false, checks = PAPER, number = '119' }: P & 
       {s === 'ate' && <Btn main onClick={() => go({ step: 'mixed' })}>병원에 가셨어요</Btn>}
       {(s === 'ask' || s === 'wild' || s === 'none') && <Btn onClick={() => go({ step: 'mixed' })}>벌써 진열대에 섞었어요</Btn>}
       {s !== 'ate' && <Btn onClick={() => go({ step: 'ate' })}>벌써 먹었대요</Btn>}
-      {(s === 'wild' || s === 'take') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
+      {(s === 'wild' || s === 'none' || s === 'take') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
     </Page>
   );
 }
@@ -222,7 +222,7 @@ export function MelonCut({ thumb = false, checks = RIND, most = 120, days = 4, c
   const sub = { wash: left ? `볼 것이 ${left}가지 남았어요` : '자른 날과 때를 적어 붙여요', crack: '금이 간 데로 균이 들어가요', out: '꺼내 둔 시간을 모두 더해 세요', cold: `밖에 둔 ${v.m}분은 지우지 않아요`, toss: v.m >= most ? `밖에 둔 시간이 ${most}분이 됐어요` : `자른 지 ${days}일이 지났어요` }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ some: '씻는 중', ready: '다 씻음', crack: '금이 감', out: '밖에 둠', cold: '냉장고', again: '다시 꺼냄', late: '시간이 지남', old: '날이 지남' }} off="센 시간은 이 기기에 남아 있어요." over="자른 수박" say={say} sub={sub} big={bad} h={196}
-      label={whole ? `안 자른 수박. ${s === 'crack' ? '금이 감' : `씻은 것 ${checks.length - left}가지, 남은 것 ${left}가지`}` : `자른 수박. 밖에 둔 시간 ${v.m}분, 정한 시간 ${most}분. 자른 지 ${v.d}일. ${s === 'cold' ? '냉장고 안' : s === 'out' ? '냉장고 밖' : '버림'}`}
+      label={whole ? `안 자른 수박. ${s === 'crack' ? '금이 감' : `씻은 것 ${checks.length - left}가지, 남은 것 ${left}가지`}` : `자른 수박. 밖에 둔 시간 ${v.m}분, 정한 시간 ${most}분. 자른 지 ${v.d}일. ${s === 'cold' ? '냉장고 안' : s === 'out' ? '냉장고 밖' : '버려야 함'}`}
       pic={whole ? <>
         <Dot x={110} y={98} r={80} k={bad ? 'off' : 'body'} w={6} /><D k={bad ? 'bad' : 'go'} w={6} d="M110 22Q86 60 110 98Q134 136 110 174M62 38Q34 98 62 158M158 38Q186 98 158 158" />{bad && <D k="bad" w={9} d="M84 40L120 76L96 104L132 146" />}
         {!bad && checks.map((c, k) => <D key={c} k={v.on.includes(c) ? 'go' : 'soft'} w={8} dash={!v.on.includes(c)} d={v.on.includes(c) ? `M260 ${46 + k * 54}L278 ${62 + k * 54}L310 ${26 + k * 54}` : box(262, 26 + k * 54, 40, 36)} />)}{bad && <D k="bad" w={10} d="M270 58L350 138M350 58L270 138" />}
@@ -236,7 +236,8 @@ export function MelonCut({ thumb = false, checks = RIND, most = 120, days = 4, c
       {s === 'wash' && <><Ticks legend="자르기 전에" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'out', m: 0, d: 0 })}>잘랐어요</Btn><Btn onClick={() => go({ step: 'crack' })}>금이 갔어요</Btn></>}
       {s === 'out' && <><Count name="밖에 둔 시간" n={v.m} max={most} step={10} unit="분" thumb={thumb} onSet={(m) => go(m >= most ? { m, step: 'toss' } : { m }, m >= most)} /><Btn main onClick={() => go({ step: 'cold' })}>냉장고에 넣었어요</Btn></>}
       {s === 'cold' && <><Count name="자른 지" n={v.d} max={days + 1} unit="일" thumb={thumb} onSet={(d) => go(d > days ? { d, step: 'toss' } : { d }, d > days)} /><Btn onClick={() => go({ step: 'out' })}>다시 꺼냈어요</Btn></>}
-      {bad && <Btn onClick={() => go(start)}>다른 수박 보기</Btn>}
+      {(s === 'out' || s === 'cold') && <Btn onClick={() => go(start)}>다 팔았어요</Btn>}
+      {bad && <Btn main onClick={() => go(start)}>버렸어요</Btn>}
     </Page>
   );
 }
@@ -268,7 +269,7 @@ export function MoldPull({ thumb = false }: P = {}) {
         {s === 'done' ? <Done x={312} y={100} /> : <><Bag x={312} y={44} k={bad ? 'off' : out ? 'sel' : 'sheet'} /><T x={354} y={170}>{`${out}개`}</T></>}
       </>}>
       {s === 'pick' && <Chips legend="곰팡이 핀 과일" all={SPOT} on={[]} onPick={(x) => go({ step: 'bag', i: SPOT.indexOf(x) })} />}
-      {bad && <Btn main onClick={() => on(set(v.f, v.i, 'out'))}>봉지에 담았어요</Btn>}
+      {bad && <><Btn main onClick={() => on(set(v.f, v.i, 'out'))}>봉지에 담았어요</Btn><Btn onClick={() => go(out ? { step: 'near' } : start)}>잘못 골랐어요</Btn></>}
       {s === 'near' && <><Btn onClick={() => on(set(v.f, v.i, 'ok'))}>깨끗해요</Btn><Btn onClick={() => go({ step: 'bag' })}>곰팡이가 있거나 물렀어요</Btn></>}
       {s === 'wipe' && <Btn main onClick={() => go({ step: 'done' })}>닦고 말렸어요</Btn>}
       {s === 'done' && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
