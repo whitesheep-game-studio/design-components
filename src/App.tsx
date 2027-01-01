@@ -362,6 +362,7 @@ export function App() {
                     ['postnatal', '산후조리원'],
                     ['wallfloor', '도배·장판'],
                     ['fishingboat', '낚싯배'],
+                    ['greengrocer', '과일·채소 가게'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
