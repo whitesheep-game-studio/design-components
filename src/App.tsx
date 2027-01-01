@@ -354,6 +354,7 @@ export function App() {
                     ['groomshop', '애견 미용실'],
                     ['phonefix', '휴대폰 수리점'],
                     ['taekwondo', '태권도장'],
+                    ['nailshop', '네일숍'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
