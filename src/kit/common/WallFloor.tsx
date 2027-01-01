@@ -11,7 +11,7 @@ import { Btn, Count, useDesk } from './PrintShop';
  */
 const r1 = (n: number) => Math.round(n * 10) / 10;
 /** 채워지는 막대 */
-const Bar = ({ x, end, y, part, k = 'go' }: { x: number; end: number; y: number; part: number; k?: K }) => <><D k="soft" w={8} d={`M${x} ${y}H${end}`} />{part > 0 && <D k={k} w={12} d={`M${x} ${y}H${r1(x + (end - x) * Math.min(1, part))}`} />}</>;
+export const Bar = ({ x, end, y, part, k = 'go' }: { x: number; end: number; y: number; part: number; k?: K }) => <><D k="soft" w={8} d={`M${x} ${y}H${end}`} />{part > 0 && <D k={k} w={12} d={`M${x} ${y}H${r1(x + (end - x) * Math.min(1, part))}`} />}</>;
 /** 불꽃. 아래 가운데가 (x, y)다. */
 const Flame = ({ x, y, k = 'off' }: { x: number; y: number; k?: K }) => <D k={k} d={`M${x} ${y}Q${x - 24} ${y - 4} ${x - 18} ${y - 26}Q${x - 12} ${y - 20} ${x - 8} ${y - 24}Q${x - 8} ${y - 42} ${x + 4} ${y - 52}Q${x + 4} ${y - 38} ${x + 14} ${y - 30}Q${x + 24} ${y - 8} ${x} ${y}Z`} />;
 
@@ -29,7 +29,7 @@ export function RollMatch({ thumb = false, no = '26-113', rolls = 5, need = 4, s
   const mark = (x: boolean) => go({ seen: v.seen.map((o, k) => (k === i ? x : o)) });
   return (
     <Page desk={desk} thumb={thumb} more={{ some: '보는 중', one: '하나 다름', short: '모자람', hang: '붙이는 중', look: '색 보기', stop: '색이 다름', rest: '색이 같음' }} off="본 번호는 이 기기에 남아 있어요." over="벽지 롤 번호" say={say} sub={sub} big={bad} h={196}
-      label={read ? `롤 ${rolls}개 가운데 같은 번호 ${good}개, 다른 번호 ${out}개, 안 본 롤 ${rolls - good - out}개` : `붙인 벽지 ${v.n}장, 멈추는 장 ${stop}장${bad ? ', 색이 다름' : ''}`}
+      label={read ? `롤 ${v.seen.length}개 가운데 같은 번호 ${good}개, 다른 번호 ${out}개, 안 본 롤 ${v.seen.length - good - out}개` : `붙인 벽지 ${v.n}장, 멈추는 장 ${stop}장${bad ? ', 색이 다름' : ''}`}
       pic={read ? <>{v.seen.map((x, k) => { const X = 14 + k * 80; return <g key={k}>
         <D k={x === false ? 'off' : x ? 'body' : 'soft'} w={k === i ? 7 : 4} dash={x === null} d={phone(X, 40, 62, 100, 14)} />{x !== null && <D k={x ? 'line' : 'bad'} w={3} d={`M${X} 62H${X + 62}M${X} 118H${X + 62}`} />}
         {x === true ? <D k="go" w={7} d={`M${X + 18} 90L${X + 28} 101L${X + 45} 78`} /> : x === false ? <D k="bad" w={7} d={`M${X + 20} 78L${X + 42} 102M${X + 42} 78L${X + 20} 102`} /> : null}
@@ -38,7 +38,7 @@ export function RollMatch({ thumb = false, no = '26-113', rolls = 5, need = 4, s
         {(s === 'look' || s === 'rest') && <Man x={372} y={182} />}{bad && <D k="bad" w={8} d="M356 84L390 118M390 84L356 118" />}
       </>}>
       {read && i >= 0 && <><Btn onClick={() => mark(true)}>번호가 같아요</Btn><Btn onClick={() => mark(false)}>번호가 달라요</Btn></>}
-      {read && i < 0 && <>{lack ? <Btn main onClick={() => go({ seen: v.seen.map((x) => (x === false ? null : x)) })}>같은 번호로 더 받았어요</Btn> : <Btn main onClick={() => go({ step: 'hang', n: 0 })}>붙이기 시작하기</Btn>}<Btn onClick={() => go(start)}>번호 다시 보기</Btn></>}
+      {read && i < 0 && <>{lack ? <Btn main onClick={() => go({ seen: [...v.seen.filter((x) => x === true), ...Array.from({ length: lack }, () => null)] })}>같은 번호로 더 받았어요</Btn> : <Btn main onClick={() => go({ step: 'hang', n: 0 })}>붙이기 시작하기</Btn>}<Btn onClick={() => go(start)}>번호 다시 보기</Btn></>}
       {s === 'hang' && <Count name="붙인 장" n={v.n} max={stop} unit="장" thumb={thumb} onSet={(n) => go(n >= stop ? { n, step: 'look' } : { n }, n >= stop)} />}
       {s === 'look' && <><Btn onClick={() => go({ step: 'rest' })}>색이 같아요</Btn><Btn onClick={() => go({ step: 'stop' })}>색이 달라요</Btn></>}
       {(bad || s === 'rest') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
@@ -51,13 +51,13 @@ export function RollMatch({ thumb = false, no = '26-113', rolls = 5, need = 4, s
 const SPOTS = ['왼쪽', '가운데', '오른쪽'];
 
 /** 세 군데를 모두 재야 길이를 보인다. 한 장만 먼저 잘라 대 본다. */
-export function DropCut({ thumb = false, spare = 10, repeat = 53, base = 235 }: P & { /** 위아래로 더 두는 길이(cm) */ spare?: number; /** 무늬가 되풀이되는 길이(cm) */ repeat?: number; /** 처음 누르면 시작하는 높이(cm) */ base?: number } = {}) {
+export function DropCut({ thumb = false, spare = 10, repeat = 53, base = 235 }: P & { /** 위아래로 더 두는 길이(cm) */ spare?: number; /** 무늬가 되풀이되는 길이(cm). 민무늬는 0 */ repeat?: number; /** 처음 누르면 시작하는 높이(cm) */ base?: number } = {}) {
   type V = { step: 'measure' | 'try' | 'fits' | 'short'; i: number; h: (number | null)[] };
   const start: V = { step: 'measure', i: 0, h: [null, null, null] }, full = [236, 238, 235];
   const desk = useDesk<V>(() => start, at<V>({ some: { i: 1, h: [236, null, null] }, ready: { h: full }, try: { step: 'try', h: full }, fits: { step: 'fits', h: full }, short: { step: 'short', h: full } })), { v, go } = desk, s = v.step;
-  const left = v.h.filter((x) => x === null).length, top = Math.max(...v.h.map((x) => x ?? 0)), long = Math.ceil((top + spare) / repeat) * repeat, bad = s === 'short';
+  const left = v.h.filter((x) => x === null).length, top = Math.max(...v.h.map((x) => x ?? 0)), plain = repeat <= 0, long = plain ? top + spare : Math.ceil((top + spare) / repeat) * repeat, bad = s === 'short';
   const say = { measure: left ? '벽의 높이를 세 군데 재요' : `${long}cm로 한 장만 잘라요`, try: '벽에 대 봐요', fits: `남은 장도 ${long}cm로 잘라요`, short: '더 자르지 않아요' }[s];
-  const sub = { measure: left ? `안 잰 데가 ${left}곳 남았어요` : `높이 ${top}cm, 여유 ${spare}cm, 무늬 ${repeat}cm마다`, try: '위아래와 무늬가 맞는지 봐요', fits: '자른 차례대로 번호를 적어요', short: '높이를 처음부터 다시 재요' }[s];
+  const sub = { measure: left ? `안 잰 데가 ${left}곳 남았어요` : `높이 ${top}cm, 여유 ${spare}cm, ${plain ? '무늬 없음' : `무늬 ${repeat}cm마다`}`, try: plain ? '위아래로 조금씩 남는지 봐요' : '위아래와 무늬가 맞는지 봐요', fits: '자른 차례대로 번호를 적어요', short: '높이를 처음부터 다시 재요' }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ some: '재는 중', ready: '다 잼', try: '대 보기', fits: '맞음', short: '짧음' }} off="잰 높이는 이 기기에 남아 있어요." over="벽지 자르기" say={say} sub={sub} big={bad} h={204}
       label={`벽의 높이: ${SPOTS.map((x, k) => `${x} ${v.h[k] === null ? '안 잼' : `${v.h[k]}cm`}`).join(', ')}${left ? '' : `. 자를 길이 ${long}cm`}`}
@@ -65,10 +65,10 @@ export function DropCut({ thumb = false, spare = 10, repeat = 53, base = 235 }: 
         <D k="body" w={5} d={box(14, 26, 250, 148)} />
         {SPOTS.map((x, k) => { const X = 56 + k * 83, m = v.h[k]; return <g key={x}><D k={m === null ? 'soft' : 'go'} w={m !== null && !left && m === top ? 8 : 5} dash={m === null} d={`M${X} 34V80M${X} 120V166`} />{m !== null && <D k="go" w={4} d={`M${X - 10} 34H${X + 10}M${X - 10} 166H${X + 10}`} />}<T x={X} y={100}>{m === null ? '안 잼' : m}</T><T x={X} y={190}>{x}</T></g>; })}
         <D k={bad ? 'off' : left ? 'soft' : 'sheet'} w={bad ? 6 : 4} dash={left > 0} d={box(310, bad ? 46 : 10, 84, bad ? 128 : 180)} />
-        {!left && !bad && <D k="soft" w={4} dash d="M310 70H394M310 130H394" />}{!left && <T x={352} y={100}>{`${long}cm`}</T>}{bad && <D k="bad" w={6} d="M352 40V14M342 24L352 12L362 24" />}{s === 'fits' && <D k="go" w={7} d="M336 150L348 162L370 138" />}
+        {!left && !bad && !plain && <D k="soft" w={4} dash d="M310 70H394M310 130H394" />}{!left && <T x={352} y={100}>{`${long}cm`}</T>}{bad && <D k="bad" w={6} d="M352 40V14M342 24L352 12L362 24" />}{s === 'fits' && <D k="go" w={7} d="M336 150L348 162L370 138" />}
       </>}>
       {s === 'measure' && <><Chips legend="잰 데" all={SPOTS} on={[SPOTS[v.i]]} onPick={(x) => go({ i: SPOTS.indexOf(x) }, false)} /><Reading name="벽의 높이" n={v.h[v.i]} base={base} min={180} max={320} step={1} unit="cm" thumb={thumb} onSet={(n) => go({ h: v.h.map((o, k) => (k === v.i ? n : o)) }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'try' })}>한 장을 잘랐어요</Btn></>}
-      {s === 'try' && <><Btn onClick={() => go({ step: 'fits' })}>길이와 무늬가 맞아요</Btn><Btn onClick={() => go({ step: 'short' })}>짧거나 안 맞아요</Btn></>}
+      {s === 'try' && <><Btn onClick={() => go({ step: 'fits' })}>{plain ? '길이가 맞아요' : '길이와 무늬가 맞아요'}</Btn><Btn onClick={() => go({ step: 'short' })}>{plain ? '짧아요' : '짧거나 안 맞아요'}</Btn></>}
       {bad && <Btn main onClick={() => go(start)}>다시 재기</Btn>}
       {s === 'fits' && <Btn onClick={() => go(start)}>다른 벽 재기</Btn>}
     </Page>
@@ -115,22 +115,24 @@ export function DampWall({ thumb = false, checks = WASH, wide = 1, hours = 48, n
 
 /** 눌러도 불이 안 켜질 때만 덮개를 푼다. 덮개를 푼 뒤로는 멈추는 단추가 늘 있다. */
 export function SwitchWrap({ thumb = false }: P = {}) {
-  type V = { step: 'down' | 'test' | 'live' | 'cut' | 'dry' | 'up' | 'stop' };
-  const start: V = { step: 'down' };
-  const desk = useDesk<V>(() => start, at<V>({ test: { step: 'test' }, live: { step: 'live' }, cut: { step: 'cut' }, dry: { step: 'dry' }, up: { step: 'up' }, stop: { step: 'stop' } })), { v, go } = desk, s = v.step;
-  const on = s === 'down' || s === 'up', lit = s === 'live' || s === 'up', bad = s === 'live' || s === 'stop', open = s === 'cut' || s === 'stop';
-  const say = { down: '차단기를 내려요', test: '스위치를 눌러 봐요', live: '아직 전기가 흘러요', cut: '덮개를 풀고 가위표로 잘라요', dry: '풀이 마른 다음에 올려요', up: '불이 켜지는지 봐요', stop: '만지지 말고 전기 기사를 불러요' }[s];
-  const sub = { down: '이 벽의 차단기를 찾아요', test: '불이 켜지는지 눈으로 봐요', live: '덮개를 풀지 말고 다른 차단기를 찾아요', cut: '모서리보다 조금 짧게 잘라요', dry: '덮개를 덮고 손도 닦아요', up: '타는 냄새가 나면 바로 내려요', stop: '차단기는 내린 채로 둬요' }[s];
+  type V = { step: 'see' | 'dead' | 'down' | 'test' | 'live' | 'cut' | 'dry' | 'up' | 'stop' };
+  const start: V = { step: 'see' };
+  const desk = useDesk<V>(() => start, at<V>({ dead: { step: 'dead' }, down: { step: 'down' }, test: { step: 'test' }, live: { step: 'live' }, cut: { step: 'cut' }, dry: { step: 'dry' }, up: { step: 'up' }, stop: { step: 'stop' } })), { v, go } = desk, s = v.step;
+  const on = s === 'see' || s === 'dead' || s === 'down' || s === 'up', lit = s === 'down' || s === 'live' || s === 'up', bad = s === 'dead' || s === 'live' || s === 'stop', open = s === 'cut' || s === 'stop';
+  const say = { see: '불이 켜지는지 먼저 봐요', dead: '등부터 고쳐요', down: '차단기를 내려요', test: '스위치를 눌러 봐요', live: '아직 전기가 흘러요', cut: '덮개를 풀고 가위표로 잘라요', dry: '풀이 마른 다음에 올려요', up: '불이 켜지는지 봐요', stop: '만지지 말고 전기 기사를 불러요' }[s];
+  const sub = { see: '차단기를 내리기 전에 스위치를 눌러요', dead: '등이 고장이면 전기가 끊겼는지 알 수 없어요', down: '등을 켠 채로 이 벽의 차단기를 찾아요', test: '불이 켜지는지 눈으로 봐요', live: '덮개를 풀지 말고 다른 차단기를 찾아요', cut: '모서리보다 조금 짧게 잘라요', dry: '덮개를 덮고 손도 닦아요', up: '타는 냄새가 나면 바로 내려요', stop: '차단기는 내린 채로 둬요' }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ test: '눌러 보기', live: '켜짐', cut: '자르는 중', dry: '말리는 중', up: '올림', stop: '멈춤' }} off="할 차례는 이 기기에 남아 있어요." over="스위치 둘레" say={say} sub={sub} big={bad} h={204}
-      label={`차단기 ${on ? '올라감' : '내려감'}. 등 ${lit ? '켜짐' : s === 'down' ? '보기 전' : '꺼짐'}. 스위치 덮개 ${open ? '풀림' : '덮임'}`}
+    <Page desk={desk} thumb={thumb} more={{ dead: '등이 안 켜짐', down: '차단기 내리기', test: '눌러 보기', live: '켜짐', cut: '자르는 중', dry: '말리는 중', up: '올림', stop: '멈춤' }} off="할 차례는 이 기기에 남아 있어요." over="스위치 둘레" say={say} sub={sub} big={bad} h={204}
+      label={`차단기 ${on ? '올라감' : '내려감'}. 등 ${lit ? '켜짐' : s === 'see' ? '보기 전' : '꺼짐'}. 스위치 덮개 ${open ? '풀림' : '덮임'}`}
       pic={<>
         <T x={62} y={18}>차단기</T><D k="sheet" d={phone(20, 38, 84, 148, 10)} /><D k="soft" w={8} d="M62 62V162" /><D k={on ? 'full' : 'sel'} d={phone(40, on ? 56 : 124, 44, 44, 8)} />
         <D k="sheet" w={5} d={box(138, 16, 262, 172)} />
-        <D w={4} d="M340 16V44" /><D k={lit ? (bad ? 'off' : 'full') : 'body'} d="M312 76Q314 44 340 44Q366 44 368 76Z" />{lit && <D k={bad ? 'bad' : 'go'} w={6} d="M316 92L306 108M340 94V114M364 92L374 108" />}
+        <D w={4} d="M340 16V44" /><D k={lit || s === 'dead' ? (bad ? 'off' : 'full') : 'body'} d="M312 76Q314 44 340 44Q366 44 368 76Z" />{s === 'dead' && <D k="bad" w={6} d="M322 92L358 122M358 92L322 122" />}{lit && <D k={bad ? 'bad' : 'go'} w={6} d="M316 92L306 108M340 94V114M364 92L374 108" />}
         {open ? <><D k={bad ? 'off' : 'soft'} dash={!bad} w={5} d={box(180, 74, 84, 84)} /><D k={bad ? 'bad' : 'go'} w={6} d="M190 84L254 148M254 84L190 148" />{bad && <D k="bad" w={6} d="M286 120L300 134L292 138L308 156" />}</> : <><D k="body" d={phone(184, 78, 76, 76, 10)} /><D k="sheet" d={box(206, 94, 32, 44)} /><D w={4} d="M206 116H238" /></>}
-        {s === 'dry' && <D k="soft" w={5} d={`${wave(160, 150)}${wave(286, 150)}`} />}{s === 'test' && <D k="go" w={7} d="M222 184V162M210 172L222 160L234 172" />}
+        {s === 'dry' && <D k="soft" w={5} d={`${wave(160, 150)}${wave(286, 150)}`} />}{(s === 'see' || s === 'test') && <D k="go" w={7} d="M222 184V162M210 172L222 160L234 172" />}
       </>}>
+      {s === 'see' && <><Btn onClick={() => go({ step: 'down' })}>불이 켜져요</Btn><Btn onClick={() => go({ step: 'dead' })}>불이 안 켜져요</Btn></>}
+      {s === 'dead' && <Btn main onClick={() => go({ step: 'see' })}>등을 고쳤어요</Btn>}
       {s === 'down' && <Btn main onClick={() => go({ step: 'test' })}>차단기를 내렸어요</Btn>}
       {s === 'test' && <><Btn onClick={() => go({ step: 'cut' })}>불이 안 켜져요</Btn><Btn onClick={() => go({ step: 'live' })}>불이 켜져요</Btn></>}
       {s === 'live' && <Btn main onClick={() => go({ step: 'test' })}>다른 차단기를 내렸어요</Btn>}
@@ -164,7 +166,7 @@ export function PasteSoak({ thumb = false, least = 10, most = 20, every = 5 }: P
         {put ? <D k="go" w={8} d={`M${X + 42} 78L${X + 56} 92L${X + 84} 62`} /> : !yet && <><D k="body" d={box(X, 36, 58, 82)} /><D k="body" d={box(X + 66, 36, 58, 82)} /></>}
         {!put && !yet && <Bar x={X + 6} end={X + 118} y={142} part={a / least} k={old ? 'bad' : 'go'} />}
         <T x={X + 62} y={172}>{put ? '붙임' : yet ? '바르기 전' : `${a} / ${least}분`}</T></g>; })}</>}>
-      {!done && <Count name="첫 장을 바른 뒤" n={v.t} min={0} max={60} step={5} unit="분" thumb={thumb} onSet={(t) => go({ t }, false)} />}
+      {!done && <Count name="첫 장을 바른 뒤" n={v.t} min={0} max={Math.max(60, Math.max(...v.from) + most)} step={5} unit="분" thumb={thumb} onSet={(t) => go({ t }, false)} />}
       {!done && !late && <Btn main off={!ready} onClick={hang}>{`${i + 1}번 장을 붙였어요`}</Btn>}
       {late && <><Btn onClick={hang}>촉촉해서 붙였어요</Btn><Btn onClick={() => go({ from: v.from.map((x, k) => (k === i ? v.t : x)) })}>말라서 풀을 다시 발랐어요</Btn></>}
       {done && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
@@ -176,32 +178,32 @@ export function PasteSoak({ thumb = false, least = 10, most = 20, every = 5 }: P
 
 /** 오래됐거나 모르면 뜯지 않는다. 이미 뜯었으면 나무라지 않고 나갈 길부터 보인다. */
 export function OldFloor({ thumb = false, year = 2009 }: P & { /** 석면 자재를 못 쓰게 된 해 */ year?: number } = {}) {
-  type V = { step: 'ask' | 'hold' | 'keep' | 'torn' | 'away' | 'lift' | 'done'; /** 헌 타일이 밑에서 나왔는지 */ under: boolean };
-  const start: V = { step: 'ask', under: false };
-  const desk = useDesk<V>(() => start, at<V>({ hold: { step: 'hold' }, keep: { step: 'keep' }, torn: { step: 'torn' }, away: { step: 'away' }, lift: { step: 'lift' }, under: { step: 'hold', under: true }, done: { step: 'done' } })), { v, go } = desk, s = v.step;
-  const torn = s === 'torn' || s === 'away', bad = torn || s === 'keep', roll = s === 'lift' || s === 'done';
-  const say = { ask: '언제 깐 바닥인가요?', hold: '뜯지 말고 검사를 맡겨요', keep: '갈거나 긁지 않아요', torn: '멈추고 모두 나가요', away: '석면 조사 기관에 전화해요', lift: '칼날은 몸 바깥쪽으로 움직여요', done: '바닥의 물기를 재요' }[s];
-  const sub = { ask: '집주인이나 관리실에 여쭤요', hold: v.under ? '밑에서 나온 타일은 더 오래됐어요' : '눈으로 봐서는 석면인지 몰라요', keep: '철거 업체에 맡기거나 위에 새로 깔아요', torn: '쓸거나 청소기를 돌리지 않아요', away: '입던 옷은 털지 말고 봉지에 담아요', lift: '조금씩 잘라 말아 둬요', done: '마른 다음에 새로 깔아요' }[s];
+  type V = { step: 'ask' | 'hold' | 'keep' | 'torn' | 'away' | 'lift' | 'done'; /** 헌 타일이 밑에서 나왔는지 */ under: boolean; /** 검사 전에 벌써 뜯었는지 */ open: boolean };
+  const start: V = { step: 'ask', under: false, open: false };
+  const desk = useDesk<V>(() => start, at<V>({ hold: { step: 'hold' }, keep: { step: 'keep' }, torn: { step: 'torn', open: true }, away: { step: 'away', open: true }, shut: { step: 'hold', open: true }, sealed: { step: 'keep', open: true }, lift: { step: 'lift' }, under: { step: 'hold', under: true }, done: { step: 'done' } })), { v, go } = desk, s = v.step;
+  const inside = s === 'hold' || s === 'keep', shut = s === 'away' || (inside && v.open), torn = s === 'torn' || shut, bad = torn || s === 'keep', roll = s === 'lift' || s === 'done';
+  const say = { ask: '언제 깐 바닥인가요?', hold: v.open ? '결과가 나올 때까지 들어가지 않아요' : '뜯지 말고 검사를 맡겨요', keep: v.open ? '문을 닫아 두고 철거 업체에 맡겨요' : '갈거나 긁지 않아요', torn: '멈추고 모두 나가요', away: '석면 조사 기관에 전화해요', lift: '칼날은 몸 바깥쪽으로 움직여요', done: '바닥의 물기를 재요' }[s];
+  const sub = { ask: '집주인이나 관리실에 여쭤요', hold: v.open ? '문에 들어가지 말라고 적어 붙여요' : v.under ? '밑에서 나온 타일은 더 오래됐어요' : '눈으로 봐서는 석면인지 몰라요', keep: v.open ? '직접 치우거나 위에 새로 깔지 않아요' : '철거 업체에 맡기거나 위에 새로 깔아요', torn: '쓸거나 청소기를 돌리지 않아요', away: '입던 옷은 털지 말고 봉지에 담아요', lift: '조금씩 잘라 말아 둬요', done: '마른 다음에 새로 깔아요' }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ hold: '검사 전', keep: '석면 있음', torn: '이미 뜯음', away: '나옴', lift: '걷는 중', under: '타일이 나옴', done: '다 걷음' }} off="적은 것은 이 기기에 남아 있어요." over="헌 바닥" say={say} sub={sub} big={bad} h={204}
-      label={`바닥: ${{ ask: '깐 때를 모름', hold: v.under ? '밑에서 헌 타일이 나옴. 검사 전' : '검사 전', keep: '석면이 있음', torn: '뜯겨 있음', away: '뜯긴 채 문을 닫음', lift: '걷는 중', done: '다 걷음' }[s]}`}
+    <Page desk={desk} thumb={thumb} more={{ hold: '검사 전', keep: '석면 있음', torn: '이미 뜯음', away: '나옴', shut: '뜯고 검사 중', sealed: '뜯은 바닥에 석면', lift: '걷는 중', under: '타일이 나옴', done: '다 걷음' }} off="적은 것은 이 기기에 남아 있어요." over="헌 바닥" say={say} sub={sub} big={bad} h={204}
+      label={`바닥: ${{ ask: '깐 때를 모름', hold: v.open ? '뜯긴 채 문을 닫음. 검사 중' : v.under ? '밑에서 헌 타일이 나옴. 검사 전' : '검사 전', keep: v.open ? '뜯긴 채 문을 닫음. 석면이 있음' : '석면이 있음', torn: '뜯겨 있음', away: '뜯긴 채 문을 닫음', lift: '걷는 중', done: '다 걷음' }[s]}`}
       pic={<>
         <D k="body" w={5} d={box(16, 160, 388, 30)} />
         <D k={bad ? 'off' : v.under ? 'off' : s === 'done' ? 'soft' : 'sheet'} dash={s === 'done'} w={bad || v.under ? 6 : 4} d={box(16, 134, roll && s !== 'done' ? 200 : torn ? 180 : 388, 26)} />
         {v.under && <D k="bad" w={4} d="M113 134V160M210 134V160M307 134V160" />}
         {s === 'lift' && <><Dot x={232} y={120} r={38} k="sheet" /><Dot x={232} y={120} r={22} k="body" /><Dot x={232} y={120} r={8} k="sheet" /><D k="go" w={7} d="M290 120H344M330 106L344 120L330 134" /></>}
         {s === 'torn' && <><D k="off" w={6} d="M196 134L232 98L254 112L220 152Z" />{[[262, 74], [288, 102], [240, 62], [306, 64], [276, 46]].map(([x, y]) => <Dot key={x} x={x} y={y} r={6} k="red" />)}</>}
-        {s === 'keep' && <><D k="sel" w={6} d={box(16, 104, 388, 30)} /><T x={210} y={119}>새 바닥</T></>}
+        {s === 'keep' && !shut && <><D k="sel" w={6} d={box(16, 104, 388, 30)} /><T x={210} y={119}>새 바닥</T></>}
         {s === 'done' && <D k="go" w={10} d="M186 92L206 112L246 68" />}
-        {s === 'hold' && <><D k="sel" d={phone(280, 24, 100, 92, 10)} /><Dot x={320} y={62} r={19} k="sheet" /><D w={7} d="M334 76L356 98" /></>}
+        {s === 'hold' && !shut && <><D k="sel" d={phone(280, 24, 100, 92, 10)} /><Dot x={320} y={62} r={19} k="sheet" /><D w={7} d="M334 76L356 98" /></>}
         {s === 'ask' && <><D k="sheet" d={phone(270, 24, 110, 88, 10)} /><D w={4} d="M270 52H380" /><T x={325} y={82}>{year}</T></>}
-        {(s === 'torn' || s === 'away') ? <><D k={s === 'away' ? 'sel' : 'soft'} dash={s === 'torn'} w={6} d={box(330, 24, 60, 110)} />{s === 'away' && <Dot x={378} y={82} r={4} k="ink" />}</> : null}
-        {s !== 'keep' && !roll && <Man x={s === 'torn' ? 120 : s === 'away' ? 290 : 90} y={132} k={bad ? 'off' : 'full'} />}
+        {torn ? <><D k={shut ? 'sel' : 'soft'} dash={s === 'torn'} w={6} d={box(330, 24, 60, 110)} />{shut && <Dot x={378} y={82} r={4} k="ink" />}</> : null}
+        {(s !== 'keep' || shut) && !roll && <Man x={s === 'torn' ? 120 : shut ? 290 : 90} y={132} k={bad ? 'off' : 'full'} />}
       </>}>
       {s === 'ask' && <><Btn onClick={() => go({ step: 'lift' })}>{`${year}년 뒤에 깔았어요`}</Btn><Btn onClick={() => go({ step: 'hold' })}>{`${year}년이나 그 전에 깔았어요`}</Btn><Btn onClick={() => go({ step: 'hold' })}>모르겠어요</Btn></>}
-      {s === 'hold' && <><Btn onClick={() => go({ step: 'lift', under: false })}>검사에서 석면이 없대요</Btn><Btn onClick={() => go({ step: 'keep', under: false })}>검사에서 석면이 있대요</Btn></>}
+      {s === 'hold' && <><Btn onClick={() => go({ step: 'lift', under: false, open: false })}>검사에서 석면이 없대요</Btn><Btn onClick={() => go({ step: 'keep', under: false })}>검사에서 석면이 있대요</Btn></>}
       {s === 'lift' && <><Btn main onClick={() => go({ step: 'done' })}>다 걷었어요</Btn><Btn onClick={() => go({ step: 'hold', under: true })}>밑에서 헌 타일이 나왔어요</Btn></>}
-      {(s === 'ask' || s === 'hold' || s === 'keep') && <Btn onClick={() => go({ step: 'torn', under: false })}>벌써 뜯었어요</Btn>}
+      {(s === 'ask' || (inside && !v.open)) && <Btn onClick={() => go({ step: 'torn', under: false, open: true })}>벌써 뜯었어요</Btn>}
       {s === 'torn' && <Btn main onClick={() => go({ step: 'away' })}>문을 닫고 나왔어요</Btn>}
       {s === 'away' && <Btn main onClick={() => go({ step: 'hold' })}>검사를 맡겼어요</Btn>}
       {(s === 'keep' || s === 'done') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}

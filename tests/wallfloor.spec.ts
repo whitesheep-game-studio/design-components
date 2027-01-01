@@ -26,9 +26,7 @@ test('every roll is looked at, and a different colour stops the work', async ({ 
   await expect(heading(s)).toHaveText('1롤이 모자라요');
   await expect(button(s, '붙이기 시작하기')).toHaveCount(0);
   await go(s, '같은 번호로 더 받았어요');
-  await expect(heading(s)).toHaveText('3번 롤의 번호를 봐요');
-  await go(s, '번호가 같아요');
-  await expect(heading(s)).toHaveText('5번 롤의 번호를 봐요');
+  await expect(heading(s)).toHaveText('4번 롤의 번호를 봐요');
   await go(s, '번호가 같아요');
   await go(s, '붙이기 시작하기');
   await more(s, /늘리기/, 3);
@@ -79,6 +77,11 @@ test('a wet wall is never covered, and it is looked at again after drying', asyn
 
 test('the cover comes off only when the light stays dark', async ({ page }) => {
   const s = await open(page, 'switch-wrap');
+  await go(s, '불이 안 켜져요');
+  await expect(heading(s)).toHaveText('등부터 고쳐요');
+  await expect(s.getByRole('button')).toHaveText(['등을 고쳤어요']);
+  await go(s, '등을 고쳤어요');
+  await go(s, '불이 켜져요');
   await go(s, '차단기를 내렸어요');
   await go(s, '불이 켜져요');
   await expect(heading(s)).toHaveText('아직 전기가 흘러요');
@@ -117,6 +120,15 @@ test('an old or unknown floor is tested first, and a torn one sends people out',
   await expect(heading(s)).toHaveText('갈거나 긁지 않아요');
   await go(s, '벌써 뜯었어요');
   await expect(s).toContainText('쓸거나 청소기를 돌리지 않아요');
+  await go(s, '문을 닫고 나왔어요');
+  await go(s, '검사를 맡겼어요');
+  await expect(heading(s)).toHaveText('결과가 나올 때까지 들어가지 않아요');
+  await expect(button(s, '벌써 뜯었어요')).toHaveCount(0);
+  await go(s, '검사에서 석면이 있대요');
+  await expect(heading(s)).toHaveText('문을 닫아 두고 철거 업체에 맡겨요');
+  await expect(s.getByRole('button')).toHaveText(['처음부터 보기']);
+  await go(s, '처음부터 보기');
+  await go(s, '벌써 뜯었어요');
   await go(s, '문을 닫고 나왔어요');
   await go(s, '검사를 맡겼어요');
   await go(s, '검사에서 석면이 없대요');

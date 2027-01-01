@@ -361,6 +361,7 @@ export function App() {
                     ['pestcontrol', '해충 방역'],
                     ['postnatal', '산후조리원'],
                     ['wallfloor', '도배·장판'],
+                    ['fishingboat', '낚싯배'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
