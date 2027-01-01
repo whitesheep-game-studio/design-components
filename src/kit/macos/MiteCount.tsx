@@ -1,0 +1,6 @@
+import { MiteCount } from '../common/Apiary';
+
+/** 응애 세기(Mite count)의 macos 예제. 동작은 common/Apiary.tsx 에 있다. */
+export function Demo({ thumb = false }: { thumb?: boolean } = {}) {
+  return <MiteCount thumb={thumb} />;
+}

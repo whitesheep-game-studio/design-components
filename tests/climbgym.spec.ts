@@ -57,6 +57,8 @@ test('someone not clipped in is told to hold on first, and a loose line stays cl
   await go(s, '더는 못 내려오겠대요');
   await expect(heading(s)).toHaveText('직원이 다른 줄로 올라가요');
   await go(s, '바닥에 내려왔어요');
+  await expect(heading(s)).toHaveText('줄을 막대에 다시 걸어요');
+  await go(s, '걸고 막았어요');
   await expect(heading(s)).toHaveText('막대를 치우기 전에 걸어요');
   await s.getByLabel('상태', { exact: true }).selectOption({ label: '오르는 중' });
   await go(s, '오르는데 줄이 늘어져요');
@@ -106,7 +108,14 @@ test('the route is closed first, and a hold that still turns comes off', async (
   await expect(heading(s)).toHaveText('홀드를 떼어 내요');
   await go(s, '뗐어요');
   await go(s, '새 홀드를 달았어요');
-  await expect(heading(s)).toHaveText('손으로 당기고 돌려 봐요');
+  await expect(heading(s)).toHaveText('가운데 볼트를 조여요');
+  await expect(s).toContainText('0 / 2번');
+  await go(s, '조였어요');
+  await go(s, '금이 보여요');
+  await expect(heading(s)).toHaveText('홀드를 떼어 내요');
+  await go(s, '뗐어요');
+  await go(s, '새 홀드를 달았어요');
+  await go(s, '조였어요');
   await go(s, '안 돌아가요');
   await go(s, '길을 열었어요');
   await go(s, '다음 홀드 보기');
@@ -154,6 +163,9 @@ test('a newcomer goes to the wall only after trying a low fall', async ({ page }
   await go(s, '팔을 뒤로 짚었어요');
   await expect(heading(s)).toHaveText('팔을 가슴 앞에 모으게 해요');
   await go(s, '다시 해 보기');
+  await go(s, '한 발로 내리거나 무릎을 폈어요');
+  await expect(heading(s)).toHaveText('두 발로 내리고 무릎을 굽히게 해요');
+  await go(s, '다시 해 보기');
   await go(s, '두 발로 내리고 무릎을 굽혔어요');
   await expect(heading(s)).toHaveText('이제 벽에 가요');
   await go(s, '다음 분 보기');
@@ -185,7 +197,15 @@ test('no answer can be said at every step, and the mat is still cleared afterwar
   const s = await open(page, 'ankle-still');
   await go(s, '대답이 없어요');
   await go(s, '안 쉬거나 모르겠어요');
+  await expect(s).toContainText('위에 있는 분도 멈추게 하고 119에 알려요');
+  await go(s, '멈추고 비웠어요');
+  await expect(heading(s)).toHaveText('가슴을 눌러요');
+  await expect(button(s, '멈추고 비웠어요')).toHaveCount(0);
   await go(s, '다시 숨을 쉬어요');
+  await expect(heading(s)).toHaveText('119에 전화하고 머리를 잡아요');
+  await s.getByLabel('상태', { exact: true }).selectOption({ index: 0 });
+  await go(s, '대답이 없어요');
+  await go(s, '숨을 쉬어요');
   await expect(heading(s)).toHaveText('위에 있는 분을 멈추고 매트를 비워요');
   await go(s, '멈추고 비웠어요');
   await expect(heading(s)).toHaveText('119에 전화하고 머리를 잡아요');
@@ -218,7 +238,11 @@ test('at the set time the staff goes up', async ({ page }) => {
   await expect(heading(s)).toHaveText('숨을 길게 쉬자고 말해요');
   await more(s, /늘리기/, 1);
   await expect(heading(s)).toHaveText('직원이 다른 줄로 올라가요');
-  await expect(s.getByRole('button')).toHaveText(['함께 내려왔어요']);
+  await expect(s.getByRole('button')).toHaveText(['직원이 올라갔어요', '함께 내려왔어요', '다시 보니 줄이 안 걸렸어요']);
+  await go(s, '직원이 올라갔어요');
+  await expect(s.getByRole('button')).toHaveText(['함께 내려왔어요', '다시 보니 줄이 안 걸렸어요']);
+  await go(s, '다시 보니 줄이 안 걸렸어요');
+  await expect(heading(s)).toHaveText('홀드를 꼭 잡으라고 말해요');
 });
 
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
