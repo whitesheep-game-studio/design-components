@@ -128,13 +128,47 @@ test('time out of the fridge keeps adding up', async ({ page }) => {
   await expect(heading(s)).toHaveText('60분 안에 팔거나 넣어요');
   await more(s, /늘리기/, 6);
   await expect(heading(s)).toHaveText('팔지 않고 버려요');
-  await expect(s.getByRole('button')).toHaveText(['다른 수박 보기']);
+  await expect(s.getByRole('button')).toHaveText(['버렸어요']);
+  await go(s, '버렸어요');
+  await expect(heading(s)).toHaveText('자르기 전에 씻어요');
+});
+
+test('a melon that is sold out leads to the next one', async ({ page }) => {
+  const s = await open(page, 'melon-cut');
+  for (const x of ['껍질을 문질러 씻었어요', '칼과 도마를 씻었어요', '손을 씻었어요']) await tick(s, x);
+  await go(s, '잘랐어요');
+  await more(s, /늘리기/, 3);
+  await go(s, '냉장고에 넣었어요');
+  await go(s, '다 팔았어요');
+  await expect(heading(s)).toHaveText('자르기 전에 씻어요');
+});
+
+test('a crate without one clean potato is not covered but kept from sale', async ({ page }) => {
+  const s = await open(page, 'potato-green');
+  for (let i = 0; i < 5; i++) await go(s, i % 2 ? '초록색이에요' : '싹이 났어요');
+  await go(s, '봉지에 담아 버렸어요');
+  await expect(heading(s)).toHaveText('같은 상자를 팔지 않아요');
+  await expect(button(s, '손님이 먹고 아프대요')).toBeVisible();
+});
+
+test('without a paper the next thing can still be looked at', async ({ page }) => {
+  const s = await open(page, 'wild-find');
+  await go(s, '농장에서 길렀대요');
+  await go(s, '종이가 없어요');
+  await go(s, '처음부터 보기');
+  await expect(heading(s)).toHaveText('어디에서 온 것인가요?');
 });
 
 test('fruit that touched a mouldy one is looked at, and so are its neighbours', async ({ page }) => {
   const s = await open(page, 'mold-pull');
+  await chip(s, /곰팡이 핀 과일/, '6번');
+  await go(s, '잘못 골랐어요');
+  await expect(heading(s)).toHaveText('어느 과일에 피었나요?');
   await chip(s, /곰팡이 핀 과일/, '1번');
   await go(s, '봉지에 담았어요');
+  await expect(heading(s)).toHaveText('2번 과일을 들어 봐요');
+  await go(s, '곰팡이가 있거나 물렀어요');
+  await go(s, '잘못 골랐어요');
   await expect(heading(s)).toHaveText('2번 과일을 들어 봐요');
   await go(s, '곰팡이가 있거나 물렀어요');
   await go(s, '봉지에 담았어요');
