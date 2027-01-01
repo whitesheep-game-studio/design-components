@@ -359,6 +359,7 @@ export function App() {
                     ['foodtruck', '푸드트럭'],
                     ['aircon', '에어컨 설치·수리'],
                     ['pestcontrol', '해충 방역'],
+                    ['postnatal', '산후조리원'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
