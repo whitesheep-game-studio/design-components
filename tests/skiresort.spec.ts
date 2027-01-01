@@ -80,6 +80,9 @@ test('guests are told first, and at the set time they come down by rope', async 
   const s = await open(page, 'lift-stuck');
   await go(s, '방송으로 알렸어요');
   await more(s, /멈춘 시간.*늘리기/, 4);
+  await expect(heading(s)).toHaveText('이제 줄로 내려요');
+  await expect(button(s, '빈 의자만 남았어요')).toHaveCount(0);
+  await go(s, '줄로 내리기 시작했어요');
   await expect(heading(s)).toHaveText('몇 분이 탔는지 세요');
   await expect(button(s, '다시 움직여요')).toHaveCount(0);
   await expect(button(s, '빈 의자만 남았어요')).toBeDisabled();
@@ -98,6 +101,10 @@ test('someone about to jump does not make the others miss the words', async ({ p
   await go(s, '다시 앉으셨어요');
   await expect(heading(s)).toHaveText('손님께 먼저 알려요');
   await go(s, '방송으로 알렸어요');
+  await expect(heading(s)).toHaveText('이제 줄로 내려요');
+  await go(s, '줄로 내리기 시작했어요');
+  await go(s, '뛰어내리려는 분이 있어요');
+  await go(s, '다시 앉으셨어요');
   await expect(heading(s)).toHaveText('몇 분이 탔는지 세요');
 });
 
@@ -110,7 +117,7 @@ test('no value is shown until weight, boots and age are known', async ({ page })
   await chip(s, /나이/, '10세부터 49세');
   const z = async () => Number((await heading(s).textContent())!.match(/[\d.]+/)![0]);
   const mid = await z();
-  await chip(s, /나이/, '50세부터');
+  await chip(s, /나이/, '50세 이상');
   expect(await z()).toBeLessThan(mid);
   await go(s, '이 값으로 맞추기');
   for (const x of ['왼쪽 앞', '왼쪽 뒤', '오른쪽 앞']) await tick(s, x);
@@ -181,10 +188,16 @@ test('frozen hands are warmed indoors only, in water that was measured', async (
 test('the groomer leaves after every part is swept, and a person means sweeping again', async ({ page }) => {
   const s = await open(page, 'groom-clear');
   await go(s, '아무도 없어요');
+  await go(s, '앞 구역 다시 보기');
+  await expect(heading(s)).toHaveText('맨 위에 사람이 있나요?');
+  await go(s, '아무도 없어요');
   await go(s, '사람이 있어요');
   await go(s, '내려보냈어요');
   await expect(heading(s)).toHaveText('위쪽에 사람이 있나요?');
   for (let i = 0; i < 3; i++) await go(s, '아무도 없어요');
+  await go(s, '앞 구역 다시 보기');
+  await expect(heading(s)).toHaveText('아래쪽에 사람이 있나요?');
+  await go(s, '아무도 없어요');
   await tick(s, '위를 줄로 막았어요');
   await expect(button(s, '정설차를 보냈어요')).toBeDisabled();
   await tick(s, '아래를 줄로 막았어요');

@@ -364,6 +364,7 @@ export function App() {
                     ['fishingboat', '낚싯배'],
                     ['greengrocer', '과일·채소 가게'],
                     ['skiresort', '스키장'],
+                    ['climbgym', '실내 클라이밍장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

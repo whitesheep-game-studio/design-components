@@ -10,17 +10,17 @@ import { Bar } from './WallFloor';
  * 키·시간·온도와 바인딩 표는 앱이 넘기는 예시이고 다시 확인할 값이다.
  */
 /** 서 있는 사람. 발이 (x, y)다. */
-const Guy = ({ x, y, k = 'sel' }: { x: number; y: number; k?: K }) => <><Dot x={x} y={y - 62} r={12} k={k} w={5} /><D k={k} w={5} d={`M${x - 14} ${y - 46}H${x + 14}L${x + 10} ${y}H${x - 10}Z`} /></>;
+export const Guy = ({ x, y, k = 'sel' }: { x: number; y: number; k?: K }) => <><Dot x={x} y={y - 62} r={12} k={k} w={5} /><D k={k} w={5} d={`M${x - 14} ${y - 46}H${x + 14}L${x + 10} ${y}H${x - 10}Z`} /></>;
 /** 누운 사람. 머리가 왼쪽이고 가운데가 (x, y)다. */
-const Lie = ({ x, y, k = 'off' }: { x: number; y: number; k?: K }) => <><Dot x={x - 52} y={y} r={14} k={k} w={5} /><D k={k} w={5} d={`M${x - 32} ${y - 14}H${x + 54}V${y + 14}H${x - 32}Z`} /></>;
+export const Lie = ({ x, y, k = 'off' }: { x: number; y: number; k?: K }) => <><Dot x={x - 52} y={y} r={14} k={k} w={5} /><D k={k} w={5} d={`M${x - 32} ${y - 14}H${x + 54}V${y + 14}H${x - 32}Z`} /></>;
 /** 줄에 매달린 의자. 줄에 거는 곳이 (x, y)다. */
 const Chair = ({ x, y, k = 'body' }: { x: number; y: number; k?: K }) => <><D w={5} d={`M${x} ${y}V${y + 40}`} /><D k={k} w={5} d={`M${x - 26} ${y + 40}H${x + 26}V${y + 74}H${x - 26}Z`} /></>;
-const Done = ({ x, y }: { x: number; y: number }) => <D k="go" w={12} d={`M${x} ${y}L${x + 30} ${y + 30}L${x + 84} ${y - 30}`} />;
-const Cross = ({ x, y, r = 32 }: { x: number; y: number; r?: number }) => <D k="bad" w={10} d={`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`} />;
+export const Done = ({ x, y }: { x: number; y: number }) => <D k="go" w={12} d={`M${x} ${y}L${x + 30} ${y + 30}L${x + 84} ${y - 30}`} />;
+export const Cross = ({ x, y, r = 32 }: { x: number; y: number; r?: number }) => <D k="bad" w={10} d={`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`} />;
 /** 병원 표시 */
 const Clinic = ({ x, y }: { x: number; y: number }) => <><D k="sheet" d={phone(x, y, 90, 90, 10)} /><D k="go" w={14} d={`M${x + 45} ${y + 20}V${y + 70}M${x + 20} ${y + 45}H${x + 70}`} /></>;
 /** 전화하는 곳의 번호 */
-const Ring = ({ x, y, no }: { x: number; y: number; no: string }) => <><D k="off" w={6} d={phone(x, y, 66, 120, 12)} /><T x={x + 33} y={y + 60}>{no}</T></>;
+export const Ring = ({ x, y, no }: { x: number; y: number; no: string }) => <><D k="off" w={6} d={phone(x, y, 66, 120, 12)} /><T x={x + 33} y={y + 60}>{no}</T></>;
 
 /* ── 슬로프 열기 전에 보기 ── */
 
@@ -126,26 +126,27 @@ export function LiftStop({ thumb = false, checks = BOTH }: P & { checks?: string
 
 /** 까닭보다 알리는 말이 먼저다. 정한 시간이 되면 고치는 중이어도 줄로 내린다. */
 export function LiftStuck({ thumb = false, most = 20 }: P & { /** 줄로 내리기 시작하는 시간(분) */ most?: number } = {}) {
-  type V = { step: 'tell' | 'wait' | 'low' | 'done' | 'go' | 'jump'; told: boolean; /** 기다리지 않고 내린다 */ rush: boolean; m: number; n: number | null; d: number };
-  const start: V = { step: 'tell', told: false, rush: false, m: 0, n: null, d: 0 };
-  const desk = useDesk<V>(() => start, at<V>({ wait: { step: 'wait', told: true, m: 10, n: 12 }, late: { step: 'low', told: true, m: most }, low: { step: 'low', told: true, m: most + 10, n: 12, d: 5 }, done: { step: 'done', told: true, m: most + 40, n: 12, d: 12 }, run: { step: 'go', told: true, m: 10, n: 12 }, jump: { step: 'jump', told: true, m: 10, n: 12 } })), { v, go } = desk, s = v.step;
-  const left = v.n === null ? null : v.n - v.d, bad = s === 'jump' || s === 'low';
-  const say = { tell: '손님께 먼저 알려요', wait: `${most - v.m}분 뒤에는 줄로 내려요`, low: left === null ? '몇 분이 탔는지 세요' : left ? `${left}분이 아직 위에 계세요` : '의자를 끝까지 다시 봐요', done: '모두 내려왔어요', go: '한 분씩 내려 드려요', jump: '뛰어내리지 말라고 외쳐요' }[s];
-  const sub = { tell: '“앉아 계세요. 안전바를 내리고 뛰어내리지 마세요”', wait: '언제 움직일지 모르면 모른다고 말해요', low: '곧 고쳐진다고 해도 멈추지 않아요. 아이와 추워하는 분부터예요', done: '손발이 언 분이 있는지 여쭤요', go: '손발이 언 분이 있는지 여쭤요', jump: '그 의자 아래에 사람을 세우고 거기부터 내려요' }[s];
+  type V = { step: 'tell' | 'wait' | 'rope' | 'low' | 'done' | 'go' | 'jump'; told: boolean; /** 줄로 내리기 시작했다고 눌렀다 */ begun: boolean; /** 기다리지 않고 내린다 */ rush: boolean; m: number; n: number | null; d: number };
+  const start: V = { step: 'tell', told: false, begun: false, rush: false, m: 0, n: null, d: 0 };
+  const desk = useDesk<V>(() => start, at<V>({ wait: { step: 'wait', told: true, m: 10, n: 12 }, late: { step: 'rope', told: true, m: most }, count: { step: 'low', told: true, begun: true, m: most }, low: { step: 'low', told: true, begun: true, m: most + 10, n: 12, d: 5 }, done: { step: 'done', told: true, begun: true, m: most + 40, n: 12, d: 12 }, run: { step: 'go', told: true, m: 10, n: 12 }, jump: { step: 'jump', told: true, m: 10, n: 12 } })), { v, go } = desk, s = v.step;
+  const left = v.n === null ? null : v.n - v.d, bad = s === 'jump' || s === 'low' || s === 'rope';
+  const say = { tell: '손님께 먼저 알려요', wait: `${most - v.m}분 뒤에는 줄로 내려요`, rope: '이제 줄로 내려요', low: left === null ? '몇 분이 탔는지 세요' : left ? `${left}분이 아직 위에 계세요` : '의자를 끝까지 다시 봐요', done: '모두 내려왔어요', go: '한 분씩 내려 드려요', jump: '뛰어내리지 말라고 외쳐요' }[s];
+  const sub = { tell: '“앉아 계세요. 안전바를 내리고 뛰어내리지 마세요”', wait: '언제 움직일지 모르면 모른다고 말해요', rope: '구조대를 부르고, 곧 고쳐진다고 해도 기다리지 않아요', low: '곧 고쳐진다고 해도 멈추지 않아요. 아이와 추워하는 분부터예요', done: '손발이 언 분이 있는지 여쭤요', go: '손발이 언 분이 있는지 여쭤요', jump: '그 의자 아래에 사람을 세우고 거기부터 내려요' }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ wait: '기다리는 중', late: '시간이 됨', low: '내리는 중', done: '다 내려옴', run: '다시 움직임', jump: '뛰어내리려 함' }} off="센 것은 이 기기에 남아 있어요. 무전으로 알려요." over="멈춘 리프트" say={say} sub={sub} big={bad} h={196}
+    <Page desk={desk} thumb={thumb} more={{ wait: '기다리는 중', late: '시간이 됨', count: '세는 중', low: '내리는 중', done: '다 내려옴', run: '다시 움직임', jump: '뛰어내리려 함' }} off="센 것은 이 기기에 남아 있어요. 무전으로 알려요." over="멈춘 리프트" say={say} sub={sub} big={bad} h={196}
       label={`멈춘 지 ${v.m}분, 정한 시간 ${most}분. 탄 사람 ${v.n === null ? '안 셈' : `${v.n}명, 내려온 사람 ${v.d}명`}${s === 'jump' ? '. 뛰어내리려는 사람이 있음' : ''}`}
       pic={<><D w={7} d="M10 26L410 6" /><Chair x={70} y={23} /><Chair x={170} y={18} k={s === 'jump' ? 'off' : 'body'} /><Chair x={270} y={13} />
         {s === 'jump' ? <><Dot x={170} y={104} r={12} k="off" w={5} /><D k="bad" w={7} d="M170 122V164M154 148L170 164L186 148" /></> : (s === 'low' || s === 'done') && <D k="go" w={6} d="M170 92V170M156 156L170 170L184 156" />}
         <T x={362} y={54}>{v.n === null ? '안 셈' : `${v.d} / ${v.n}명`}</T><D w={5} d="M10 184H226" />
         <Bar x={250} end={400} y={140} part={v.m / most} k={v.m >= most ? 'bad' : 'go'} /><D w={6} d="M400 124V156" /><T x={326} y={108}>{`${v.m} / ${most}분`}</T></>}>
-      {s === 'tell' && <Btn main onClick={() => go({ step: v.rush || v.m >= most ? 'low' : 'wait', told: true })}>방송으로 알렸어요</Btn>}
-      {(s === 'wait' || s === 'low') && <Reading name="타고 있는 분" n={v.n} base={10} min={v.d} max={60} step={1} unit="명" thumb={thumb} none="안 셈" onSet={(n) => go({ n }, false)} />}
-      {s === 'wait' && <><Count name="멈춘 시간" n={v.m} max={120} step={5} unit="분" thumb={thumb} onSet={(m) => go(m >= most ? { m, step: 'low' } : { m }, m >= most)} /><Btn onClick={() => go({ step: 'go' })}>다시 움직여요</Btn></>}
+      {s === 'tell' && <Btn main onClick={() => go({ step: v.rush || v.m >= most ? 'rope' : 'wait', told: true })}>방송으로 알렸어요</Btn>}
+      {(s === 'wait' || s === 'rope' || s === 'low') && <Reading name="타고 있는 분" n={v.n} base={10} min={v.d} max={60} step={1} unit="명" thumb={thumb} none="안 셈" onSet={(n) => go({ n }, false)} />}
+      {s === 'wait' && <><Count name="멈춘 시간" n={v.m} max={120} step={5} unit="분" thumb={thumb} onSet={(m) => go(m >= most ? { m, step: 'rope' } : { m }, m >= most)} /><Btn onClick={() => go({ step: 'go' })}>다시 움직여요</Btn></>}
+      {s === 'rope' && <Btn main onClick={() => go({ step: 'low', begun: true })}>줄로 내리기 시작했어요</Btn>}
       {s === 'low' && v.n !== null && <Count name="내려온 분" n={v.d} max={v.n} unit="명" thumb={thumb} onSet={(d) => go({ d }, false)} />}
       {s === 'low' && <Btn main off={left !== 0} onClick={() => go({ step: 'done' })}>빈 의자만 남았어요</Btn>}
-      {(s === 'tell' || s === 'wait' || s === 'low') && <Btn onClick={() => go({ step: 'jump' })}>뛰어내리려는 분이 있어요</Btn>}
-      {s === 'jump' && <Btn main onClick={() => go({ step: v.told ? 'low' : 'tell', rush: true })}>다시 앉으셨어요</Btn>}
+      {(s === 'tell' || s === 'wait' || s === 'rope' || s === 'low') && <Btn onClick={() => go({ step: 'jump' })}>뛰어내리려는 분이 있어요</Btn>}
+      {s === 'jump' && <Btn main onClick={() => go({ step: !v.told ? 'tell' : v.begun ? 'low' : 'rope', rush: true })}>다시 앉으셨어요</Btn>}
       {(s === 'done' || s === 'go') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
     </Page>
   );
@@ -155,7 +156,7 @@ export function LiftStuck({ thumb = false, most = 20 }: P & { /** 줄로 내리�
 
 type Row = { /** 이 몸무게까지(kg) */ to: number; /** 부츠 길이 세 칸의 값 */ z: [number, number, number] };
 const CHART: Row[] = [{ to: 20, z: [1.5, 1, 1] }, { to: 30, z: [2, 1.5, 1.5] }, { to: 40, z: [2.5, 2.5, 2] }, { to: 50, z: [3.5, 3, 2.5] }, { to: 60, z: [4.5, 4, 3.5] }, { to: 70, z: [5.5, 5, 4.5] }, { to: 80, z: [6.5, 6, 5.5] }, { to: 95, z: [7.5, 7, 6.5] }];
-const AGES = ['10세 아래', '10세부터 49세', '50세부터'];
+const AGES = ['10세 미만', '10세부터 49세', '50세 이상'];
 const FOUR = ['왼쪽 앞', '왼쪽 뒤', '오른쪽 앞', '오른쪽 뒤'];
 /** 표에서 값을 찾는다. 어리거나 나이가 많으면 한 줄 낮춘다. 표에 없으면 null 이다. */
 const zOf = (rows: Row[], kg: number, mm: number, age: number) => { const r = rows.findIndex((x) => kg <= x.to), i = r < 0 ? r : r - (age === 1 ? 0 : 1); return i < 0 ? null : rows[i].z[mm <= 270 ? 0 : mm <= 310 ? 1 : 2]; };
@@ -166,7 +167,7 @@ export function BindingSet({ thumb = false, chart = CHART }: P & { chart?: Row[]
   const start: V = { step: 'ask', kg: null, mm: null, age: -1, on: [] }, known: Partial<V> = { kg: 60, mm: 290, age: 1 };
   const desk = useDesk<V>(() => start, at<V>({ some: { kg: 60 }, none: { kg: 110, mm: 290, age: 1 }, value: known, set: { ...known, step: 'set', on: FOUR.slice(0, 2) }, gave: { ...known, step: 'gave', on: FOUR }, back: { ...known, step: 'back' } })), { v, go } = desk, s = v.step;
   const left = [v.kg === null, v.mm === null, v.age < 0].filter(Boolean).length, z = v.kg !== null && v.mm !== null && v.age >= 0 ? zOf(chart, v.kg, v.mm, v.age) : null, out = !left && z === null, rest = FOUR.filter((c) => !v.on.includes(c)).length, bad = s === 'back' || (s === 'ask' && out);
-  const say = { ask: left ? '몸무게와 부츠와 나이를 물어요' : out ? '이 표로는 맞출 수 없어요' : `네 곳을 ${z}에 맞춰요`, set: rest ? `네 곳을 ${z}에 맞춰요` : '이제 스키를 드려요', gave: '넘어져 보고 이상하면 오시라고 해요', back: '그 스키는 더 타지 않아요' }[s];
+  const say = { ask: left ? '몸무게와 부츠와 나이를 물어요' : out ? '이 표로는 맞출 수 없어요' : `네 곳을 ${z}에 맞춰요`, set: rest ? `네 곳을 ${z}에 맞춰요` : '이제 스키를 드려요', gave: '이상하면 바로 오시라고 해요', back: '그 스키는 더 타지 않아요' }[s];
   const sub = { ask: left ? `모르는 것이 ${left}가지 남았어요` : out ? '짐작하지 않고 바인딩 회사의 표를 찾아요' : '친구의 값을 따라 하지 않아요', set: rest ? `맞출 곳이 ${rest}곳 남았어요` : '부츠 바닥의 눈을 털고 신게 해요', gave: '더 세게 해 달라고 하셔도 올리지 않아요', back: '바인딩을 고치는 분께 넘기고 새 스키로 다시 재요' }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ some: '묻는 중', none: '표에 없음', value: '값을 찾음', set: '맞추는 중', gave: '드림', back: '되돌아옴' }} off="적은 것은 이 기기에 남아 있어요." over="빌려드릴 스키" say={say} sub={sub} big={bad} h={196}
@@ -230,7 +231,7 @@ export function FrostNip({ thumb = false, low = 37, hot = 39, soak = 30, number 
   const desk = useDesk<V>(() => start, at<V>({ out: { step: 'out' }, look: { step: 'look' }, water: { step: 'water' }, hot: { step: 'water', t: 44 }, cool: { step: 'water', t: 33 }, fits: { step: 'water', t: 38 }, soak: { step: 'soak', t: 38, n: 10 }, feel: { step: 'feel', t: 38, n: soak }, done: { step: 'done', n: soak }, clinic: { step: 'clinic' }, call: { step: 'call' } })), { v, go } = desk, s = v.step;
   const over = v.t !== null && v.t > hot, cold = v.t !== null && v.t < low, bad = s === 'call' || (s === 'water' && over), px = (t: number) => Math.round(240 + (t - 30) * 7.8);
   const say = { ask: '지금 어디에 계세요?', out: '감싸서 안으로 가요', look: '살이 딱딱하거나 물집이 있나요?', water: v.t === null ? '물의 온도를 재요' : over ? '너무 뜨거워요' : cold ? '물이 미지근해요' : '이제 담가요', soak: `${soak - v.n}분 더 담가요`, feel: '빛깔과 느낌이 돌아왔나요?', done: '말려서 마른 것으로 감싸요', clinic: '감싸서 병원으로 가요', call: `${number}에 바로 전화해요` }[s];
-  const sub = { ask: '젖은 장갑과 양말은 벗겨요', out: '밖에서 녹이면 다시 얼어 더 나빠져요', look: '눈으로 문지르거나 주무르지 않아요', water: v.t === null ? '느낌이 없어서 데는 줄 모를 수 있어요' : over ? `찬물을 섞어 ${hot}도 아래로 맞춰요` : cold ? `${low}도가 되게 더운물을 섞어요` : '난로나 손난로는 대지 않아요', soak: '녹으면서 아플 수 있어요. 물이 식으면 다시 재요', feel: '하얗거나 느낌이 없으면 병원에 가요', done: '오늘은 더 타지 않아요', clinic: '물집을 터뜨리지 않고 언 발로 걷지 않게 해요', call: '젖은 옷을 벗기고 담요로 온몸을 덮어요' }[s];
+  const sub = { ask: '젖은 장갑과 양말은 벗겨요', out: '밖에서 녹이면 다시 얼어 더 나빠져요', look: '눈으로 문지르거나 주무르지 않아요', water: v.t === null ? '느낌이 없어서 데는 줄 모를 수 있어요' : over ? `찬물을 섞어 ${hot}도 이하로 맞춰요` : cold ? `${low}도가 되게 더운물을 섞어요` : '난로나 손난로는 대지 않아요', soak: '녹으면서 아플 수 있어요. 물이 식으면 다시 재요', feel: '하얗거나 느낌이 없으면 병원에 가요', done: '오늘은 더 타지 않아요', clinic: '물집을 터뜨리지 않고 언 발로 걷지 않게 해요', call: '젖은 옷을 벗기고 담요로 온몸을 덮어요' }[s];
   const hand = s === 'ask' || s === 'out' || s === 'look' || s === 'done', wrap = s === 'out' || s === 'done';
   return (
     <Page desk={desk} thumb={thumb} more={{ out: '아직 밖', look: '살펴보기', water: '물 재기', hot: '뜨거움', cool: '미지근함', fits: '맞음', soak: '담그는 중', feel: '물어보기', done: '돌아옴', clinic: '병원', call: '말이 어눌함' }} off="센 시간은 이 기기에 남아 있어요." over="언 손발" say={say} sub={sub} big={bad} h={196}
@@ -275,9 +276,9 @@ export function GroomClear({ thumb = false, zones = ZONES, checks = SHUT }: P & 
       pic={<>{zones.map((z, k) => { const Y = 10 + k * 44, me = (s === 'sweep' || s === 'with') && k === v.i, ok = k < v.i; return <g key={z}>
           <D k={ok ? 'sel' : me && bad ? 'off' : me ? 'sheet' : 'soft'} dash={!ok && !me} w={me ? 7 : 4} d={`M${70 - k * 14} ${Y}H${190 + k * 14}L${204 + k * 14} ${Y + 38}H${56 - k * 14}Z`} /><T x={130} y={Y + 19}>{z}</T>{ok && <D k="go" w={6} d={`M${162 + k * 12} ${Y + 19}L${170 + k * 12} ${Y + 27}L${182 + k * 12} ${Y + 11}`} />}</g>; })}
         {s === 'run' || s === 'halt' ? <><D k={bad ? 'off' : 'body'} w={6} d="M286 104H330L346 74H386V134H286Z" /><D w={6} d={phone(278, 136, 120, 30, 14)} /><D k={bad ? 'bad' : 'go'} w={6} d="M300 104L262 14" />{bad && <D k="bad" w={10} d="M310 24L346 60M346 24L310 60" />}</> : s === 'with' ? <><Guy x={300} y={150} k="off" /><Guy x={350} y={150} k="sheet" /><D k="go" w={7} d="M386 84V146M370 130L386 148L402 130" /></> : s === 'sweep' ? <><Guy x={320} y={130} k="sheet" /><D k="go" w={7} d="M372 64V126M356 110L372 128L388 110" /></> : checks.map((c, k) => { const ok = v.on.includes(c); return <D key={c} k={ok ? 'go' : 'soft'} dash={!ok} w={8} d={ok ? `M300 ${50 + k * 50}L316 ${64 + k * 50}L346 ${32 + k * 50}` : `M300 ${50 + k * 50}H346`} />; })}</>}>
-      {s === 'sweep' && <><Btn onClick={() => go(v.i + 1 < n ? { i: v.i + 1 } : { i: n, step: 'shut', on: [] })}>아무도 없어요</Btn><Btn onClick={() => go({ step: 'with' })}>사람이 있어요</Btn></>}
+      {s === 'sweep' && <><Btn onClick={() => go(v.i + 1 < n ? { i: v.i + 1 } : { i: n, step: 'shut', on: [] })}>아무도 없어요</Btn><Btn onClick={() => go({ step: 'with' })}>사람이 있어요</Btn>{v.i > 0 && <Btn onClick={() => go({ i: v.i - 1 })}>앞 구역 다시 보기</Btn>}</>}
       {s === 'with' && <Btn main onClick={() => go({ step: 'sweep' })}>내려보냈어요</Btn>}
-      {s === 'shut' && <><Ticks legend="정설차를 보내기 전에" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'run' })}>정설차를 보냈어요</Btn><Btn onClick={() => go({ step: 'with', i: 0, on: [] })}>사람이 보여요</Btn></>}
+      {s === 'shut' && <><Ticks legend="정설차를 보내기 전에" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'run' })}>정설차를 보냈어요</Btn><Btn onClick={() => go({ step: 'with', i: 0, on: [] })}>사람이 보여요</Btn><Btn onClick={() => go({ step: 'sweep', i: n - 1, on: [] })}>앞 구역 다시 보기</Btn></>}
       {s === 'run' && <><Btn main onClick={() => go({ step: 'halt', i: 0, on: [] })}>사람이 보여요</Btn><Btn onClick={() => go(start)}>눈을 다 골랐어요</Btn></>}
       {s === 'halt' && <Btn main onClick={() => go(start)}>나갔어요, 처음부터 훑기</Btn>}
     </Page>
