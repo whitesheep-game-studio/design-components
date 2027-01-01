@@ -349,6 +349,7 @@ export function App() {
                     ['hardware', '철물점·열쇠'],
                     ['stationery', '문구점'],
                     ['bikeshop', '자전거 수리점'],
+                    ['schoolmeal', '학교 급식실'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗

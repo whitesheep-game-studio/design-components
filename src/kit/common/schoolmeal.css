@@ -1,0 +1,32 @@
+/* WSDS 1.71.0 학교 급식실 8종. */
+.smk-cook { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.smk-arm { fill: none; stroke: var(--ws-on); stroke-width: 12; stroke-linecap: round; }
+.smk-home { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.smk-crate { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.smk-crate[data-k='now'] { stroke: var(--ws-primary); stroke-width: 7; }
+.smk-crate[data-k='off'] { fill: var(--ws-surface); stroke: var(--ws-danger); stroke-dasharray: 9 6; }
+.smk-ice { fill: none; stroke: var(--ws-primary); stroke-width: 5; stroke-linecap: round; }
+.smk-tap { fill: none; stroke: var(--ws-primary); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.smk-tub { fill: none; stroke: var(--ws-on); stroke-width: 6; stroke-linejoin: round; }
+.smk-leaf { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 5; stroke-linejoin: round; }
+.smk-leaf[data-k='off'] { stroke: var(--ws-danger); stroke-dasharray: 8 5; }
+.smk-piece { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; }
+.smk-piece[data-k='ok'] { stroke: var(--ws-primary); stroke-width: 6; }
+.smk-piece[data-k='off'] { stroke: var(--ws-danger); stroke-width: 6; stroke-dasharray: 10 6; }
+.smk-probe { fill: none; stroke: var(--ws-on); stroke-width: 6; stroke-linecap: round; }
+.smk-hood { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 5; stroke-linejoin: round; }
+.smk-pot { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 5; stroke-linejoin: round; }
+.smk-pot[data-k='none'] { fill: var(--ws-surface); stroke: var(--ws-outline); stroke-dasharray: 8 6; }
+.smk-oil { fill: none; stroke: var(--ws-outline); stroke-width: 6; }
+.smk-paper { fill: var(--ws-surface); stroke: var(--ws-primary); stroke-width: 4; stroke-linejoin: round; }
+.smk-air { fill: none; stroke: var(--ws-primary); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.smk-fire { fill: var(--ws-danger); stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; }
+.smk-fill { fill: var(--ws-primary); }
+.smk-fill[data-k='off'] { fill: var(--ws-danger); }
+.smk-jar { fill: none; stroke: var(--ws-on); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.smk-jar[data-k='now'] { stroke-width: 7; }
+.smk-tray { fill: var(--ws-surface-high); stroke: var(--ws-on); stroke-width: 4; }
+.smk-cell { fill: var(--ws-surface); stroke: var(--ws-on); stroke-width: 3; }
+.smk-cell[data-k='ok'] { stroke: var(--ws-primary); stroke-width: 6; }
+.smk-cell[data-k='off'] { stroke: var(--ws-danger); stroke-width: 5; stroke-dasharray: 9 6; }
+.smk-hatch { fill: none; stroke: var(--ws-danger); stroke-width: 4; stroke-linecap: round; }
