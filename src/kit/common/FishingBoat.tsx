@@ -47,7 +47,7 @@ export function SailCheck({ thumb = false, wind = 12, wave = 2, sight = 1 }: P &
       </>}</>}>
       {look && hit < 0 && <><Chips legend="볼 것" all={SKY} on={[SKY[v.i]]} onPick={(x) => go({ i: SKY.indexOf(x) }, false)} /><Reading name={SKY[v.i]} n={v.n[v.i]} base={[6, 1, 5][v.i]} min={0} max={most[v.i]} step={[1, 0.5, 0.5][v.i]} unit={unit[v.i]} thumb={thumb} none="안 봄" onSet={(x) => { const n = v.n.map((o, k) => (k === v.i ? x : o)); go({ n }, v.i === 2 ? x <= line[2] : x >= line[v.i]); }} /><Btn main off={left > 0} onClick={() => go({ step: 'out' })}>바다로 나갔어요</Btn><Btn onClick={() => go({ step: 'stop' })}>특보가 있어요</Btn></>}
       {((look && hit >= 0) || s === 'stop') && <Btn main onClick={() => go(start)}>예보를 새로 보기</Btn>}
-      {s === 'out' && <><Btn onClick={() => go({ step: 'back' })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'back' })}>안개가 끼어요</Btn></>}
+      {s === 'out' && <><Btn onClick={() => go({ step: 'back' })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'back' })}>안개가 끼어요</Btn><Btn onClick={() => go({ step: 'back' })}>특보가 있어요</Btn></>}
       {(s === 'out' || s === 'back') && <Btn onClick={() => go(start)}>항구에 들어왔어요</Btn>}
     </Page>
   );
@@ -162,7 +162,7 @@ export function LineTangle({ thumb = false, most = 3, number = '119' }: P & { /*
 
 /* ── 박힌 바늘 ── */
 
-const WRAP = ['추와 줄을 잘랐어요', '바늘이 안 움직이게 감쌌어요', '파상풍 주사를 언제 맞았는지 적었어요'];
+const WRAP = ['추와 줄을 잘랐어요', '바늘이 안 움직이게 감쌌어요', '파상풍 주사를 언제 맞았는지 여쭤봤어요'];
 
 /** 배에서 바늘을 빼지 않는다. 눈이면 덮고 눕혀 바로 돌아간다. */
 export function HookStuck({ thumb = false, checks = WRAP, number = '119' }: P & { checks?: string[]; number?: string } = {}) {
@@ -171,7 +171,7 @@ export function HookStuck({ thumb = false, checks = WRAP, number = '119' }: P & 
   const desk = useDesk<V>(() => start, at<V>({ eye: { step: 'eye', now: true }, wrap: { step: 'wrap', on: checks.slice(0, 1) }, ready: { step: 'wrap', on: checks }, blood: { step: 'blood', now: true }, turn: { step: 'turn', now: true }, done: { step: 'done' } })), { v, go } = desk, s = v.step;
   const left = checks.filter((c) => !v.on.includes(c)).length, bad = s === 'eye' || s === 'blood' || s === 'turn', eye = s === 'eye';
   const say = { ask: '바늘이 어디에 박혔나요?', eye: '바늘을 건드리지 않아요', wrap: left ? '빼지 말고 감싸요' : '이제 병원으로 가요', blood: '바늘 둘레를 눌러요', turn: '바로 항구로 돌아가요', done: '병원에서 빼요' }[s];
-  const sub = { ask: '당기거나 비틀지 않아요', eye: '눕혀요. 눈이면 컵으로 덮고 누르지 않아요', wrap: left ? `볼 것이 ${left}가지 남았어요` : '병원에서는 마취하고 빼요', blood: '바늘을 누르거나 빼지 않아요', turn: `${number}에 전화해 구급차를 항구로 불러요`, done: '그날 안에 가고 빨갛게 부으면 다시 보여요' }[s];
+  const sub = { ask: '당기거나 비틀지 않아요', eye: '눕혀요. 눈이면 컵으로 덮고 누르지 않아요', wrap: left ? `볼 것이 ${left}가지 남았어요` : '병원에서는 마취하고 빼요', blood: '바늘은 누르지 않아요. 눈이면 아예 누르지 말고 컵으로 덮어요', turn: `${number}에 전화해 구급차를 항구로 불러요`, done: '그날 안에 가고 빨갛게 부으면 다시 보여요' }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ eye: '눈', wrap: '감싸는 중', ready: '다 감쌈', blood: '피가 남', turn: '돌아가는 중', done: '병원' }} off="할 차례는 이 기기에 남아 있어요." over="박힌 바늘" say={say} sub={sub} big={bad} h={196}
       label={`바늘이 박힌 데: ${s === 'ask' ? '고르기 전' : eye ? '눈이나 얼굴' : '몸'}. 바늘은 빼지 않음${s === 'wrap' ? `. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지` : s === 'blood' ? '. 피가 많이 남' : s === 'turn' ? '. 배가 돌아가는 중' : ''}`}
@@ -230,15 +230,15 @@ export function FishSting({ thumb = false, low = 40, hot = 45, soak = 30, most =
 
 /** 한 번에 하나씩 크게 보인다. 안 보인다는 단추는 건질 때까지 늘 둔다. */
 export function ManOver({ thumb = false, number = '119' }: P & { number?: string } = {}) {
-  type V = { step: 'stop' | 'throw' | 'call' | 'near' | 'lift' | 'lost' | 'ask' | 'warm' | 'press' };
-  const start: V = { step: 'stop' };
+  type V = { step: 'stop' | 'throw' | 'call' | 'near' | 'lift' | 'lost' | 'ask' | 'warm' | 'press'; /** 사람이 안 보이기 전에 하던 일 */ from: 'stop' | 'throw' | 'call' | 'near' };
+  const start: V = { step: 'stop', from: 'near' };
   const desk = useDesk<V>(() => start, at<V>({ throw: { step: 'throw' }, call: { step: 'call' }, near: { step: 'near' }, lift: { step: 'lift' }, lost: { step: 'lost' }, ask: { step: 'ask' }, warm: { step: 'warm' }, press: { step: 'press' } })), { v, go } = desk, s = v.step;
   const say = { stop: '엔진을 중립에 둬요', throw: '구명환을 던져요', call: `${number}에 전화해요`, near: '천천히 다가가요', lift: '엔진을 끄고 올려요', lost: '빠진 자리를 표시해요', ask: '숨을 쉬나요?', warm: '젖은 옷을 벗기고 덮어요', press: '가슴을 눌러요' }[s];
   const sub = { stop: '스크루가 사람 반대쪽으로 가게 돌려요', throw: '한 분은 손가락으로 계속 가리켜요', call: '배가 있는 자리와 빠진 때를 말해요', near: '바람을 안고 가요. 따라 뛰어들지 않아요', lift: '배 뒤쪽 사다리로 눕힌 채 올려요', lost: `${number}에 알리고 둘레를 천천히 돌아요`, ask: '가슴이 오르내리는지 봐요', warm: '멀쩡해 보여도 병원에 가요', press: `${number}에서 시키는 대로 이어서 해요` }[s];
-  const aboard = s === 'ask' || s === 'warm' || s === 'press', ring = s !== 'stop' && !aboard, px = { stop: 330, throw: 330, call: 330, near: 290, lift: 268, lost: 330 }[s as 'stop'] ?? 0, calm = s === 'warm';
+  const aboard = s === 'ask' || s === 'warm' || s === 'press', idle = s === 'stop' || (s === 'lost' && v.from === 'stop'), ring = !idle && !aboard, px = { stop: 330, throw: 330, call: 330, near: 290, lift: 268, lost: 330 }[s as 'stop'] ?? 0, calm = s === 'warm';
   return (
     <Page desk={desk} thumb={thumb} more={{ throw: '던지기', call: '전화', near: '다가가기', lift: '올리기', lost: '안 보임', ask: '올린 뒤', warm: '숨을 쉼', press: '숨을 안 쉼' }} off="전화가 안 되면 배의 무전으로 알려요." over="사람이 빠졌어요" say={say} sub={sub} big h={204}
-      label={aboard ? `빠진 사람을 배에 올림${s === 'press' ? '. 숨을 안 쉼' : calm ? '. 숨을 쉼' : ''}` : `${s === 'lost' ? '빠진 사람이 안 보임' : '사람이 물에 있음'}. 구명환 ${ring ? '던짐' : '안 던짐'}. 엔진 ${s === 'lift' ? '꺼짐' : s === 'stop' ? '돌고 있음' : '중립'}`}
+      label={aboard ? `빠진 사람을 배에 올림${s === 'press' ? '. 숨을 안 쉼' : calm ? '. 숨을 쉼' : ''}` : `${s === 'lost' ? '빠진 사람이 안 보임' : '사람이 물에 있음'}. 구명환 ${ring ? '던짐' : '안 던짐'}. 엔진 ${s === 'lift' ? '꺼짐' : idle ? '돌고 있음' : '중립'}`}
       pic={aboard ? <>
         <D k="body" w={5} d="M14 138H406L380 186H40Z" /><D k={calm ? 'sel' : 'off'} w={5} d={phone(130, 100, 170, 34, 14)} /><Dot x={108} y={116} r={18} k={calm ? 'sheet' : 'off'} /><Man x={s === 'press' ? 212 : 350} y={s === 'press' ? 98 : 136} />
         {s === 'press' && <D k="bad" w={8} d="M266 46V88M250 72L266 88L282 72" />}{s === 'ask' && <D k="soft" w={6} d="M108 84Q98 72 108 62Q118 52 108 40" />}{calm && <D k="go" w={9} d="M196 60L214 78L250 40" />}
@@ -255,11 +255,11 @@ export function ManOver({ thumb = false, number = '119' }: P & { number?: string
       {s === 'call' && <Btn main onClick={() => go({ step: 'near' })}>전화했어요</Btn>}
       {s === 'near' && <Btn main onClick={() => go({ step: 'lift' })}>사람 옆에 왔어요</Btn>}
       {s === 'lift' && <Btn main onClick={() => go({ step: 'ask' })}>배에 올렸어요</Btn>}
-      {s === 'lost' && <Btn main onClick={() => go({ step: 'near' })}>다시 보여요</Btn>}
-      {!aboard && s !== 'lost' && <Btn onClick={() => go({ step: 'lost' })}>사람이 안 보여요</Btn>}
+      {s === 'lost' && <Btn main onClick={() => go({ step: v.from })}>다시 보여요</Btn>}
+      {!aboard && s !== 'lost' && <Btn onClick={() => go({ step: 'lost', from: s === 'stop' || s === 'throw' || s === 'call' ? s : 'near' })}>사람이 안 보여요</Btn>}
       {s === 'ask' && <><Btn onClick={() => go({ step: 'warm' })}>숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn></>}
       {calm && <Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬어요</Btn>}
-      {s === 'press' && <Btn onClick={() => go({ step: 'warm' })}>다시 숨을 쉬어요</Btn>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'warm' })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go(start)}>구조대에 맡겼어요</Btn></>}
       {calm && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}
     </Page>
   );
@@ -287,7 +287,7 @@ export function FuelBack({ thumb = false, full = 300, step = 50, number = '119' 
       </>}>
       {s === 'gauge' && <><Reading name="남은 기름" n={v.n} base={full - step} min={0} max={full} step={step} unit="L" thumb={thumb} onSet={(x) => go({ n: x }, false)} /><Btn main off={v.n === null || short} onClick={() => go({ step: 'out' })}>떠났어요</Btn></>}
       {sea0 && <Count name="남은 기름" n={n} min={0} max={full} step={step} unit="L" thumb={thumb} onSet={(x) => { const hit = s === 'out' ? x <= a : x <= b; go(hit ? { n: x, step: s === 'out' ? 'turn' : 'low' } : { n: x }, hit); }} />}
-      {s === 'turn' && <Btn main onClick={() => go({ step: 'home' })}>뱃머리를 돌렸어요</Btn>}
+      {s === 'turn' && <Btn main onClick={() => go({ step: n <= b ? 'low' : 'home' })}>뱃머리를 돌렸어요</Btn>}
       {(s === 'home' || s === 'low') && <Btn onClick={() => go({ step: 'in' })}>항구에 들어왔어요</Btn>}
       {s !== 'smell' && s !== 'in' && <Btn onClick={() => go({ step: 'smell' })}>기름 냄새가 나요</Btn>}
       {(s === 'smell' || s === 'in') && <Btn onClick={() => go(start)}>처음부터 보기</Btn>}

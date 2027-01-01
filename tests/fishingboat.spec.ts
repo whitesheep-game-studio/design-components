@@ -100,7 +100,7 @@ test('a hook is never pulled out on the boat', async ({ page }) => {
   const s = await open(page, 'hook-stuck');
   await go(s, '손이나 팔, 다리예요');
   await expect(button(s, '병원에 가기로 했어요')).toBeDisabled();
-  for (const x of ['추와 줄을 잘랐어요', '바늘이 안 움직이게 감쌌어요', '파상풍 주사를 언제 맞았는지 적었어요']) await tick(s, x);
+  for (const x of ['추와 줄을 잘랐어요', '바늘이 안 움직이게 감쌌어요', '파상풍 주사를 언제 맞았는지 여쭤봤어요']) await tick(s, x);
   await go(s, '병원에 가기로 했어요');
   await expect(heading(s)).toHaveText('병원에서 빼요');
   await go(s, '처음부터 보기');
@@ -182,3 +182,33 @@ for (const platform of ['web', 'mobile', 'windows', 'macos']) {
     }
   });
 }
+
+test('going out of sight skips nothing, and pressing ends with the rescue team', async ({ page }) => {
+  const s = await open(page, 'man-over');
+  await go(s, '사람이 안 보여요');
+  await go(s, '다시 보여요');
+  await expect(heading(s)).toHaveText('엔진을 중립에 둬요');
+  await go(s, '중립에 뒀어요');
+  await go(s, '사람이 안 보여요');
+  await go(s, '다시 보여요');
+  await expect(heading(s)).toHaveText('구명환을 던져요');
+  for (const x of ['구명환을 던졌어요', '전화했어요', '사람 옆에 왔어요', '사람이 안 보여요', '다시 보여요']) await go(s, x);
+  await expect(heading(s)).toHaveText('천천히 다가가요');
+  for (const x of ['사람 옆에 왔어요', '배에 올렸어요', '숨을 안 쉬거나 모르겠어요', '구조대에 맡겼어요']) await go(s, x);
+  await expect(heading(s)).toHaveText('엔진을 중립에 둬요');
+});
+
+test('an eye is never pressed, a warning at sea turns the boat', async ({ page }) => {
+  let s = await open(page, 'hook-stuck');
+  await go(s, '피가 많이 나요');
+  await expect(s).toContainText('눈이면 아예 누르지 말고 컵으로 덮어요');
+  s = await open(page, 'sail-check');
+  await s.getByLabel('상태', { exact: true }).selectOption({ label: '바다에 나감' });
+  await go(s, '특보가 있어요');
+  await expect(heading(s)).toHaveText('줄을 걷고 돌아가요');
+  s = await open(page, 'fuel-back');
+  await s.getByLabel('상태', { exact: true }).selectOption({ label: '나가는 중' });
+  await s.getByRole('button', { name: /줄이기/ }).click();
+  await go(s, '뱃머리를 돌렸어요');
+  await expect(heading(s)).toHaveText('항구로 바로 가요');
+});
