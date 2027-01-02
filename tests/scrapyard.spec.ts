@@ -66,6 +66,9 @@ test('smoke means everyone out, and it is reported only when pressed', async ({ 
   await sees(s, '멀리서 소방대를 기다려요');
   await none(s, '전화했어요');
   await go(s, '잘못 눌렀어요');
+  await sees(s, '밖에서 119에 전화해요');
+  await none(s, '소방대가 돌아가도 된대요');
+  await go(s, '잘못 눌렀어요');
   await sees(s, '집게로 집어 모래통에 넣어요');
   await go(s, '연기나 불이 나요');
   await sees(s, '밖에서 119에 전화해요');
@@ -120,6 +123,17 @@ test('a small fire gets one extinguisher, then the pile is spread and watched', 
   await go(s, '지켜보기');
   await sees(s, '다시 연기가 나는지 봐요');
   await off(s, '식었고 연기가 없어요');
+  await more(s, '지난 분', 6);
+  await sees(s, '시간이 됐어요. 식었나요?');
+  await go(s, '아직 따뜻하거나 모르겠어요');
+  await sees(s, '연기 난 데를 펼쳐요');
+  await off(s, '지켜보기');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '시간이 됐어요. 식었나요?');
+  await go(s, '아직 따뜻하거나 모르겠어요');
+  await tick(s, '기계나 긴 도구로 조금씩 떠냈어요', '펼치면서 물을 뿌렸어요', '배터리가 있는지 봤어요', '바람을 등지고 섰어요');
+  await go(s, '지켜보기');
+  await sees(s, '다시 연기가 나는지 봐요');
   await more(s, '지난 분', 6);
   await sees(s, '시간이 됐어요. 식었나요?');
   await go(s, '식었고 연기가 없어요');
@@ -211,6 +225,12 @@ test('a cut at the baler goes back to the step it was pressed in', async ({ page
 
 test('people and power lines come before the grab', async ({ page }) => {
   const s = await open(page, 'grab-zone');
+  await sees(s, '10m 안에 사람이 있나요?');
+  await go(s, '깔렸거나 감전됐어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '10m 안에 사람이 있나요?');
+  await go(s, '전깃줄에 닿았어요', '잘못 눌렀어요');
   await sees(s, '10m 안에 사람이 있나요?');
   await go(s, '그렇거나 모르겠어요');
   await sees(s, '물러나게 해요');
@@ -358,6 +378,8 @@ test('someone who was pricked goes to the hospital before the needle is picked u
   await sees(s, '통에 담았어요');
   await go(s, '뚜껑을 닫았어요', '또 나온 바늘');
   await sees(s, '바늘에 찔렸나요?');
+  await go(s, '그렇거나 모르겠어요', '씻었어요', '병원이나 구급대에 맡겼어요', '찔렸어요', '씻었어요', '병원이나 구급대에 맡겼어요', '잘못 눌렀어요', '잘못 눌렀어요', '잘못 눌렀어요');
+  await sees(s, '바늘에 찔렸나요?');
   await go(s, '아니에요');
   await sees(s, '손으로 집지 않아요');
   await go(s, '잘못 눌렀어요');
@@ -411,14 +433,36 @@ test('a load that sounds again is set apart and not sent back', async ({ page })
 test('one quiet pass is not enough', async ({ page }) => {
   const s = await open(page, 'ray-alarm');
   await go(s, '아니에요');
-  await sees(s, '한 번으로는 모자라요. 또 지나가요');
+  await sees(s, '아직 모자라요. 또 지나가요');
   await off(s, '짐 내리기');
   await go(s, '울렸어요');
   await sees(s, '짐을 내리지 말고 차를 떼어 세워요');
   await go(s, '잘못 봤어요');
-  await sees(s, '한 번으로는 모자라요. 또 지나가요');
+  await sees(s, '아직 모자라요. 또 지나가요');
   await more(s, '조용히 지나간 수', 2);
   await sees(s, '매번 조용했어요');
+  await go(s, '짐 내리기');
+  await sees(s, '조용했다고 적어 둬요');
+  await go(s, '짐을 손으로 만졌어요');
+  await sees(s, '내려놓고 물러나 손을 씻어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '조용했다고 적어 둬요');
+  await go(s, '방사선 표시가 있는 통이 나왔어요');
+  await tick(s, '차를 아무도 일하지 않는 데에 세웠어요', '운전하는 분이 내려서 물러났어요', '줄을 쳤어요', '짐을 만지거나 옮기지 않았어요');
+  await go(s, '차가 떠났어요', '말했어요', '잘못 눌렀어요');
+  await sees(s, '차 번호와 간 쪽을 적어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '이제 가까이에 아무도 없어요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '기관이 한 말을 적어 둬요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '차 번호와 간 쪽을 적어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '이제 가까이에 아무도 없어요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '천천히 다시 지나가요. 또 울리나요?');
+  await go(s, '아니에요');
+  await more(s, '조용히 지나간 수', 2);
   await go(s, '짐 내리기');
   await sees(s, '조용했다고 적어 둬요');
   await go(s, '잘못 눌렀어요');

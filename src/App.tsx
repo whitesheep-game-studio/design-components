@@ -374,6 +374,7 @@ export function App() {
                     ['weldshop', '용접·철공소'],
                     ['glassshop', '유리·창호 가게'],
                     ['scrapyard', '고물상·재활용장'],
+                    ['carwash', '세차장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
