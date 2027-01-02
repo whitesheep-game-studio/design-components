@@ -388,7 +388,13 @@ test('glass in a wound stays in', async ({ page }) => {
   await sees(s, '아직 찌르거나 붓거나 저린가요?');
   await go(s, '그렇거나 모르겠어요');
   await sees(s, '지금 응급실로 가요');
-  await go(s, '병원이나 구급대에 맡겼어요', '아니에요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '아직 찌르거나 붓거나 저린가요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '지금 응급실로 가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '가도 돼요');
+  await go(s, '병원으로 가기', '병원이나 구급대에 맡겼어요', '아니에요');
   await sees(s, '어떻게 다쳤는지 적어요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '아직 찌르거나 붓거나 저린가요?');
@@ -510,6 +516,10 @@ test('water in the room is aired and looked at again', async ({ page }) => {
   await sees(s, '날마다 바람을 통하게 하고 닦아요');
   await go(s, '잘못 봤어요');
   await sees(s, '물이 어디서 들어오는지 봐요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '날마다 바람을 통하게 하고 닦아요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '방 안쪽에 물이 맺혔나요?');
 });
 
 test('a cracked pane is taped, then measured', async ({ page }) => {
