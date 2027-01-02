@@ -126,20 +126,20 @@ test('wind comes first, and two people carry one pane', async ({ page }) => {
 test('a pane that falls is let go', async ({ page }) => {
   const s = await open(page, 'pane-carry');
   await at(s, '나르는 중');
-  await go(s, '떨어지거나 떨어졌어요');
+  await go(s, '떨어지려 하거나 떨어졌어요');
   await sees(s, '놓고 물러나요. 맞은 분이 있나요?');
   await sees(s, '절대 잡지 않아요. 발, 목, 눈을 봐요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '세워서 몸 옆으로 들어요');
   await go(s, '다 왔어요');
   await sees(s, '기대 세우고 묶어요');
-  await go(s, '떨어지거나 떨어졌어요', '잘못 눌렀어요');
+  await go(s, '떨어지려 하거나 떨어졌어요', '잘못 눌렀어요');
   await sees(s, '기대 세우고 묶어요');
   await go(s, '묶었어요');
   await sees(s, '끈을 한 번 더 봐요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '기대 세우고 묶어요');
-  await go(s, '떨어지거나 떨어졌어요', '그렇거나 모르겠어요');
+  await go(s, '떨어지려 하거나 떨어졌어요', '그렇거나 모르겠어요');
   await sees(s, '피 나는 데를 세게 눌러요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '놓고 물러나요. 맞은 분이 있나요?');
@@ -509,7 +509,7 @@ test('water in the room is aired and looked at again', async ({ page }) => {
   await go(s, '젖거나 곰팡이가 있거나 모르겠어요', '고쳤어요. 다시 지켜보기');
   await sees(s, '날마다 바람을 통하게 하고 닦아요');
   await go(s, '잘못 봤어요');
-  await sees(s, '방 안쪽에 물이 맺혔나요?');
+  await sees(s, '물이 어디서 들어오는지 봐요');
 });
 
 test('a cracked pane is taped, then measured', async ({ page }) => {
@@ -529,6 +529,102 @@ test('a cracked pane is taped, then measured', async ({ page }) => {
   await sees(s, '119에 전화해요');
   await go(s, '구조대에 맡겼어요');
   await sees(s, '양쪽을 닦아도 그대로인가요?');
+});
+
+test('glass can fall before and after the carrying', async ({ page }) => {
+  const s = await open(page, 'pane-carry');
+  await go(s, '떨어지려 하거나 떨어졌어요');
+  await sees(s, '놓고 물러나요. 맞은 분이 있나요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '바람에 유리가 밀리나요?');
+  await go(s, '그렇거나 모르겠어요', '떨어지려 하거나 떨어졌어요', '잘못 눌렀어요');
+  await sees(s, '바람이 잦아들 때까지 기다려요');
+  await go(s, '떨어지려 하거나 떨어졌어요', '아니에요');
+  await sees(s, '조각부터 치워요');
+});
+
+test('glass can tip while the pieces are picked up', async ({ page }) => {
+  const s = await open(page, 'glass-rack');
+  await at(s, '먼저 치우기');
+  await go(s, '기울어지거나 넘어졌어요');
+  await sees(s, '옆으로 비켜요. 깔린 분이 있나요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '조각부터 치워요');
+  await go(s, '기울어지거나 넘어졌어요', '아니에요');
+  await sees(s, '조각부터 치워요');
+  await go(s, '치웠어요. 기울기 재기');
+  await sees(s, '유리가 얼마나 기울어 있어요?');
+});
+
+test('a pane can slip when it is put down', async ({ page }) => {
+  const s = await open(page, 'sucker-lift');
+  await at(s, '마침');
+  await go(s, '미끄러지거나 떨어졌어요');
+  await sees(s, '놓고 물러나요. 맞은 분이 있나요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '흡착기를 떼고 고무에 덮개를 씌워요');
+  await go(s, '미끄러지거나 떨어졌어요', '아니에요');
+  await sees(s, '조각부터 치워요');
+});
+
+test('a wrong look goes back to the question the list came from', async ({ page }) => {
+  const s = await open(page, 'sash-hang');
+  await go(s, '사람이 떨어졌어요');
+  await sees(s, '얼마나 높은 데인지 말해요. 몸을 움직이지 않아요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '사람이나 창짝이 밖으로 떨어질 수 있나요?');
+  await go(s, '그렇거나 모르겠어요', '걸 데가 없어요', '사람이 떨어졌어요', '잘못 눌렀어요');
+  await sees(s, '오늘은 달지 않아요');
+  await go(s, '걸 데가 생겼어요', '걸었어요', '그렇거나 모르겠어요', '줄을 쳤어요');
+  await sees(s, '창짝을 들기 전에 봐요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '줄을 치고 한 분이 지켜요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '아래에 지나갈 분이 있나요?');
+  await go(s, '아니에요');
+  await sees(s, '창짝을 들기 전에 봐요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '아래에 지나갈 분이 있나요?');
+  await go(s, '잘못 봤어요', '잘못 봤어요');
+  await sees(s, '사람이나 창짝이 밖으로 떨어질 수 있나요?');
+  await go(s, '아니에요', '잘못 봤어요');
+  await sees(s, '사람이나 창짝이 밖으로 떨어질 수 있나요?');
+});
+
+test('a wound that bleeds again is called in, and a wrong tap goes back where it came from', async ({ page }) => {
+  const s = await open(page, 'shard-stuck');
+  await at(s, '양옆을 누름');
+  await go(s, '피가 멈췄어요');
+  await sees(s, '병원에 가기 전에 해요');
+  await go(s, '안 멈추거나 모르겠어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '병원에 가기 전에 해요');
+  await go(s, '유리가 빠졌어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '아직 찌르거나 붓거나 저린가요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '오늘 병원에 가요');
+  await go(s, '안 멈추거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '아직 찌르거나 붓거나 저린가요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '오늘 병원에 가요');
+});
+
+test('a cracked pane is not forgotten when someone was cut', async ({ page }) => {
+  const s = await open(page, 'fog-pane');
+  await at(s, '어느 쪽인지');
+  await go(s, '유리에 금이 갔어요', '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '안쪽에서 테이프를 붙이고 비키게 해요');
+  await go(s, '베였거나 맞았어요', '안 멈추거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '안쪽에서 테이프를 붙이고 비키게 해요');
+  await go(s, '붙였어요. 새 유리 재기', '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '주문하기 전에 재요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '안쪽에서 테이프를 붙이고 비키게 해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '방 안쪽에 물이 맺혔나요?');
 });
 
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
