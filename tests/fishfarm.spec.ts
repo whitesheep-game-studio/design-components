@@ -47,8 +47,8 @@ test('fish that gasp come before the meter, and a dead machine is left alone', a
   await go(s, '잘못 눌렀어요');
   await sees(s, '비상 산소를 써요');
   await go(s, '없거나 안 나와요', '도움을 청했어요');
-  await sees(s, '2가지 남았어요. 물에 들어가지 않아요');
-  await tick(s, '공기나 산소를 틀었어요', '방울이 나오는 것을 봤어요');
+  await sees(s, '3가지 남았어요. 물에 들어가지 않아요');
+  await tick(s, '먹이를 멈췄어요', '공기나 산소를 틀었어요', '방울이 나오는 것을 봤어요');
   await sees(s, '모두 했어요');
   await go(s, '다시 재기');
   await sees(s, '산소부터 재요');
@@ -57,6 +57,11 @@ test('fish that gasp come before the meter, and a dead machine is left alone', a
 
 test('not sure means red, and air comes before less water', async ({ page }) => {
   const s = await open(page, 'red-tide');
+  await sees(s, '물이 붉거나 갈색인가요?');
+  await go(s, '그렇거나 모르겠어요');
+  await sees(s, '먹이를 멈추고 산소를 넣어요');
+  await tick(s, '먹이를 멈췄어요');
+  await go(s, '잘못 눌렀어요');
   await sees(s, '물이 붉거나 갈색인가요?');
   await go(s, '그렇거나 모르겠어요');
   await sees(s, '먹이를 멈추고 산소를 넣어요');
@@ -111,7 +116,9 @@ test('fish that died of something unknown are reported and left there', async ({
   await sees(s, '검사하는 분을 기다려요');
   await go(s, '다음: 검사', '네, 알려 줬어요');
   await sees(s, '알려 준 대로 치워요');
-  await go(s, '다 치웠어요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '검사한 분이 치우는 방법을 알려 줬나요?');
+  await go(s, '네, 알려 줬어요', '다 치웠어요');
   await sees(s, '남은 물고기를 날마다 봐요');
   await go(s, '더 죽어요');
   await sees(s, '지금 시·군·구에 알려요');
@@ -122,7 +129,9 @@ test('a known cause is written down, and more dead fish are a call', async ({ pa
   await more(s, '죽은 물고기', 1);
   await go(s, '다음: 까닭', '까닭을 분명히 알아요');
   await sees(s, '까닭을 고치고 적어 둬요');
-  await go(s, '더 죽어요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '왜 죽었는지 아나요?');
+  await go(s, '까닭을 분명히 알아요', '더 죽어요');
   await sees(s, '지금 시·군·구에 알려요');
   await go(s, '알렸어요');
   await sees(s, '모두 그대로 둬요');
@@ -150,9 +159,9 @@ test('the days come from the label, and more of the drug starts them again', asy
   await sees(s, '처음부터 다시 세요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '뜰채·상자·먹이에 약이 닿았나요?');
-  await go(s, '약을 또 먹였거나 모르겠어요', '0일부터 다시 세기');
-  await sees(s, '아직 내보내지 않아요');
-  await off(s, '다음: 뜰채와 상자');
+  await go(s, '약을 또 먹였거나 모르겠어요', '봉지를 다시 보기');
+  await sees(s, '약 봉지에서 날수를 봐요');
+  await off(s, '마지막으로 먹인 날부터 세기');
 });
 
 test('a net the drug may have touched is washed and looked at again', async ({ page }) => {
@@ -196,6 +205,17 @@ test('nobody goes in before the tank was shut and measured', async ({ page }) =>
   await off(s, '공기 재기');
 });
 
+test('the heads are counted before the lid is shut', async ({ page }) => {
+  const s = await open(page, 'sump-enter');
+  await at(s, '안에서 일하는 중');
+  await go(s, '모두 나왔어요');
+  await sees(s, '뚜껑을 닫고 잠가요');
+  await go(s, '불러도 대답이 없어요');
+  await sees(s, '들어가지 않아요. 119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '뚜껑을 닫고 잠가요');
+});
+
 test('who does not answer is pulled from outside, and nobody follows', async ({ page }) => {
   const s = await open(page, 'sump-enter');
   await at(s, '안에서 일하는 중');
@@ -212,7 +232,9 @@ test('who does not answer is pulled from outside, and nobody follows', async ({ 
   await sees(s, '지금 모두 나와요');
   await go(s, '불러도 대답이 없어요', '저수조 밖으로 나왔어요');
   await tick(s, '119에 전화했어요');
-  await go(s, '숨을 안 쉬거나 모르겠어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '들어가지 않아요. 119에 전화해요');
+  await go(s, '저수조 밖으로 나왔어요', '숨을 안 쉬거나 모르겠어요');
   await sees(s, '가슴을 눌러요');
   await go(s, '다시 숨을 쉬어요');
   await none(s, '잘못 눌렀어요');
@@ -352,6 +374,10 @@ test('pain after a dive is a call, and who is not seen is looked for from the bo
   await at(s, '물속에 있음');
   await go(s, '안 올라오거나 방울이 안 보여요');
   await sees(s, '지금 119에 전화해요');
+  await go(s, '물 밖으로 나왔어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '지금 119에 전화해요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '물속에 있어요');
   await go(s, '올라오고 있어요', '빨리 올라왔거나 안 멈췄어요');
@@ -362,14 +388,30 @@ test('pain after a dive is a call, and who is not seen is looked for from the bo
   await tick(s, '산소 마스크로 숨 쉬고 있어요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '아프거나 저리거나 어지럽거나 몹시 지쳤나요?');
-  await go(s, '아니에요', '이제 아프거나 모르겠어요');
+  await go(s, '아니에요');
+  await sees(s, '오늘 잠수병을 보는 병원에 물어봐요');
+  await go(s, '이제 아프거나 모르겠어요');
   await sees(s, '119에 전화해요');
   await go(s, '숨을 안 쉬거나 모르겠어요');
   await sees(s, '가슴을 눌러요');
   await go(s, '다시 숨을 쉬어요');
   await none(s, '잘못 눌렀어요');
   await go(s, '구조대에 맡겼어요');
+  await sees(s, '함께 들어간 분은 어떤가요?');
+  await go(s, '안 올라오거나 방울이 안 보여요');
+  await sees(s, '지금 119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '함께 들어간 분은 어떤가요?');
+  await go(s, '아프거나 모르겠어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '구조대에 맡겼어요');
+  await sees(s, '함께 들어간 분은 어떤가요?');
+  await go(s, '올라왔고 아픈 데가 없어요');
+  await sees(s, '오늘 잠수병을 보는 병원에 물어봐요');
+  await go(s, '저녁에도 아픈 데가 없어요');
   await sees(s, '깊이와 시간을 적어요');
+  await go(s, '이제 아프거나 모르겠어요');
+  await sees(s, '119에 전화해요');
 });
 
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
