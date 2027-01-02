@@ -152,9 +152,9 @@ const WIN = ['문과 옆창, 천창을 모두 닫았어요', '비닐을 누르�
 /** 바람이 불기 전에만 묶는다. 불기 시작하면 그대로 두고 건물로 간다. */
 export function WindTie({ thumb = false, number = '119', checks = WIN }: P & { number?: string; checks?: string[] } = {}) {
   type Step = 'now' | 'tie' | 'done' | 'stay' | 'torn' | 'wire' | 'after' | 'bent' | 'end' | 'hurt';
-  type V = { step: Step; back: Step; flew: boolean; wired: boolean; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
-  const start: V = { step: 'now', back: 'now', flew: false, wired: false, on: [], prev: 'now' };
-  const desk = useDesk<V>(() => start, at<V>({ tie: { step: 'tie', on: checks.slice(0, 2) }, ready: { step: 'tie', on: checks.slice(0, 5) }, done: { step: 'done' }, stay: { step: 'stay' }, torn: { step: 'torn', back: 'done' }, wire: { step: 'wire', back: 'done' }, after: { step: 'after' }, bent: { step: 'bent' }, end: { step: 'end' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
+  type V = { step: Step; back: Step; came: Step; flew: boolean; wired: boolean; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
+  const start: V = { step: 'now', back: 'now', came: 'now', flew: false, wired: false, on: [], prev: 'now' };
+  const desk = useDesk<V>(() => start, at<V>({ tie: { step: 'tie', on: checks.slice(0, 2) }, ready: { step: 'tie', on: checks.slice(0, 5) }, done: { step: 'done' }, stay: { step: 'stay' }, torn: { step: 'torn', came: 'done' }, wire: { step: 'wire', came: 'done' }, after: { step: 'after' }, bent: { step: 'bent' }, end: { step: 'end' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
   const left = checks.filter((c) => !v.on.includes(c)).length;
   const calm = v.back !== 'stay' && !v.flew;
   const say = { now: '벌써 바람이 세게 부나요?', tie: left > 0 ? '바람이 오기 전에 닫고 묶어요' : '모두 닫고 묶었어요', done: '바람이 지나갈 때까지 기다려요', stay: '그대로 두고 튼튼한 건물로 가요', torn: '잡으러 가지 않아요', wire: `다가가지 말고 ${number}에 전화해요`, after: '밖에서 봐요. 기둥이 휘거나 비닐이 찢어졌나요?', bent: '들어가지 말고 사진부터 찍어요', end: '끈을 다시 당겨요', hurt: '다친 분부터 봐요' }[s];
@@ -175,10 +175,10 @@ export function WindTie({ thumb = false, number = '119', checks = WIN }: P & { n
         {s === 'end' && <Done x={312} y={96} />}
         {s === 'hurt' && <><D w={6} d="M10 184H410" /><Lie x={110} y={160} /><Guy x={210} y={184} k="sheet" /><Ring x={310} y={50} no={number} /></>}</>}>
       {s === 'now' && <><Btn onClick={() => go({ step: 'stay', back: s })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'tie', on: [] })}>아니에요</Btn></>}
-      {s === 'tie' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'done' })}>다 했어요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
-      {s === 'done' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
-      {s === 'stay' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn>{calm && <Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn>}<Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
-      {s === 'torn' && <><Btn onClick={() => go({ step: 'wire' })}>전깃줄에 걸렸어요</Btn><Btn onClick={() => go({ step: 'stay', flew: true })}>멀리 물러났어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 봤어요</Btn></>}
+      {s === 'tie' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'done' })}>다 했어요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'torn', came: s })}>비닐이 찢어져 날려요</Btn></>}
+      {s === 'done' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'torn', came: s })}>비닐이 찢어져 날려요</Btn></>}
+      {s === 'stay' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn>{calm && <Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn>}<Btn onClick={() => go({ step: 'torn', came: s })}>비닐이 찢어져 날려요</Btn></>}
+      {s === 'torn' && <><Btn onClick={() => go({ step: 'wire' })}>전깃줄에 걸렸어요</Btn><Btn onClick={() => go({ step: 'stay', flew: true })}>멀리 물러났어요</Btn><Btn onClick={() => go({ step: v.came })}>잘못 봤어요</Btn></>}
       {s === 'wire' && <><Btn main onClick={() => go({ step: 'stay', flew: true, wired: true })}>전화했어요</Btn><Btn onClick={() => go({ step: 'torn' })}>잘못 봤어요</Btn></>}
       {s === 'after' && <><Btn onClick={() => go({ step: 'bent' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'end' })}>아니에요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn></>}
       {s === 'bent' && <><Btn main onClick={() => go(start)}>다음 하우스 보기</Btn><Btn onClick={() => go({ step: 'after' })}>잘못 봤어요</Btn></>}
