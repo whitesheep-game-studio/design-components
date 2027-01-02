@@ -496,6 +496,43 @@ test('a headache ends the glue for today', async ({ page }) => {
   await sees(s, '오늘은 접착제를 더 쓰지 않아요');
 });
 
+test('a fire that burns is not forgotten when the crew takes someone under power', async ({ page }) => {
+  const s = await open(page, 'sign-light');
+  await at(s, '연기가 남');
+  await go(s, '연기나 불이 계속 나요', '감전됐어요');
+  await sees(s, '만지지 않아요. 전기부터 꺼요');
+  await go(s, '못 끄거나 차단기를 못 찾아요');
+  await sees(s, '떨어져서 119에 전화해요');
+  await go(s, '구조대에 맡겼어요');
+  await sees(s, '모두 나와 119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '지금 차단기를 내려요');
+  await go(s, '감전됐어요', '못 끄거나 차단기를 못 찾아요', '구조대에 맡겼어요');
+  await sees(s, '끈 채로 두고 전기 기사를 불러요');
+});
+
+test('feeling dizzy in a room nobody aired does not lose the way back', async ({ page }) => {
+  const s = await open(page, 'glue-fume');
+  await at(s, '붙이는 중');
+  await go(s, '눈이나 살에 튀었어요');
+  await sees(s, '흐르는 물에 15분 씻어요');
+  await more(s, '지난 시간', 3);
+  await go(s, '다음: 병원');
+  await sees(s, '통의 이름을 적어 병원에 가요');
+  await go(s, '더 아프거나 그대로거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '아직 아무도 들어가지 않아요');
+  await go(s, '머리가 아프거나 어지럽거나 졸려요');
+  await sees(s, '지금 밖으로 나가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '아직 아무도 들어가지 않아요');
+  await go(s, '머리가 아프거나 어지럽거나 졸려요', '나오니 나아졌어요');
+  await sees(s, '아직 아무도 들어가지 않아요');
+  await go(s, '들어가도 된대요');
+  await sees(s, '통의 이름을 적어 병원에 가요');
+  await go(s, '병원이나 구급대에 맡겼어요');
+  await sees(s, '환풍기를 켠 채 붙여요');
+});
+
 test('no permit needed is not called a permit', async ({ page }) => {
   const s = await open(page, 'sign-rule');
   await at(s, '구청에 물음');
