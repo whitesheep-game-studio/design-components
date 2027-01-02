@@ -43,7 +43,7 @@ export function FishAir({ thumb = false, low = 5 }: P & { /** 이보다 적으�
         {s === 'help' && <><Guy x={120} y={184} /><D w={6} d="M172 96H212V168H172Z" /><D k="sheet" w={6} d="M276 184V84H390V184Z" /><D w={6} d="M264 90L333 40L402 90" /></>}
         {s === 'well' && <><D k="go" w={6} d="M50 130Q80 106 106 130Q80 154 50 130ZM106 130L124 116V144Z" /><D k="go" w={6} d="M140 150Q170 126 196 150Q170 174 140 150ZM196 150L214 136V164Z" /><Done x={320} y={96} /></>}</>}>
       {s === 'read' && <><Reading name="산소" n={v.oxygen} base={6} min={0} max={20} step={1} unit="mg/L" none="안 잼" thumb={thumb} onSet={(oxygen) => go({ oxygen }, false)} />{fit && <Btn main off={bare} onClick={() => go({ step: 'well' })}>먹이 주기</Btn>}{thin && <Btn main onClick={() => go({ step: 'air', on: [] })}>산소 넣기</Btn>}<Btn onClick={() => go({ step: 'air', on: [] })}>물고기가 수면에서 입을 뻐끔거려요</Btn></>}
-      {s === 'air' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go(start)}>다시 재기</Btn><Btn onClick={() => go({ step: 'spare' })}>기계가 안 돌아요</Btn></>}
+      {s === 'air' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go(start)}>다시 재기</Btn><Btn onClick={() => go({ step: 'spare', on: [] })}>기계가 안 돌아요</Btn></>}
       {s === 'spare' && <><Btn main onClick={() => go({ step: 'air' })}>비상 산소가 나와요</Btn><Btn onClick={() => go({ step: 'help' })}>없거나 안 나와요</Btn></>}
       {s === 'help' && <><Btn main onClick={() => go({ step: 'air' })}>도움을 청했어요</Btn><Btn onClick={() => go({ step: 'spare' })}>잘못 눌렀어요</Btn></>}
       {s === 'well' && <><Btn main onClick={() => go(start)}>다음 수조 재기</Btn><Btn onClick={() => go({ step: 'air', on: [] })}>물고기가 수면에서 입을 뻐끔거려요</Btn></>}
@@ -73,7 +73,7 @@ export function RedTide({ thumb = false }: P = {}) {
         {s === 'dead' && <><D k="soft" w={7} d="M10 150Q36 136 62 150Q88 164 114 150Q140 136 166 150Q192 164 218 150Q244 136 270 150Q296 164 322 150Q348 136 374 150Q392 160 410 150" /><D k="bad" w={6} d="M60 110Q90 86 116 110Q90 134 60 110ZM116 110L134 96V124Z" /><D k="bad" w={6} d="M160 96Q190 72 216 96Q190 120 160 96ZM216 96L234 82V110Z" /><Cross x={340} y={80} /></>}
         {s === 'clear' && <><D k="soft" w={7} d="M10 150Q36 136 62 150Q88 164 114 150Q140 136 166 150Q192 164 218 150Q244 136 270 150Q296 164 322 150Q348 136 374 150Q392 160 410 150" /><D k="go" w={6} d="M60 100Q90 76 116 100Q90 124 60 100ZM116 100L134 86V114Z" /><D k="go" w={6} d="M160 84Q190 60 216 84Q190 108 160 84ZM216 84L234 70V98Z" /><Done x={320} y={66} /></>}</>}>
       {s === 'look' && <><Btn onClick={() => go({ step: 'stop', on: [] })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'clear' })}>아니에요</Btn><Btn onClick={() => go({ step: 'dead', back: s })}>물고기가 죽었어요</Btn></>}
-      {s === 'stop' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'tell' })}>다음: 알리기</Btn><Btn onClick={() => go({ step: 'dead', back: s })}>물고기가 죽었어요</Btn></>}
+      {s === 'stop' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'tell' })}>다음: 알리기</Btn><Btn onClick={() => go({ step: 'look', on: [] })}>잘못 눌렀어요</Btn><Btn onClick={() => go({ step: 'dead', back: s })}>물고기가 죽었어요</Btn></>}
       {s === 'tell' && <><Btn main onClick={() => go({ step: 'hold' })}>알렸어요</Btn><Btn onClick={() => go({ step: 'dead', back: s })}>물고기가 죽었어요</Btn></>}
       {s === 'hold' && <><Btn main onClick={() => go({ step: 'look' })}>물을 다시 보기</Btn><Btn onClick={() => go({ step: 'dead', back: s })}>물고기가 죽었어요</Btn></>}
       {s === 'dead' && <><Btn main onClick={() => go({ step: v.back })}>죽은 물고기를 알렸어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 봤어요</Btn></>}
@@ -111,11 +111,11 @@ export function FishLoss({ thumb = false }: P = {}) {
         {s === 'end' && <><D k="sheet" w={6} d="M20 50V184H250V50" /><D k="soft" w={6} d="M26 86H244" /><D k="go" w={6} d="M60 134Q90 110 116 134Q90 158 60 134ZM116 134L134 120V148Z" /><Done x={320} y={96} /></>}</>}>
       {s === 'count' && <><Reading name="죽은 물고기" n={v.dead} base={5} min={0} max={9995} step={5} unit="마리" none="안 셈" thumb={thumb} onSet={(dead) => go({ dead }, false)} /><Btn main off={bare} onClick={() => go({ step: 'why' })}>다음: 까닭</Btn></>}
       {s === 'why' && <><Btn onClick={() => go({ step: 'known' })}>까닭을 분명히 알아요</Btn><Btn onClick={() => go({ step: 'call' })}>병 같거나 모르겠어요</Btn></>}
-      {s === 'known' && <><Btn main onClick={() => go({ step: 'end' })}>물어보고 적었어요</Btn><Btn onClick={() => go({ step: 'call' })}>더 죽어요</Btn></>}
+      {s === 'known' && <><Btn main onClick={() => go({ step: 'end' })}>물어보고 적었어요</Btn><Btn onClick={() => go({ step: 'call' })}>더 죽어요</Btn><Btn onClick={() => go({ step: 'why' })}>잘못 봤어요</Btn></>}
       {s === 'call' && <><Btn main onClick={() => go({ step: 'keep', on: [] })}>알렸어요</Btn><Btn onClick={() => go({ step: 'why' })}>잘못 눌렀어요</Btn></>}
       {s === 'keep' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'came' })}>다음: 검사</Btn></>}
       {s === 'came' && <><Btn onClick={() => go({ step: 'clear' })}>네, 알려 줬어요</Btn><Btn onClick={() => go({ step: 'keep' })}>아직이거나 모르겠어요</Btn></>}
-      {s === 'clear' && <Btn main onClick={() => go({ step: 'end' })}>다 치웠어요</Btn>}
+      {s === 'clear' && <><Btn main onClick={() => go({ step: 'end' })}>다 치웠어요</Btn><Btn onClick={() => go({ step: 'came' })}>잘못 봤어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>다른 수조</Btn><Btn onClick={() => go({ step: 'call' })}>더 죽어요</Btn></>}
     </Page>
   );
@@ -134,7 +134,7 @@ export function DrugWait({ thumb = false }: P = {}) {
   const limit = v.wait ?? 1;
   const early = v.days < (v.wait ?? 1);
   const say = { label: '약 봉지에서 날수를 봐요', other: '날수부터 알아봐요', rest: early ? '아직 내보내지 않아요' : '날이 다 지났어요', again: '처음부터 다시 세요', tool: '뜰채·상자·먹이에 약이 닿았나요?', wash: '씻거나 다른 것을 써요', ship: '적어 두고 내보내요', end: '적은 것을 보관해요' }[s];
-  const sub = { label: '우리 물고기 이름과 먹이는 방법을 찾아요', other: '수산질병관리사나 처방한 분에게 전화해요', rest: early ? '물이 차면 더 길 수 있어요. 수산질병관리사에게 물어봐요' : '내보내기 전에 뜰채와 상자를 봐요', again: '마지막으로 먹인 날부터 세요', tool: '오늘 쓸 것을 모두 봐요', wash: '약이 닿은 먹이는 버려요', ship: '약 이름, 마지막으로 먹인 날, 오늘 날짜를 적어요', end: '나중에 물어볼 때 필요해요' }[s];
+  const sub = { label: '우리 물고기 이름과 먹이는 방법을 찾아요', other: '수산질병관리사나 처방한 분에게 전화해요', rest: early ? '물이 차면 더 길 수 있어요. 수산질병관리사에게 물어봐요' : '내보내기 전에 뜰채와 상자를 봐요', again: '다른 약이면 날수도 달라요', tool: '오늘 쓸 것을 모두 봐요', wash: '약이 닿은 먹이는 버려요', ship: '약 이름, 마지막으로 먹인 날, 오늘 날짜를 적어요', end: '나중에 물어볼 때 필요해요' }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ read: '봉지를 봄', other: '쓰지 않는 약', rest: '쉬는 중', due: '날이 다 지남', again: '다시 세기', tool: '도구 보기', wash: '씻는 중', ship: '내보내기', end: '내보냄' }} off="적은 날은 이 기기에 남아 있어요." over="약 먹인 뒤 출하 기다리기" say={say} sub={sub} big={s === 'other' || s === 'again'} h={196}
       label={{ label: `약 봉지와 물고기. ${heat}`, other: '이 물고기에게 쓰는 약이 아님', rest: `물고기가 수조에서 쉬는 중. ${limit}일 가운데 ${v.days}일`, again: '날수가 처음으로 돌아감', tool: '뜰채와 상자', wash: '뜰채를 물로 씻는 중', ship: '물고기를 수조에서 내보냄', end: '날짜를 종이에 적어 둠' }[s]}
@@ -154,7 +154,7 @@ export function DrugWait({ thumb = false }: P = {}) {
       {s === 'label' && <><Reading name="기다릴 날" n={v.wait} base={1} min={1} max={60} step={1} unit="일" none="안 봄" thumb={thumb} onSet={(wait) => go({ wait }, false)} /><Btn main off={bare} onClick={() => go({ step: 'rest', days: 0 })}>마지막으로 먹인 날부터 세기</Btn><Btn onClick={() => go({ step: 'other' })}>우리 물고기가 없거나 봉지가 없어요</Btn></>}
       {s === 'other' && <><Btn main onClick={() => go(start)}>날수를 알았어요</Btn><Btn onClick={() => go({ step: 'label' })}>잘못 봤어요</Btn></>}
       {s === 'rest' && <><Count name="마지막으로 먹인 뒤 지난 날" n={v.days} max={90} step={1} unit="일" thumb={thumb} onSet={(days) => go({ days }, false)} /><Btn main off={early} onClick={() => go({ step: 'tool' })}>다음: 뜰채와 상자</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 먹였거나 모르겠어요</Btn></>}
-      {s === 'again' && <><Btn main onClick={() => go({ step: 'rest', days: 0 })}>0일부터 다시 세기</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'again' && <><Btn main onClick={() => go(start)}>봉지를 다시 보기</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
       {s === 'tool' && <><Btn onClick={() => go({ step: 'wash' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'ship' })}>아니에요</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 먹였거나 모르겠어요</Btn></>}
       {s === 'wash' && <><Btn main onClick={() => go({ step: 'tool' })}>씻었어요. 다시 보기</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 먹였거나 모르겠어요</Btn></>}
       {s === 'ship' && <><Btn main onClick={() => go({ step: 'end' })}>내보냈어요</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 먹였거나 모르겠어요</Btn></>}
@@ -170,8 +170,8 @@ const SMP = ['들어오는 물을 잠그고 자물쇠를 채웠어요', '펌프 
 /** 밖에서 잰 다음에만 들어간다. 대답이 없는 분을 구하러 들어가지 않는다. */
 export function SumpEnter({ thumb = false, low = 18, gas = 10, number = '119', checks: own = SMP }: P & { /** 들어갈 수 있는 가장 낮은 산소(%) */ low?: number; /** 황화수소가 이보다 적어야 한다(ppm) */ gas?: number; number?: string; checks?: string[] } = {}) {
   type Step = 'shut' | 'air' | 'gas' | 'vent' | 'inside' | 'leave' | 'down' | 'still' | 'press' | 'end';
-  type V = { step: Step; air: number | null; back: Step; faint: boolean; on: string[] };
-  const start: V = { step: 'shut', air: null, back: 'shut', faint: false, on: [] };
+  type V = { step: Step; air: number | null; back: Step; faint: boolean; found: boolean; on: string[] };
+  const start: V = { step: 'shut', air: null, back: 'shut', faint: false, found: false, on: [] };
   const desk = useDesk<V>(() => start, at<V>({ shut1: { step: 'shut', on: own.slice(0, 2) }, ready: { step: 'shut', on: own.slice(0, 4) }, air: { step: 'air' }, thin: { step: 'air', air: 16 }, fit: { step: 'air', air: 20 }, gas: { step: 'gas', air: 20 }, vent: { step: 'vent' }, inside: { step: 'inside', air: 20 }, leave: { step: 'leave' }, down: { step: 'down' }, still: { step: 'still', on: [`${number}에 전화했어요`], back: 'down' }, press: { step: 'press', back: 'down' }, end: { step: 'end' } })), { v, go } = desk, s = v.step;
   const checks = s === 'still' ? [`${number}에 전화했어요`, '한 분이 숨을 계속 보고 있어요', '한 분이 구급대가 올 곳에서 기다려요'] : own;
   const left = checks.filter((c) => !v.on.includes(c)).length;
@@ -201,10 +201,10 @@ export function SumpEnter({ thumb = false, low = 18, gas = 10, number = '119', c
       {s === 'vent' && <><Btn main onClick={() => go(start)}>처음부터 다시 보기</Btn><Btn onClick={() => go({ step: 'down', back: s })}>불러도 대답이 없어요</Btn></>}
       {s === 'inside' && <><Btn main onClick={() => go({ step: 'end' })}>모두 나왔어요</Btn><Btn onClick={() => go({ step: 'leave' })}>어지럽거나 냄새·경보가 있어요</Btn><Btn onClick={() => go({ step: 'down', back: s })}>불러도 대답이 없어요</Btn></>}
       {s === 'leave' && <><Btn main onClick={() => go({ step: 'vent' })}>모두 나왔고 아픈 데가 없어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>아픈 분이 있거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'down', back: s })}>불러도 대답이 없어요</Btn></>}
-      {s === 'down' && <><Btn main onClick={() => go({ step: 'still', on: [] })}>저수조 밖으로 나왔어요</Btn><Btn onClick={() => go({ step: 'vent' })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'vent', faint: false, on: [] })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'leave', on: [] })}>잘못 눌렀어요</Btn>}</>}
-      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'vent', faint: false, on: [] })}>구조대에 맡겼어요</Btn></>}
-      {s === 'end' && <Btn main onClick={() => go(start)}>다음 저수조</Btn>}
+      {s === 'down' && <><Btn main onClick={() => go({ step: 'still', found: true, on: [] })}>저수조 밖으로 나왔어요</Btn><Btn onClick={() => go({ step: 'vent' })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'vent', faint: false, on: [], found: false })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: v.found ? 'down' : 'leave', on: [], found: false })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'vent', faint: false, on: [], found: false })}>구조대에 맡겼어요</Btn></>}
+      {s === 'end' && <><Btn main onClick={() => go(start)}>다음 저수조</Btn><Btn onClick={() => go({ step: 'down', back: s })}>불러도 대답이 없어요</Btn></>}
     </Page>
   );
 }
@@ -222,7 +222,7 @@ export function PenWalk({ thumb = false, number = '119', checks: own = PEN }: P 
   const checks = s === 'still' ? [`${number}에 전화했어요`, '한 분이 숨을 계속 보고 있어요', '한 분이 구급대가 올 곳에서 기다려요'] : own;
   const left = checks.filter((c) => !v.on.includes(c)).length;
   const say = { gear: left > 0 ? '발판에 오르기 전에 챙겨요' : '함께 나가도 돼요', walk: '발판을 천천히 걸어요', loose: '그 발판은 밟지 않아요', shore: '지금 뭍으로 와요', fall: '구명튜브를 던져요', lost: `지금 ${number}에 전화해요`, how: '깨어서 숨을 잘 쉬고 말하나요?', warm: '젖은 옷을 벗기고 덮어 줘요', still: `${number}에 전화해요`, press: '가슴을 눌러요', end: '발판과 줄을 봐요' }[s];
-  const sub = { gear: left > 0 ? `${left}가지 남았어요` : '바람과 물결을 한 번 더 봐요', walk: '한 손은 난간을 잡아요', loose: '줄로 막고 모두에게 알려요', shore: '하던 일은 두고 와요. 사람 수를 세요', fall: '뛰어들지 않아요. 난간을 붙잡고 당겨요', lost: '한 분은 그 자리를 계속 가리켜요. 뛰어들지 않아요', how: '기침이 이어지거나 졸려 하면 아니에요', warm: '술은 주지 않아요. 혼자 두지 않아요', still: '눕히고 덮어 줘요. 배를 누르지 않아요', press: `가슴의 물기를 닦고 눌러요. ${number}에 알리고 제세동기를 가져오게 해요`, end: '느슨한 데를 적고 조끼를 말려요' }[s];
+  const sub = { gear: left > 0 ? `${left}가지 남았어요` : '바람과 물결을 한 번 더 봐요', walk: '한 손은 난간을 잡아요', loose: '줄로 막고 모두에게 알려요', shore: '하던 일은 두고 와요. 사람 수를 세요', fall: '뛰어들지 않아요. 난간을 붙잡고 당겨요', lost: '한 분은 그 자리를 계속 가리켜요. 뛰어들지 않아요', how: '기침이 이어지거나 졸려 하면 아니에요', warm: '술은 주지 않아요. 기침하거나 졸거나 떠는지 계속 봐요', still: '눕히고 덮어 줘요. 배를 누르지 않아요', press: `가슴의 물기를 닦고 눌러요. ${number}에 알리고 제세동기를 가져오게 해요`, end: '느슨한 데를 적고 조끼를 말려요' }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ gear1: '챙기는 중', ready: '모두 챙김', walk: '발판 위', loose: '발판이 흔들림', shore: '뭍으로 오기', fall: '물에 빠짐', lost: '안 보임', how: '몸 보기', warm: '덮어 주기', still: '전화함', press: '숨을 안 쉼', end: '돌아옴' }} off="전화는 인터넷이 없어도 돼요." over="가두리 발판에 나가기" say={say} sub={sub} big={s === 'fall' || s === 'lost' || s === 'how' || s === 'still' || s === 'press'} h={196}
       label={{ gear: `구명조끼. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, walk: '난간을 잡고 발판을 걷는 중', loose: '부서진 발판. 밟지 않음', shore: '바람이 불어 뭍으로 돌아오는 중', fall: '물에 빠진 분에게 줄 달린 구명튜브를 던짐', lost: '물에 빠진 분에게 손이 닿지 않음. 전화하는 중', how: '누운 분을 곁에서 살피는 중', warm: '담요를 덮고 곁에 한 분이 있음', still: `누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중', end: '발판에 아무도 없음' }[s]}
@@ -233,13 +233,13 @@ export function PenWalk({ thumb = false, number = '119', checks: own = PEN }: P 
         {(s === 'walk' || s === 'loose' || s === 'end') && <><D w={6} d="M40 120V184M190 120V184" /><D k="sheet" w={5} d="M20 120V74H210V120" /></>}
         {s === 'walk' && <><Guy x={110} y={116} /><D w={5} d="M122 86L150 74" /><D k="go" w={7} d="M276 92H360M342 74L360 92L342 110" /></>}
         {s === 'loose' && <><D k="bad" w={9} d="M92 122L138 146" /><Cross x={320} y={76} /><Guy x={40} y={116} /></>}
-        {s === 'shore' && <><D w={8} d="M10 120H150" /><Guy x={190} y={110} /><D k="soft" w={7} d="M262 50H400M286 78H384" /><D k="go" w={7} d="M170 60H90M108 42L90 60L108 78" /></>}
+        {s === 'shore' && <><D w={8} d="M10 120H150" /><Guy x={110} y={116} /><D k="soft" w={7} d="M262 50H400M286 78H384" /><D k="go" w={7} d="M84 84H30M46 68L30 84L46 100" /></>}
         {(s === 'fall' || s === 'lost') && <><D w={8} d="M10 90H130" /><Guy x={90} y={86} k="sheet" /><Dot x={300} y={118} r={13} k="bad" w={6} /><D k="bad" w={7} d="M280 110L262 92M320 110L338 92" /></>}
         {s === 'fall' && <><Dot x={226} y={126} r={18} k="go" w={8} /><D k="go" w={5} d="M106 60Q170 50 212 112" /></>}
         {s === 'lost' && <><Ring x={180} y={14} no={number} /><T x={380} y={70}>?</T></>}
         {(s === 'how' || s === 'warm') && <D w={6} d="M10 184H410" />}
         {s === 'how' && <><Lie x={130} y={160} /><Guy x={236} y={184} /><T x={340} y={100}>?</T></>}
-        {s === 'warm' && <><Guy x={130} y={184} /><D k="go" w={7} d="M96 184V130Q130 104 164 130V184" /><Guy x={220} y={184} k="sheet" /><Dot x={340} y={90} r={24} k="go" w={7} /><D k="go" w={7} d="M340 46V54M340 126V134M296 90H304M376 90H384" /></>}
+        {s === 'warm' && <><Guy x={130} y={184} /><D k="go" w={7} d="M104 184V160Q130 148 156 160V184" /><Guy x={220} y={184} k="sheet" /><Dot x={340} y={90} r={24} k="go" w={7} /><D k="go" w={7} d="M340 46V54M340 126V134M296 90H304M376 90H384" /></>}
         {s === 'still' && <><D w={6} d="M10 184H410" /><Lie x={130} y={160} /><Guy x={40} y={184} k="sheet" /><Ring x={240} y={50} no={number} /><Marks all={checks.map((c) => v.on.includes(c))} y={50} by={48} /></>}
         {s === 'press' && <><D w={6} d="M10 184H410" /><Lie x={130} y={160} /><Guy x={130} y={142} k="sheet" /><Ring x={300} y={50} no={number} /></>}
         {s === 'end' && <Done x={320} y={76} />}</>}>
@@ -284,7 +284,7 @@ export function PumpWet({ thumb = false, number = '119', checks: own = PMP }: P 
         {s === 'wet' && <><Guy x={270} y={184} /><Guy x={330} y={184} /><T x={384} y={80}>?</T></>}
         {s === 'turn' && <><D w={6} d="M230 20H290V90H230Z" /><D k="go" w={8} d="M260 72V38" /><D k="go" w={7} d="M30 134H62M48 120L62 134L48 148" /></>}
         {s === 'trip' && <><D k="bad" w={8} d="M250 70L270 40" /><D k="soft" w={5} d="M260 90V184" /><Cross x={350} y={60} /><Guy x={120} y={184} /></>}
-        {(s === 'zap' || s === 'far') && <><D k="sheet" w={6} d="M20 110V184H180V110" /><Guy x={100} y={170} k="off" /><D k="bad" w={7} d="M150 30L118 84H148L128 124" /></>}
+        {(s === 'zap' || s === 'far') && <><D k="sheet" w={6} d="M20 110V184H180V110" /><Guy x={76} y={170} k="off" /><D k="bad" w={7} d="M150 30L118 84H148L128 124" /></>}
         {s === 'zap' && <><D w={6} d="M270 40H330V120H270Z" /><D k="go" w={8} d="M300 54V104M286 90L300 106L314 90" /></>}
         {s === 'far' && <><Guy x={250} y={184} k="sheet" /><Ring x={320} y={50} no={number} /></>}
         {(s === 'body' || s === 'hosp') && <D w={6} d="M10 184H410" />}
@@ -315,18 +315,18 @@ const DIV = ['둘이 함께 들어가고 한 분은 배에 남아요', '공기�
 
 /** 물속에 있은 시간과 쉬는 시간을 센다. 아프거나 저리면 산소를 주고 전화하며, 다시 물에 들어가지 않는다. */
 export function DiverUp({ thumb = false, most = 30, rest = 3, deep = 5, number = '119', checks: own = DIV }: P & { /** 물속에 있을 시간(분) */ most?: number; /** 올라오다 쉬는 시간(분) */ rest?: number; /** 올라오다 멈추는 깊이(m) */ deep?: number; number?: string; checks?: string[] } = {}) {
-  type Step = 'plan' | 'down' | 'up' | 'stop' | 'ask' | 'day' | 'lost' | 'still' | 'press' | 'end';
-  type V = { step: Step; minutes: number; back: Step; faint: boolean; on: string[] };
-  const start: V = { step: 'plan', minutes: 0, back: 'plan', faint: false, on: [] };
-  const desk = useDesk<V>(() => start, at<V>({ plan1: { step: 'plan', on: own.slice(0, 2) }, ready: { step: 'plan', on: own.slice(0, 4) }, down: { step: 'down', minutes: 15 }, due: { step: 'down', minutes: 30 }, up: { step: 'up' }, stop: { step: 'stop', minutes: 1 }, rested: { step: 'stop', minutes: 3 }, ask: { step: 'ask' }, day: { step: 'day' }, lost: { step: 'lost', back: 'down' }, still: { step: 'still', on: [`${number}에 전화했어요`] }, press: { step: 'press' }, end: { step: 'end' } })), { v, go } = desk, s = v.step;
+  type Step = 'plan' | 'down' | 'up' | 'stop' | 'ask' | 'mate' | 'day' | 'lost' | 'still' | 'press' | 'end';
+  type V = { step: Step; minutes: number; fast: boolean; back: Step; faint: boolean; found: boolean; on: string[] };
+  const start: V = { step: 'plan', minutes: 0, fast: false, back: 'plan', faint: false, found: false, on: [] };
+  const desk = useDesk<V>(() => start, at<V>({ plan1: { step: 'plan', on: own.slice(0, 2) }, ready: { step: 'plan', on: own.slice(0, 4) }, down: { step: 'down', minutes: 15 }, due: { step: 'down', minutes: 30 }, up: { step: 'up' }, stop: { step: 'stop', minutes: 1 }, rested: { step: 'stop', minutes: 3 }, ask: { step: 'ask' }, mate: { step: 'mate' }, day: { step: 'day' }, fast: { step: 'day', fast: true }, lost: { step: 'lost', back: 'down' }, still: { step: 'still', on: [`${number}에 전화했어요`] }, press: { step: 'press' }, end: { step: 'end' } })), { v, go } = desk, s = v.step;
   const checks = s === 'still' ? [`${number}에 전화했어요`, '산소 마스크로 숨 쉬고 있어요', '눕혀 두고 일어나지 않게 해요'] : own;
   const left = checks.filter((c) => !v.on.includes(c)).length;
-  const say = { plan: left > 0 ? '들어가기 전에 봐요' : '들어가도 돼요', down: v.minutes >= most ? '올라오라고 알릴 시간이에요' : '물속에 있어요', up: '천천히 올라와요', stop: v.minutes >= rest ? '나와도 돼요' : `${deep}m에서 ${rest}분 쉬어요`, ask: '아프거나 저리거나 어지럽거나 몹시 지쳤나요?', day: '오늘은 다른 분과 함께 있어요', lost: `지금 ${number}에 전화해요`, still: `${number}에 전화해요`, press: '가슴을 눌러요', end: '깊이와 시간을 적어요' }[s];
-  const sub = { plan: left > 0 ? `${left}가지 남았어요` : '배에 있는 분이 시간을 재요', down: v.minutes >= most ? '일이 남았어도 신호를 보내요' : '방울과 줄을 계속 봐요', up: `숨을 참지 않아요. ${deep}m에서 멈춰요`, stop: v.minutes >= rest ? '사다리에서 공기통을 받아 줘요' : '줄을 잡고 천천히 숨 쉬어요', ask: '관절과 피부, 숨도 물어봐요', day: '오늘은 비행기를 타지 않아요. 저녁에 다시 물어봐요', lost: '방울을 찾아요. 혼자 찾으러 들어가지 않아요', still: '잠수했다고 말해요. 나아지려고 다시 물에 들어가지 않아요', press: `가슴의 물기를 닦고 눌러요. ${number}에 알리고 제세동기를 가져오게 해요`, end: '다음에 들어가기 전에 표를 봐요' }[s];
+  const say = { plan: left > 0 ? '들어가기 전에 봐요' : '들어가도 돼요', down: v.minutes >= most ? '올라오라고 알릴 시간이에요' : '물속에 있어요', up: '천천히 올라와요', stop: v.minutes >= rest ? '나와도 돼요' : `${deep}m에서 ${rest}분 쉬어요`, ask: '아프거나 저리거나 어지럽거나 몹시 지쳤나요?', mate: '함께 들어간 분은 어떤가요?', day: v.fast ? '오늘 잠수병을 보는 병원에 물어봐요' : '오늘은 다른 분과 함께 있어요', lost: `지금 ${number}에 전화해요`, still: `${number}에 전화해요`, press: '가슴을 눌러요', end: '깊이와 시간을 적어요' }[s];
+  const sub = { plan: left > 0 ? `${left}가지 남았어요` : '배에 있는 분이 시간을 재요', down: v.minutes >= most ? '일이 남았어도 신호를 보내요' : '방울과 줄을 계속 봐요', up: `숨을 참지 않아요. ${deep}m에서 멈춰요`, stop: v.minutes >= rest ? '사다리에서 공기통을 받아 줘요' : '줄을 잡고 천천히 숨 쉬어요', ask: '관절과 피부, 숨도 물어봐요', mate: '그분도 아프거나 저리거나 어지러운지 물어봐요', day: v.fast ? '아프지 않아도 빨리 올라왔다고 말해요. 혼자 있지 않아요' : '오늘은 비행기를 타지 않아요. 저녁에 다시 물어봐요', lost: '방울을 찾아요. 혼자 찾으러 들어가지 않아요', still: '잠수했다고 말해요. 나아지려고 다시 물에 들어가지 않아요', press: `가슴의 물기를 닦고 눌러요. ${number}에 알리고 제세동기를 가져오게 해요`, end: '다음에 들어가기 전에 표를 봐요' }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ plan1: '들어가기 전', ready: '모두 봄', down: '물속에 있음', due: '올라올 시간', up: '올라오는 중', stop: '멈춰 쉬는 중', rested: '다 쉼', ask: '몸 묻기', day: '지켜보는 중', lost: '안 올라옴', still: '전화함', press: '숨을 안 쉼', end: '마침' }} off="전화는 인터넷이 없어도 돼요." over="가두리에서 잠수하기" say={say} sub={sub} big={s === 'lost' || s === 'still' || s === 'press'} h={196}
-      label={{ plan: `두 분과 공기통. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, down: `배 아래에 잠수한 분이 있음. 지난 시간 ${v.minutes}분, 정한 시간 ${most}분`, up: '천천히 올라오는 중', stop: `올라오다 멈춰 있음. 지난 시간 ${v.minutes}분, 정한 시간 ${rest}분`, ask: '잠수한 분에게 몸이 어떤지 묻는 중', day: '두 분이 함께 있음. 오늘은 비행기를 안 탐', lost: '잠수한 분이 안 보임. 전화하는 중', still: `누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중', end: '배가 잔잔한 물에 떠 있음' }[s]}
-      pic={<>{(s === 'plan' || s === 'ask' || s === 'day') && <D w={6} d="M10 184H410" />}
+    <Page desk={desk} thumb={thumb} more={{ plan1: '들어가기 전', ready: '모두 봄', down: '물속에 있음', due: '올라올 시간', up: '올라오는 중', stop: '멈춰 쉬는 중', rested: '다 쉼', ask: '몸 묻기', mate: '함께한 분 묻기', day: '지켜보는 중', fast: '빨리 올라옴', lost: '안 올라옴', still: '전화함', press: '숨을 안 쉼', end: '마침' }} off="전화는 인터넷이 없어도 돼요." over="가두리에서 잠수하기" say={say} sub={sub} big={s === 'lost' || s === 'still' || s === 'press'} h={196}
+      label={{ plan: `두 분과 공기통. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, down: `배 아래에 잠수한 분이 있음. 지난 시간 ${v.minutes}분, 정한 시간 ${most}분`, up: '천천히 올라오는 중', stop: `올라오다 멈춰 있음. 지난 시간 ${v.minutes}분, 정한 시간 ${rest}분`, ask: '잠수한 분에게 몸이 어떤지 묻는 중', mate: '함께 들어간 분에게 묻는 중', day: '두 분이 함께 있음. 오늘은 비행기를 안 탐', lost: '잠수한 분이 안 보임. 전화하는 중', still: `누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중', end: '배가 잔잔한 물에 떠 있음' }[s]}
+      pic={<>{(s === 'plan' || s === 'ask' || s === 'mate' || s === 'day') && <D w={6} d="M10 184H410" />}
         {(s === 'down' || s === 'up' || s === 'stop' || s === 'lost' || s === 'end') && <><D k="soft" w={7} d="M10 60Q36 46 62 60Q88 74 114 60Q140 46 166 60Q192 74 218 60Q244 46 270 60" /><D w={7} d="M60 52H170L150 30H80Z" /></>}
         {s === 'plan' && <><Guy x={90} y={184} /><Guy x={150} y={184} /><D w={7} d="M196 184V110Q196 96 210 96Q224 96 224 110V184Z" /><Marks all={checks.map((c) => v.on.includes(c))} y={34} by={42} /></>}
         {s === 'down' && <><Guy x={120} y={180} /><D k="soft" w={5} d="M134 120Q150 90 130 62" /></>}
@@ -334,6 +334,7 @@ export function DiverUp({ thumb = false, most = 30, rest = 3, deep = 5, number =
         {s === 'stop' && <><Guy x={120} y={152} /><D k="go" w={7} d="M20 158H90M150 158H230" /></>}
         {(s === 'down' || s === 'stop') && <><Bar x={290} end={400} y={124} part={v.minutes / (s === 'down' ? most : rest)} /><D w={6} d="M400 108V140" /><T x={345} y={88}>{`${v.minutes} / ${s === 'down' ? most : rest}분`}</T></>}
         {s === 'ask' && <><Guy x={120} y={184} /><Guy x={190} y={184} k="sheet" /><T x={340} y={100}>?</T></>}
+        {s === 'mate' && <><Guy x={120} y={184} k="sheet" /><Guy x={190} y={184} /><T x={340} y={100}>?</T></>}
         {s === 'day' && <><Guy x={110} y={184} /><Guy x={180} y={184} k="sheet" /><D w={6} d="M336 56V136M298 106L336 84L374 106M320 138L336 128L352 138" /><D k="bad" w={7} d="M296 64L376 134" /></>}
         {s === 'lost' && <><Dot x={120} y={140} r={13} k="bad" w={6} /><T x={220} y={130}>?</T><Ring x={320} y={60} no={number} /></>}
         {s === 'still' && <><D w={6} d="M10 184H410" /><Lie x={130} y={160} /><Guy x={40} y={184} k="sheet" /><Ring x={240} y={50} no={number} /><Marks all={checks.map((c) => v.on.includes(c))} y={50} by={48} /></>}
@@ -341,14 +342,15 @@ export function DiverUp({ thumb = false, most = 30, rest = 3, deep = 5, number =
         {s === 'end' && <Done x={312} y={96} />}</>}>
       {s === 'plan' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'down', minutes: 0 })}>들어갔어요</Btn></>}
       {s === 'down' && <><Count name="지난 시간" n={v.minutes} max={most * 2} step={5} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main onClick={() => go({ step: 'up' })}>올라오고 있어요</Btn><Btn onClick={() => go({ step: 'lost', back: s })}>안 올라오거나 방울이 안 보여요</Btn></>}
-      {s === 'up' && <><Btn main onClick={() => go({ step: 'stop', minutes: 0 })}>그 깊이에서 멈췄어요</Btn><Btn onClick={() => go({ step: 'ask' })}>빨리 올라왔거나 안 멈췄어요</Btn><Btn onClick={() => go({ step: 'lost', back: s })}>안 올라오거나 방울이 안 보여요</Btn></>}
-      {s === 'stop' && <><Count name="지난 시간" n={v.minutes} max={rest * 3} step={1} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main off={v.minutes < rest} onClick={() => go({ step: 'ask' })}>배에 올라왔어요</Btn><Btn onClick={() => go({ step: 'ask' })}>빨리 올라왔거나 안 멈췄어요</Btn><Btn onClick={() => go({ step: 'lost', back: s })}>안 올라오거나 방울이 안 보여요</Btn></>}
+      {s === 'up' && <><Btn main onClick={() => go({ step: 'stop', minutes: 0 })}>그 깊이에서 멈췄어요</Btn><Btn onClick={() => go({ step: 'ask', fast: true })}>빨리 올라왔거나 안 멈췄어요</Btn><Btn onClick={() => go({ step: 'lost', back: s })}>안 올라오거나 방울이 안 보여요</Btn></>}
+      {s === 'stop' && <><Count name="지난 시간" n={v.minutes} max={rest * 3} step={1} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main off={v.minutes < rest} onClick={() => go({ step: 'ask' })}>배에 올라왔어요</Btn><Btn onClick={() => go({ step: 'ask', fast: true })}>빨리 올라왔거나 안 멈췄어요</Btn><Btn onClick={() => go({ step: 'lost', back: s })}>안 올라오거나 방울이 안 보여요</Btn></>}
       {s === 'ask' && <><Btn onClick={() => go({ step: 'still', on: [] })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'day' })}>아니에요</Btn></>}
+      {s === 'mate' && <><Btn onClick={() => go({ step: 'still', on: [] })}>아프거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'day' })}>올라왔고 아픈 데가 없어요</Btn><Btn onClick={() => go({ step: 'lost', back: s })}>안 올라오거나 방울이 안 보여요</Btn></>}
       {s === 'day' && <><Btn main onClick={() => go({ step: 'end' })}>저녁에도 아픈 데가 없어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>이제 아프거나 모르겠어요</Btn></>}
-      {s === 'lost' && <><Btn main onClick={() => go({ step: 'still', on: [] })}>물 밖으로 나왔어요</Btn><Btn onClick={() => go({ step: 'end' })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'end', faint: false, on: [] })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'ask', on: [] })}>잘못 눌렀어요</Btn>}</>}
-      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'end', faint: false, on: [] })}>구조대에 맡겼어요</Btn></>}
-      {s === 'end' && <Btn main onClick={() => go(start)}>다음 잠수</Btn>}
+      {s === 'lost' && <><Btn main onClick={() => go({ step: 'still', found: true, on: [] })}>물 밖으로 나왔어요</Btn><Btn onClick={() => go({ step: 'mate' })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'mate', faint: false, on: [], found: false })}>구조대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: v.found ? 'lost' : 'ask', on: [], found: false })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'mate', faint: false, on: [], found: false })}>구조대에 맡겼어요</Btn></>}
+      {s === 'end' && <><Btn main onClick={() => go(start)}>다음 잠수</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>이제 아프거나 모르겠어요</Btn></>}
     </Page>
   );
 }
