@@ -55,8 +55,8 @@ export function HotHouse({ thumb = false, most = 20, shift = 120, high = 33, num
       {s === 'rest' && <><Count name="지난 시간" n={v.minutes} max={most * 3} step={5} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main off={v.minutes < most} onClick={() => go(start)}>다시 재기</Btn><Btn onClick={() => go({ step: 'end', ill: false, given: false })}>오늘 일을 마쳤어요</Btn><Btn onClick={() => go({ step: 'ask', back: s })}>어지럽거나 머리가 아파요</Btn></>}
       {s === 'ask' && <><Btn onClick={() => go({ step: 'cool' })}>또렷이 대답해요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>아니거나 모르겠어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
       {s === 'cool' && <><Btn main onClick={() => go({ step: 'end', ill: true })}>나아졌어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>나아지지 않아요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'end', faint: false, given: true })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'ask' })}>잘못 눌렀어요</Btn>}</>}
-      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'end', faint: false, given: true })}>구급대에 맡겼어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'end', faint: false, on: [], given: true })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'ask', on: [] })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'end', faint: false, on: [], given: true })}>구급대에 맡겼어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>다음에 들어갈 때</Btn>{!v.given && <Btn onClick={() => go({ step: 'ask', back: s })}>어지럽거나 머리가 아파요</Btn>}</>}
     </Page>
   );
@@ -95,12 +95,12 @@ export function HeaterFume({ thumb = false, number = '119', checks: own = FUM }:
       {s === 'see' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'run', closed: false })}>켰어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>경보가 울리거나 머리가 아파요</Btn></>}
       {s === 'run' && <><Btn main onClick={() => go({ step: 'end' })}>껐어요</Btn><Btn onClick={() => go({ step: 'out', back: s })}>경보가 울리거나 머리가 아파요</Btn></>}
       {s === 'out' && <><Btn main onClick={() => go({ step: 'how' })}>모두 나왔어요</Btn><Btn onClick={() => go({ step: 'inside' })}>안에 사람이 남았어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
-      {s === 'inside' && <><Btn main onClick={() => go({ step: 'how' })}>나왔어요</Btn><Btn onClick={() => go({ step: 'air' })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'out' })}>잘못 눌렀어요</Btn></>}
+      {s === 'inside' && <><Btn main onClick={() => go({ step: 'how' })}>나왔어요</Btn><Btn onClick={() => go({ step: 'how' })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'out' })}>잘못 눌렀어요</Btn></>}
       {s === 'how' && <><Btn onClick={() => go({ step: 'air' })}>아픈 분이 없어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>아프거나 어지럽거나 쓰러졌어요</Btn><Btn onClick={() => go({ step: 'inside' })}>안에 사람이 남았어요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'air', faint: false })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'how' })}>잘못 눌렀어요</Btn>}</>}
-      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'air', faint: false })}>구급대에 맡겼어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'how', faint: false, on: [] })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'how', on: [] })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'how', faint: false, on: [] })}>구급대에 맡겼어요</Btn></>}
       {s === 'air' && <><Btn onClick={() => go({ step: 'see', on: [] })}>재고 기사가 봤어요</Btn><Btn onClick={() => go({ step: 'end', closed: true })}>아직이에요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>아프거나 어지럽거나 쓰러졌어요</Btn></>}
-      {s === 'end' && <>{v.closed && <Btn main onClick={() => go({ step: 'see', on: [], closed: false })}>재고 기사가 봤어요</Btn>}{!v.closed && <Btn main onClick={() => go(start)}>다음에 켤 때</Btn>}</>}
+      {s === 'end' && <>{v.closed && <Btn main onClick={() => go({ step: 'see', on: [], closed: false })}>재고 기사가 봤어요</Btn>}{!v.closed && <Btn main onClick={() => go(start)}>다음에 켤 때</Btn>}<Btn onClick={() => go({ step: 'still', on: [] })}>아프거나 어지럽거나 쓰러졌어요</Btn></>}
     </Page>
   );
 }
@@ -137,7 +137,7 @@ export function SnowRoof({ thumb = false, number = '119' }: P & { number?: strin
       {s === 'away' && <><Btn main onClick={() => go({ step: 'end', kept: true })}>농업기술센터에 전화했어요</Btn><Btn onClick={() => go({ step: 'look' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'trap', back: s, on: [] })}>안에 못 나온 분이 있어요</Btn></>}
       {s === 'heat' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'sweep' })}>눈 쓸기로</Btn><Btn onClick={() => go({ step: 'sweep' })}>온풍기가 없어요</Btn><Btn onClick={() => go({ step: 'away' })}>삐걱거리거나 휘어요</Btn><Btn onClick={() => go({ step: 'trap', back: s, on: [] })}>안에 못 나온 분이 있어요</Btn></>}
       {s === 'sweep' && <><Btn main onClick={() => go({ step: 'end', kept: false })}>다 쓸었어요</Btn><Btn onClick={() => go({ step: 'look' })}>눈이 계속 와요</Btn><Btn onClick={() => go({ step: 'away' })}>삐걱거리거나 휘어요</Btn><Btn onClick={() => go({ step: 'trap', back: s, on: [] })}>안에 못 나온 분이 있어요</Btn></>}
-      {s === 'trap' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'end', kept: true })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'trap' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'end', kept: true })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.back, on: [] })}>잘못 눌렀어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>다음 하우스 보기</Btn>{!v.kept && <Btn onClick={() => go({ step: 'look' })}>눈이 계속 와요</Btn>}{!v.kept && <Btn onClick={() => go({ step: 'away' })}>삐걱거리거나 휘어요</Btn>}</>}
       {s === 'hurt' && <><Btn main onClick={() => go({ step: v.prev })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: v.prev })}>잘못 눌렀어요</Btn></>}
       {s !== 'hurt' && <Btn onClick={() => go({ step: 'hurt', prev: s })}>누가 다쳤어요</Btn>}
@@ -152,12 +152,13 @@ const WIN = ['문과 옆창, 천창을 모두 닫았어요', '비닐을 누르�
 /** 바람이 불기 전에만 묶는다. 불기 시작하면 그대로 두고 건물로 간다. */
 export function WindTie({ thumb = false, number = '119', checks = WIN }: P & { number?: string; checks?: string[] } = {}) {
   type Step = 'now' | 'tie' | 'done' | 'stay' | 'torn' | 'wire' | 'after' | 'bent' | 'end' | 'hurt';
-  type V = { step: Step; back: Step; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
-  const start: V = { step: 'now', back: 'now', on: [], prev: 'now' };
+  type V = { step: Step; back: Step; flew: boolean; wired: boolean; on: string[]; /** 누가 다쳤다고 누르기 전의 단계 */ prev: Step };
+  const start: V = { step: 'now', back: 'now', flew: false, wired: false, on: [], prev: 'now' };
   const desk = useDesk<V>(() => start, at<V>({ tie: { step: 'tie', on: checks.slice(0, 2) }, ready: { step: 'tie', on: checks.slice(0, 5) }, done: { step: 'done' }, stay: { step: 'stay' }, torn: { step: 'torn', back: 'done' }, wire: { step: 'wire', back: 'done' }, after: { step: 'after' }, bent: { step: 'bent' }, end: { step: 'end' }, hurt: { step: 'hurt' } })), { v, go } = desk, s = v.step;
   const left = checks.filter((c) => !v.on.includes(c)).length;
+  const calm = v.back !== 'stay' && !v.flew;
   const say = { now: '벌써 바람이 세게 부나요?', tie: left > 0 ? '바람이 오기 전에 닫고 묶어요' : '모두 닫고 묶었어요', done: '바람이 지나갈 때까지 기다려요', stay: '그대로 두고 튼튼한 건물로 가요', torn: '잡으러 가지 않아요', wire: `다가가지 말고 ${number}에 전화해요`, after: '밖에서 봐요. 기둥이 휘거나 비닐이 찢어졌나요?', bent: '들어가지 말고 사진부터 찍어요', end: '끈을 다시 당겨요', hurt: '다친 분부터 봐요' }[s];
-  const sub = { now: '불기 시작하면 묶으러 나가지 않아요', tie: left > 0 ? `${left}가지 남았어요` : '이제 나와서 튼튼한 건물에 있어요', done: '부는 동안 보러 가지 않아요', stay: '하우스 안이나 지붕 위에 있지 않아요', torn: '몸에 감길 수 있고, 파이프도 날아와요', wire: '전력회사에도 알려요. 젖은 비닐로 전기가 흘러요', after: '들어가기 전에 한 바퀴 돌아봐요', bent: '기둥을 볼 줄 아는 분께 보여요', end: '그다음 창을 열어요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
+  const sub = { now: '불기 시작하면 묶으러 나가지 않아요', tie: left > 0 ? `${left}가지 남았어요` : '이제 나와서 튼튼한 건물에 있어요', done: '부는 동안 보러 가지 않아요', stay: '하우스 안이나 지붕 위에 있지 않아요', torn: '몸에 감길 수 있고, 파이프도 날아와요', wire: '전력회사에도 알려요. 젖은 비닐로 전기가 흘러요', after: v.wired ? '전깃줄에 걸린 비닐에는 전력회사가 치울 때까지 다가가지 않아요' : '들어가기 전에 한 바퀴 돌아봐요', bent: v.wired ? '전깃줄에 걸린 비닐에는 전력회사가 치울 때까지 다가가지 않아요' : '기둥을 볼 줄 아는 분께 보여요', end: v.wired ? '전깃줄에 걸린 비닐에는 전력회사가 치울 때까지 다가가지 않아요' : '그다음 창을 열어요', hurt: `머리·목·가슴·배를 다쳤거나 모르겠으면 ${number}에 전화해요. 일으켜 세우지 않아요` }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ tie: '묶는 중', ready: '모두 묶음', done: '기다리는 중', stay: '바람이 셈', torn: '비닐이 날림', wire: '전깃줄에 걸림', after: '돌아보는 중', bent: '기둥이 휨', end: '마침', hurt: '누가 다침' }} off="전화는 인터넷이 없어도 돼요." over="강풍이 오기 전" say={say} sub={sub} big={s === 'stay' || s === 'torn' || s === 'wire' || s === 'bent' || s === 'hurt'} h={196}
       label={{ now: '하우스. 바람을 묻는 중', tie: `하우스를 묶는 중. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, done: '묶어 둔 하우스', stay: '튼튼한 건물 안에서 기다리는 분', torn: '하우스에서 비닐이 날림', wire: '비닐이 전깃줄에 걸림', after: '바람이 지나간 뒤 하우스를 돌아보는 중', bent: '뼈대가 휜 하우스', end: '바람을 견딘 하우스', hurt: '다친 분이 바닥에 있고 곁에 한 분이 있음' }[s]}
@@ -176,9 +177,9 @@ export function WindTie({ thumb = false, number = '119', checks = WIN }: P & { n
       {s === 'now' && <><Btn onClick={() => go({ step: 'stay', back: s })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'tie', on: [] })}>아니에요</Btn></>}
       {s === 'tie' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'done' })}>다 했어요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
       {s === 'done' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn><Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
-      {s === 'stay' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn>{v.back != 'stay' && <Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn>}<Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
-      {s === 'torn' && <><Btn onClick={() => go({ step: 'wire' })}>전깃줄에 걸렸어요</Btn><Btn onClick={() => go({ step: 'stay' })}>멀리 물러났어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 봤어요</Btn></>}
-      {s === 'wire' && <><Btn main onClick={() => go({ step: 'stay' })}>전화했어요</Btn><Btn onClick={() => go({ step: 'torn' })}>잘못 봤어요</Btn></>}
+      {s === 'stay' && <><Btn main onClick={() => go({ step: 'after' })}>바람이 지나갔어요</Btn>{calm && <Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn>}<Btn onClick={() => go({ step: 'torn', back: s })}>비닐이 찢어져 날려요</Btn></>}
+      {s === 'torn' && <><Btn onClick={() => go({ step: 'wire' })}>전깃줄에 걸렸어요</Btn><Btn onClick={() => go({ step: 'stay', flew: true })}>멀리 물러났어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 봤어요</Btn></>}
+      {s === 'wire' && <><Btn main onClick={() => go({ step: 'stay', flew: true, wired: true })}>전화했어요</Btn><Btn onClick={() => go({ step: 'torn' })}>잘못 봤어요</Btn></>}
       {s === 'after' && <><Btn onClick={() => go({ step: 'bent' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'end' })}>아니에요</Btn><Btn onClick={() => go({ step: 'stay', back: s })}>바람이 세졌어요</Btn></>}
       {s === 'bent' && <><Btn main onClick={() => go(start)}>다음 하우스 보기</Btn><Btn onClick={() => go({ step: 'after' })}>잘못 봤어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>다음 하우스 보기</Btn><Btn onClick={() => go({ step: 'after' })}>잘못 봤어요</Btn></>}
@@ -204,7 +205,7 @@ export function FrostNight({ thumb = false, low = 8, number = '119', checks: own
   const bare = v.temp === null;
   const chill = (v.temp ?? low) < low;
   const say = { why: '무엇이 꺼졌나요?', power: '전력회사에 전화해요', heater: '기름과 단추만 봐요', cover: left > 0 ? '남은 온기를 지켜요' : '모두 덮었어요', watch: bare ? '안 온도계를 봐요' : chill ? `${low}도 아래예요. 작물이 상할 수 있어요` : '아직 버티고 있어요', warm: '조금 뒤에 한 번 더 봐요', fire: '안에서 숯이나 불을 피우지 않아요', out: '모두 나와요. 문은 열어 둬요', still: `${number}에 전화해요`, press: '가슴을 눌러요', day: '천천히 따뜻하게 해요' }[s];
-  const sub = { why: '전등부터 봐요', power: '젖은 손으로 차단기를 만지지 않아요', heater: '뜯지 않아요. 기름 냄새가 나면 켜지 않아요', cover: left > 0 ? `${left}가지 남았어요` : '이제 온도를 지켜봐요', watch: bare ? '작물 곁에 있는 것을 봐요' : chill ? '덮개를 더 씌우거나 굴뚝 있는 온풍기를 빌려요' : '해 뜨기 바로 전이 가장 추워요', warm: '다시 멈출 수 있어요', fire: '닫힌 하우스에서는 냄새 없는 가스에 쓰러질 수 있어요', out: '머리가 아프면 끄러 들어가지 않아요', still: '안에서 불을 피웠다고 말해요', press: `${number}에 알리고 제세동기를 가져오게 해요`, day: '가장 낮았던 온도를 적어요. 언 잎은 만지지 않아요' }[s];
+  const sub = { why: '전등부터 봐요', power: '젖은 손으로 차단기를 만지지 않아요', heater: '뜯지 않아요. 기름 냄새가 나면 켜지 않아요', cover: left > 0 ? `${left}가지 남았어요` : '이제 온도를 지켜봐요', watch: bare ? '작물 곁에 있는 것을 봐요' : chill ? '덮개를 더 씌우거나 굴뚝 있는 온풍기를 빌려요' : '해 뜨기 바로 전이 가장 추워요', warm: '다시 멈출 수 있어요', fire: '닫힌 하우스에서는 냄새 없는 가스에 쓰러질 수 있어요', out: '불이 남았거나 머리가 아프면 들어가지 않아요', still: '안에서 불을 피웠다고 말해요', press: `${number}에 알리고 제세동기를 가져오게 해요`, day: '가장 낮았던 온도를 적어요. 언 잎은 만지지 않아요' }[s];
   return (
     <Page desk={desk} thumb={thumb} more={{ power: '전기가 나감', heater: '온풍기가 멈춤', cover: '덮는 중', watch: '온도 안 잼', low: '정한 온도 아래', hold: '버티는 중', warm: '난방이 켜짐', fire: '불을 피우려 함', out: '모두 나오기', still: '전화함', press: '숨을 안 쉼', day: '해가 뜸' }} off="전화는 인터넷이 없어도 돼요." over="밤에 난방이 멈춤" say={say} sub={sub} big={s === 'fire' || s === 'out' || s === 'still' || s === 'press'} h={196}
       label={{ why: '밤에 어두운 하우스', power: '하우스에 전기가 나감', heater: '멈춘 온풍기', cover: `작물 위에 덮은 작은 터널. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, watch: `덮어 둔 작물 곁의 온도계. ${heat}`, warm: '온풍기가 다시 도는 중', fire: '닫힌 하우스 안의 불', out: '하우스에서 나오는 분들', still: `밖에 누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중', day: '하우스 위로 해가 뜸' }[s]}
@@ -225,13 +226,13 @@ export function FrostNight({ thumb = false, low = 8, number = '119', checks: own
       {s === 'why' && <><Btn onClick={() => go({ step: 'power' })}>전등도 꺼졌어요</Btn><Btn onClick={() => go({ step: 'heater' })}>온풍기만 꺼졌어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
       {s === 'power' && <><Btn onClick={() => go({ step: 'warm' })}>난방이 다시 켜졌어요</Btn><Btn onClick={() => go({ step: 'cover', on: [] })}>아직이에요</Btn><Btn onClick={() => go({ step: 'why' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
       {s === 'heater' && <><Btn onClick={() => go({ step: 'warm' })}>난방이 다시 켜졌어요</Btn><Btn onClick={() => go({ step: 'cover', on: [] })}>아직이에요</Btn><Btn onClick={() => go({ step: 'why' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
-      {s === 'cover' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'watch' })}>모두 덮었어요</Btn><Btn onClick={() => go({ step: 'warm' })}>난방이 다시 켜졌어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
-      {s === 'watch' && <><Reading name="안 온도" n={v.temp} base={8} min={0} max={40} step={1} unit="도" none="안 잼" thumb={thumb} onSet={(temp) => go({ temp }, false)} /><Btn onClick={() => go({ step: 'day' })}>해가 떴어요</Btn><Btn onClick={() => go({ step: 'warm' })}>난방이 다시 켜졌어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
+      {s === 'cover' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'watch', temp: null })}>모두 덮었어요</Btn><Btn onClick={() => go({ step: 'warm' })}>난방이 다시 켜졌어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
+      {s === 'watch' && <><Reading name="안 온도" n={v.temp} base={8} min={-30} max={40} step={1} unit="도" none="안 잼" thumb={thumb} onSet={(temp) => go({ temp }, false)} /><Btn onClick={() => go({ step: 'day' })}>해가 떴어요</Btn><Btn onClick={() => go({ step: 'warm' })}>난방이 다시 켜졌어요</Btn><Btn onClick={() => go({ step: 'fire', back: s })}>숯이나 불을 피우려고 해요</Btn></>}
       {s === 'warm' && <><Btn main onClick={() => go({ step: 'day' })}>계속 잘 돌아요</Btn><Btn onClick={() => go({ step: 'why' })}>다시 멈췄어요</Btn></>}
       {s === 'fire' && <><Btn main onClick={() => go({ step: v.back })}>안 피울게요</Btn><Btn onClick={() => go({ step: 'out' })}>이미 피웠어요</Btn></>}
       {s === 'out' && <><Btn main onClick={() => go({ step: v.back })}>불을 끄고 바람도 뺐어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>아프거나 어지럽거나 쓰러졌어요</Btn><Btn onClick={() => go({ step: 'fire' })}>잘못 눌렀어요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: v.back, faint: false })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'out' })}>잘못 눌렀어요</Btn>}</>}
-      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: v.back, faint: false })}>구급대에 맡겼어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'out', faint: false, on: [] })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'out', on: [] })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'out', faint: false, on: [] })}>구급대에 맡겼어요</Btn></>}
       {s === 'day' && <Btn main onClick={() => go(start)}>다른 날 밤</Btn>}
     </Page>
   );
@@ -242,17 +243,18 @@ export function FrostNight({ thumb = false, low = 8, number = '119', checks: own
 const MIX = ['보안경을 썼어요', '고무장갑을 꼈어요', '씻을 물이 가까이 있어요'];
 
 /** A와 B는 따로 넣고 EC를 맞춘 다음 pH를 본다. 튀면 섞던 것을 두고 먼저 씻는다. */
-export function FeedMix({ thumb = false, most = 15, ec = '1.5~2.0', ph = '5.5~6.5', number = '119', checks = MIX }: P & { /** 씻을 시간(분) */ most?: number; /** EC의 정한 범위 */ ec?: string; /** pH의 정한 범위 */ ph?: string; number?: string; checks?: string[] } = {}) {
-  type Step = 'gear' | 'tank' | 'mixed' | 'ec' | 'add' | 'thin' | 'ph' | 'base' | 'acid' | 'done' | 'wash' | 'hosp';
-  type V = { step: Step; minutes: number; back: Step; on: string[] };
-  const start: V = { step: 'gear', minutes: 0, back: 'gear', on: [] };
-  const desk = useDesk<V>(() => start, at<V>({ gear1: { step: 'gear', on: checks.slice(0, 1) }, tank: { step: 'tank' }, mixed: { step: 'mixed' }, ec: { step: 'ec' }, add: { step: 'add' }, thin: { step: 'thin' }, ph: { step: 'ph' }, base: { step: 'base' }, acid: { step: 'acid' }, done: { step: 'done' }, wash: { step: 'wash', minutes: 6, back: 'acid' }, washed: { step: 'wash', minutes: 15, back: 'acid' }, hosp: { step: 'hosp', back: 'acid' } })), { v, go } = desk, s = v.step;
+export function FeedMix({ thumb = false, most = 15, ec = '1.5~2.0', ph = '5.5~6.5', number = '119', checks: own = MIX }: P & { /** 씻을 시간(분) */ most?: number; /** EC의 정한 범위 */ ec?: string; /** pH의 정한 범위 */ ph?: string; number?: string; checks?: string[] } = {}) {
+  type Step = 'gear' | 'tank' | 'mixed' | 'ec' | 'add' | 'thin' | 'ph' | 'base' | 'acid' | 'done' | 'wash' | 'hosp' | 'still' | 'press';
+  type V = { step: Step; minutes: number; back: Step; faint: boolean; on: string[] };
+  const start: V = { step: 'gear', minutes: 0, back: 'gear', faint: false, on: [] };
+  const desk = useDesk<V>(() => start, at<V>({ gear1: { step: 'gear', on: own.slice(0, 1) }, tank: { step: 'tank' }, mixed: { step: 'mixed' }, ec: { step: 'ec' }, add: { step: 'add' }, thin: { step: 'thin' }, ph: { step: 'ph' }, base: { step: 'base' }, acid: { step: 'acid' }, done: { step: 'done' }, wash: { step: 'wash', minutes: 6, back: 'acid' }, washed: { step: 'wash', minutes: 15, back: 'acid' }, hosp: { step: 'hosp', back: 'acid' }, still: { step: 'still', back: 'acid', on: [`${number}에 전화했어요`] }, press: { step: 'press', back: 'acid' } })), { v, go } = desk, s = v.step;
+  const checks = s === 'still' ? [`${number}에 전화했어요`, '한 분이 숨을 계속 보고 있어요', '한 분이 길에서 구급대를 기다려요'] : own;
   const left = checks.filter((c) => !v.on.includes(c)).length;
-  const say = { gear: left > 0 ? '눈과 손부터 가려요' : '이제 섞을 수 있어요', tank: 'A액은 A통, B액은 B통에 넣어요', mixed: '이 통은 쓰지 않아요', ec: '물에 탄 다음 EC부터 재요', add: 'A액과 B액을 같은 만큼 조금 더 넣어요', thin: '물을 더 넣어요', ph: '그다음 pH를 재요', base: 'pH 올림액을 조금씩 넣어요', acid: '물에 산을 조금씩 넣어요', done: '이제 작물에 줘요', wash: '바로 흐르는 물에 씻어요', hosp: '병원에 가요' }[s];
-  const sub = { gear: left > 0 ? `${left}가지 남았어요` : '병은 얼굴에서 멀리 두고 열어요', tank: '진한 채로 만나면 돌처럼 굳어요', mixed: '바닥에 가라앉은 것이 관을 막아요', ec: `정한 범위: ${ec}`, add: '저은 다음 다시 재요', thin: '저은 다음 다시 재요', ph: `정한 범위: ${ph}`, base: '진한 산과 바로 섞지 않아요. 저은 다음 다시 재요', acid: '산에 물을 붓지 않아요. 튀고 뜨거워져요', done: 'EC와 pH를 적고 병 뚜껑을 닫아요', wash: `눈은 벌리고 씻어요. 젖은 옷은 벗어요. 숨이 답답하면 ${number}에 전화해요`, hosp: '안 아파도 가요. 병이나 병 사진을 보여 줘요' }[s];
+  const say = { gear: left > 0 ? '눈과 손부터 가려요' : '이제 섞을 수 있어요', tank: 'A액은 A통, B액은 B통에 넣어요', mixed: '이 통은 쓰지 않아요', ec: '물에 탄 다음 EC부터 재요', add: 'A액과 B액을 같은 만큼 조금 더 넣어요', thin: '물을 더 넣어요', ph: '그다음 pH를 재요', base: 'pH 올림액을 조금씩 넣어요', acid: '물에 산을 조금씩 넣어요', done: '이제 작물에 줘요', wash: '바로 흐르는 물에 씻어요', hosp: '병원에 가요', still: `${number}에 전화해요`, press: '가슴을 눌러요' }[s];
+  const sub = { gear: left > 0 ? `${left}가지 남았어요` : '병은 얼굴에서 멀리 두고 열어요', tank: '진한 채로 만나면 돌처럼 굳어요', mixed: '바닥에 가라앉은 것이 관을 막아요', ec: `정한 범위: ${ec}`, add: '저은 다음 다시 재요', thin: '저은 다음 다시 재요', ph: `정한 범위: ${ph}`, base: '진한 산과 바로 섞지 않아요. 저은 다음 다시 재요', acid: '산에 물을 붓지 않아요. 튀고 뜨거워져요', done: 'EC와 pH를 적고 병 뚜껑을 닫아요', wash: `눈은 벌리고 씻어요. 젖은 옷은 벗어요. 숨이 답답하면 ${number}에 전화해요`, hosp: '안 아파도 가요. 병이나 병 사진을 보여 줘요', still: '기다리는 동안 계속 씻어요. 병을 보여 줘요', press: `${number}에 알리고 제세동기를 가져오게 해요` }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ gear1: '가리는 중', tank: '통에 넣기', mixed: '섞여 버림', ec: 'EC 재기', add: 'EC가 낮음', thin: 'EC가 높음', ph: 'pH 재기', base: 'pH가 낮음', acid: 'pH가 높음', done: '다 섞음', wash: '씻는 중', washed: '다 씻음', hosp: '병원으로' }} off="잰 것은 이 기기에 남아 있어요." over="양액 섞기" say={say} sub={sub} big={s === 'mixed' || s === 'wash' || s === 'hosp'} h={196}
-      label={{ gear: `보안경. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, tank: '나란히 있는 A통과 B통', mixed: '뿌옇게 되어 쓰지 않는 통', ec: '섞는 통에서 EC를 재는 중', add: '두 통에서 조금씩 더 넣는 중', thin: '섞는 통에 물을 더 넣는 중', ph: '섞는 통에서 pH를 재는 중', base: '물에 pH 올림액을 넣는 중', acid: '물에 산을 넣는 중', done: '다 섞은 통', wash: `수도에서 씻는 중. 지난 시간 ${v.minutes}분, 정한 시간 ${most}분`, hosp: '병원에 함께 가는 중' }[s]}
+    <Page desk={desk} thumb={thumb} more={{ gear1: '가리는 중', tank: '통에 넣기', mixed: '섞여 버림', ec: 'EC 재기', add: 'EC가 낮음', thin: 'EC가 높음', ph: 'pH 재기', base: 'pH가 낮음', acid: 'pH가 높음', done: '다 섞음', wash: '씻는 중', washed: '다 씻음', hosp: '병원으로', still: '전화함', press: '숨을 안 쉼' }} off="잰 것은 이 기기에 남아 있어요." over="양액 섞기" say={say} sub={sub} big={s === 'mixed' || s === 'wash' || s === 'hosp' || s === 'still' || s === 'press'} h={196}
+      label={{ gear: `보안경. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, tank: '나란히 있는 A통과 B통', mixed: '뿌옇게 되어 쓰지 않는 통', ec: '섞는 통에서 EC를 재는 중', add: '두 통에서 조금씩 더 넣는 중', thin: '섞는 통에 물을 더 넣는 중', ph: '섞는 통에서 pH를 재는 중', base: '물에 pH 올림액을 넣는 중', acid: '물에 산을 넣는 중', done: '다 섞은 통', wash: `수도에서 씻는 중. 지난 시간 ${v.minutes}분, 정한 시간 ${most}분`, hosp: '병원에 함께 가는 중', still: `밖에 누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중' }[s]}
       pic={<><D w={6} d="M10 184H410" />
         {s === 'gear' && <><Dot x={84} y={104} r={36} k="sheet" w={7} /><Dot x={182} y={104} r={36} k="sheet" w={7} /><D w={7} d="M120 104H146M48 96L24 84M218 96L242 84" /><Marks all={checks.map((c) => v.on.includes(c))} y={50} by={48} /></>}
         {(s === 'tank' || s === 'mixed') && <><D k="sheet" w={6} d="M40 76V184H130V76" /><D k="sheet" w={6} d="M170 76V184H260V76" /></>}
@@ -260,13 +262,15 @@ export function FeedMix({ thumb = false, most = 15, ec = '1.5~2.0', ph = '5.5~6.
         {s === 'mixed' && <><D k="bad" w={9} d="M52 150Q68 134 85 150Q102 166 118 150M182 150Q198 134 215 150Q232 166 248 150" /><Cross x={336} y={98} /></>}
         {(s === 'ec' || s === 'add' || s === 'thin' || s === 'ph' || s === 'base' || s === 'acid' || s === 'done') && <><D k="sheet" w={6} d="M70 58V176Q70 184 78 184H190Q198 184 198 176V58" /><D k="soft" w={6} d="M74 104H194" /></>}
         {(s === 'ec' || s === 'ph') && <><D w={7} d="M134 20V140" /><T x={330} y={100}>?</T></>}
-        {s === 'add' && <><D k="sel" w={6} d="M262 40H310V86H262Z" /><D k="go" w={6} d="M330 40H378V86H330Z" /><D w={6} d="M262 62L214 84" /><T x={286} y={64}>A</T><T x={354} y={64}>B</T></>}
-        {s === 'thin' && <><D w={9} d="M300 40H220V70" /><D k="soft" w={7} d="M220 80V92M186 84V96" /></>}
+        {s === 'add' && <><D k="sel" w={6} d="M262 40H310V86H262Z" /><D k="go" w={6} d="M330 40H378V86H330Z" /><D w={6} d="M262 50H150V80" /><T x={286} y={64}>A</T><T x={354} y={64}>B</T></>}
+        {s === 'thin' && <><D w={9} d="M290 30H150V54" /><D k="soft" w={7} d="M132 66V82M150 70V86M168 66V82" /></>}
         {(s === 'base' || s === 'acid') && <><D k={s === 'base' ? 'body' : 'bad'} w={6} d="M240 76L268 36L330 78L302 118Z" /><D w={6} d="M238 84L180 92" /></>}
         {s === 'acid' && <D k="bad" w={7} d="M352 130V166M352 180V182" />}
         {s === 'done' && <Done x={300} y={96} />}
         {s === 'wash' && <><D w={9} d="M40 60H130V88" /><D k="go" w={7} d="M114 100V172M130 100V172M146 100V172" /><Bar x={276} end={400} y={124} part={v.minutes / most} /><D w={6} d="M400 108V140" /><T x={338} y={88}>{`${v.minutes} / ${most}분`}</T></>}
-        {s === 'hosp' && <><Guy x={96} y={184} k="off" /><Guy x={176} y={184} k="sheet" /><D k="sheet" w={6} d="M276 54H386V184H276Z" /><D k="bad" w={12} d="M331 78V126M307 102H355" /></>}</>}>
+        {s === 'hosp' && <><Guy x={96} y={184} k="off" /><Guy x={176} y={184} k="sheet" /><D k="sheet" w={6} d="M276 54H386V184H276Z" /><D k="bad" w={12} d="M331 78V126M307 102H355" /></>}
+        {s === 'still' && <><Lie x={130} y={160} /><Guy x={40} y={184} k="sheet" /><Ring x={240} y={50} no={number} /><Marks all={checks.map((c) => v.on.includes(c))} y={50} by={48} /></>}
+        {s === 'press' && <><Lie x={130} y={160} /><Guy x={130} y={142} k="sheet" /><Ring x={300} y={50} no={number} /></>}</>}>
       {s === 'gear' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'tank' })}>섞기 시작</Btn><Btn onClick={() => go({ step: 'wash', back: s, minutes: 0 })}>눈이나 살에 튀었어요</Btn></>}
       {s === 'tank' && <><Btn onClick={() => go({ step: 'ec' })}>따로 넣었어요</Btn><Btn onClick={() => go({ step: 'mixed' })}>서로 섞였어요</Btn><Btn onClick={() => go({ step: 'wash', back: s, minutes: 0 })}>눈이나 살에 튀었어요</Btn></>}
       {s === 'mixed' && <><Btn main onClick={() => go({ step: 'tank' })}>비우고 씻었어요</Btn><Btn onClick={() => go({ step: 'tank' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'wash', back: s, minutes: 0 })}>눈이나 살에 튀었어요</Btn></>}
@@ -277,8 +281,10 @@ export function FeedMix({ thumb = false, most = 15, ec = '1.5~2.0', ph = '5.5~6.
       {s === 'base' && <><Btn main onClick={() => go({ step: 'ph' })}>다시 재기</Btn><Btn onClick={() => go({ step: 'wash', back: s, minutes: 0 })}>눈이나 살에 튀었어요</Btn></>}
       {s === 'acid' && <><Btn main onClick={() => go({ step: 'ph' })}>다시 재기</Btn><Btn onClick={() => go({ step: 'wash', back: s, minutes: 0 })}>눈이나 살에 튀었어요</Btn></>}
       {s === 'done' && <><Btn main onClick={() => go(start)}>다음 통 섞기</Btn><Btn onClick={() => go({ step: 'ph' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'wash', back: s, minutes: 0 })}>눈이나 살에 튀었어요</Btn></>}
-      {s === 'wash' && <><Count name="지난 시간" n={v.minutes} max={most * 2} step={1} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main off={v.minutes < most} onClick={() => go({ step: 'hosp' })}>정한 시간만큼 씻었어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
-      {s === 'hosp' && <Btn main onClick={() => go({ step: v.back })}>병원이나 구급대에 맡겼어요</Btn>}
+      {s === 'wash' && <><Count name="지난 시간" n={v.minutes} max={most * 2} step={1} unit="분" thumb={thumb} onSet={(minutes) => go({ minutes }, false)} /><Btn main off={v.minutes < most} onClick={() => go({ step: 'hosp' })}>정한 시간만큼 씻었어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>숨이 답답하거나 삼켰어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'hosp' && <><Btn main onClick={() => go({ step: v.back })}>병원이나 구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>숨이 답답하거나 삼켰어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: v.back, faint: false, on: [] })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'wash', on: [] })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: v.back, faint: false, on: [] })}>구급대에 맡겼어요</Btn></>}
     </Page>
   );
 }
@@ -287,27 +293,29 @@ export function FeedMix({ thumb = false, most = 15, ec = '1.5~2.0', ph = '5.5~6.
 
 /** 날수를 봉지에서 읽어야 시작한다. 벌이 들어온 다음 옮기고, 젖은 데가 마른 다음 들인다. */
 export function BeeShut({ thumb = false, number = '119' }: P & { number?: string } = {}) {
-  type Step = 'label' | 'other' | 'shut' | 'late' | 'move' | 'away' | 'wet' | 'dry' | 'home' | 'end' | 'sting' | 'rest' | 'still' | 'press';
-  type V = { step: Step; wait: number | null; days: number; back: Step; faint: boolean; on: string[] };
-  const start: V = { step: 'label', wait: null, days: 0, back: 'label', faint: false, on: [] };
-  const desk = useDesk<V>(() => start, at<V>({ read: { step: 'label', wait: 3 }, other: { step: 'other' }, shut: { step: 'shut', wait: 3 }, late: { step: 'late', wait: 3 }, move: { step: 'move', wait: 3 }, away: { step: 'away', wait: 3, days: 1 }, due: { step: 'away', wait: 3, days: 3 }, wet: { step: 'wet', wait: 3, days: 3 }, dry: { step: 'dry', wait: 3, days: 3 }, home: { step: 'home', wait: 3, days: 3 }, end: { step: 'end', wait: 3, days: 3 }, sting: { step: 'sting', back: 'move' }, rest: { step: 'rest', back: 'move' }, still: { step: 'still', back: 'move', on: [`${number}에 전화했어요`] }, press: { step: 'press', back: 'move' } })), { v, go } = desk, s = v.step;
+  type Step = 'label' | 'other' | 'shut' | 'late' | 'move' | 'spray' | 'away' | 'again' | 'wet' | 'dry' | 'home' | 'end' | 'sting' | 'rest' | 'still' | 'press';
+  type V = { step: Step; wait: number | null; days: number; out: boolean; back: Step; faint: boolean; on: string[] };
+  const start: V = { step: 'label', wait: null, days: 0, out: false, back: 'label', faint: false, on: [] };
+  const desk = useDesk<V>(() => start, at<V>({ read: { step: 'label', wait: 3 }, other: { step: 'other' }, shut: { step: 'shut', wait: 3 }, late: { step: 'late', wait: 3 }, move: { step: 'move', wait: 3 }, spray: { step: 'spray', wait: 3 }, again: { step: 'again', wait: 3, days: 1, back: 'away' }, away: { step: 'away', wait: 3, days: 1 }, due: { step: 'away', wait: 3, days: 3 }, wet: { step: 'wet', wait: 3, days: 3 }, dry: { step: 'dry', wait: 3, days: 3 }, home: { step: 'home', wait: 3, days: 3 }, end: { step: 'end', wait: 3, days: 3 }, sting: { step: 'sting', back: 'move' }, rest: { step: 'rest', back: 'move' }, still: { step: 'still', back: 'move', on: [`${number}에 전화했어요`] }, press: { step: 'press', back: 'move' } })), { v, go } = desk, s = v.step;
   const checks = [`${number}에 전화했어요`, '한 분이 숨을 계속 보고 있어요', '한 분이 길에서 구급대를 기다려요'];
   const left = checks.filter((c) => !v.on.includes(c)).length;
   const heat = v.wait === null ? '안 봄' : `${v.wait}일`;
   const bare = v.wait === null;
   const limit = v.wait ?? 1;
   const early = v.days < (v.wait ?? 1);
-  const say = { label: '약 봉지에서 벌 이야기를 찾아요', other: '다른 약을 찾아요', shut: '해 지기 전에 입구를 들어오는 쪽만 열어요', late: '아직 약을 치지 않아요', move: '입구를 닫고 밖으로 옮겨요', away: early ? '벌은 아직 밖에 있어요' : '이제 들여와도 되는 날이에요', wet: '고인 물이나 젖은 잎이 있나요?', dry: '말리고 바람을 통하게 해요', home: '제자리에 두고 잠시 가만히 둬요', end: '꽃으로 날아가는지 봐요', sting: '벌통에서 떨어져서 몸을 봐요', rest: '한동안 혼자 두지 않아요', still: `${number}에 전화해요`, press: '가슴을 눌러요' }[s];
-  const sub = { label: '벌을 며칠 떼어 놓으라고 하나요? 안 적혀 있으면 산 곳에 물어요', other: '벌이 있어도 쓸 수 있는 약을 농약사나 농업기술센터에 물어요', shut: '어두워지면 벌이 거의 들어와요', late: '어두워질 때까지 기다리거나 내일 쳐요', move: '기울이지 않아요. 약이 안 날아오는 그늘에 둬요', away: early ? '약 친 날부터 세요. 또 치면 처음부터 세요' : '먼저 바닥과 잎을 봐요', wet: '약이 든 물을 벌이 마실 수 있어요', dry: '그때까지 벌은 밖에 둬요', home: '그다음 옆에 서서 입구를 열어요', end: '죽은 벌이 많으면 벌통 산 곳에 전화해요', sting: '침이 남았으면 밀어서 빼고, 씻고 차갑게 해요', rest: '입안이나 목, 여러 군데를 쏘였으면 병원에 가요', still: '벌에 쏘였다고 말해요. 본인 주사약이 있으면 도와줘요', press: `${number}에 알리고 제세동기를 가져오게 해요` }[s];
+  const say = { label: '약 봉지에서 벌 이야기를 찾아요', other: '다른 약을 찾아요', shut: '해 지기 전에 입구를 들어오는 쪽만 열어요', late: '아직 약을 치지 않아요', move: '입구를 닫고 밖으로 옮겨요', spray: '벌통을 옮겼으니 약을 쳐요', away: early ? '벌은 아직 밖에 있어요' : '이제 들여와도 되는 날이에요', again: '봉지를 보고 처음부터 다시 세요', wet: '고인 물이나 젖은 잎이 있나요?', dry: '말리고 바람을 통하게 해요', home: '제자리에 두고 잠시 가만히 둬요', end: '꽃으로 날아가는지 봐요', sting: '벌통에서 떨어져서 몸을 봐요', rest: '한동안 혼자 두지 않아요', still: `${number}에 전화해요`, press: '가슴을 눌러요' }[s];
+  const sub = { label: '벌을 며칠 떼어 놓으라고 하나요? 안 적혀 있으면 산 곳에 물어요', other: '벌이 있어도 쓸 수 있는 약을 농약사나 농업기술센터에 물어요', shut: '어두워지면 벌이 거의 들어와요', late: '어두워질 때까지 기다리거나 내일 쳐요', move: '기울이지 않아요. 약이 안 날아오는 그늘에 둬요', spray: '오늘부터 날을 세요', away: early ? '약 친 날부터 세요. 또 치면 처음부터 세요' : '먼저 바닥과 잎을 봐요', again: '약이 다르면 날수도 달라요', wet: '약이 든 물을 벌이 마실 수 있어요', dry: '그때까지 벌은 밖에 둬요', home: '그다음 옆에 서서 입구를 열어요', end: '죽은 벌이 많으면 벌통 산 곳에 전화해요', sting: '침이 남았으면 밀어서 빼고, 씻고 차갑게 해요', rest: '입안이나 목, 여러 군데를 쏘였으면 병원에 가요', still: '벌에 쏘였다고 말해요. 본인 주사약이 있으면 도와줘요', press: `${number}에 알리고 제세동기를 가져오게 해요` }[s];
   return (
-    <Page desk={desk} thumb={thumb} more={{ read: '봉지를 봄', other: '쓰지 않는 약', shut: '벌 들이기', late: '아직 밖에 많음', move: '옮기는 중', away: '밖에 둠', due: '들일 날', wet: '안을 보는 중', dry: '말리는 중', home: '제자리', end: '열었음', sting: '누가 쏘임', rest: '곁에 있기', still: '전화함', press: '숨을 안 쉼' }} off="적은 날은 이 기기에 남아 있어요." over="수정벌과 약 치기" say={say} sub={sub} big={s === 'other' || s === 'late' || s === 'sting' || s === 'still' || s === 'press'} h={196}
-      label={{ label: `벌통과 약 봉지. ${heat}`, other: '벌통 곁에서 쓰지 않는 약', shut: '벌통으로 돌아오는 벌', late: '아직 벌통 밖을 나는 벌', move: '입구를 닫은 벌통을 옮기는 중', away: `밖에 둔 벌통. 정한 ${limit}일 중 ${v.days}일`, wet: '바닥에 고인 물을 찾는 중', dry: '하우스에 바람이 통하는 중', home: '다시 들여온 벌통', end: '열린 벌통에서 나는 벌', sting: '벌통에서 떨어져 선 쏘인 분', rest: '쏘인 분 곁에 한 분이 있음', still: `밖에 누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중' }[s]}
+    <Page desk={desk} thumb={thumb} more={{ read: '봉지를 봄', other: '쓰지 않는 약', shut: '벌 들이기', late: '아직 밖에 많음', move: '옮기는 중', spray: '약 치기', again: '또 침', away: '밖에 둠', due: '들일 날', wet: '안을 보는 중', dry: '말리는 중', home: '제자리', end: '열었음', sting: '누가 쏘임', rest: '곁에 있기', still: '전화함', press: '숨을 안 쉼' }} off="적은 날은 이 기기에 남아 있어요." over="수정벌과 약 치기" say={say} sub={sub} big={s === 'other' || s === 'late' || s === 'again' || s === 'sting' || s === 'still' || s === 'press'} h={196}
+      label={{ label: `벌통과 약 봉지. ${heat}`, other: '벌통 곁에서 쓰지 않는 약', shut: '벌통으로 돌아오는 벌', late: '아직 벌통 밖을 나는 벌', move: '입구를 닫은 벌통을 옮기는 중', spray: '벌통 없는 하우스에 약을 치는 중', away: `밖에 둔 벌통. 정한 ${limit}일 중 ${v.days}일`, again: '벌통은 밖에 두고 날을 처음부터 셈', wet: '바닥에 고인 물을 찾는 중', dry: '하우스에 바람이 통하는 중', home: '다시 들여온 벌통', end: '열린 벌통에서 나는 벌', sting: '벌통에서 떨어져 선 쏘인 분', rest: '쏘인 분 곁에 한 분이 있음', still: `밖에 누운 채 구급대를 기다림. 한 것 ${checks.length - left}가지, 남은 것 ${left}가지`, press: '숨을 안 쉼. 가슴을 누르는 중' }[s]}
       pic={<><D w={6} d="M10 184H410" />
-        {(s === 'label' || s === 'other' || s === 'shut' || s === 'late' || s === 'move' || s === 'away' || s === 'home' || s === 'end') && <><D k="body" w={6} d="M70 184V104H190V184Z" /><D w={8} d="M60 104H200" /></>}
+        {(s === 'label' || s === 'other' || s === 'shut' || s === 'late' || s === 'move' || s === 'away' || s === 'again' || s === 'home' || s === 'end') && <><D k="body" w={6} d="M70 184V104H190V184Z" /><D w={8} d="M60 104H200" /></>}
         {(s === 'label' || s === 'shut' || s === 'late' || s === 'home' || s === 'end') && <D w={8} d="M112 162H148" />}
-        {(s === 'other' || s === 'move' || s === 'away') && <D k="bad" w={8} d="M112 162H148" />}
-        {(s === 'label' || s === 'other') && <><D k="sheet" w={5} d="M300 30H392V166H300Z" /><D k="soft" w={6} d="M318 62H374M318 90H374M318 118H352" /></>}
+        {(s === 'other' || s === 'move' || s === 'away' || s === 'again') && <D k="bad" w={8} d="M112 162H148" />}
+        {(s === 'label' || s === 'other' || s === 'spray') && <><D k="sheet" w={5} d="M300 30H392V166H300Z" /><D k="soft" w={6} d="M318 62H374M318 90H374M318 118H352" /></>}
         {s === 'other' && <Cross x={250} y={60} />}
+        {s === 'spray' && <><House x={130} /><D k="go" w={7} d="M70 100V112M108 92V104M150 92V104M188 100V112M90 128V140M130 124V136M170 128V140" /></>}
+        {s === 'again' && <><D k="bad" w={8} d="M340 60Q310 32 272 50Q240 74 250 112Q266 150 308 142Q338 130 344 102" /><D k="bad" w={8} d="M352 30L342 64L308 54" /></>}
         {s === 'shut' && <><Dot x={262} y={90} r={8} k="sel" w={5} /><Dot x={306} y={126} r={8} k="sel" w={5} /><D k="go" w={7} d="M330 162H216M234 144L216 162L234 180" /></>}
         {s === 'late' && <><Dot x={250} y={70} r={8} k="bad" w={5} /><Dot x={300} y={108} r={8} k="bad" w={5} /><Dot x={346} y={64} r={8} k="bad" w={5} /><Dot x={370} y={140} r={8} k="bad" w={5} /></>}
         {s === 'move' && <><Guy x={30} y={184} /><Guy x={230} y={184} /><D k="go" w={7} d="M276 112H370M352 94L370 112L352 130" /></>}
@@ -322,20 +330,22 @@ export function BeeShut({ thumb = false, number = '119' }: P & { number?: string
         {s === 'rest' && <><Guy x={226} y={184} k="sheet" /><D w={6} d="M130 150H200M138 150V184M192 150V184" /></>}
         {s === 'still' && <><Lie x={130} y={160} /><Guy x={40} y={184} k="sheet" /><Ring x={240} y={50} no={number} /><Marks all={checks.map((c) => v.on.includes(c))} y={50} by={48} /></>}
         {s === 'press' && <><Lie x={130} y={160} /><Guy x={130} y={142} k="sheet" /><Ring x={300} y={50} no={number} /></>}</>}>
-      {s === 'label' && <><Reading name="떼어 놓을 날" n={v.wait} base={1} min={1} max={30} step={1} unit="일" none="안 봄" thumb={thumb} onSet={(wait) => go({ wait }, false)} /><Btn main off={bare} onClick={() => go({ step: 'shut' })}>벌통 준비하기</Btn><Btn onClick={() => go({ step: 'other' })}>벌이 있으면 쓰지 말라고 해요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
-      {s === 'other' && <><Btn main onClick={() => go(start)}>다른 약 봉지 보기</Btn><Btn onClick={() => go({ step: 'label' })}>잘못 봤어요</Btn></>}
+      {s === 'label' && <><Reading name="떼어 놓을 날" n={v.wait} base={1} min={1} max={30} step={1} unit="일" none="안 봄" thumb={thumb} onSet={(wait) => go({ wait }, false)} />{!v.out && <Btn main off={bare} onClick={() => go({ step: 'shut' })}>벌통 준비하기</Btn>}{v.out && <Btn main off={bare} onClick={() => go({ step: 'away', days: 0 })}>약을 쳤어요</Btn>}<Btn onClick={() => go({ step: 'other' })}>벌이 있으면 쓰지 말라고 해요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
+      {s === 'other' && <><Btn main onClick={() => go({ step: 'label', wait: null })}>다른 약 봉지 보기</Btn><Btn onClick={() => go({ step: 'label' })}>잘못 봤어요</Btn></>}
       {s === 'shut' && <><Btn onClick={() => go({ step: 'move' })}>다 들어왔어요</Btn><Btn onClick={() => go({ step: 'late' })}>아직 밖에 많아요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
       {s === 'late' && <><Btn main onClick={() => go({ step: 'shut' })}>다시 보기</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
-      {s === 'move' && <><Btn main onClick={() => go({ step: 'away', days: 0 })}>밖에 뒀어요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
-      {s === 'away' && <><Count name="지난 날" n={v.days} max={60} step={1} unit="일" thumb={thumb} onSet={(days) => go({ days }, false)} /><Btn main off={early} onClick={() => go({ step: 'wet' })}>안을 보기</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
-      {s === 'wet' && <><Btn onClick={() => go({ step: 'dry' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'home' })}>아니에요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
-      {s === 'dry' && <><Btn main onClick={() => go({ step: 'wet' })}>다시 보기</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
-      {s === 'home' && <><Btn main onClick={() => go({ step: 'end' })}>입구를 열었어요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
+      {s === 'move' && <><Btn main onClick={() => go({ step: 'spray', out: true })}>밖에 뒀어요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
+      {s === 'spray' && <><Btn main onClick={() => go({ step: 'away', days: 0 })}>약을 쳤어요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
+      {s === 'away' && <><Count name="약 친 뒤 지난 날" n={v.days} max={60} step={1} unit="일" thumb={thumb} onSet={(days) => go({ days }, false)} /><Btn main off={early} onClick={() => go({ step: 'wet' })}>안을 보기</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 쳤거나 모르겠어요</Btn></>}
+      {s === 'again' && <><Btn main onClick={() => go({ step: 'label', days: 0, wait: null })}>봉지를 다시 보기</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'wet' && <><Btn onClick={() => go({ step: 'dry' })}>그렇거나 모르겠어요</Btn><Btn onClick={() => go({ step: 'home' })}>아니에요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 쳤거나 모르겠어요</Btn></>}
+      {s === 'dry' && <><Btn main onClick={() => go({ step: 'wet' })}>다시 보기</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 쳤거나 모르겠어요</Btn></>}
+      {s === 'home' && <><Btn main onClick={() => go({ step: 'end' })}>입구를 열었어요</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn><Btn onClick={() => go({ step: 'again', back: s })}>약을 또 쳤거나 모르겠어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>다음 약 칠 때</Btn><Btn onClick={() => go({ step: 'sting', back: s })}>누가 벌에 쏘였어요</Btn></>}
       {s === 'sting' && <><Btn onClick={() => go({ step: 'still', on: [] })}>숨이 답답하거나 붓거나 어지러워요</Btn><Btn onClick={() => go({ step: 'rest' })}>쏘인 데만 아파요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
       {s === 'rest' && <><Btn main onClick={() => go({ step: v.back })}>가라앉았어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>숨이 답답하거나 붓거나 어지러워요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: v.back, faint: false })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'sting' })}>잘못 눌렀어요</Btn>}</>}
-      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: v.back, faint: false })}>구급대에 맡겼어요</Btn></>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: v.back, faint: false, on: [] })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'sting', on: [] })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: v.back, faint: false, on: [] })}>구급대에 맡겼어요</Btn></>}
     </Page>
   );
 }
@@ -347,11 +357,12 @@ const ROL = ['단추를 멈춤에 뒀어요', '차단기를 내렸어요', '자�
 /** 손대기 전에 전원을 끊고 눌러 본다. 말려 들어가면 전원부터 끄고 몸을 본다. */
 export function RollMotor({ thumb = false, number = '119', checks: own = ROL }: P & { number?: string; checks?: string[] } = {}) {
   type Step = 'run' | 'cut' | 'fix' | 'clear' | 'caught' | 'limb' | 'still' | 'press' | 'end';
-  type V = { step: Step; back: Step; faint: boolean; on: string[] };
-  const start: V = { step: 'run', back: 'run', faint: false, on: [] };
+  type V = { step: Step; back: Step; sure: boolean; faint: boolean; on: string[] };
+  const start: V = { step: 'run', back: 'run', sure: false, faint: false, on: [] };
   const desk = useDesk<V>(() => start, at<V>({ cut1: { step: 'cut', on: own.slice(0, 2) }, off: { step: 'cut', on: own.slice(0, 4) }, fix: { step: 'fix' }, clear: { step: 'clear' }, caught: { step: 'caught', back: 'run' }, limb: { step: 'limb' }, still: { step: 'still', on: [`${number}에 전화했어요`] }, press: { step: 'press' }, end: { step: 'end' } })), { v, go } = desk, s = v.step;
   const checks = s === 'still' ? [`${number}에 전화했어요`, '한 분이 숨을 계속 보고 있어요', '한 분이 길에서 구급대를 기다려요'] : own;
   const left = checks.filter((c) => !v.on.includes(c)).length;
+  const clean = !v.sure && !v.on.length;
   const say = { run: '도는 축에 손과 옷을 대지 않아요', cut: left > 0 ? '만지기 전에 전원부터 끊어요' : '이제 혼자 돌지 않아요', fix: '이제 비닐을 풀어요', clear: '모두 물러난 다음 자물쇠를 풀어요', caught: '전원부터 꺼요', limb: '몸이 빠졌나요?', still: `${number}에 전화해요`, press: '가슴을 눌러요', end: '비닐을 다 올렸어요' }[s];
   const sub = { run: '누르기 전에 소매와 목수건, 머리를 묶어요', cut: left > 0 ? `${left}가지 남았어요` : '자물쇠를 건 분이 열쇠를 가져요', fix: '축을 받쳐요. 떨어지거나 되감길 수 있어요', clear: '건 분만 풀어요. 연장과 받침도 치워요', caught: '단추로 안 멈추면 차단기를 내려요. 잡아당기지 않아요', limb: '거꾸로 돌리지 않아요. 천은 자를 수 있으면 잘라요', still: '전원을 꺼 둬요. 피가 나는 데는 깨끗한 천으로 눌러요', press: `${number}에 알리고 제세동기를 가져오게 해요`, end: '덮개를 씌워 두고 단추는 손 닿는 데 둬요' }[s];
   return (
@@ -371,12 +382,12 @@ export function RollMotor({ thumb = false, number = '119', checks: own = ROL }: 
         {s === 'still' && <><Lie x={130} y={160} /><Guy x={40} y={184} k="sheet" /><Ring x={240} y={50} no={number} /><Marks all={checks.map((c) => v.on.includes(c))} y={50} by={48} /></>}
         {s === 'press' && <><Lie x={130} y={160} /><Guy x={130} y={142} k="sheet" /><Ring x={300} y={50} no={number} /></>}</>}>
       {s === 'run' && <><Btn main onClick={() => go({ step: 'end' })}>끝까지 열었어요</Btn><Btn onClick={() => go({ step: 'cut', on: [] })}>비닐이 걸렸어요</Btn><Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
-      {s === 'cut' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'fix' })}>고치러 가기</Btn><Btn onClick={() => go({ step: 'run' })}>잘못 봤어요</Btn><Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
+      {s === 'cut' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main off={left > 0} onClick={() => go({ step: 'fix', sure: true })}>고치러 가기</Btn>{clean && <Btn onClick={() => go({ step: 'run' })}>잘못 봤어요</Btn>}<Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
       {s === 'fix' && <><Btn main onClick={() => go({ step: 'clear' })}>다 풀었어요</Btn><Btn onClick={() => go({ step: 'cut', on: [] })}>축이 움직였어요</Btn><Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
-      {s === 'clear' && <><Btn main onClick={() => go({ step: 'run' })}>내가 건 것을 풀었어요</Btn><Btn onClick={() => go({ step: 'fix' })}>고칠 것이 남았어요</Btn><Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
-      {s === 'caught' && <><Btn main onClick={() => go({ step: 'limb' })}>멈췄어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
+      {s === 'clear' && <><Btn main onClick={() => go({ step: 'run', sure: false })}>내가 건 것을 풀었어요</Btn><Btn onClick={() => go({ step: 'fix' })}>고칠 것이 남았어요</Btn><Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
+      {s === 'caught' && <><Btn main onClick={() => go({ step: 'limb', sure: true })}>멈췄어요</Btn><Btn onClick={() => go({ step: v.back })}>잘못 눌렀어요</Btn></>}
       {s === 'limb' && <><Btn onClick={() => go({ step: 'cut', on: [] })}>빠졌고 아픈 데가 없어요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>아프거나 피가 나요</Btn><Btn onClick={() => go({ step: 'still', on: [] })}>안 빠지거나 목이 감겼어요</Btn><Btn onClick={() => go({ step: 'caught' })}>잘못 눌렀어요</Btn></>}
-      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'cut', faint: false, on: [] })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'limb' })}>잘못 눌렀어요</Btn>}</>}
+      {s === 'still' && <><Ticks legend="볼 것" all={checks} on={v.on} set={(on) => go({ on }, false)} /><Btn main onClick={() => go({ step: 'cut', faint: false, on: [] })}>구급대에 맡겼어요</Btn><Btn onClick={() => go({ step: 'press' })}>숨을 안 쉬거나 모르겠어요</Btn>{!v.faint && <Btn onClick={() => go({ step: 'limb', on: [] })}>잘못 눌렀어요</Btn>}</>}
       {s === 'press' && <><Btn onClick={() => go({ step: 'still', faint: true })}>다시 숨을 쉬어요</Btn><Btn onClick={() => go({ step: 'cut', faint: false, on: [] })}>구급대에 맡겼어요</Btn></>}
       {s === 'end' && <><Btn main onClick={() => go(start)}>다음 쪽 열기</Btn><Btn onClick={() => go({ step: 'caught', back: s })}>옷이나 손이 말려 들어갔어요</Btn></>}
     </Page>

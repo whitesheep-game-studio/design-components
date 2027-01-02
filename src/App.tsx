@@ -368,6 +368,7 @@ export function App() {
                     ['apiary', '양봉장'],
                     ['riding', '승마장'],
                     ['greenhouse', '비닐하우스'],
+                    ['fishfarm', '양식장'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
