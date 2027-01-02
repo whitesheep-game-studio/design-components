@@ -653,6 +653,46 @@ test('wrong taps lead back to the first question after a smell', async ({ page }
   await sees(s, '무엇이 들었던 통인지 알아요?');
 });
 
+test('a bottle that falls while a leak is fixed does not go round', async ({ page }) => {
+  const s = await open(page, 'bottle-tie');
+  await go(s, '아니에요', '통이 넘어졌어요');
+  await sees(s, '맞거나 깔린 분이 있나요?');
+  await go(s, '가스 냄새나 새는 소리가 나요');
+  await sees(s, '통 밸브를 잠가요');
+  await go(s, '멈췄어요');
+  await sees(s, '그 부품을 바꿀 때까지 쓰지 않아요');
+  await go(s, '통이 넘어졌어요');
+  await sees(s, '맞거나 깔린 분이 있나요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '그 부품을 바꿀 때까지 쓰지 않아요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '통 밸브를 잠가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '이은 데에 누설 검사액을 발라요. 거품이 나나요?');
+});
+
+test('taps undone after a new wheel lead back to the first question', async ({ page }) => {
+  const s = await open(page, 'wheel-ring');
+  await go(s, '아니에요');
+  await tick(s, '덮개를 달아 내 쪽을 막았어요', '날에 적힌 회전수가 그라인더보다 낮지 않아요', '보안경과 얼굴 가리개를 썼어요', '불티 가는 쪽에 사람과 탈 것이 없어요');
+  await go(s, '빈 채로 켜기');
+  await more(s, '지난 시간', 1);
+  await go(s, '떨거나 소리가 이상하거나 모르겠어요');
+  await sees(s, '끄고 멈출 때까지 잡고 있어요');
+  await go(s, '날 다시 보기');
+  await sees(s, '두드려 봐요. 둔한 소리, 금, 지난 날짜, 떨어뜨린 일이 있나요?');
+  await go(s, '잘못 봤어요');
+  await sees(s, '끄고 멈출 때까지 잡고 있어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '3분 동안 빈 채로 돌려요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '먼저 빈 채로 돌려요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '두드려 봐요. 둔한 소리, 금, 지난 날짜, 떨어뜨린 일이 있나요?');
+  await go(s, '잘못 봤어요');
+  await sees(s, '날을 바꿨거나 떨어뜨렸나요?');
+});
+
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
   test(`${platform}: every state fits a 360px phone`, async ({ page }) => {
     test.slow();

@@ -201,7 +201,7 @@ test('two cleaners never meet, and a sharp smell means everyone out', async ({ p
   await sees(s, '밖에서 119에 전화해요');
   await go(s, '전화했어요', '다쳤거나 들이마신 분이 있어요');
   await sees(s, '119에 전화해요');
-  await sees(s, '어떤 세제가 섞였는지 말해요. 쉬게 하고 젖은 옷을 벗겨요');
+  await sees(s, '어떤 세제가 섞였는지 말해요. 밖에서 쉬게 하고 젖은 옷을 벗겨요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '멀리서 소방대를 기다려요');
   await go(s, '소방대가 돌아가도 된대요');
@@ -220,12 +220,12 @@ test('the floor is rinsed before the next cleaner', async ({ page }) => {
   await at(s, '붓는 중');
   await go(s, '다 헹궜어요');
   await sees(s, '통을 서로 떨어뜨려 둬요');
-  await go(s, '다쳤거나 들이마신 분이 있어요', '구조대에 맡겼어요');
-  await sees(s, '통을 서로 떨어뜨려 둬요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '다음 것 전에 모두 헹궈요');
-  await go(s, '잘못 눌렀어요');
-  await sees(s, '붓기 전에 해요');
+  await go(s, '다쳤거나 들이마신 분이 있어요', '구조대에 맡겼어요');
+  await sees(s, '바람이 다 빠질 때까지 일하지 않아요');
+  await go(s, '코나 눈이 매워요', '전화했어요', '다쳤거나 들이마신 분이 있어요', '구조대에 맡겼어요');
+  await sees(s, '멀리서 소방대를 기다려요');
 });
 
 test('a breaker that dropped stays down', async ({ page }) => {
@@ -278,6 +278,24 @@ test('nobody touches someone who got a shock before the power is off', async ({ 
   await go(s, '잘못 눌렀어요');
   await sees(s, '만지지 말고 전기부터 내려요');
   await go(s, '전기를 내렸어요. 전화해요', '구조대에 맡겼어요');
+  await sees(s, '다시 올리지 않아요');
+});
+
+test('a breaker that can not be turned off is a call, and nobody touches them', async ({ page }) => {
+  const s = await open(page, 'wet-trip');
+  await at(s, '쓰는 중');
+  await go(s, '감전된 분이 있어요', '못 내려요. 전화해요');
+  await sees(s, '전기를 내릴 때까지 만지지 않아요');
+  await none(s, '전기를 내렸어요. 전화해요');
+  await none(s, '못 내려요. 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '만지지 말고 전기부터 내려요');
+  await go(s, '못 내려요. 전화해요', '내렸어요');
+  await sees(s, '119에 전화해요');
+  await sees(s, '감전이라고 말해요. 멀쩡해 보여도 병원에 가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '전기를 내릴 때까지 만지지 않아요');
+  await go(s, '구조대에 맡겼어요');
   await sees(s, '다시 올리지 않아요');
 });
 
@@ -342,6 +360,15 @@ test('a car that ran on its own is not driven again', async ({ page }) => {
   await sees(s, '이 차는 아무도 몰지 않아요');
   await go(s, '견인했어요. 처음부터');
   await sees(s, '차 앞이나 뒤에 사람이 있나요?');
+});
+
+test('a cut hand does not take the car away', async ({ page }) => {
+  const s = await open(page, 'car-leap');
+  await at(s, '빼는 중');
+  await go(s, '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '차 앞이나 뒤에 사람이 있나요?');
+  await go(s, '치이거나 차에 꼈어요', '구조대에 맡겼어요');
+  await sees(s, '이 차는 아무도 몰지 않아요');
 });
 
 test('an icy floor is closed, salted and looked at again', async ({ page }) => {
@@ -440,6 +467,26 @@ test('a car with a warning light is not washed', async ({ page }) => {
   await sees(s, '씻지 않고 밖에 따로 세워요');
   await go(s, '따로 세웠어요', '다음 차');
   await sees(s, '경고등, 밑을 부딪힘, 새는 것이 있나요?');
+});
+
+test('a lamp that comes on after the wash', async ({ page }) => {
+  const s = await open(page, 'ev-wash');
+  await at(s, '씻는 중');
+  await go(s, '다 헹궜어요');
+  await sees(s, '브레이크를 천천히 밟아 보게 해요');
+  await go(s, '경고등이 켜졌어요');
+  await sees(s, '씻지 않고 밖에 따로 세워요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '브레이크를 천천히 밟아 보게 해요');
+  await go(s, '경고등이 켜졌어요', '따로 세웠어요');
+  await sees(s, '만든 회사를 기다려요');
+  await none(s, '경고등이 켜졌어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '씻지 않고 밖에 따로 세워요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '브레이크를 천천히 밟아 보게 해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '위에서 아래로 씻어요');
 });
 
 test('smoke from a car means everyone away', async ({ page }) => {

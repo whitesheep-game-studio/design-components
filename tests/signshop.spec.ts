@@ -640,6 +640,21 @@ test('the rest is over, and someone lies inside while a splash is rinsed', async
   await sees(s, '환풍기를 켠 채 붙여요');
 });
 
+test('a day that ended after a headache leads back to the headache', async ({ page }) => {
+  const s = await open(page, 'glue-fume');
+  await at(s, '붙이는 중');
+  await go(s, '머리가 아프거나 어지럽거나 졸려요', '나오니 나아졌어요');
+  await sees(s, '오늘은 접착제를 더 쓰지 않아요');
+  await go(s, '저녁에도 아픈 데가 없어요');
+  await sees(s, '통을 닫고 환풍기는 켜 둬요');
+  await go(s, '머리가 아프거나 어지럽거나 졸려요');
+  await sees(s, '지금 밖으로 나가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '통을 닫고 환풍기는 켜 둬요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '오늘은 접착제를 더 쓰지 않아요');
+});
+
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
   test(`${platform}: every state fits a 360px phone`, async ({ page }) => {
     test.slow();

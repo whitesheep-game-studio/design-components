@@ -253,6 +253,18 @@ test('flying film is not caught, and a power line is a call', async ({ page }) =
   await sees(s, '전깃줄에 걸린 비닐에는 전력회사가 치울 때까지 다가가지 않아요');
 });
 
+test('film that flies while nobody goes out does not hide where the wind rose', async ({ page }) => {
+  const s = await open(page, 'wind-tie');
+  await go(s, '아니에요', '바람이 세졌어요');
+  await sees(s, '그대로 두고 튼튼한 건물로 가요');
+  await go(s, '비닐이 찢어져 날려요');
+  await sees(s, '잡으러 가지 않아요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '그대로 두고 튼튼한 건물로 가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '바람이 오기 전에 닫고 묶어요');
+});
+
 test('the warmth is kept and the temperature starts unmeasured', async ({ page }) => {
   const s = await open(page, 'frost-night');
   await sees(s, '무엇이 꺼졌나요?');

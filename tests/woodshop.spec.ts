@@ -649,6 +649,42 @@ test('a crack seen by mistake after a cut still goes back', async ({ page }) => 
   await sees(s, '화살표 방향대로 끼워요');
 });
 
+test('a warm heap found at the end does not hide how the work ended', async ({ page }) => {
+  const s = await open(page, 'oil-rag');
+  await at(s, '물에 담그기');
+  await go(s, '물에 잠겼어요');
+  await sees(s, '작업장에 기름 걸레를 두지 않아요');
+  await go(s, '뭉쳐 두었거나 쓰레기통에 있어요');
+  await sees(s, '연기나 냄새가 나거나 가까이 가면 더운가요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '작업장에 기름 걸레를 두지 않아요');
+  await go(s, '덥거나 연기나 매운 냄새가 나요');
+  await sees(s, '옮기지 않아요. 모두 나가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '작업장에 기름 걸레를 두지 않아요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '물을 채운 쇠통에 담가요');
+});
+
+test('a headache at the end does not hide how the work ended', async ({ page }) => {
+  const s = await open(page, 'spray-room');
+  await at(s, '뿌리는 중');
+  await go(s, '다 뿌렸어요');
+  await more(s, '지난 시간', 3);
+  await go(s, '들어가기');
+  await sees(s, '통을 닫고 걸레를 밖에 펴 둬요');
+  await go(s, '아프거나 어지럽거나 메스꺼워요');
+  await sees(s, '지금 밖으로 나가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '통을 닫고 걸레를 밖에 펴 둬요');
+  await go(s, '불이 붙었어요');
+  await sees(s, '밖에서 119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '통을 닫고 걸레를 밖에 펴 둬요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '들어가도 돼요');
+});
+
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
   test(`${platform}: every state fits a 360px phone`, async ({ page }) => {
     test.slow();
