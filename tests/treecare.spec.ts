@@ -107,7 +107,11 @@ test('nobody is near when a tree is cut', async ({ page }) => {
   await sees(s, '아래로 가지 않아요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '넘어가기 시작하면 비켜서요');
-  await go(s, '다른 나무에 걸렸어요', '기계로 내렸어요');
+  await go(s, '다른 나무에 걸렸어요', '아직 서 있거나 모르겠어요');
+  await sees(s, '이 나무에 가까이 가지 않아요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '아래로 가지 않아요');
+  await go(s, '기계로 내렸어요');
   await sees(s, '다가가기 전에 위를 봐요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '아래로 가지 않아요');
@@ -148,7 +152,6 @@ test('a tree that cracks means stepping away, and someone under it is a call', a
 
 test('a cut hand beside a cracked tree keeps everyone away from it', async ({ page }) => {
   const s = await open(page, 'tree-fall');
-  await at(s, '베는 중');
   await go(s, '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
   await sees(s, '나무 키의 두 배 안에 사람이 있나요?');
   await go(s, '갈라지거나 다른 데로 기울어요', '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
@@ -286,6 +289,61 @@ test('a branch on the line means everyone away until the power company is done',
   await sees(s, '멀리서 119에 전화해요');
   await go(s, '전화했어요', '소방대가 돌아가도 된대요');
   await sees(s, '전기를 끊었다고 할 때까지 기다려요');
+});
+
+test('a cut hand leaves the half cut tree, the jam and the fallen tree where they are', async ({ page }) => {
+  const s = await open(page, 'tree-fall');
+  await at(s, '베는 중');
+  await go(s, '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '이 나무에 가까이 가지 않아요');
+  await go(s, '내렸어요. 처음부터');
+  await sees(s, '나무 키의 두 배 안에 사람이 있나요?');
+});
+
+test('a tree that is down stays down after the hospital', async ({ page }) => {
+  const s = await open(page, 'hung-tree');
+  await at(s, '내려옴');
+  await go(s, '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '구르지 않는 쪽에 서서 가지를 잘라요');
+});
+
+test('a jam is still there after the hospital', async ({ page }) => {
+  const s = await open(page, 'chip-pull');
+  await at(s, '막힘');
+  await go(s, '베였거나 맞았어요', '피가 멈췄어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '끄고 열쇠를 빼요');
+});
+
+test('a fire is still there after the shock', async ({ page }) => {
+  const s = await open(page, 'line-branch');
+  await at(s, '자르는 중');
+  await go(s, '불꽃이 튀거나 불이 났어요', '전화했어요', '감전된 분이 있어요', '전화했어요', '전기를 끊었대요', '구조대에 맡겼어요');
+  await sees(s, '멀리서 소방대를 기다려요');
+});
+
+test('an eye that got worse on the way is never pressed', async ({ page }) => {
+  const s = await open(page, 'mow-stone');
+  await at(s, '깎는 중');
+  await go(s, '눈에 튀었어요', '가렸어요', '안 보이거나 피가 나거나 박혔어요');
+  await sees(s, '119에 전화해요');
+  await sees(s, '눈에 튀었다고 말해요. 가린 채 가만히 앉아요');
+  await none(s, '안 멈추거나 모르겠어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '지금 안과나 응급실에 가요');
+  await go(s, '잘못 눌렀어요', '잘못 눌렀어요', '베였거나 맞았어요', '피가 멈췄어요', '안 멈추거나 모르겠어요');
+  await sees(s, '119에 전화해요');
+  await sees(s, '계속 누르고 높이 들어요. 무엇에 다쳤는지 말해요');
+});
+
+test('someone who can hardly breathe is a call at once', async ({ page }) => {
+  const s = await open(page, 'hornet-nest');
+  await at(s, '치우기 기다리기');
+  await go(s, '벌이 덤벼요', '멀리 왔어요', '숨차거나 어지럽거나 두드러기예요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '쏘인 분이 있나요?');
+  await go(s, '숨차거나 어지럽거나 두드러기예요', '구조대에 맡겼어요');
+  await sees(s, '건드리지 말고 천천히 물러나요');
 });
 
 test('nobody touches someone who got a shock before the line is off', async ({ page }) => {

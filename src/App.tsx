@@ -376,6 +376,7 @@ export function App() {
                     ['scrapyard', '고물상·재활용장'],
                     ['carwash', '세차장'],
                     ['treecare', '조경·나무 손질'],
+                    ['refuse', '쓰레기 수거·환경미화'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
