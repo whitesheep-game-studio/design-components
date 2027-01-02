@@ -404,7 +404,9 @@ test('pain after a dive is a call, and who is not seen is looked for from the bo
   await sees(s, '함께 들어간 분은 어떤가요?');
   await go(s, '아프거나 모르겠어요');
   await sees(s, '119에 전화해요');
-  await go(s, '구조대에 맡겼어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '함께 들어간 분은 어떤가요?');
+  await go(s, '아프거나 모르겠어요', '구조대에 맡겼어요');
   await sees(s, '함께 들어간 분은 어떤가요?');
   await go(s, '올라왔고 아픈 데가 없어요');
   await sees(s, '오늘 잠수병을 보는 병원에 물어봐요');

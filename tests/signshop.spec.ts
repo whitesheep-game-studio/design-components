@@ -47,10 +47,15 @@ test('the safety check is asked for after the sign went up, and a change starts 
   await sees(s, '안전점검을 신청해요');
   await sees(s, '15일 안에 해요. 우리 간판도 받는지 물어봐요');
   await more(s, '단 뒤 지난 날', 15);
+  await sees(s, '오늘 신청해요');
+  await sees(s, '오늘이 마지막 날이에요');
+  await more(s, '단 뒤 지난 날', 1);
   await sees(s, '오늘 바로 신청해요');
   await go(s, '신청했어요');
   await sees(s, '서류와 사진을 보관해요');
-  await go(s, '다음 간판');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '오늘 바로 신청해요');
+  await go(s, '안 받아도 된대요', '다음 간판');
   await sees(s, '묻기 전에 재요');
 });
 
@@ -166,7 +171,13 @@ test('who is stuck stays in the basket, and who hangs is a call', async ({ page 
   await sees(s, '지금 천천히 내려와요');
   await go(s, '바구니가 땅에 내려왔어요');
   await sees(s, '차를 다시 본 다음에 써요');
+  await go(s, '떨어졌거나 안전대에 매달렸어요', '땅에 내려와 있어요', '구조대에 맡겼어요');
+  await sees(s, '차를 다시 본 다음에 써요');
   await go(s, '다시 봤어요');
+  await sees(s, '올리기 전에 봐요');
+  await go(s, '떨어졌거나 안전대에 매달렸어요');
+  await sees(s, '지금 119에 전화해요');
+  await go(s, '잘못 눌렀어요');
   await sees(s, '올리기 전에 봐요');
 });
 
@@ -312,6 +323,9 @@ test('a burning sign is not forgotten after someone is handed over', async ({ pa
   await sees(s, '모두 나와 119에 전화해요');
   await go(s, '다친 분이 있거나 모르겠어요', '구조대에 맡겼어요');
   await sees(s, '모두 나와 119에 전화해요');
+  await none(s, '소방대가 불을 껐어요');
+  await go(s, '전화했어요');
+  await sees(s, '멀리서 소방대를 기다려요');
   await go(s, '소방대가 불을 껐어요');
   await sees(s, '끈 채로 두고 전기 기사를 불러요');
 });
@@ -385,6 +399,9 @@ test('fire that grows means everyone out, and smoke means fresh air', async ({ p
   await sees(s, '밖으로 나가 맑은 공기를 마셔요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '모두 나가요. 119에 전화해요');
+  await none(s, '소방대가 불을 껐어요');
+  await go(s, '전화했어요');
+  await sees(s, '멀리서 소방대를 기다려요');
   await go(s, '소방대가 불을 껐어요');
   await sees(s, '기계를 아직 쓰지 않아요');
   await go(s, '연기를 마셨어요', '이제 아픈 데가 없어요');
@@ -400,6 +417,9 @@ test('a fire that still burns is not forgotten after someone is handed over', as
   await sees(s, '119에 전화해요');
   await go(s, '구조대에 맡겼어요');
   await sees(s, '모두 나가요. 119에 전화해요');
+  await none(s, '소방대가 불을 껐어요');
+  await go(s, '전화했어요');
+  await sees(s, '멀리서 소방대를 기다려요');
   await go(s, '소방대가 불을 껐어요');
   await sees(s, '기계를 아직 쓰지 않아요');
 });
@@ -467,9 +487,120 @@ test('a headache ends the glue for today', async ({ page }) => {
   await go(s, '더 아프거나 그대로거나 모르겠어요');
   await sees(s, '119에 전화해요');
   await go(s, '잘못 눌렀어요');
-  await sees(s, '지금 밖으로 나가요');
-  await go(s, '나오니 나아졌어요', '저녁에도 아픈 데가 없어요');
+  await sees(s, '오늘은 접착제를 더 쓰지 않아요');
+  await go(s, '방 안에 쓰러진 분이 있어요', '잘못 눌렀어요');
+  await sees(s, '오늘은 접착제를 더 쓰지 않아요');
+  await go(s, '저녁에도 아픈 데가 없어요');
   await sees(s, '통을 닫고 환풍기는 켜 둬요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '오늘은 접착제를 더 쓰지 않아요');
+});
+
+test('no permit needed is not called a permit', async ({ page }) => {
+  const s = await open(page, 'sign-rule');
+  await at(s, '구청에 물음');
+  await go(s, '둘 다 없어도 된대요');
+  await sees(s, '말한 크기대로 만들어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '구청에서 뭐라고 했나요?');
+  await go(s, '허가나 신고가 있어야 한대요', '잘못 눌렀어요');
+  await sees(s, '구청에서 뭐라고 했나요?');
+  await go(s, '허가나 신고가 있어야 한대요', '냈어요', '잘못 눌렀어요');
+  await sees(s, '서류를 내요');
+  await go(s, '냈어요', '안 된다거나 고치래요', '잘못 눌렀어요');
+  await sees(s, '답을 기다려요');
+  await go(s, '허가가 나왔어요');
+  await sees(s, '허가받은 대로 만들어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '답을 기다려요');
+});
+
+test('a fire pressed by mistake goes back to the truck, and who aches later can say so', async ({ page }) => {
+  const s = await open(page, 'line-near');
+  await at(s, '줄에 닿음');
+  await go(s, '차에 불이 났어요');
+  await sees(s, '두 발을 모아 뛰어내려요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '차에서 내리지 않아요');
+  await go(s, '한전이 전기를 끊었대요', '아니에요');
+  await sees(s, '한전이 볼 때까지 다가가지 않아요');
+  await go(s, '이제 아프거나 모르겠어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '구조대에 맡겼어요');
+  await sees(s, '감전된 분이 있나요?');
+});
+
+test('someone hit while the sign may fall: a wrong tap keeps the step before', async ({ page }) => {
+  const s = await open(page, 'old-sign');
+  await at(s, '내리는 중');
+  await go(s, '곧 떨어질 것 같아요', '맞았거나 떨어진 분이 있어요', '잘못 눌렀어요');
+  await sees(s, '밑에서 모두 비켜요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '천천히 내려요');
+  await go(s, '땅에 내려왔어요', '아니에요');
+  await sees(s, '막은 길을 열어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '벽에 전선이나 볼트가 남았나요?');
+});
+
+test('a wall named by mistake is asked again, and a shock can show later', async ({ page }) => {
+  const s = await open(page, 'wall-bolt');
+  await go(s, '속이 찬 콘크리트', '잘못 봤어요');
+  await sees(s, '벽이 무엇인가요?');
+  await go(s, '속이 찬 콘크리트', '전선을 뚫었어요', '차단기를 내렸어요', '아니에요');
+  await sees(s, '끈 채로 두고 전기 기사를 불러요');
+  await go(s, '이제 아프거나 모르겠어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '감전된 분이 있나요?');
+});
+
+test('a shock in the rain, and one that shows later', async ({ page }) => {
+  const s = await open(page, 'sign-light');
+  await at(s, '비가 옴');
+  await go(s, '감전됐어요');
+  await sees(s, '만지지 않아요. 전기부터 꺼요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '지금은 간판을 열지 않아요');
+  await go(s, '감전됐어요', '껐고 간판에서 떨어졌어요', '네, 둘 다 그래요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '끈 채로 두고 전기 기사를 불러요');
+  await go(s, '이제 아프거나 모르겠어요');
+  await sees(s, '깨어서 숨을 잘 쉬나요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '끈 채로 두고 전기 기사를 불러요');
+  await go(s, '이제 아프거나 모르겠어요', '아니거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '끈 채로 두고 전기 기사를 불러요');
+});
+
+test('smoke at the fire goes back to the fire with its step kept', async ({ page }) => {
+  const s = await open(page, 'laser-watch');
+  await go(s, '아크릴·나무·종이가 분명해요', '잘못 봤어요');
+  await sees(s, '무슨 판인지 아나요?');
+  await go(s, '아크릴·나무·종이가 분명해요');
+  await tick(s, '환풍기가 밖으로 바람을 내보내요', '기계 안 찌꺼기를 치웠어요', '소화기가 손 닿는 곳에 있어요', '자르는 데로 바람이 나와요');
+  await go(s, '시작하기', '자리를 비워야 해요', '불이 붙었어요', '연기를 마셨어요', '잘못 눌렀어요');
+  await sees(s, '정지 단추를 누르고 전기를 꺼요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '멈춘 다음에 가요');
+});
+
+test('the rest is over, and someone lies inside while a splash is rinsed', async ({ page }) => {
+  const s = await open(page, 'glue-fume');
+  await at(s, '쉬는 중');
+  await sees(s, '맑은 공기에서 쉬어요');
+  await more(s, '지난 시간', 1);
+  await sees(s, '다시 일해도 돼요');
+  await go(s, '다시 일하기', '눈이나 살에 튀었어요');
+  await more(s, '지난 시간', 2);
+  await go(s, '방 안에 쓰러진 분이 있어요', '잘못 눌렀어요', '방 안에 쓰러진 분이 있어요', '구조대에 맡겼어요');
+  await sees(s, '아직 아무도 들어가지 않아요');
+  await go(s, '들어가도 된대요');
+  await sees(s, '흐르는 물에 15분 씻어요');
+  await more(s, '지난 시간', 1);
+  await go(s, '다음: 병원', '더 아프거나 그대로거나 모르겠어요', '잘못 눌렀어요');
+  await sees(s, '통의 이름을 적어 병원에 가요');
+  await go(s, '병원이나 구급대에 맡겼어요');
+  await sees(s, '환풍기를 켠 채 붙여요');
 });
 
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {

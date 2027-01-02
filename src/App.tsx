@@ -370,6 +370,7 @@ export function App() {
                     ['greenhouse', '비닐하우스'],
                     ['fishfarm', '양식장'],
                     ['signshop', '간판 가게'],
+                    ['woodshop', '목공소'],
                   ].map(([group, label]) => (
                     <a key={group} href={import.meta.env.BASE_URL + gallery.id + '-gallery/?group=' + group} target="_blank" rel="noreferrer">
                       {label} ↗
