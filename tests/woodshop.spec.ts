@@ -28,6 +28,10 @@ test('the piece is measured and the saw looked at before it runs', async ({ page
   await sees(s, '이제 톱을 봐요');
   await go(s, '다음: 톱 보기');
   await sees(s, '켜기 전에 봐요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '이제 톱을 봐요');
+  await go(s, '다음: 톱 보기');
+  await sees(s, '켜기 전에 봐요');
   await off(s, '자르기 시작하기');
   await tick(s, '덮개와 쪼갬날이 붙어 있어요', '장갑을 벗고 소매와 끈을 여몄어요', '밀대가 손 닿는 데 있어요', '톱날 앞뒤로 서 있는 분이 없어요');
   await sees(s, '켜도 돼요');
@@ -38,6 +42,10 @@ test('the piece is measured and the saw looked at before it runs', async ({ page
   await go(s, '잘못 눌렀어요');
   await sees(s, '톱날 옆으로 비켜서서 밀어요');
   await go(s, '끼었거나 타거나 소리가 나요', '멈췄어요. 톱 다시 보기');
+  await sees(s, '켜기 전에 봐요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '나무를 잡은 채 톱부터 꺼요');
+  await go(s, '멈췄어요. 톱 다시 보기');
   await sees(s, '켜기 전에 봐요');
   await off(s, '자르기 시작하기');
   await tick(s, '덮개와 쪼갬날이 붙어 있어요', '장갑을 벗고 소매와 끈을 여몄어요', '밀대가 손 닿는 데 있어요', '톱날 앞뒤로 서 있는 분이 없어요');
@@ -200,7 +208,15 @@ test('a cut that is not off still means a doctor today', async ({ page }) => {
   await go(s, '잘못 눌렀어요');
   await sees(s, '잘린 데를 세게 눌러요');
   await go(s, '베였지만 잘리지는 않았어요', '피가 안 멈춰요');
-  await sees(s, '지금 119에 전화해요');
+  await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '오늘 병원에 가요');
+  await go(s, '피가 안 멈춰요', '구조대에 맡겼어요');
+  await sees(s, '기계를 그대로 둬요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '119에 전화해요');
+  await go(s, '숨을 안 쉬거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '기계를 그대로 둬요');
 });
 
 test('a full bin is emptied with everything off', async ({ page }) => {
@@ -211,6 +227,10 @@ test('a full bin is emptied with everything off', async ({ page }) => {
   await more(s, '찬 정도', 6);
   await sees(s, '75% 이상이에요. 먼저 비워요');
   await none(s, '켜기');
+  await go(s, '비우기');
+  await sees(s, '통을 열기 전에 해요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '75% 이상이에요. 먼저 비워요');
   await go(s, '비우기');
   await sees(s, '통을 열기 전에 해요');
   await off(s, '통 열기');
@@ -234,6 +254,8 @@ test('a full bin is emptied with everything off', async ({ page }) => {
   await go(s, '비우기');
   await sees(s, '통을 열기 전에 해요');
   await off(s, '통 열기');
+  await go(s, '잘못 봤어요');
+  await sees(s, '집에 가기 전에 통을 비워요');
 });
 
 test('smoke means everyone out and the bin stays shut', async ({ page }) => {
@@ -323,6 +345,10 @@ test('paint and poison come first, and every mark is emptied before the saw', as
   await sees(s, '칠했거나 푸르스름하거나 약 냄새가 나나요?');
   await go(s, '그렇거나 모르겠어요');
   await sees(s, '갈지 않고 검사부터 해요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '칠했거나 푸르스름하거나 약 냄새가 나나요?');
+  await go(s, '그렇거나 모르겠어요');
+  await sees(s, '갈지 않고 검사부터 해요');
   await go(s, '나왔거나 모르겠어요');
   await sees(s, '이 나무는 자르거나 태우지 않아요');
   await go(s, '잘못 봤어요');
@@ -333,6 +359,10 @@ test('paint and poison come first, and every mark is emptied before the saw', as
   await off(s, '한 번 더 훑기');
   await none(s, '빼기');
   await more(s, '금속이 잡힌 데', 3);
+  await sees(s, '톱질하기 전에 빼요');
+  await go(s, '빼기');
+  await sees(s, '못을 모두 빼요');
+  await go(s, '잘못 봤어요');
   await sees(s, '톱질하기 전에 빼요');
   await go(s, '빼기');
   await sees(s, '못을 모두 빼요');
@@ -429,6 +459,47 @@ test('a fallen stack asks who is under it, again after one is out', async ({ pag
   await go(s, '아니에요');
   await sees(s, '바람이 통하게 쌓아요');
   await off(s, '날 세기');
+});
+
+test('a gap in the wood can be taken back', async ({ page }) => {
+  const s = await open(page, 'wood-dry');
+  await at(s, '만드는 중');
+  await go(s, '휘었거나 틈이 생겼어요');
+  await sees(s, '억지로 펴지 않아요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '늘고 줄 자리를 남겨요');
+  await go(s, '다 만들었어요');
+  await sees(s, '남은 나무도 실내에 쌓아 둬요');
+  await go(s, '휘었거나 틈이 생겼어요');
+  await sees(s, '억지로 펴지 않아요');
+  await go(s, '쌓은 나무가 넘어졌어요', '잘못 눌렀어요', '잘못 봤어요');
+  await sees(s, '늘고 줄 자리를 남겨요');
+});
+
+test('a smell and then someone dizzy lead back to the spraying', async ({ page }) => {
+  const s = await open(page, 'spray-room');
+  await at(s, '뿌리는 중');
+  await go(s, '환풍기가 멈췄거나 냄새가 세요');
+  await sees(s, '뿌리기를 멈추고 나가요');
+  await go(s, '아프거나 어지럽거나 메스꺼워요');
+  await sees(s, '지금 밖으로 나가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '뿌리기를 멈추고 나가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '환풍기 쪽으로 뿌려요');
+});
+
+test('a room nobody aired is not forgotten when someone feels better', async ({ page }) => {
+  const s = await open(page, 'spray-room');
+  await at(s, '바람 통하기');
+  await go(s, '아프거나 어지럽거나 메스꺼워요');
+  await sees(s, '지금 밖으로 나가요');
+  await go(s, '나오니 나아졌어요');
+  await sees(s, '아직 아무도 들어가지 않아요');
+  await go(s, '아프거나 어지럽거나 메스꺼워요', '더 아프거나 그대로거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '아직 아무도 들어가지 않아요');
+  await go(s, '들어가도 된대요');
+  await sees(s, '공기를 밖으로 빼는 방인가요?');
 });
 
 test('no spraying without a fan that blows out, and the fan goes on after it', async ({ page }) => {
