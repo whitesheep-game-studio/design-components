@@ -643,6 +643,16 @@ test('someone dizzy goes out, and is asked about again at night', async ({ page 
   await sees(s, '아직 아무도 들어가지 않아요');
 });
 
+test('wrong taps lead back to the first question after a smell', async ({ page }) => {
+  const s = await open(page, 'drum-weld');
+  await go(s, '몰라요', '전문 업체에 맡기기', '오늘 잰 종이를 받았어요');
+  await sees(s, '불을 켜기 전에 봐요');
+  await go(s, '냄새, 연기, 기름이 나와요', '잘못 봤어요');
+  await sees(s, '불을 켜기 전에 봐요');
+  await go(s, '잘못 봤어요', '잘못 봤어요', '잘못 봤어요');
+  await sees(s, '무엇이 들었던 통인지 알아요?');
+});
+
 for (const platform of ['web', 'mobile', 'windows', 'macos']) {
   test(`${platform}: every state fits a 360px phone`, async ({ page }) => {
     test.slow();
