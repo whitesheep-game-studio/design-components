@@ -103,15 +103,24 @@ test('a burn is cooled first, and the work that was on is watched after a handov
   await sees(s, '흐르는 물에 20분 식혀요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '불티가 어디로 떨어지는지 봐요');
-  await go(s, '불티에 데었어요', '넓거나 얼굴이거나 모르겠어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '불을 켜기 전에 봐요');
+  await off(s, '일 시작하기');
+  await tick(s, '바닥과 벽의 구멍과 틈을 막았어요', '소화기가 손 닿는 데 있어요', '불만 지켜보는 분이 있어요', '가까이에 열린 페인트, 가스, 신나가 없어요');
+  await go(s, '일 시작하기', '불티에 데었어요', '넓거나 얼굴이거나 모르겠어요');
   await sees(s, '119에 전화해요');
+  await sees(s, '어디를 얼마나 데었는지 말해요. 계속 물로 식혀요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '흐르는 물에 20분 식혀요');
   await go(s, '식혔고 병원에 보일게요');
   await sees(s, '불티가 어디로 떨어지는지 봐요');
   await go(s, '불티에 데었어요', '넓거나 얼굴이거나 모르겠어요', '구조대에 맡겼어요');
   await sees(s, '자리를 뜨지 않고 지켜봐요');
-  await go(s, '연기가 나거나 불이 붙었어요', '커지거나 모르겠어요', '잘못 눌렀어요');
+  await go(s, '연기가 나거나 불이 붙었어요', '불티에 데었어요', '넓거나 얼굴이거나 모르겠어요');
+  await sees(s, '불이 났다고 말해요. 덴 데는 밖에서 물로 식혀요');
+  await go(s, '구조대에 맡겼어요');
+  await sees(s, '일을 멈추고 소화기로 꺼요');
+  await go(s, '커지거나 모르겠어요', '잘못 눌렀어요');
   await sees(s, '일을 멈추고 소화기로 꺼요');
 });
 
@@ -137,7 +146,9 @@ test('a bottle that lay down stands for a while, then it is tied and looked at',
   await sees(s, '통 밸브를 잠가요');
   await go(s, '멈췄어요');
   await sees(s, '그 부품을 바꿀 때까지 쓰지 않아요');
-  await go(s, '바꿨어요. 다시 보기');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '통 밸브를 잠가요');
+  await go(s, '멈췄어요', '바꿨어요. 다시 보기');
   await sees(s, '이은 데에 누설 검사액을 발라요. 거품이 나나요?');
   await go(s, '아니에요');
   await sees(s, '멈출 때는 두 통 밸브를 잠가요');
@@ -162,10 +173,10 @@ test('a warm bottle or a leak that stays means everyone out', async ({ page }) =
   await sees(s, '밖에서 119에 전화해요');
   await go(s, '다쳤거나 연기를 마신 분이 있어요', '구조대에 맡겼어요');
   await sees(s, '밖에서 119에 전화해요');
-  await none(s, '소방대가 다 꺼졌대요');
+  await none(s, '소방대가 돌아가도 된대요');
   await go(s, '전화했어요');
   await sees(s, '멀리서 소방대를 기다려요');
-  await go(s, '소방대가 다 꺼졌대요');
+  await go(s, '소방대가 돌아가도 된대요');
   await sees(s, '누구도 통을 만지지 않아요');
   await go(s, '다쳤거나 연기를 마신 분이 있어요', '잘못 눌렀어요');
   await sees(s, '누구도 통을 만지지 않아요');
@@ -186,8 +197,24 @@ test('a bottle that fell asks who was hit, again after one is handed over', asyn
   await none(s, '잘못 눌렀어요');
   await go(s, '구조대에 맡겼어요');
   await sees(s, '맞거나 깔린 분이 있나요?');
+  await go(s, '통이 뜨겁거나 떨려요');
+  await sees(s, '밖에서 119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '맞거나 깔린 분이 있나요?');
   await go(s, '아니에요');
   await sees(s, '세워서 그대로 둬요');
+});
+
+test('a bottle that smells while it stands goes back to standing', async ({ page }) => {
+  const s = await open(page, 'bottle-tie');
+  await at(s, '세워 두는 중');
+  await go(s, '가스 냄새나 새는 소리가 나요');
+  await sees(s, '통 밸브를 잠가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '세워서 그대로 둬요');
+  await go(s, '가스 냄새나 새는 소리가 나요', '멈췄어요', '바꿨어요. 다시 보기');
+  await sees(s, '세워서 그대로 둬요');
+  await off(s, '다음: 묶기');
 });
 
 test('the oxygen goes first, and the bottle is watched for an hour', async ({ page }) => {
@@ -211,16 +238,22 @@ test('the oxygen goes first, and the bottle is watched for an hour', async ({ pa
   await off(s, '다 맞아요');
   await tick(s, '끝이 깨끗하고 꼭 조여 있어요', '호스 안에 그을음이나 탄 데가 없어요', '역화방지기를 살피거나 바꿨어요', '압력이 그 끝에 맞아요');
   await sees(s, '다시 켜도 돼요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '통이 모두 차가운가요?');
+  await go(s, '차가워요. 토치 보기');
+  await tick(s, '끝이 깨끗하고 꼭 조여 있어요', '호스 안에 그을음이나 탄 데가 없어요', '역화방지기를 살피거나 바꿨어요', '압력이 그 끝에 맞아요');
   await go(s, '타거나 망가졌거나 모르겠어요');
   await sees(s, '켜지 말고 그 부품을 바꿔요');
-  await go(s, '바꿨어요. 다시 보기');
+  await go(s, '잘못 봤어요');
+  await sees(s, '다시 켜도 돼요');
+  await go(s, '타거나 망가졌거나 모르겠어요', '바꿨어요. 다시 보기');
   await sees(s, '다시 켜기 전에 봐요');
   await off(s, '다 맞아요');
   await tick(s, '끝이 깨끗하고 꼭 조여 있어요', '호스 안에 그을음이나 탄 데가 없어요', '역화방지기를 살피거나 바꿨어요', '압력이 그 끝에 맞아요');
   await go(s, '다 맞아요');
   await sees(s, '있었던 일을 적어 둬요');
   await go(s, '잘못 눌렀어요');
-  await sees(s, '다시 켜기 전에 봐요');
+  await sees(s, '다시 켜도 돼요');
 });
 
 test('a flame that stays or a warm bottle means everyone out', async ({ page }) => {
@@ -240,7 +273,7 @@ test('a flame that stays or a warm bottle means everyone out', async ({ page }) 
   await sees(s, '가까이서 통을 지켜봐요');
   await go(s, '뜨겁거나 떨리거나 모르겠어요', '전화했어요');
   await sees(s, '멀리서 소방대를 기다려요');
-  await go(s, '소방대가 다 꺼졌대요');
+  await go(s, '소방대가 돌아가도 된대요');
   await sees(s, '토치와 통을 아무도 쓰지 않아요');
   await go(s, '새 통이 왔어요. 토치 보기');
   await sees(s, '다시 켜기 전에 봐요');
@@ -283,6 +316,14 @@ test('sore eyes rest in the dark, and eyes that still hurt go to a doctor', asyn
   await sees(s, '어두운 데서 쉬어요');
   await go(s, '쉬기 시작하기');
   await sees(s, '눈을 어둡게 해 둬요');
+  await none(s, '아직 아프거나 더하거나 모르겠어요');
+  await go(s, '더 아프거나 덜 보여요');
+  await sees(s, '오늘 안과에 가요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '눈을 어둡게 해 둬요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '어두운 데서 쉬어요');
+  await go(s, '쉬기 시작하기');
   await off(s, '안 아프고 잘 보여요');
   await more(s, '지난 시간', 6);
   await sees(s, '아직 아프거나 흐린가요?');
@@ -323,11 +364,17 @@ test('a dropped wheel is not used, and a new one runs empty for longer', async (
   await sees(s, '그 날에 맞는 면으로만 갈아요');
   await go(s, '떨거나 소리가 이상하거나 모르겠어요');
   await sees(s, '끄고 멈출 때까지 잡고 있어요');
+  await go(s, '날이 깨져 튀었어요');
+  await sees(s, '맞은 분이 있나요?');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '끄고 멈출 때까지 잡고 있어요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '그 날에 맞는 면으로만 갈아요');
   await go(s, '다 갈았어요');
   await sees(s, '날이 멈출 때까지 내려놓지 않아요');
-  await go(s, '날이 멈췄어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '그 날에 맞는 면으로만 갈아요');
+  await go(s, '다 갈았어요', '날이 멈췄어요');
   await sees(s, '코드를 뽑고 마른 데 둬요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '날이 멈출 때까지 내려놓지 않아요');
@@ -366,7 +413,11 @@ test('a wheel that broke asks who was hit', async ({ page }) => {
   await sees(s, '빼지 말고 지금 안과에 가요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '맞은 분이 있나요?');
-  await go(s, '그렇거나 모르겠어요', '피가 멈췄어요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '그 날에 맞는 면으로만 갈아요');
+  await go(s, '눈에 들어갔어요', '병원이나 구급대에 맡겼어요');
+  await sees(s, '날이 멈출 때까지 내려놓지 않아요');
+  await go(s, '날이 깨져 튀었어요', '그렇거나 모르겠어요', '피가 멈췄어요');
   await sees(s, '오늘 병원에 가요');
   await go(s, '안 멈추거나 잘렸거나 모르겠어요');
   await sees(s, '119에 전화해요');
@@ -396,6 +447,9 @@ test('a drum nobody can name is not cut with fire', async ({ page }) => {
   await sees(s, '통을 씻는 업체에 맡겨요');
   await go(s, '오늘 잰 종이를 받았어요');
   await sees(s, '불을 켜기 전에 봐요');
+  await go(s, '잘못 봤어요');
+  await sees(s, '통을 씻는 업체에 맡겨요');
+  await go(s, '오늘 잰 종이를 받았어요');
   await off(s, '일 시작하기');
   await tick(s, '뚜껑과 구멍을 모두 열었어요', '안이 깨끗하고 마르고 냄새가 없어요', '통에 앉거나 기댄 분이 없어요', '밖이나 바람이 통하는 데 있어요');
   await sees(s, '시작해도 돼요');
@@ -408,6 +462,8 @@ test('a drum nobody can name is not cut with fire', async ({ page }) => {
   await go(s, '냄새, 연기, 기름이 나와요', '물러났어요');
   await sees(s, '불로 자르지 않아요');
   await go(s, '차갑게 자르거나 새로 사기', '불 없이 끝냈어요');
+  await sees(s, '남은 것을 어디에 버리는지 구청에 물어봐요');
+  await go(s, '불이 붙거나 터졌어요', '잘못 눌렀어요');
   await sees(s, '남은 것을 어디에 버리는지 구청에 물어봐요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '불 없이 잘라요');
@@ -426,6 +482,8 @@ test('a drum that burns means everyone out', async ({ page }) => {
   await sees(s, '양 끝이 아니라 옆에 서요');
   await go(s, '다쳤거나 연기를 마신 분이 있어요', '잘못 눌렀어요');
   await sees(s, '양 끝이 아니라 옆에 서요');
+  await go(s, '다쳤거나 연기를 마신 분이 있어요', '구조대에 맡겼어요');
+  await sees(s, '불을 끄고 물러나요');
   await go(s, '불이 붙거나 터졌어요');
   await none(s, '소방대가 다 꺼졌대요');
   await go(s, '전화했어요');
@@ -467,7 +525,9 @@ test('nobody touches someone on a live wire, and a shock means a doctor', async 
   await sees(s, '만지지 않아요. 119에 전화해요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '전기부터 내려요');
-  await go(s, '전기를 못 내려요', '전기를 내렸어요');
+  await go(s, '전기를 못 내려요', '구조대에 맡겼어요');
+  await sees(s, '용접기를 아무도 쓰지 않아요');
+  await go(s, '찌릿했거나 감전됐어요', '전기를 못 내려요', '전기를 내렸어요');
   await sees(s, '쓰러졌거나 데었거나 저리거나 가슴이 뛰나요?');
   await go(s, '그렇거나 모르겠어요');
   await sees(s, '119에 전화해요');
@@ -500,6 +560,8 @@ test('zinc comes off first, and closed rooms are not for welding', async ({ page
   await go(s, '그렇거나 모르겠어요', '맨 쇠가 나오게 벗겼어요');
   await sees(s, '탱크 안, 구덩이, 막힌 방인가요?');
   await go(s, '잘못 봤어요');
+  await sees(s, '용접할 데의 겉을 벗겨요');
+  await go(s, '잘못 봤어요');
   await sees(s, '아연 도금이나 칠을 한 쇠인가요?');
   await go(s, '아니에요');
   await sees(s, '탱크 안, 구덩이, 막힌 방인가요?');
@@ -516,7 +578,9 @@ test('zinc comes off first, and closed rooms are not for welding', async ({ page
   await sees(s, '연기가 얼굴로 오면 멈춰요');
   await go(s, '용접이 끝났어요');
   await sees(s, '오늘 밤 열, 오한, 기침이 있나요?');
-  await go(s, '아니에요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '연기가 얼굴로 오면 멈춰요');
+  await go(s, '용접이 끝났어요', '아니에요');
   await sees(s, '먹기 전에 손과 얼굴을 씻어요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '오늘 밤 열, 오한, 기침이 있나요?');
@@ -526,6 +590,10 @@ test('zinc comes off first, and closed rooms are not for welding', async ({ page
   await sees(s, '오늘 밤 열, 오한, 기침이 있나요?');
   await go(s, '그렇거나 모르겠어요', '숨이 차거나 나빠지거나 모르겠어요');
   await sees(s, '119에 전화해요');
+  await go(s, '잘못 눌렀어요');
+  await sees(s, '용접했다고 말하고 병원에 가요');
+  await go(s, '숨이 차거나 나빠지거나 모르겠어요', '구조대에 맡겼어요');
+  await sees(s, '먹기 전에 손과 얼굴을 씻어요');
   await go(s, '잘못 눌렀어요');
   await sees(s, '용접했다고 말하고 병원에 가요');
   await go(s, '병원이나 구급대에 맡겼어요');
